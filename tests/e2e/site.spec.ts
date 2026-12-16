@@ -350,7 +350,7 @@ test.describe("ui audit", () => {
       const seen = new Set<string>();
       for (let i = 0; i < 80; i++) {
         await page.keyboard.press("Tab");
-        const f = await page.evaluate((i) => {
+        const f = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement;
           if (!el || el === document.body) return null;
           const s = getComputedStyle(el);
@@ -365,8 +365,8 @@ test.describe("ui audit", () => {
           let [r0, g0, b0] = layers.length && layers[layers.length - 1][3] === 1 ? layers.pop()! : [255, 255, 255];
           for (const [r, g, b, a] of layers.reverse()) [r0, g0, b0] = [r * a + r0 * (1 - a), g * a + g0 * (1 - a), b * a + b0 * (1 - a)];
           const bg = `rgb(${Math.round(r0)}, ${Math.round(g0)}, ${Math.round(b0)})`;
-          return { id: (el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30) + "|" + el.outerHTML.length + "|" + Math.round(el.getBoundingClientRect().top + scrollY) + (i < 0 ? "" : ""), style: s.outlineStyle, width: parseFloat(s.outlineWidth), color: s.outlineColor, bg };
-        }, i);
+          return { id: (el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30) + "|" + el.outerHTML.length + "|" + Math.round(el.getBoundingClientRect().top + scrollY), style: s.outlineStyle, width: parseFloat(s.outlineWidth), color: s.outlineColor, bg };
+        });
         if (!f || seen.has(f.id)) break;
         seen.add(f.id);
         expect(f.style, f.id).not.toBe("none");
