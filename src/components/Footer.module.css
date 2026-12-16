@@ -59,8 +59,11 @@
 }
 
 @media (max-width: 991px) {
+  /* Too narrow to sit side by side: the photo goes under the words, never behind them. */
   .footer {
     --photo-width: 70vw;
+    justify-content: flex-start;
+    padding-bottom: calc(var(--photo-width) * 9 / 16 + var(--space-8));
   }
 }
 

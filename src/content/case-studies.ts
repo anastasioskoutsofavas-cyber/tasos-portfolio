@@ -47,8 +47,8 @@ export const caseStudies: CaseStudy[] = [
     did: [
       "Created and led AI Code Components: give it a Figma link, and it returns tested, production front-end code.",
       "Designers and marketers ask in Slack. Every hour a routine turns each request into a Linear ticket and then into GitHub, so the process knows who did what, when, and what happens next.",
-      "Wrote the work as skills, picked for the job: corrective, build, probe, token sync and more. A designer runs one from the terminal with a Figma link. The skills learn from the flow and improve themselves.",
-      "Set up the token foundations, Figma variables and modes, that drive both design and code, and fixed and completed the variable libraries in Figma and in the live builds.",
+      "The work runs as skills, picked for the job: corrective, build, probe, token sync and more. A designer runs one from the terminal with a Figma link. The skills learn from the flow and improve themselves.",
+      "Set up the token foundations, Figma variables and modes, that drive both design and code; the method also fixes and completes the variable libraries in Figma and in the live builds.",
       "Made it framework-agnostic on an atomic, slot-based system: one source ships Webflow, React, Next.js and Astro components, with Webflow for the Webflow components and Ship Studio for Astro, Next.js and the rest. Everything is connected through MCP, in one repo.",
       "Automated corrective briefs, so designs were right before each build. When a check fails, a skill finds out why against its own rules, Figma and the code, and writes a new corrective, until every level is 100% right.",
       "Before anything goes live, the person who asked approves it in Slack. Then the component ships with a how-to doc, as a library release for everyone to use.",

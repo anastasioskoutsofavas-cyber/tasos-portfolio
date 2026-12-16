@@ -271,6 +271,33 @@ test.describe("layout", () => {
     expect(heading.x + heading.width).toBeLessThanOrEqual(footer.x + 0.45 * footer.width);
   });
 
+  for (const width of [375, 768, 900]) {
+    test(`nothing in the footer sits on the photo at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/work/voy/");
+      const overlaps = await page.locator("footer").last().evaluate((footer) => {
+        // The photo is drawn by ::after: a 16:9 box at the bottom right, with the 16:10 picture
+        // contained in it, so the picture fills the box's height and sits at its right edge.
+        const f = footer.getBoundingClientRect();
+        const boxWidth = parseFloat(getComputedStyle(footer, "::after").width);
+        const height = (boxWidth * 9) / 16;
+        const photo = { left: f.right - height * 1.6, top: f.bottom - height, right: f.right, bottom: f.bottom };
+        // What is actually drawn: each pill, and each line of text (a block box is full width).
+        const parts = [...footer.children].flatMap((el) => {
+          if (el.tagName === "UL") return [...el.children].map((li) => [li.textContent!, li.getBoundingClientRect()] as const);
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return [...range.getClientRects()].map((r) => [el.textContent!, r] as const);
+        });
+        return parts.flatMap(([text, r]) => {
+          const hit = r.left < photo.right && r.right > photo.left && r.top < photo.bottom && r.bottom > photo.top;
+          return hit ? [text.slice(0, 30)] : [];
+        });
+      });
+      expect(overlaps).toEqual([]);
+    });
+  }
+
   test("the first case card spans the row and the rest pair up", async ({ page }) => {
     await page.goto("/");
     const grid = page.getByRole("region", { name: "Selected work" }).getByRole("list").first();

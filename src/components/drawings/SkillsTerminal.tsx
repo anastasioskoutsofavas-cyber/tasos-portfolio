@@ -17,9 +17,11 @@ export function SkillsTerminal() {
           <span>Terminal</span>
         </div>
         <pre className={s.terminalBody}>
+          <span className={s.prompt}>$ corrective figma.com/design/…/Pricing-card</span>
+          {"\n"}
+          <span className={s.ok}>✓</span> corrective brief written{"\n"}
           <span className={s.prompt}>$ build figma.com/design/…/Pricing-card</span>
           {"\n"}
-          <span className={s.ok}>✓</span> corrective brief sent to the designer{"\n"}
           <span className={s.ok}>✓</span> tokens in step with Figma{"\n"}
           <span className={s.ok}>✓</span> components: Card, Price, Badge{"\n"}
           <span className={s.ok}>✓</span> checks: visual, pixel-diff, tokens: 100%{"\n"}

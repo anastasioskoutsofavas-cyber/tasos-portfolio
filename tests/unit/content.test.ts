@@ -118,6 +118,13 @@ describe("case studies", () => {
     expect(did).toMatch(/through MCP, in one repo/);
   });
 
+  it("credit the method, not the owner, with what the owner said the method does", () => {
+    const did = caseStudies.find((c) => c.slug === "voy")!.did.join(" ");
+    expect(did).toMatch(/The work runs as skills/);
+    expect(did).toMatch(/the method also fixes and completes the variable libraries/);
+    expect(did).not.toMatch(/Wrote the work as skills|fixed and completed the variable libraries/);
+  });
+
   it("say in the owner's stronger words that the method replaces front-end development", () => {
     const voy = caseStudies.find((c) => c.slug === "voy")!;
     expect(voy.proof.join(" ")).toMatch(/replaces front-end development and CMS development/);

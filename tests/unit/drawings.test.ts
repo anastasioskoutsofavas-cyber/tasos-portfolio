@@ -32,4 +32,12 @@ describe("drawings", () => {
     }
     expect(readFileSync(new URL("PluginPanel.tsx", dir), "utf8")).toMatch(/through Linear and GitHub/);
   });
+
+  it("show the terminal as separate skills, saying only what the owner said", () => {
+    const text = readFileSync(new URL("SkillsTerminal.tsx", dir), "utf8");
+    expect(text).not.toMatch(/sent to the designer/);
+    expect(text).toMatch(/corrective brief written/);
+    expect(text).toMatch(/\$ corrective /);
+    expect(text).toMatch(/\$ build /);
+  });
 });
