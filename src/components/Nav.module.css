@@ -24,6 +24,10 @@
 }
 
 .link {
+  /* A 44px-tall tap area around short text; the bar is taller, so nothing moves. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-size: var(--type-ui-size);
   line-height: var(--type-ui-line);
   font-weight: var(--weight-heavy);

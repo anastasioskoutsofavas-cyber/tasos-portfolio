@@ -114,7 +114,15 @@
   color: var(--color-blue);
 }
 
+/* Each link is a 44px-tall tap area, one under the other with no overlap. */
+.section > .links {
+  gap: 0;
+}
+
 .links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--color-blue);
   font-weight: var(--weight-bold);
 }

@@ -377,4 +377,27 @@ test.describe("ui audit", () => {
     });
   }
 
+  for (const width of [320, 375, 390, 1470]) {
+    test(`the top bar's links are at least 44px tall to tap at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/work/samothraki/");
+      for (const link of await page.locator("header a").all()) {
+        const box = (await link.boundingBox())!;
+        expect(box.height, await link.innerText()).toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
+
+  test("links listed on their own in a case study are at least 44px tall, and never overlap", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/work/samothraki/");
+    const boxes = [];
+    for (const link of await page.locator("main section ul a").all()) boxes.push({ name: await link.innerText(), ...(await link.boundingBox())! });
+    expect(boxes.length).toBe(3);
+    for (const [i, b] of boxes.entries()) {
+      expect(b.height, b.name).toBeGreaterThanOrEqual(44);
+      if (i) expect(b.y, b.name).toBeGreaterThanOrEqual(boxes[i - 1].y + boxes[i - 1].height - 0.5);
+    }
+  });
+
 });
