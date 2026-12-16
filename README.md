@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# tasos.outboxed.net
 
-## Getting Started
+The portfolio of Anastasios (Tasos) Koutsofavas, AI-first Design Engineer, London.
 
-First, run the development server:
+Next.js (App Router), React and TypeScript, exported as static files and served by Apache.
+It rebuilds the earlier Webflow portfolio in code and keeps its look: the same colours, type scale,
+gutters and blue project panel, now with Inter loaded properly.
+
+## How it's built
+
+- **Design tokens** live in [`src/tokens/tokens.ts`](src/tokens/tokens.ts), typed and in one place.
+  `tokensToCss` turns them into CSS custom properties in the page head, and the
+  [design-system page](src/app/design-system/page.tsx) renders its documentation from the same
+  object, so the docs can't drift from the code. Contrast for every text pair is checked by test.
+- **Content** is typed data: the 35 projects ([`projects.ts`](src/content/projects.ts)), six case
+  studies ([`case-studies.ts`](src/content/case-studies.ts)) and the CV ([`cv.json`](src/content/cv.json),
+  exported from a private, evidence-sourced master CV with contact details and source ids removed).
+  A test checks each case study's role and dates against the CV.
+- **No JavaScript needed for the interactions.** A project's screenshot shows on hover or keyboard
+  focus with CSS alone. Visited projects are struck through, as on the original site.
+- **No motion yet.** `tokens.motion` is reserved for it.
+
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev          # local preview
+npm test             # unit tests (Vitest)
+npm run build        # static export to out/, then fails if any contact detail reached it
+npm run test:e2e     # browser tests on out/: axe, 375px layout, Inter, behaviour
+scripts/deploy.sh    # dry run of the upload; --live uploads (FTPS, credentials in .env)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Images: `npm run images -- <export images folder>` converts the project previews;
+`node scripts/screenshots.mjs` retakes the live-site screenshots.
