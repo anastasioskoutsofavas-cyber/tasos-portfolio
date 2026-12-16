@@ -118,6 +118,12 @@ describe("case studies", () => {
     expect(did).toMatch(/through MCP, in one repo/);
   });
 
+  it("say in the owner's stronger words that the method replaces front-end development", () => {
+    const voy = caseStudies.find((c) => c.slug === "voy")!;
+    expect(voy.proof.join(" ")).toMatch(/replaces front-end development and CMS development/);
+    expect(voy.proof.join(" ")).not.toMatch(/in place of separate/);
+  });
+
   it("link samothraki.com to its style guide and to the booking engine", () => {
     const s = caseStudies.find((c) => c.slug === "samothraki")!;
     expect(s.links.map((l) => l.href)).toEqual(

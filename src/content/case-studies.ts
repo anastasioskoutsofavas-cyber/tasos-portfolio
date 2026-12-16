@@ -58,7 +58,7 @@ export const caseStudies: CaseStudy[] = [
     proof: [
       "Matched Figma with 100% accuracy, proved by Playwright visual regression, pixel-diff and token checks.",
       "Scored 100 in every Google PageSpeed / Lighthouse category.",
-      "Designers and marketers build their own components, in place of separate front-end and CMS development.",
+      "The method replaces front-end development and CMS development: designers and marketers build their own components.",
       "Design, development and project management run in step: one method, one tool, one team.",
       "It became the method the firm built on.",
     ],
