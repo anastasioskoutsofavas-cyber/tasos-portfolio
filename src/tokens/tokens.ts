@@ -68,7 +68,8 @@ export const tokens = {
     { minWidth: 1440, start: 120, end: 48 },
   ] satisfies GutterStep[],
   breakpoint: { sm: 479, md: 767, lg: 991, xl: 1280, xxl: 1440, xxxl: 1920 },
-  focus: { width: "3px", color: "#1cf1a5" },
+  // Ink on light backgrounds (16:1 on paper); mint on the blue panel (5.9:1), where ink would not show.
+  focus: { width: "3px", offset: "2px", color: "#181428", colorOnBlue: "#1cf1a5" },
   /** Reserved: motion comes later. Durations and easings go here, so they can be switched off as one. */
   motion: {},
 } as const;
@@ -88,7 +89,7 @@ export function tokensToCss(t: Tokens): string {
     base.push(`--type-${name}-size:${px(t.type[name].size)};--type-${name}-line:${px(t.type[name].line)};`);
   }
   base.push(`--type-tag-tracking:${t.type.tag.tracking};`);
-  base.push(`--focus-width:${t.focus.width};--focus-color:${t.focus.color};`);
+  base.push(`--focus-width:${t.focus.width};--focus-offset:${t.focus.offset};--focus-color:${t.focus.color};--focus-color-on-blue:${t.focus.colorOnBlue};`);
 
   const steps = new Map<number, string[]>();
   const at = (w: number) => {

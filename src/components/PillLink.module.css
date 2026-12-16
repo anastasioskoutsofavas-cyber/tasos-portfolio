@@ -15,6 +15,7 @@
 
 .pill:focus-visible {
   outline: 4px solid var(--color-blue);
+  outline-offset: var(--focus-offset);
 }
 
 .solid {

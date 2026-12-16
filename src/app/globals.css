@@ -52,7 +52,7 @@ a {
 
 :focus-visible {
   outline: var(--focus-width) solid var(--focus-color);
-  outline-offset: 0;
+  outline-offset: var(--focus-offset);
 }
 
 .display {

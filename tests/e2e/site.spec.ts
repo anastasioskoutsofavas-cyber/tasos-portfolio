@@ -331,3 +331,50 @@ test.describe("layout", () => {
     });
   }
 });
+
+
+// From the /ui-ux-pro-max audit, 2026-12-16.
+const rgb = (c: string) => (c.match(/[\d.]+/g) || []).map(Number);
+const luminance = ([r, g, b]: number[]) =>
+  [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a: string, b: string) => {
+  const [x, y] = [luminance(rgb(a)), luminance(rgb(b))].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+
+test.describe("ui audit", () => {
+  for (const path of ["/", "/work/voy/", "/cv/"]) {
+    test(`every keyboard focus ring on ${path} stands out from what is around it`, async ({ page }) => {
+      await page.goto(path);
+      const seen = new Set<string>();
+      for (let i = 0; i < 80; i++) {
+        await page.keyboard.press("Tab");
+        const f = await page.evaluate((i) => {
+          const el = document.activeElement as HTMLElement;
+          if (!el || el === document.body) return null;
+          const s = getComputedStyle(el);
+          // The ring is drawn outside the element, so it sits on the nearest painted background around it.
+          // Blend see-through tints over what is behind them, as the browser paints them.
+          const layers: number[][] = [];
+          for (let p = el.parentElement; p; p = p.parentElement) {
+            const [r, g, b, a = 1] = (getComputedStyle(p).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+            if (a > 0) layers.push([r, g, b, a]);
+            if (a === 1) break;
+          }
+          let [r0, g0, b0] = layers.length && layers[layers.length - 1][3] === 1 ? layers.pop()! : [255, 255, 255];
+          for (const [r, g, b, a] of layers.reverse()) [r0, g0, b0] = [r * a + r0 * (1 - a), g * a + g0 * (1 - a), b * a + b0 * (1 - a)];
+          const bg = `rgb(${Math.round(r0)}, ${Math.round(g0)}, ${Math.round(b0)})`;
+          return { id: (el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 30) + "|" + el.outerHTML.length + "|" + Math.round(el.getBoundingClientRect().top + scrollY) + (i < 0 ? "" : ""), style: s.outlineStyle, width: parseFloat(s.outlineWidth), color: s.outlineColor, bg };
+        }, i);
+        if (!f || seen.has(f.id)) break;
+        seen.add(f.id);
+        expect(f.style, f.id).not.toBe("none");
+        expect(f.width, f.id).toBeGreaterThanOrEqual(2);
+        expect(contrast(f.color, f.bg), `${f.id}: ${f.color} on ${f.bg}`).toBeGreaterThanOrEqual(3);
+      }
+      expect(seen.size).toBeGreaterThan(4);
+    });
+  }
+
+});

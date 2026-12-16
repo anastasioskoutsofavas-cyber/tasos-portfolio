@@ -144,8 +144,8 @@ export default function DesignSystemPage() {
             ))}
           </ul>
           <p>
-            Focus ring: {tokens.focus.width} solid <code>{tokens.focus.color}</code>, on every link and control. Press Tab to
-            see it.
+            Focus ring: {tokens.focus.width} solid <code>{tokens.focus.color}</code>, {tokens.focus.offset} clear of every link
+            and control; on the blue panel it is <code>{tokens.focus.colorOnBlue}</code>. Press Tab to see it.
           </p>
         </section>
 

@@ -46,6 +46,8 @@
 }
 
 .panel {
+  /* On blue, the ink focus ring would not show: links here take the mint one. */
+  --focus-color: var(--focus-color-on-blue);
   position: relative;
   isolation: isolate;
   padding-block: var(--space-32) var(--space-16);
