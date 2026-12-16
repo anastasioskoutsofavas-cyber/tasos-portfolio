@@ -84,7 +84,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             </section>
 
             {study.diagram === "voy" && (
-              <section aria-labelledby="how" className={`${s.section} ${s.wide}`}>
+              <section aria-labelledby="how" className={s.section}>
                 <h2 id="how">How it works</h2>
                 <VoyDiagram />
               </section>

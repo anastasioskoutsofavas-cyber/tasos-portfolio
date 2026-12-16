@@ -52,3 +52,35 @@
     font-size: var(--type-body-size);
   }
 }
+
+/* Small phones: the links and Contact must fit on one line beside each other. */
+@media (max-width: 399px) {
+  .bar {
+    gap: var(--space-3);
+  }
+
+  .nav {
+    gap: var(--space-2);
+  }
+
+  .dot {
+    display: none;
+  }
+
+  .bar > a {
+    padding-inline: var(--space-3);
+  }
+}
+
+@media (max-width: 374px) {
+  .link,
+  .bar > a {
+    font-size: var(--type-small-size);
+  }
+}
+
+@media (max-width: 339px) {
+  .bar {
+    padding-inline: var(--space-4);
+  }
+}

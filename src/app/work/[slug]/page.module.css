@@ -2,10 +2,12 @@
   padding-top: 64px;
 }
 
+/* One measure for every block of a case study: header, figures and sections share
+   the same edges; running text inside them stops at 65ch. */
 .header {
   display: grid;
   gap: var(--space-6);
-  max-width: 60rem;
+  max-width: 64rem;
   padding-block: var(--space-16) var(--space-8);
 }
 
@@ -50,6 +52,7 @@
 
 .hero,
 .figure {
+  max-width: 64rem;
   overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--color-ink-5);
@@ -63,14 +66,18 @@
 .body {
   display: grid;
   gap: var(--space-16);
-  max-width: 60rem;
+  max-width: 64rem;
   padding-block: var(--space-16);
 }
 
 .section {
   display: grid;
   gap: var(--space-4);
-  max-width: 66ch;
+}
+
+.section > p,
+.section > ul {
+  max-width: 65ch;
 }
 
 .section h2 {
@@ -84,10 +91,6 @@
   display: grid;
   gap: var(--space-3);
   padding-left: 1.25em;
-}
-
-.wide {
-  max-width: none;
 }
 
 .proof li {
@@ -106,7 +109,7 @@
 }
 
 .next {
-  padding-block: var(--space-16) var(--space-32);
+  padding-block: var(--space-16) var(--space-8);
   border-top: 1px dashed var(--color-ink-25);
 }
 

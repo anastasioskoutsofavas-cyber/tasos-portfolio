@@ -1,5 +1,6 @@
 .card {
   display: grid;
+  align-content: start;
   gap: var(--space-3);
   height: 100%;
   text-decoration: none;
@@ -17,6 +18,13 @@
   height: 100%;
   object-fit: cover;
   object-position: left top;
+}
+
+@media (min-width: 992px) {
+  /* The full-row card gets a wider frame, so it is no taller than two cards side by side. */
+  .wide .media {
+    aspect-ratio: 21 / 9;
+  }
 }
 
 .flow {

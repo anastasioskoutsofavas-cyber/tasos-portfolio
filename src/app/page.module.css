@@ -40,6 +40,11 @@
   gap: var(--space-16) var(--space-8);
 }
 
+/* Seven cards: the first takes the whole row, so the other six pair up. */
+.grid > li:first-child {
+  grid-column: 1 / -1;
+}
+
 .panel {
   position: relative;
   isolation: isolate;

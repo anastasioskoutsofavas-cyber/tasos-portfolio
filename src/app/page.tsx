@@ -39,9 +39,9 @@ export default function Home() {
             Selected work
           </h2>
           <ul role="list" className={s.grid}>
-            {caseStudies.map((c) => (
+            {caseStudies.map((c, i) => (
               <li key={c.slug}>
-                <CaseCard study={c} />
+                <CaseCard study={c} wide={i === 0} />
               </li>
             ))}
           </ul>

@@ -149,3 +149,88 @@ test("an unknown address shows the site's own 404 page", async ({ page }) => {
   expect(res?.status()).toBe(404);
   await expect(page.locator("h1")).toContainText("isn’t here");
 });
+
+test.describe("layout", () => {
+  test.use({ viewport: { width: 1470, height: 900 } });
+
+  for (const path of ["/work/voy/", "/work/booking-engine/"]) {
+    test(`case study blocks share one measure on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const boxes = await page.evaluate(() => {
+        const rect = (el: Element) => el.getBoundingClientRect();
+        const blocks = Array.from(
+          document.querySelectorAll(
+            "main article > header, main article > figure, main article > div > section, main article > div > figure",
+          ),
+        ).map((el) => ({ tag: el.tagName, left: rect(el).left, right: rect(el).right }));
+        const text = Array.from(document.querySelectorAll("main article > div > section > p, main article > div > section > ul > li")).map((el) => {
+          const probe = document.createElement("span");
+          probe.style.cssText = "display:block;width:65ch;position:absolute;visibility:hidden";
+          el.appendChild(probe);
+          const max = probe.getBoundingClientRect().width;
+          probe.remove();
+          return { width: rect(el).width, max };
+        });
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        return { blocks, text, rem };
+      });
+      const [head, ...rest] = boxes.blocks;
+      expect(head.tag).toBe("HEADER");
+      expect(rest.length).toBeGreaterThanOrEqual(4);
+      expect(head.right - head.left).toBeLessThanOrEqual(64 * boxes.rem + 1);
+      for (const b of rest) {
+        expect(Math.abs(b.left - head.left), `${b.tag} left edge`).toBeLessThanOrEqual(1);
+        expect(Math.abs(b.right - head.right), `${b.tag} right edge`).toBeLessThanOrEqual(1);
+      }
+      expect(boxes.text.length).toBeGreaterThan(0);
+      for (const t of boxes.text) expect(t.width).toBeLessThanOrEqual(t.max + 1);
+    });
+  }
+
+  test("the next link sits close to the footer", async ({ page }) => {
+    await page.goto("/work/voy/");
+    const next = await page.getByRole("navigation", { name: "Case studies" }).getByRole("link").boundingBox();
+    const heading = await page.locator("footer").getByText("Hiring a Design Engineer?").boundingBox();
+    expect(heading!.y - (next!.y + next!.height)).toBeLessThanOrEqual(200);
+  });
+
+  test("the footer heading clears the photo", async ({ page }) => {
+    await page.goto("/work/voy/");
+    const footer = (await page.locator("footer").last().boundingBox())!;
+    const heading = (await page.locator("footer").getByText("Hiring a Design Engineer?").boundingBox())!;
+    expect(heading.x + heading.width).toBeLessThanOrEqual(footer.x + 0.45 * footer.width);
+  });
+
+  test("the first case card spans the row and the rest pair up", async ({ page }) => {
+    await page.goto("/");
+    const grid = page.getByRole("region", { name: "Selected work" }).getByRole("list").first();
+    const g = (await grid.boundingBox())!;
+    const cards = grid.getByRole("listitem");
+    const c = await Promise.all([0, 1, 2, 3, 4, 5, 6].map(async (i) => (await cards.nth(i).boundingBox())!));
+    expect(c[0].width).toBeGreaterThanOrEqual(0.95 * g.width);
+    for (const [a, b] of [[1, 2], [3, 4], [5, 6]]) {
+      expect(Math.abs(c[a].y - c[b].y)).toBeLessThanOrEqual(1);
+      expect(c[b].x).toBeGreaterThan(c[a].x);
+    }
+  });
+
+  test("cards side by side line up their titles", async ({ page }) => {
+    await page.goto("/");
+    const titles = page.getByRole("region", { name: "Selected work" }).getByRole("heading", { level: 3 });
+    const y = await Promise.all([1, 2, 3, 4, 5, 6].map(async (i) => (await titles.nth(i).boundingBox())!.y));
+    for (const [a, b] of [[0, 1], [2, 3], [4, 5]]) expect(Math.abs(y[a] - y[b])).toBeLessThanOrEqual(1);
+  });
+
+  for (const width of [320, 360, 375]) {
+    test(`the top bar fits a ${width}px phone`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto("/");
+      const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+      const last = (await links.last().boundingBox())!;
+      const contact = (await page.locator("header").first().getByRole("link", { name: "Contact" }).boundingBox())!;
+      expect(contact.x - (last.x + last.width)).toBeGreaterThanOrEqual(12);
+      expect(contact.x + contact.width).toBeLessThanOrEqual(width - 12);
+      expect(contact.height).toBeGreaterThanOrEqual(44);
+    });
+  }
+});
