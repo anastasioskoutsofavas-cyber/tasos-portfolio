@@ -427,13 +427,16 @@
   gap: var(--space-2);
 }
 
+/* Buttons drawn inside a mock window: small, square-cornered app buttons, never the site's own pills. */
 .choiceSolid,
 .choiceOutline {
   justify-self: start;
-  padding: var(--space-1) var(--space-4);
-  border: 2px solid var(--color-blue);
-  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-blue);
+  border-radius: var(--radius-chip);
+  font-size: var(--type-small-size);
   font-weight: var(--weight-semibold);
+  cursor: default;
 }
 
 .choiceSolid {
@@ -679,14 +682,18 @@
   list-style: none;
 }
 
+/* Skill names are tags, not links: a tinted label with square corners. */
 .skills li {
-  padding: var(--space-1) var(--space-4);
-  border: 2px solid var(--color-blue);
-  border-radius: var(--radius-pill);
-  color: var(--color-blue);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-chip);
+  background: var(--color-blue-5);
+  color: var(--color-ink);
   font-weight: var(--weight-semibold);
 }
 
 .skills .more {
-  border-style: dashed;
+  border: 1px dashed var(--color-ink-25);
+  background: none;
+  color: var(--color-ink-60);
 }

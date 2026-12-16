@@ -450,4 +450,16 @@ test.describe("ui audit", () => {
     });
   }
 
+  test("nothing in the drawings looks like one of the site's real pill buttons", async ({ page }) => {
+    await page.goto("/work/voy/");
+    const pill = await page.locator("header a").last().evaluate((a) => getComputedStyle(a).borderTopLeftRadius);
+    const lookalikes = await page.locator("[data-drawing] *").evaluateAll((els, pillRadius) =>
+      els.filter((el) => {
+        const s = getComputedStyle(el);
+        const blue = "rgb(37, 41, 216)";
+        return s.borderTopLeftRadius === pillRadius && ((parseFloat(s.borderTopWidth) >= 2 && s.borderTopColor === blue) || s.backgroundColor === blue);
+      }).map((el) => (el.textContent || "").trim()),
+    pill);
+    expect(lookalikes).toEqual([]);
+  });
 });
