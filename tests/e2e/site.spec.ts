@@ -53,13 +53,16 @@ test.describe("home", () => {
     await expect(page).toHaveURL(/\/work\/voy\/$/);
   });
 
-  test("lists all 35 projects, and links none that is offline", async ({ page }) => {
+  test("lists all 35 projects, links archived ones to outboxed.net, and none that is offline", async ({ page }) => {
     await page.goto("/");
     const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
     await expect(items).toHaveCount(35);
     const trainline = items.filter({ hasText: "Design System for Trainline" });
-    await expect(trainline.getByRole("link")).toHaveCount(0);
-    await expect(trainline).toContainText("Offline");
+    await expect(trainline.getByRole("link")).toHaveAttribute("href", "https://outboxed.net/work/trainline-design-system/");
+    await expect(trainline).not.toContainText("Offline");
+    const fundmap = items.filter({ hasText: "Fundmap" });
+    await expect(fundmap.getByRole("link")).toHaveCount(0);
+    await expect(fundmap).toContainText("Offline");
     const zebra = items.filter({ hasText: "Design System for Zebra Technologies" });
     await expect(zebra.getByRole("link")).toHaveAttribute("href", "https://zeta-ds.webflow.io/");
   });

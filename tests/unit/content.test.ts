@@ -34,6 +34,14 @@ describe("projects", () => {
     );
     expect(projectHref(fundmap, { ...site, archiveBase: "https://outboxed.net/work/" })).toBeNull();
   });
+
+  it("links the studio's work on outboxed.net, now that it is hosted there", () => {
+    expect(site.outboxed).toBe("https://outboxed.net/");
+    expect(site.archiveBase).toBe("https://outboxed.net/work/");
+    for (const p of projects) expect(p.href ?? "", p.slug).not.toContain("outboxed.webflow.io");
+    const hfm = projects.find((p) => p.slug === "hedge-fund-magazine")!;
+    expect(projectHref(hfm)).toBe("https://outboxed.net/projects/hfm");
+  });
 });
 
 describe("case studies", () => {

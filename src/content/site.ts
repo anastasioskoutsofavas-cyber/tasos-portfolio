@@ -7,11 +7,11 @@ export const site = {
   url: "https://tasos.outboxed.net",
   location: "London, UK",
   linkedin: "https://www.linkedin.com/in/tasoskapa/",
-  outboxed: "https://outboxed.webflow.io/",
+  outboxed: "https://outboxed.net/",
   /** This site's public source code. Shown once the repository is public. */
   repoUrl: "https://github.com/anastasioskoutsofavas-cyber/tasos-portfolio" as string | null,
   /** Where the re-hosted copies of unpublished client sites live, once they are online. */
-  archiveBase: null as string | null,
+  archiveBase: "https://outboxed.net/work/" as string | null,
 };
 
 export type Site = typeof site;
