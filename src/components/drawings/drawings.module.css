@@ -31,6 +31,10 @@
   color: var(--color-ink-60);
 }
 
+.caption {
+  max-width: 65ch;
+}
+
 /* Shapes inside the SVGs take the colour of their text. */
 .line {
   fill: none;

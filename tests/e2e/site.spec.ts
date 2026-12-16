@@ -434,4 +434,20 @@ test.describe("ui audit", () => {
     expect(await page.locator("header a[aria-current]").count()).toBe(0);
   });
 
+  for (const path of ["/work/voy/"]) {
+    test(`text in the drawings on ${path} keeps to a readable line length`, async ({ page }) => {
+      await page.setViewportSize({ width: 1470, height: 900 });
+      await page.goto(path);
+      const lines = await page.locator("[data-drawing] p").evaluateAll((ps) =>
+        ps.filter((p) => (p.textContent || "").length > 90).map((p) => {
+          const r = document.createRange(); r.selectNodeContents(p);
+          const n = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+          return { text: (p.textContent || "").slice(0, 30), perLine: Math.round((p.textContent || "").length / n) };
+        }),
+      );
+      expect(lines.length).toBeGreaterThan(0);
+      for (const l of lines) expect(l.perLine, l.text).toBeLessThanOrEqual(75);
+    });
+  }
+
 });
