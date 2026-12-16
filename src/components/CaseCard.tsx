@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CaseStudy } from "@/content/case-studies";
+import { imageSize } from "@/lib/image-size";
 import { PipelineStrip } from "./drawings/PipelineStrip";
 import s from "./CaseCard.module.css";
 
@@ -10,7 +11,7 @@ export function CaseCard({ study, wide = false }: { study: CaseStudy; wide?: boo
       <div className={s.media}>
         {study.cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp
-          <img src={study.cover.src} alt="" loading="lazy" decoding="async" />
+          <img src={study.cover.src} alt="" {...imageSize(study.cover.src)} loading="lazy" decoding="async" />
         ) : (
           <PipelineStrip compact />
         )}

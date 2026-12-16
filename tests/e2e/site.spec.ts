@@ -400,4 +400,22 @@ test.describe("ui audit", () => {
     }
   });
 
+  for (const path of ["/", "/work/booking-engine/", "/work/samothraki/"]) {
+    test(`every picture on ${path} declares its size, so nothing jumps as it loads`, async ({ page }) => {
+      await page.goto(path);
+      const imgs = await page.locator("main img").evaluateAll((list) =>
+        list.map((i) => ({ src: (i as HTMLImageElement).getAttribute("src"), w: Number(i.getAttribute("width")), h: Number(i.getAttribute("height")) })),
+      );
+      expect(imgs.length).toBeGreaterThan(1);
+      for (const img of imgs) {
+        expect(img.w, img.src!).toBeGreaterThan(0);
+        expect(img.h, img.src!).toBeGreaterThan(0);
+        const natural = await page.evaluate(async (src) => {
+          const i = new Image(); i.src = src!; await i.decode(); return i.naturalWidth / i.naturalHeight;
+        }, img.src);
+        expect(Math.abs(img.w / img.h - natural), img.src!).toBeLessThan(0.01);
+      }
+    });
+  }
+
 });

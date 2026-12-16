@@ -11,6 +11,7 @@ import { MoneyFlow } from "@/components/drawings/MoneyFlow";
 import { PipelineStrip } from "@/components/drawings/PipelineStrip";
 import { PluginPanel } from "@/components/drawings/PluginPanel";
 import { SkillsTerminal } from "@/components/drawings/SkillsTerminal";
+import { imageSize } from "@/lib/image-size";
 import s from "./page.module.css";
 
 export const dynamicParams = false;
@@ -66,7 +67,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
           {study.images[0] && (
             <figure className={s.hero}>
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}
-              <img src={study.images[0].src} alt={study.images[0].alt} />
+              <img src={study.images[0].src} alt={study.images[0].alt} {...imageSize(study.images[0].src)} />
               {study.images[0].caption && <figcaption>{study.images[0].caption}</figcaption>}
             </figure>
           )}
@@ -117,7 +118,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             {study.images.slice(1).map((img) => (
               <figure key={img.src} className={s.figure}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}
-                <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
+                <img src={img.src} alt={img.alt} {...imageSize(img.src)} loading="lazy" decoding="async" />
                 {img.caption && <figcaption>{img.caption}</figcaption>}
               </figure>
             ))}

@@ -1,5 +1,6 @@
 import { projects } from "@/content/projects";
 import { projectHref } from "@/content/site";
+import { imageSize } from "@/lib/image-size";
 import s from "./WorkList.module.css";
 
 /**
@@ -27,7 +28,7 @@ export function WorkList() {
             <p className={s.tags}>{p.tags.join(", ")}</p>
             <figure className={s.preview} aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}
-              <img src={`/previews/${p.slug}.webp`} alt="" loading="lazy" decoding="async" />
+              <img src={`/previews/${p.slug}.webp`} alt="" {...imageSize(`/previews/${p.slug}.webp`)} loading="lazy" decoding="async" />
             </figure>
           </li>
         );
