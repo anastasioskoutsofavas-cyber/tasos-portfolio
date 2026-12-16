@@ -1,0 +1,60 @@
+import { IssueCard } from "./IssueCard";
+import s from "./drawings.module.css";
+
+const tokens = [
+  { swatch: s.swatchSolid, figma: "color / brand", web: "--color-brand" },
+  { swatch: s.swatchAccent, figma: "color / accent", web: "--color-accent" },
+  { swatch: s.swatchLine, figma: "space / 4", web: "1rem" },
+];
+
+/** The token plugin, drawn as a placeholder plugin panel. */
+function TokenPlugin() {
+  return (
+    <figure className={s.plugin}>
+      <h4 className={s.pluginTitle}>The token plugin</h4>
+      <div className={s.mock} aria-hidden="true">
+        <div className={s.mockBar}>
+          <span className={s.dots}>
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>Tokens to code</span>
+        </div>
+        <ul className={s.tokenRows}>
+          {tokens.map((t) => (
+            <li key={t.web}>
+              <span className={`${s.swatch} ${t.swatch}`} />
+              <span>{t.figma}</span>
+              <span className={s.arrowText}>→</span>
+              <code>{t.web}</code>
+            </li>
+          ))}
+        </ul>
+        <span className={s.choiceSolid}>Push to GitHub</span>
+      </div>
+      <ol className={s.flow}>
+        <li>Token values</li>
+        <li>Web variables</li>
+        <li>Push to GitHub</li>
+      </ol>
+      <p className={s.caption}>
+        Turns Figma token values into web values, adds them to the code’s variables and pushes them to GitHub.
+      </p>
+    </figure>
+  );
+}
+
+/** The two Figma plugins: ways in from Figma beside the Figma link. */
+export function PluginPanel() {
+  return (
+    <figure className={s.drawing} data-drawing="plugins">
+      <h3 className={s.title}>The two Figma plugins</h3>
+      <p className={s.lead}>Beside the Figma link, the design team uses two plugins that bring changes in from Figma.</p>
+      <div className={s.plugins}>
+        <TokenPlugin />
+        <IssueCard />
+      </div>
+    </figure>
+  );
+}

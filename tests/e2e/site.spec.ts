@@ -95,6 +95,67 @@ test.describe("case studies", () => {
     await expect(page.getByRole("heading", { name: "The proof" })).toBeVisible();
   });
 
+  test("the Voy page draws the pipeline, the loop and the two plugins", async ({ page }) => {
+    await page.goto("/work/voy/");
+    for (const name of ["From Figma to tested code", "The agent loop", "The two Figma plugins"]) {
+      await expect(page.getByRole("heading", { name, level: 3 })).toBeVisible();
+    }
+    await expect(page.locator("main img")).toHaveCount(0);
+    for (const text of ["Figma link", "Corrective brief", "Webflow", "React", "Next.js", "Astro", "Push to GitHub", "build or skip"]) {
+      await expect(page.locator("main").getByText(text).first()).toBeVisible();
+    }
+  });
+
+  test("every drawing is a figure with its own heading", async ({ page }) => {
+    for (const [path, count] of [["/work/voy/", 3], ["/work/booking-engine/", 1]] as const) {
+      await page.goto(path);
+      const figures = page.locator("section[aria-labelledby='how'] > figure");
+      await expect(figures).toHaveCount(count);
+      for (let i = 0; i < count; i++) await expect(figures.nth(i).locator("h3")).toHaveCount(1);
+    }
+  });
+
+  test("the plugin drawings sit right under their titles, with no page styles leaking in", async ({ page }) => {
+    await page.goto("/work/voy/");
+    const gaps = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-drawing='plugins'] h4")].map((h) => {
+        const next = h.nextElementSibling!.getBoundingClientRect().top;
+        return next - h.getBoundingClientRect().bottom;
+      }),
+    );
+    expect(gaps).toHaveLength(2);
+    for (const g of gaps) expect(g).toBeLessThanOrEqual(24);
+    const rows = page.locator("[data-drawing='plugins'] ul").first();
+    expect(await rows.evaluate((el) => getComputedStyle(el).paddingLeft)).toBe("0px");
+  });
+
+  test("the pipeline stacks on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/work/voy/");
+    const steps = page.locator("figure", { has: page.getByRole("heading", { name: "From Figma to tested code" }) }).locator("ol > li");
+    await expect(steps).toHaveCount(6);
+    const xs = await steps.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+    expect(new Set(xs).size).toBe(1);
+  });
+
+  test("the booking engine draws where money and nights go", async ({ page }) => {
+    await page.goto("/work/booking-engine/");
+    const fig = page.locator("figure", { has: page.getByRole("heading", { name: "Where the money and the nights go" }) });
+    await expect(fig).toBeVisible();
+    for (const text of ["Stripe", "Airbnb", "Booking.com", "never double-booked", "a commission set per stay"]) {
+      await expect(fig.getByText(text).first()).toBeVisible();
+    }
+  });
+
+  test("the AI Code Components card shows the drawing", async ({ page }) => {
+    await page.goto("/");
+    const card = page.getByRole("region", { name: "Selected work" }).getByRole("listitem").first();
+    await expect(card.locator("[data-drawing='pipeline']")).toBeVisible();
+    await expect(card.locator("svg").first()).toBeVisible();
+    await expect(card.locator("img")).toHaveCount(0);
+    await expect(card.getByRole("link")).toHaveAccessibleName(/AI Code Components/);
+  });
+
   test("samothraki.com shows its screens and links to the live site", async ({ page }) => {
     await page.goto("/work/samothraki/");
     await expect(page.locator("main img").first()).toBeVisible();

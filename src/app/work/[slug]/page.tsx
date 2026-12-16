@@ -6,7 +6,10 @@ import { projects } from "@/content/projects";
 import { projectHref } from "@/content/site";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
-import { VoyDiagram } from "@/components/VoyDiagram";
+import { AgentLoop } from "@/components/drawings/AgentLoop";
+import { MoneyFlow } from "@/components/drawings/MoneyFlow";
+import { PipelineStrip } from "@/components/drawings/PipelineStrip";
+import { PluginPanel } from "@/components/drawings/PluginPanel";
 import s from "./page.module.css";
 
 export const dynamicParams = false;
@@ -83,10 +86,18 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
               </ul>
             </section>
 
-            {study.diagram === "voy" && (
+            {study.diagram && (
               <section aria-labelledby="how" className={s.section}>
                 <h2 id="how">How it works</h2>
-                <VoyDiagram />
+                {study.diagram === "voy" ? (
+                  <>
+                    <PipelineStrip />
+                    <PluginPanel />
+                    <AgentLoop />
+                  </>
+                ) : (
+                  <MoneyFlow />
+                )}
               </section>
             )}
 

@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+
+const dir = new URL("../../src/components/drawings/", import.meta.url);
+const files = () => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.(css|tsx)$/.test(f)) : []);
+const colourLiteral = /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i;
+
+describe("drawings", () => {
+  it("exist as the five drawings and their one stylesheet", () => {
+    expect(files().sort()).toEqual(
+      ["AgentLoop.tsx", "IssueCard.tsx", "MoneyFlow.tsx", "PipelineStrip.tsx", "PluginPanel.tsx", "drawings.module.css"].sort(),
+    );
+  });
+
+  it("use brand colours only, through the colour tokens", () => {
+    for (const f of files()) {
+      const text = readFileSync(new URL(f, dir), "utf8");
+      expect(text, f).not.toMatch(colourLiteral);
+    }
+    const css = readFileSync(new URL("drawings.module.css", dir), "utf8");
+    expect(css).toMatch(/var\(--color-blue\)/);
+  });
+
+  it("name no client", () => {
+    for (const f of files()) expect(readFileSync(new URL(f, dir), "utf8"), f).not.toMatch(/\bvoy\b/i);
+  });
+
+  it("describe the plugins only in the owner's words: no pull request, GitHub issue or Linear", () => {
+    for (const f of ["PluginPanel.tsx", "IssueCard.tsx"]) {
+      const text = readFileSync(new URL(f, dir), "utf8");
+      expect(text, f).not.toMatch(/pull request|GitHub issue|\bLinear\b/i);
+    }
+  });
+});
