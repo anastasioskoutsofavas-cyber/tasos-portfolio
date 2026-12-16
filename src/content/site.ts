@@ -9,7 +9,7 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/tasoskapa/",
   outboxed: "https://outboxed.webflow.io/",
   /** This site's public source code. Shown once the repository is public. */
-  repoUrl: null as string | null,
+  repoUrl: "https://github.com/anastasioskoutsofavas-cyber/tasos-portfolio" as string | null,
   /** Where the re-hosted copies of unpublished client sites live, once they are online. */
   archiveBase: null as string | null,
 };
