@@ -83,6 +83,19 @@ describe("case studies", () => {
     expect(text).not.toMatch(/\bsold\b|\bclients?\b|\d+ ?%/);
   });
 
+  it("claim no real bookings or payouts for the booking engine, only that guests can book", () => {
+    const b = caseStudies.find((c) => c.slug === "booking-engine")!;
+    const text = [b.summary, ...b.problem, ...b.did, ...b.proof].join(" ");
+    expect(text).toMatch(/guests can book and pay/);
+    expect(text).not.toMatch(/guests book and pay|bookings so far|revenue|paid out/i);
+  });
+
+  it("show the booking engine's guest and host screens, each captioned as sample, demo or test data", () => {
+    const b = caseStudies.find((c) => c.slug === "booking-engine")!;
+    expect(b.images.length).toBeGreaterThanOrEqual(7);
+    for (const img of b.images) expect(img.caption ?? "", img.src).toMatch(/sample|demo|test/i);
+  });
+
   it("name Voy's two Figma plugins only in the owner's words", () => {
     const voy = caseStudies.find((c) => c.slug === "voy")!;
     const did = voy.did.join(" ");

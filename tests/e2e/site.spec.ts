@@ -167,6 +167,9 @@ test.describe("case studies", () => {
     await expect(page.locator("h1")).toHaveText("Booking engine");
     await expect(page.locator("main img").first()).toBeVisible();
     await expect(page.getByText("white-label", { exact: false }).first()).toBeVisible();
+    const captions = page.locator("main figure > figcaption");
+    expect(await captions.count()).toBeGreaterThanOrEqual(7);
+    await expect(captions.first()).toContainText(/sample/i);
     await expect(page.getByRole("link", { name: /Visit samothraki\.com/ })).toHaveAttribute("href", "https://www.samothraki.com/en");
   });
 

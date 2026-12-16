@@ -58,9 +58,20 @@
   background: var(--color-ink-5);
 }
 
+/* Tall screens (a phone, a host page) are shown whole on the grey panel, not stretched to the measure. */
 .hero img,
 .figure img {
   width: 100%;
+  max-height: min(85vh, 48rem);
+  object-fit: contain;
+}
+
+.hero figcaption,
+.figure figcaption {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  color: var(--color-ink);
 }
 
 .body {

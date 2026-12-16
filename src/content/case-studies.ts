@@ -70,19 +70,27 @@ export const caseStudies: CaseStudy[] = [
     role: "AI-first Design Engineer",
     dates: "Feb 2025 – Present",
     summary:
-      "samothraki.com's own booking engine. Guests can book and pay through it, and it is offered to other businesses as a white-label product.",
+      "samothraki.com's own booking engine. It is live: guests can book and pay through it on samothraki.com, and it is offered to other businesses as a white-label product.",
     problem: [
       "It replaced a booking system whose marketplace, card payments and pricing rules were paid add-ons, and no open-source option ran a marketplace of nights.",
+      "Its pages looked nothing like the guide, and guests left the site to pay.",
     ],
     did: [
       "Wrote it in PHP: availability, pricing, Stripe checkout, cancellations and host accounts.",
-      "Pays each host's share to the host's own Stripe account, with a commission set per stay.",
-      "Gave hosts one page, in English and Greek and made for a phone, to run their stay: bookings, calendar and closed nights.",
+      "Let guests book in place wherever a stay appears: its own page, lists, search, saved places, the 3D island map and the travel planner.",
+      "Reserves the guest's card until the nights are booked, then pays the host's share into the host's own Stripe account, with a commission set per stay. Every payment is checked against Stripe each day.",
+      "Gave hosts one page, in English and Greek and made for a phone, to run their stay: bookings, calendar and closed nights. They sign in with a one-time email link and code, never a password.",
       "Keeps calendars in step with Airbnb and Booking.com, and is never double-booked.",
       "Turns a host's application into a draft listing that the owner approves.",
-      "Tested it with PHP tests and Playwright runs against the real engine.",
+      "Tested it with PHP tests, unit tests and Playwright runs against the real engine, on desktop and phone.",
     ],
-    proof: ["Live on samothraki.com: guests can book and pay through it.", "Offered to other businesses as a white-label product."],
+    proof: [
+      "Live on samothraki.com: guests can book and pay through it.",
+      "Before any stay moved over, about 340 quotes were checked against the old system's, to the cent, with no differences.",
+      "Two guests paid for the same nights at once in Stripe's test mode: the first was booked, the second refused with nothing taken.",
+      "Every release passes 744 PHP tests, 571 unit tests and 414 end-to-end tests.",
+      "Offered to other businesses as a white-label product.",
+    ],
     links: [{ label: "Visit samothraki.com", href: "https://www.samothraki.com/en" }],
     cover: {
       src: "/work/booking-engine/book-direct.webp",
@@ -92,8 +100,38 @@ export const caseStudies: CaseStudy[] = [
       {
         src: "/work/booking-engine/book-direct.webp",
         alt: "The Book direct card: a calendar with nightly prices, and a quote for three nights with breakfast added",
+        caption: "The Book direct card: its own calendar, then the quote. Sample prices on a test stay.",
       },
-      { src: "/work/booking-engine/host.webp", alt: "The host page: a test listing's calendar with four nights the host closed" },
+      {
+        src: "/work/booking-engine/book-map.webp",
+        alt: "The 3D island map with a stay open and its Book direct card in a dialog",
+        caption: "Book direct opens in place, even on the 3D island map. Sample prices.",
+      },
+      {
+        src: "/work/booking-engine/book-phone.webp",
+        alt: "The Book direct card on a phone, with dates chosen and the total on the button",
+        caption: "The same card on a phone. Sample prices.",
+      },
+      {
+        src: "/work/booking-engine/confirmed.webp",
+        alt: "The confirmation page: You are booked, with the stay, dates, guests, total and booking reference",
+        caption: "The confirmation. A sample booking.",
+      },
+      {
+        src: "/work/booking-engine/host-apply.webp",
+        alt: "Join the booking system: step 1 of 11 of the host application, with what to have to hand",
+        caption: "Hosts apply with a guided form, which becomes a draft for the owner to approve. Empty sample form.",
+      },
+      {
+        src: "/work/booking-engine/host.webp",
+        alt: "The host page: a test listing's calendar with four nights the host closed",
+        caption: "The host page: tap a night to close it. A test stay.",
+      },
+      {
+        src: "/work/booking-engine/host-bookings.webp",
+        alt: "A booking on the host page: the guest shown as Maria P., with contact details coming 14 days before arrival",
+        caption: "Hosts see a guest's first name and initial until 14 days before arrival. Demo data.",
+      },
     ],
     diagram: "booking",
   },

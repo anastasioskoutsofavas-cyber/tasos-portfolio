@@ -66,6 +66,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
             <figure className={s.hero}>
               {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}
               <img src={study.images[0].src} alt={study.images[0].alt} />
+              {study.images[0].caption && <figcaption>{study.images[0].caption}</figcaption>}
             </figure>
           )}
 
@@ -114,6 +115,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
               <figure key={img.src} className={s.figure}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}
                 <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
+                {img.caption && <figcaption>{img.caption}</figcaption>}
               </figure>
             ))}
 
