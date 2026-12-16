@@ -1,0 +1,144 @@
+.main {
+  display: grid;
+  gap: var(--space-16);
+  padding-top: calc(64px + var(--space-16));
+  padding-bottom: var(--space-16);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 60rem;
+}
+
+.lead {
+  max-width: 60ch;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 72rem;
+}
+
+.section h2 {
+  color: var(--color-blue);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: var(--weight-bold);
+}
+
+.section h3 {
+  font-size: 1.125rem;
+  font-weight: var(--weight-bold);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-6);
+}
+
+.swatches li {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--type-small-size);
+}
+
+.chip {
+  height: 72px;
+  border: 1px solid var(--color-ink-25);
+  border-radius: var(--radius-card);
+}
+
+.table {
+  width: 100%;
+  max-width: 40rem;
+  border-collapse: collapse;
+  font-size: var(--type-small-size);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px dashed var(--color-ink-25);
+  text-align: left;
+}
+
+.sample {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-chip);
+  font-weight: var(--weight-bold);
+}
+
+.ui {
+  font-size: var(--type-ui-size);
+  line-height: var(--type-ui-line);
+  font-weight: var(--weight-heavy);
+}
+
+.tag {
+  font-weight: var(--weight-light);
+  letter-spacing: var(--type-tag-tracking);
+}
+
+.weights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  font-size: 1.25rem;
+}
+
+.space {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.space li {
+  display: grid;
+  grid-template-columns: 8rem auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--type-small-size);
+}
+
+.bar {
+  height: 16px;
+  background: var(--color-blue);
+}
+
+.radii {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  font-size: var(--type-small-size);
+}
+
+.radii li {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.radii li span {
+  width: 72px;
+  height: 72px;
+  background: var(--color-blue);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.cardDemo {
+  max-width: 480px;
+}
+
+.main code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.875em;
+}

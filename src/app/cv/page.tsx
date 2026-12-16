@@ -1,0 +1,112 @@
+import type { Metadata } from "next";
+import cv from "@/content/cv.json";
+import { Footer } from "@/components/Footer";
+import { Nav } from "@/components/Nav";
+import s from "./page.module.css";
+
+export const metadata: Metadata = { title: "CV", description: cv.summary };
+
+const dates = (r: { start: string; end: string }) => `${r.start} – ${r.end}`;
+
+export default function CvPage() {
+  return (
+    <>
+      <Nav />
+      <main id="main" className={`${s.main} gutter`}>
+        <header className={s.header}>
+          <h1 className={s.name}>{cv.name}</h1>
+          <p className={s.headline}>{cv.headline}</p>
+          <p className={s.summary}>{cv.summary}</p>
+        </header>
+
+        <div className={s.grid}>
+          <aside className={s.side} aria-label="Skills and background">
+            <section aria-labelledby="skills" className={s.card}>
+              <h2 id="skills">Skills</h2>
+              {cv.skills.map((g) => (
+                <div key={g.group} className={s.group}>
+                  <h3>{g.group}</h3>
+                  <ul role="list" className={s.pills}>
+                    {g.items.map((i) => (
+                      <li key={i}>{i}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+            <section aria-labelledby="education" className={s.card}>
+              <h2 id="education">Education</h2>
+              <ul role="list" className={s.plain}>
+                {cv.education.map((e) => (
+                  <li key={e.qualification}>
+                    <strong>{e.qualification}</strong>, {e.institution}, {e.year}
+                  </li>
+                ))}
+              </ul>
+              <h2>Certifications</h2>
+              <ul role="list" className={s.plain}>
+                {cv.certifications.map((c) => (
+                  <li key={c.name}>
+                    <strong>{c.name}</strong>, {c.issuer}, {c.year}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section aria-labelledby="contact" className={s.card}>
+              <h2 id="contact">Contact</h2>
+              <p>{cv.location}</p>
+              <ul role="list" className={s.plain}>
+                {cv.links.map((l) => (
+                  <li key={l.url}>
+                    <a href={l.url} target="_blank" rel="noopener noreferrer">
+                      {l.label}
+                      <span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </aside>
+
+          <div className={s.story}>
+            <section aria-labelledby="experience">
+              <h2 id="experience" className={s.sectionTitle}>
+                Experience
+              </h2>
+              <ol role="list" className={s.roles}>
+                {cv.experience.map((r) => (
+                  <li key={r.id} className={s.role}>
+                    <h3>{r.title}</h3>
+                    <p className={s.where}>
+                      {r.org}
+                      {r.location ? ` · ${r.location}` : ""} · {dates(r)}
+                    </p>
+                    <ul>
+                      {r.bullets.map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <section aria-labelledby="earlier">
+              <h2 id="earlier" className={s.sectionTitle}>
+                Earlier experience
+              </h2>
+              <ol role="list" className={s.earlier}>
+                {cv.earlierRoles.map((r) => (
+                  <li key={r.org + r.start}>
+                    <strong>{r.title}</strong>, {r.org}
+                    {"location" in r && r.location ? `, ${r.location}` : ""} · {dates(r)}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
+}

@@ -1,0 +1,90 @@
+.list {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.item {
+  position: relative;
+}
+
+.name {
+  display: inline;
+  color: var(--color-paper);
+  text-decoration-line: line-through;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 3px;
+}
+
+/* The original site's signature: a project you've already visited is struck through.
+   Browsers only let :visited change colours, so the line is always there and only its colour changes. */
+a.name:visited {
+  color: var(--color-white-80);
+  text-decoration-color: var(--color-white-80);
+}
+
+a.name:hover {
+  color: var(--color-white);
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+}
+
+.trebuchet {
+  font-family: "Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", sans-serif;
+}
+
+.offline {
+  display: inline-block;
+  vertical-align: middle;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-chip);
+  background: var(--color-paper);
+  color: var(--color-blue);
+  font-size: var(--type-small-size);
+  line-height: 1;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+}
+
+.tags {
+  margin-top: var(--space-2);
+  max-width: 66ch;
+  color: var(--color-paper);
+  font-size: var(--type-tag-size);
+  line-height: var(--type-tag-line);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--type-tag-tracking);
+}
+
+.preview {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: 61.8%;
+  height: 100vh;
+  opacity: 0.3;
+  filter: grayscale(1);
+  pointer-events: none;
+  transition: none;
+}
+
+.preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+@media (min-width: 992px) {
+  .item:hover .preview,
+  .item:focus-within .preview {
+    display: block;
+  }
+}
+
+@media (max-width: 767px) {
+  .list {
+    gap: var(--space-8);
+  }
+}

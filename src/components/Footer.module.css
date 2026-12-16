@@ -1,0 +1,56 @@
+.footer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 70vh;
+  padding-block: var(--space-32) var(--space-16);
+  background: var(--color-paper);
+  overflow: hidden;
+}
+
+.footer::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 60%;
+  aspect-ratio: 16 / 9;
+  background: url("/footer-img.webp") right bottom / contain no-repeat;
+  opacity: 0.75;
+  filter: contrast(200%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.lead {
+  max-width: 22ch;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+}
+
+.small {
+  position: relative;
+  z-index: 1;
+  font-size: var(--type-small-size);
+  color: var(--color-ink);
+}
+
+@media (max-width: 991px) {
+  .footer::after {
+    width: 70%;
+  }
+}
+
+@media (max-width: 767px) {
+  .footer::after {
+    width: 100%;
+  }
+}
