@@ -1,0 +1,32 @@
+{
+  "name": "tasos-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/check-out.mjs",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "eslint",
+    "cv:export": "node scripts/export-cv.mjs ../jobhunter/cv/content/master.json src/content/cv.json",
+    "images": "node scripts/prepare-images.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.2",
+    "serve-handler": "^6.1.8",
+    "sharp": "^0.35.6",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

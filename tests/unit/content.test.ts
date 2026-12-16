@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { projects } from "@/content/projects";
+import { caseStudies } from "@/content/case-studies";
+import { site, projectHref } from "@/content/site";
+import cv from "@/content/cv.json";
+
+const publicFile = (p: string) => new URL(`../../public${p}`, import.meta.url);
+
+describe("projects", () => {
+  it("lists the 35 projects of the original portfolio with unique slugs", () => {
+    expect(projects).toHaveLength(35);
+    expect(new Set(projects.map((p) => p.slug)).size).toBe(35);
+    expect(projects[0].name).toBe("Eucalyptus Design System");
+  });
+
+  it("has a preview image for every project", () => {
+    for (const p of projects) expect(existsSync(publicFile(`/previews/${p.slug}.webp`)), p.slug).toBe(true);
+  });
+
+  it("links live projects, and never links an archived one to its dead address", () => {
+    for (const p of projects) {
+      if (p.status === "live") expect(p.href, p.slug).toMatch(/^https?:\/\//);
+      else expect(p.href, p.slug).toBeUndefined();
+    }
+  });
+
+  it("links an archived project only once the re-hosted copies are online", () => {
+    const trainline = projects.find((p) => p.slug === "trainline-design-system")!;
+    const fundmap = projects.find((p) => p.slug === "fundmap")!;
+    expect(projectHref(trainline, { ...site, archiveBase: null })).toBeNull();
+    expect(projectHref(trainline, { ...site, archiveBase: "https://outboxed.net/work/" })).toBe(
+      "https://outboxed.net/work/trainline-design-system/",
+    );
+    expect(projectHref(fundmap, { ...site, archiveBase: "https://outboxed.net/work/" })).toBeNull();
+  });
+});
+
+describe("case studies", () => {
+  it("are the six chosen, Voy and samothraki.com first", () => {
+    expect(caseStudies.map((c) => c.slug)).toEqual([
+      "voy",
+      "samothraki",
+      "eucalyptus",
+      "trainline",
+      "zebra",
+      "alexandroupolis",
+    ]);
+  });
+
+  it("word the role and dates exactly as the CV does", () => {
+    for (const c of caseStudies) {
+      const role = cv.experience.find((r) => r.id === c.cvRole);
+      expect(role, c.slug).toBeDefined();
+      expect(c.role, c.slug).toBe(role!.title);
+      expect(c.dates, c.slug).toBe(`${role!.start} – ${role!.end}`);
+    }
+  });
+
+  it("show Voy in writing and diagrams only, with no screens", () => {
+    const voy = caseStudies.find((c) => c.slug === "voy")!;
+    expect(voy.images).toEqual([]);
+    expect(voy.diagram).toBeDefined();
+  });
+
+  it("have every image they reference, each with alt text", () => {
+    for (const c of caseStudies) {
+      for (const img of [c.cover, ...c.images].filter(Boolean)) {
+        expect(existsSync(publicFile(img!.src)), img!.src).toBe(true);
+        expect(img!.alt.length, img!.src).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  it("have a problem, what was done and the proof", () => {
+    for (const c of caseStudies) {
+      expect(c.problem.length, c.slug).toBeGreaterThan(0);
+      expect(c.did.length, c.slug).toBeGreaterThan(1);
+      expect(c.proof.length, c.slug).toBeGreaterThan(0);
+    }
+  });
+});

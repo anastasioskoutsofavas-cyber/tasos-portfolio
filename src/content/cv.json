@@ -1,0 +1,293 @@
+{
+  "name": "Anastasios (Tasos) Koutsofavas",
+  "headline": "AI-first Design Engineer · Design systems · TypeScript, React, Next.js, Astro",
+  "location": "London, UK",
+  "links": [
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/tasoskapa/"
+    }
+  ],
+  "summary": "Design Engineer who designs and writes the code. Designed, built and led design systems for Trainline, Zebra Technologies and Eucalyptus. At Voy, created AI Code Components: an agentic pipeline (Claude, GitHub, Linear) that turns a Figma link into tested Webflow, React, Next.js and Astro components. Designed and built samothraki.com, including its booking engine.",
+  "experience": [
+    {
+      "id": "voy",
+      "org": "Voy",
+      "title": "AI-first Design Engineer",
+      "location": "London · Hybrid",
+      "start": "Apr 2026",
+      "end": "Dec 2026",
+      "bullets": [
+        "Created and led AI Code Components, an in-house product that turns a Figma link into tested, production front-end code. It became the method the firm built on.",
+        "Matched Figma with 100% accuracy on an atomic, slot-based system, proved by Playwright visual regression, pixel-diff and token checks. Automated corrective briefs so designs were right before each build.",
+        "Set up the token foundations (Figma variables and modes) that drove design and code, and made Webflow headless: one source ships Webflow, React, Next.js and Astro components.",
+        "Ran an agentic workflow: Claude as the brain, GitHub as the memory, Linear and Slack as the task queue. Agents picked up tasks, opened issues and PRs and synced status under global rules.",
+        "Extended self-serve from marketing (pages) to designers (components). Scored 100 in every Google PageSpeed / Lighthouse category.",
+        "Joined as Senior Webflow Engineer and led design engineering in practice; turned down an offered move to a Software Engineer role."
+      ]
+    },
+    {
+      "id": "eucalyptus",
+      "org": "Eucalyptus",
+      "title": "Lead Design Systems Developer",
+      "location": "London · Hybrid",
+      "start": "Oct 2025",
+      "end": "Mar 2026",
+      "bullets": [
+        "Led one design system serving three health brands (Juniper, Compound and Pilot), with design tokens for typography, spacing, colour and components.",
+        "Ran WCAG accessibility audits and performance reviews on patient-facing sites.",
+        "Mentored Webflow developers and designers across portfolio companies.",
+        "Introduced AI-assisted workflows to speed up builds."
+      ]
+    },
+    {
+      "id": "samothraki",
+      "org": "samothraki.com, alexandroupolis.com",
+      "title": "AI-first Design Engineer",
+      "start": "Feb 2025",
+      "end": "Present",
+      "bullets": [
+        "Designed, wrote and built samothraki.com, a bilingual island guide with about 42,000 visitors a year.",
+        "Wrote its PHP booking engine: availability, pricing, Stripe checkout, cancellations, host accounts and iCal sync.",
+        "Rebuilt it from Webflow in Astro, TypeScript and Tailwind, tested with Vitest, Playwright, axe and PHP tests.",
+        "Designed and built alexandroupolis.com, a bilingual travel guide with search, maps and a shareable trip planner, tested with Vitest and Playwright and shipped by CI with Lighthouse checks.",
+        "Built both agentically with Claude and Ship Studio; samothraki.com scores 100 in every Lighthouse category."
+      ]
+    },
+    {
+      "id": "deriv",
+      "org": "Deriv",
+      "title": "Lead Webflow Developer & Designer",
+      "location": "Dubai · Hybrid",
+      "start": "Sep 2024",
+      "end": "Nov 2024",
+      "bullets": [
+        "Moved Deriv’s marketing site from custom code to Webflow in three months, on a token-based design system built as the foundation for every marketing page.",
+        "Shipped SEO landing pages that marketing edits without developers, and advised internal teams on CMS structure at scale.",
+        "Prototyped UX ideas quickly to test them before full builds."
+      ]
+    },
+    {
+      "id": "xbto",
+      "org": "XBTO",
+      "title": "Lead Webflow Developer",
+      "location": "London",
+      "start": "Sep 2023",
+      "end": "Sep 2024",
+      "bullets": [
+        "Led design and front end for a digital-asset investment firm, combining Webflow with component-based custom code for features Webflow couldn’t do alone.",
+        "Kept UI and brand consistent through a shared design system, built to WCAG standards and tuned for performance.",
+        "Used AI-assisted, prompt-driven coding in production builds."
+      ]
+    },
+    {
+      "id": "oneworld",
+      "org": "One World GTM",
+      "title": "Lead Consultant, UI Designer",
+      "location": "London",
+      "start": "May 2023",
+      "end": "Sep 2023",
+      "bullets": [
+        "Built one design-system hub bringing components, documentation and React code together, turning designs into React components with Webflow DevLink."
+      ]
+    },
+    {
+      "id": "zebra",
+      "org": "Zebra Technologies",
+      "title": "Lead Consultant, Design Systems Designer",
+      "location": "London",
+      "start": "Jan 2023",
+      "end": "Apr 2023",
+      "bullets": [
+        "Sole design systems designer for a global organisation: designed and built Zebra’s design system, with a central hub for every team.",
+        "Delivered React components faster through Webflow DevLink and rapid in-browser prototyping.",
+        "Mentored teams and made the design system part of how they work."
+      ]
+    },
+    {
+      "id": "trainline",
+      "org": "Trainline",
+      "title": "Lead Consultant, Design Systems Designer",
+      "location": "London · Hybrid",
+      "start": "Mar 2022",
+      "end": "Jan 2023",
+      "bullets": [
+        "Designed and evolved Trainline’s design system for consistency across teams, and set the quality bar for the design team.",
+        "Connected design-system components to React through Webflow DevLink.",
+        "Prototyped in the browser for faster design iterations."
+      ]
+    },
+    {
+      "id": "heliosx",
+      "org": "HeliosX Group",
+      "title": "Lead Consultant, Webflow Developer",
+      "location": "London",
+      "start": "Jan 2022",
+      "end": "Mar 2022",
+      "bullets": [
+        "Led accessible, fast Webflow builds for two health brands: Medexpress, built to meet healthcare regulations, and Dermatica."
+      ]
+    },
+    {
+      "id": "builder",
+      "org": "Builder.ai",
+      "title": "Lead Webflow Developer",
+      "location": "London",
+      "start": "Jan 2020",
+      "end": "Nov 2021",
+      "bullets": [
+        "Led Webflow development for Builder.ai’s marketing site, often as the sole developer on complex projects.",
+        "Built prototypes to speed up product development and gave UX/UI consulting to refine user experiences.",
+        "Enforced accessibility and performance best practices, keeping the sites inclusive and fast and helping SEO."
+      ]
+    },
+    {
+      "id": "playfields",
+      "org": "Playfields",
+      "title": "Lead UI/UX Designer & Webflow Developer",
+      "location": "London",
+      "start": "Jan 2015",
+      "end": "Dec 2018",
+      "bullets": [
+        "Designed websites, corporate identities and user experiences for the studio’s clients, built in Webflow."
+      ]
+    },
+    {
+      "id": "outboxed",
+      "org": "Outboxed Design & Development",
+      "title": "Founder",
+      "location": "London",
+      "start": "Feb 2014",
+      "end": "Present",
+      "bullets": [
+        "Founded and run a London design and development studio. Clients have included Trainline, Zebra Technologies, Deriv, XBTO, Eucalyptus and HeliosX.",
+        "Now AI-first: agentic design and development with Claude, from Figma to React, Next.js, Astro or Webflow, plus design-system and accessibility audits for scale-ups."
+      ]
+    }
+  ],
+  "earlier": "Earlier experience in web, brand and type design, 2002–2014, is listed at the end. Awwwards Honorable Mention.",
+  "earlierRoles": [
+    {
+      "org": "POINTBLANK",
+      "title": "Lead Web & Brand Designer",
+      "location": "Thessaloniki, Greece",
+      "start": "Oct 2010",
+      "end": "Feb 2014"
+    },
+    {
+      "org": "ADMINE",
+      "title": "Creative Director",
+      "location": "Greece",
+      "start": "Oct 2009",
+      "end": "Oct 2010"
+    },
+    {
+      "org": "Metagenesis",
+      "title": "Lead Graphic Designer",
+      "location": "Greece",
+      "start": "Oct 2008",
+      "end": "Oct 2009"
+    },
+    {
+      "org": "attp advertising",
+      "title": "Senior Graphic Designer",
+      "location": "Greece",
+      "start": "Oct 2007",
+      "end": "Oct 2008"
+    },
+    {
+      "org": "Cleverbank Advertising",
+      "title": "Senior Graphic Designer",
+      "location": "Athens, Greece",
+      "start": "Oct 2005",
+      "end": "Oct 2007"
+    },
+    {
+      "org": "Dalton Maag",
+      "title": "Type design intern",
+      "start": "Mar 2002",
+      "end": "Jan 2003"
+    }
+  ],
+  "skills": [
+    {
+      "group": "Design engineering",
+      "items": [
+        "Product and interface design",
+        "prototyping",
+        "TypeScript",
+        "React",
+        "Next.js",
+        "Astro",
+        "HTML",
+        "CSS",
+        "Tailwind CSS",
+        "PHP",
+        "Git and GitHub"
+      ]
+    },
+    {
+      "group": "Design systems",
+      "items": [
+        "Figma variables and modes",
+        "design tokens",
+        "atomic and slot-based components",
+        "theming",
+        "documentation",
+        "Webflow DevLink"
+      ]
+    },
+    {
+      "group": "AI & agentic workflow",
+      "items": [
+        "Claude",
+        "Claude Code (terminal)",
+        "Model Context Protocol (MCP)",
+        "agent pipelines with GitHub, Linear and Slack",
+        "Ship Studio"
+      ]
+    },
+    {
+      "group": "Quality & accessibility",
+      "items": [
+        "Playwright (end-to-end, visual regression)",
+        "Vitest",
+        "axe",
+        "WCAG audits",
+        "Lighthouse performance"
+      ]
+    },
+    {
+      "group": "Platforms",
+      "items": [
+        "Webflow (Expert since 2017)",
+        "headless CMS",
+        "Stripe"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "qualification": "MA Art & Design (Typography)",
+      "institution": "University of Lincoln",
+      "year": "2004"
+    },
+    {
+      "qualification": "BA Graphic Design",
+      "institution": "De Montfort University",
+      "year": "2001"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Webflow Expert and Professional Partner",
+      "issuer": "Webflow",
+      "year": "2017"
+    },
+    {
+      "name": "The Webflow Way",
+      "issuer": "Webflow",
+      "year": "2025"
+    }
+  ]
+}
