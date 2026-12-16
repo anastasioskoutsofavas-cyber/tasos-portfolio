@@ -1,6 +1,7 @@
 /**
- * The six case studies. Every claim here is on the CV (src/content/cv.json, exported
- * from the evidence-sourced master CV); role and dates are checked against it by test.
+ * The seven case studies. Every claim here is in the CV's evidence files
+ * (jobhunter/cv/content/sources), and the main ones are CV bullets (src/content/cv.json,
+ * exported from the master CV); role and dates are checked against it by test.
  */
 
 export type Img = { src: string; alt: string; caption?: string };
@@ -25,7 +26,7 @@ export type CaseStudy = {
   project?: string;
   cover?: Img;
   images: Img[];
-  diagram?: "voy";
+  diagram?: "voy" | "booking";
 };
 
 export const caseStudies: CaseStudy[] = [
@@ -49,7 +50,7 @@ export const caseStudies: CaseStudy[] = [
       "Built on an atomic, slot-based component system, and made Webflow headless: one source ships Webflow, React, Next.js and Astro components.",
       "Automated corrective briefs, so designs were right before each build.",
       "Ran it as an agentic workflow: Claude as the brain, GitHub as the memory, Linear and Slack as the task queue. Agents picked up tasks, opened issues and pull requests, and synced status under global rules.",
-      "Extended self-serve from marketing (pages) to designers (components).",
+      "Extended self-serve from marketing (pages) to designers (components), with two Figma plugins the design team uses: one turns Figma token values into web values, adds them to the code's variables and pushes them to GitHub; the other raises an issue on any change to a Figma page, so the AI can check it and decide whether to build it.",
     ],
     proof: [
       "Matched Figma with 100% accuracy, proved by Playwright visual regression, pixel-diff and token checks.",
@@ -61,6 +62,42 @@ export const caseStudies: CaseStudy[] = [
     diagram: "voy",
   },
   {
+    slug: "booking-engine",
+    title: "Booking engine",
+    org: "samothraki.com",
+    kind: "Product",
+    cvRole: "samothraki",
+    role: "AI-first Design Engineer",
+    dates: "Feb 2025 – Present",
+    summary:
+      "samothraki.com's own booking engine. Guests can book and pay through it, and it is offered to other businesses as a white-label product.",
+    problem: [
+      "It replaced a booking system whose marketplace, card payments and pricing rules were paid add-ons, and no open-source option ran a marketplace of nights.",
+    ],
+    did: [
+      "Wrote it in PHP: availability, pricing, Stripe checkout, cancellations and host accounts.",
+      "Pays each host's share to the host's own Stripe account, with a commission set per stay.",
+      "Gave hosts one page, in English and Greek and made for a phone, to run their stay: bookings, calendar and closed nights.",
+      "Keeps calendars in step with Airbnb and Booking.com, and is never double-booked.",
+      "Turns a host's application into a draft listing that the owner approves.",
+      "Tested it with PHP tests and Playwright runs against the real engine.",
+    ],
+    proof: ["Live on samothraki.com: guests can book and pay through it.", "Offered to other businesses as a white-label product."],
+    links: [{ label: "Visit samothraki.com", href: "https://www.samothraki.com/en" }],
+    cover: {
+      src: "/work/booking-engine/book-direct.webp",
+      alt: "The Book direct card: a calendar with nightly prices, and a quote for three nights with breakfast added",
+    },
+    images: [
+      {
+        src: "/work/booking-engine/book-direct.webp",
+        alt: "The Book direct card: a calendar with nightly prices, and a quote for three nights with breakfast added",
+      },
+      { src: "/work/booking-engine/host.webp", alt: "The host page: a test listing's calendar with four nights the host closed" },
+    ],
+    diagram: "booking",
+  },
+  {
     slug: "samothraki",
     title: "samothraki.com",
     org: "samothraki.com",
@@ -69,19 +106,24 @@ export const caseStudies: CaseStudy[] = [
     role: "AI-first Design Engineer",
     dates: "Feb 2025 – Present",
     summary:
-      "A bilingual island guide with its own booking engine, designed, written and built end to end. About 42,000 visitors a year.",
+      "A bilingual island guide, designed, written and built end to end, with its own public style guide. About 42,000 visitors a year.",
     problem: [
       "An island guide that works for visitors in English and Greek, and lets them book stays directly, with the hosts managing their own listings.",
     ],
     did: [
       "Designed, wrote and built the site: the content, the design and the code.",
-      "Wrote its PHP booking engine: availability, pricing, Stripe checkout, cancellations, host accounts and iCal sync.",
       "Rebuilt it from Webflow in Astro, TypeScript and Tailwind.",
+      "Published its style guide: the design tokens in light and dark, with their contrast ratios, and the components with real content.",
       "Tested it with Vitest, Playwright, axe and PHP tests.",
       "Built it agentically, with Claude and Ship Studio.",
+      "Bookings run on its own booking engine, shown as a case study of its own.",
     ],
     proof: ["About 42,000 visitors a year.", "100 in every Lighthouse category."],
-    links: [{ label: "Visit samothraki.com", href: "https://www.samothraki.com/en" }],
+    links: [
+      { label: "Visit samothraki.com", href: "https://www.samothraki.com/en" },
+      { label: "See the style guide", href: "https://www.samothraki.com/style-guide" },
+      { label: "See the booking engine", href: "/work/booking-engine/" },
+    ],
     cover: { src: "/work/samothraki/home.webp", alt: "samothraki.com home page: the island guide in English" },
     images: [
       { src: "/work/samothraki/home.webp", alt: "samothraki.com home page: the island guide in English" },

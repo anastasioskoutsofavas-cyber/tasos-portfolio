@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const pages = ["/", "/work/voy/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/"];
+const pages = ["/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/"];
 
 test.describe("every page", () => {
   for (const path of pages) {
@@ -43,12 +43,13 @@ test.describe("home", () => {
     await expect(page.locator("h1")).toContainText("AI-first Design Engineer");
   });
 
-  test("leads the case studies with Voy and samothraki.com", async ({ page }) => {
+  test("leads the case studies with AI Code Components, then the booking engine", async ({ page }) => {
     await page.goto("/");
     const cards = page.getByRole("region", { name: "Selected work" }).getByRole("listitem");
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(7);
     await expect(cards.nth(0)).toContainText("Voy");
-    await expect(cards.nth(1)).toContainText("samothraki.com");
+    await expect(cards.nth(1)).toContainText("Booking engine");
+    await expect(cards.nth(2)).toContainText("samothraki.com");
     await cards.nth(0).getByRole("link").click();
     await expect(page).toHaveURL(/\/work\/voy\/$/);
   });
@@ -100,10 +101,27 @@ test.describe("case studies", () => {
     await expect(page.getByRole("link", { name: "Visit samothraki.com" })).toHaveAttribute("href", "https://www.samothraki.com/en");
   });
 
+  test("the booking engine shows its screens and links to samothraki.com", async ({ page }) => {
+    await page.goto("/work/booking-engine/");
+    await expect(page.locator("h1")).toHaveText("Booking engine");
+    await expect(page.locator("main img").first()).toBeVisible();
+    await expect(page.getByText("white-label", { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /Visit samothraki\.com/ })).toHaveAttribute("href", "https://www.samothraki.com/en");
+  });
+
+  test("samothraki.com links to its style guide and, in the same tab, to the booking engine", async ({ page }) => {
+    await page.goto("/work/samothraki/");
+    await expect(page.getByRole("link", { name: /See the style guide/ })).toHaveAttribute("href", "https://www.samothraki.com/style-guide");
+    const engine = page.getByRole("link", { name: /See the booking engine/ });
+    await expect(engine).not.toHaveAttribute("target", "_blank");
+    await engine.click();
+    await expect(page).toHaveURL(/\/work\/booking-engine\/$/);
+  });
+
   test("each page links on to the next case study", async ({ page }) => {
     await page.goto("/work/voy/");
-    await page.getByRole("link", { name: /Next: samothraki\.com/ }).click();
-    await expect(page).toHaveURL(/\/work\/samothraki\/$/);
+    await page.getByRole("link", { name: /Next: Booking engine/ }).click();
+    await expect(page).toHaveURL(/\/work\/booking-engine\/$/);
   });
 });
 

@@ -22,7 +22,7 @@
         "Matched Figma with 100% accuracy on an atomic, slot-based system, proved by Playwright visual regression, pixel-diff and token checks. Automated corrective briefs so designs were right before each build.",
         "Set up the token foundations (Figma variables and modes) that drove design and code, and made Webflow headless: one source ships Webflow, React, Next.js and Astro components.",
         "Ran an agentic workflow: Claude as the brain, GitHub as the memory, Linear and Slack as the task queue. Agents picked up tasks, opened issues and PRs and synced status under global rules.",
-        "Extended self-serve from marketing (pages) to designers (components). Scored 100 in every Google PageSpeed / Lighthouse category.",
+        "Gave designers self-serve with two Figma plugins: one pushes token values to GitHub as web variables in the code; one raises an issue on any page change for AI to decide what to build. 100 in every Lighthouse category.",
         "Joined as Senior Webflow Engineer and led design engineering in practice; turned down an offered move to a Software Engineer role."
       ]
     },
@@ -50,6 +50,7 @@
         "Designed, wrote and built samothraki.com, a bilingual island guide with about 42,000 visitors a year.",
         "Wrote its PHP booking engine: availability, pricing, Stripe checkout, cancellations, host accounts and iCal sync.",
         "Rebuilt it from Webflow in Astro, TypeScript and Tailwind, tested with Vitest, Playwright, axe and PHP tests.",
+        "The engine is live on samothraki.com and offered to other businesses as a white-label product: hosts paid to their own Stripe accounts, a commission per stay, Airbnb and Booking.com calendar sync, never double-booked.",
         "Designed and built alexandroupolis.com, a bilingual travel guide with search, maps and a shareable trip planner, tested with Vitest and Playwright and shipped by CI with Lighthouse checks.",
         "Built both agentically with Claude and Ship Studio; samothraki.com scores 100 in every Lighthouse category."
       ]
@@ -63,7 +64,7 @@
       "end": "Nov 2024",
       "bullets": [
         "Moved Deriv’s marketing site from custom code to Webflow in three months, on a token-based design system built as the foundation for every marketing page.",
-        "Shipped SEO landing pages that marketing edits without developers, and advised internal teams on CMS structure at scale.",
+        "Shipped SEO landing pages marketing edits without developers, and advised teams on CMS structure at scale.",
         "Prototyped UX ideas quickly to test them before full builds."
       ]
     },

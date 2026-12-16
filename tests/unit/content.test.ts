@@ -45,9 +45,10 @@ describe("projects", () => {
 });
 
 describe("case studies", () => {
-  it("are the six chosen, Voy and samothraki.com first", () => {
+  it("are the seven chosen: AI Code Components, the booking engine, then samothraki.com", () => {
     expect(caseStudies.map((c) => c.slug)).toEqual([
       "voy",
+      "booking-engine",
       "samothraki",
       "eucalyptus",
       "trainline",
@@ -69,6 +70,31 @@ describe("case studies", () => {
     const voy = caseStudies.find((c) => c.slug === "voy")!;
     expect(voy.images).toEqual([]);
     expect(voy.diagram).toBeDefined();
+  });
+
+  it("offer the booking engine as white-label, never as sold", () => {
+    const b = caseStudies.find((c) => c.slug === "booking-engine")!;
+    expect(b.kind).toBe("Product");
+    expect(b.cvRole).toBe("samothraki");
+    expect(b.diagram).toBe("booking");
+    expect(b.images.length).toBeGreaterThanOrEqual(2);
+    const text = [b.title, b.summary, b.note ?? "", ...b.problem, ...b.did, ...b.proof].join(" ");
+    expect(text).toMatch(/white-label/);
+    expect(text).not.toMatch(/\bsold\b|\bclients?\b|\d+ ?%/);
+  });
+
+  it("name Voy's two Figma plugins only in the owner's words", () => {
+    const voy = caseStudies.find((c) => c.slug === "voy")!;
+    const did = voy.did.join(" ");
+    expect(did).toMatch(/two Figma plugins/);
+    expect(did).not.toMatch(/plugin[^.]*(pull request|Linear)/i);
+  });
+
+  it("link samothraki.com to its style guide and to the booking engine", () => {
+    const s = caseStudies.find((c) => c.slug === "samothraki")!;
+    expect(s.links.map((l) => l.href)).toEqual(
+      expect.arrayContaining(["https://www.samothraki.com/style-guide", "/work/booking-engine/"]),
+    );
   });
 
   it("have every image they reference, each with alt text", () => {

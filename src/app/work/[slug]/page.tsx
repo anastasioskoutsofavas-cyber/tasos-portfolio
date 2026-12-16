@@ -112,10 +112,14 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
                 <ul className={s.links}>
                   {links.map((l) => (
                     <li key={l.href}>
-                      <a href={l.href} target="_blank" rel="noopener noreferrer">
-                        {l.label}
-                        <span className="visually-hidden"> (opens in a new tab)</span>
-                      </a>
+                      {l.href.startsWith("/") ? (
+                        <Link href={l.href}>{l.label}</Link>
+                      ) : (
+                        <a href={l.href} target="_blank" rel="noopener noreferrer">
+                          {l.label}
+                          <span className="visually-hidden"> (opens in a new tab)</span>
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>
