@@ -6,10 +6,11 @@ import { projects } from "@/content/projects";
 import { projectHref } from "@/content/site";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
-import { AgentLoop } from "@/components/drawings/AgentLoop";
+import { AgentLoop, FixLoop } from "@/components/drawings/AgentLoop";
 import { MoneyFlow } from "@/components/drawings/MoneyFlow";
 import { PipelineStrip } from "@/components/drawings/PipelineStrip";
 import { PluginPanel } from "@/components/drawings/PluginPanel";
+import { SkillsTerminal } from "@/components/drawings/SkillsTerminal";
 import s from "./page.module.css";
 
 export const dynamicParams = false;
@@ -93,6 +94,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
                 {study.diagram === "voy" ? (
                   <>
                     <PipelineStrip />
+                    <SkillsTerminal />
+                    <FixLoop />
                     <PluginPanel />
                     <AgentLoop />
                   </>

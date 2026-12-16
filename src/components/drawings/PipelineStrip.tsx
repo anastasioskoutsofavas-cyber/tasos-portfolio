@@ -12,8 +12,20 @@ function Icon({ children }: { children: ReactNode }) {
 
 const steps: { name: string; detail: string; icon: ReactNode }[] = [
   {
+    name: "Request",
+    detail: "Designers and marketers ask in Slack; every hour it becomes a Linear ticket",
+    icon: (
+      <Icon>
+        <path d="M7 4h30a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H19l-8 7v-7H7a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" className={s.line} />
+        <path d="M10 12h22M10 18h14" className={s.line} />
+        <rect x="36" y="24" width="25" height="19" rx="3" className={s.accent} />
+        <path d="M41 30h15M41 36h9" className={s.tick} />
+      </Icon>
+    ),
+  },
+  {
     name: "Figma link",
-    detail: "The design to build",
+    detail: "A skill runs with it, from the terminal",
     icon: (
       <Icon>
         <rect x="3" y="3" width="58" height="42" rx="4" className={s.line} />
@@ -38,32 +50,8 @@ const steps: { name: string; detail: string; icon: ReactNode }[] = [
     ),
   },
   {
-    name: "Tokens",
-    detail: "Figma variables and modes",
-    icon: (
-      <Icon>
-        <rect x="8" y="6" width="9" height="9" rx="2" className={s.solid} />
-        <rect x="8" y="20" width="9" height="9" rx="2" className={s.accent} />
-        <rect x="8" y="34" width="9" height="9" rx="2" className={s.line} />
-        <path d="M23 10.5h33M23 24.5h25M23 38.5h29" className={s.line} />
-      </Icon>
-    ),
-  },
-  {
-    name: "Components",
-    detail: "Atomic and slot-based",
-    icon: (
-      <Icon>
-        <rect x="4" y="4" width="56" height="40" rx="4" className={s.line} />
-        <rect x="10" y="10" width="20" height="12" rx="2" className={s.solid} />
-        <rect x="34" y="10" width="20" height="12" rx="2" className={s.line} />
-        <rect x="10" y="27" width="44" height="11" rx="2" className={`${s.line} ${s.dashed}`} />
-      </Icon>
-    ),
-  },
-  {
-    name: "One source, four outputs",
-    detail: "Webflow, React, Next.js and Astro",
+    name: "Build",
+    detail: "Webflow, React, Next.js or Astro, from tokens and atomic, slot-based components",
     icon: (
       <Icon>
         <circle cx="11" cy="24" r="6" className={s.solid} />
@@ -77,7 +65,7 @@ const steps: { name: string; detail: string; icon: ReactNode }[] = [
   },
   {
     name: "Checks",
-    detail: "Playwright visual regression, pixel-diff and token checks",
+    detail: "Visual regression, pixel-diff and token checks, until 100%",
     icon: (
       <Icon>
         <rect x="4" y="6" width="30" height="24" rx="3" className={s.line} />
@@ -87,10 +75,22 @@ const steps: { name: string; detail: string; icon: ReactNode }[] = [
       </Icon>
     ),
   },
+  {
+    name: "Release",
+    detail: "Approved in Slack by the person who asked, then a library release with a how-to doc",
+    icon: (
+      <Icon>
+        <path d="M8 17h48v24a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" className={s.line} />
+        <path d="M5 10h54v7H5z" className={s.line} />
+        <path d="M32 10v34" className={`${s.line} ${s.dashed}`} />
+        <rect x="22" y="23" width="20" height="9" rx="2" className={s.accent} />
+      </Icon>
+    ),
+  },
 ];
 
 /**
- * From a Figma link to tested code, as one strip. `compact` is the home card's version:
+ * From a Slack request to a library release, as one strip. `compact` is the home card's version:
  * names and drawings only, no heading, hidden from screen readers (the card's own text says it).
  */
 export function PipelineStrip({ compact = false }: { compact?: boolean }) {
@@ -110,7 +110,7 @@ export function PipelineStrip({ compact = false }: { compact?: boolean }) {
   }
   return (
     <figure className={s.drawing} data-drawing="pipeline">
-      <h3 className={s.title}>From Figma to tested code</h3>
+      <h3 className={s.title}>From a Slack request to a library release</h3>
       <ol className={s.pipeline}>
         {steps.map((step) => (
           <li key={step.name} className={s.step}>

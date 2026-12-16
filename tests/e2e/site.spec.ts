@@ -91,23 +91,29 @@ test.describe("case studies", () => {
     await expect(page.getByText("AI-first Design Engineer", { exact: false }).first()).toBeVisible();
     await expect(page.getByText("Apr 2026 – Dec 2026")).toBeVisible();
     await expect(page.locator("main img")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "From Figma to tested code" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "From a Slack request to a library release" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "The proof" })).toBeVisible();
   });
 
   test("the Voy page draws the pipeline, the loop and the two plugins", async ({ page }) => {
     await page.goto("/work/voy/");
-    for (const name of ["From Figma to tested code", "The agent loop", "The two Figma plugins"]) {
+    for (const name of [
+      "From a Slack request to a library release",
+      "Skills, run from the terminal",
+      "When a check fails",
+      "The two Figma plugins",
+      "The agent loop",
+    ]) {
       await expect(page.getByRole("heading", { name, level: 3 })).toBeVisible();
     }
     await expect(page.locator("main img")).toHaveCount(0);
-    for (const text of ["Figma link", "Corrective brief", "Webflow", "React", "Next.js", "Astro", "Push to GitHub", "build or skip"]) {
+    for (const text of ["Figma link", "Corrective brief", "Webflow", "React", "Next.js", "Astro", "Push to GitHub", "build or skip", "Token sync", "Probe", "Library release", "until 100%"]) {
       await expect(page.locator("main").getByText(text).first()).toBeVisible();
     }
   });
 
   test("every drawing is a figure with its own heading", async ({ page }) => {
-    for (const [path, count] of [["/work/voy/", 3], ["/work/booking-engine/", 1]] as const) {
+    for (const [path, count] of [["/work/voy/", 5], ["/work/booking-engine/", 1]] as const) {
       await page.goto(path);
       const figures = page.locator("section[aria-labelledby='how'] > figure");
       await expect(figures).toHaveCount(count);
@@ -132,7 +138,7 @@ test.describe("case studies", () => {
   test("the pipeline stacks on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/work/voy/");
-    const steps = page.locator("figure", { has: page.getByRole("heading", { name: "From Figma to tested code" }) }).locator("ol > li");
+    const steps = page.locator("figure", { has: page.getByRole("heading", { name: "From a Slack request to a library release" }) }).locator("ol > li");
     await expect(steps).toHaveCount(6);
     const xs = await steps.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
     expect(new Set(xs).size).toBe(1);

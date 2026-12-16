@@ -441,32 +441,29 @@
   color: var(--color-blue);
 }
 
-/* A short flow in words, with a chevron between each. */
+/* A short flow in words. The chevron leads each later step, so a wrapped line starts with it. */
 .flow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-6);
+  gap: var(--space-2) var(--space-3);
   padding: 0;
   list-style: none;
   color: var(--color-blue);
   font-weight: var(--weight-bold);
 }
 
-.flow li {
-  position: relative;
-}
-
-.flow li:not(:last-child)::after {
+.flow li:not(:first-child)::before {
   content: "";
-  position: absolute;
-  right: -15px;
-  top: 50%;
+  display: inline-block;
+  position: relative;
+  top: -2px;
   width: 7px;
   height: 7px;
+  margin-right: var(--space-3);
   border-right: 2px solid var(--color-blue);
   border-bottom: 2px solid var(--color-blue);
-  transform: translateY(-50%) rotate(-45deg);
+  transform: rotate(-45deg);
 }
 
 /* ---------- Where the money and the nights go ---------- */
@@ -604,4 +601,88 @@
 .badgeIcon {
   width: 1.25rem;
   height: 1.25rem;
+}
+
+/* ---------- Words inside a loop ---------- */
+
+.loopCentre {
+  margin-top: var(--space-4);
+  color: var(--color-blue);
+  font-weight: var(--weight-bold);
+}
+
+@media (min-width: 640px) {
+  .loopCentre {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8rem;
+    margin: 0;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* ---------- Skills, run from the terminal ---------- */
+
+.terminal {
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.terminalBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-ink-60);
+  font-size: var(--type-small-size);
+}
+
+.terminal .dots i {
+  background: var(--color-white-80);
+}
+
+.terminalBody {
+  margin: 0;
+  padding: var(--space-4);
+  font-size: var(--type-small-size);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prompt {
+  color: var(--color-white);
+  font-weight: var(--weight-bold);
+}
+
+.ok {
+  color: var(--color-mint);
+}
+
+.next {
+  color: var(--color-mint);
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.skills li {
+  padding: var(--space-1) var(--space-4);
+  border: 2px solid var(--color-blue);
+  border-radius: var(--radius-pill);
+  color: var(--color-blue);
+  font-weight: var(--weight-semibold);
+}
+
+.skills .more {
+  border-style: dashed;
 }

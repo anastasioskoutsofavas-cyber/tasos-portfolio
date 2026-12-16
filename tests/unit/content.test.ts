@@ -98,9 +98,24 @@ describe("case studies", () => {
 
   it("name Voy's two Figma plugins only in the owner's words", () => {
     const voy = caseStudies.find((c) => c.slug === "voy")!;
+    const plugins = voy.did.find((d) => /two Figma plugins/.test(d))!;
+    expect(plugins).toMatch(/through Linear and GitHub/);
+    expect(plugins).not.toMatch(/pull request|GitHub issue/i);
+  });
+
+  it("tell AI Code Components' whole flow, from a Slack request to a library release", () => {
+    const voy = caseStudies.find((c) => c.slug === "voy")!;
     const did = voy.did.join(" ");
-    expect(did).toMatch(/two Figma plugins/);
-    expect(did).not.toMatch(/plugin[^.]*(pull request|Linear)/i);
+    expect(did).toMatch(/ask in Slack/);
+    expect(did).toMatch(/every hour/i);
+    expect(did).toMatch(/Linear ticket/);
+    expect(did).toMatch(/corrective, build, probe, token sync/);
+    expect(did).toMatch(/improve themselves/);
+    expect(did).toMatch(/until every level is 100% right/);
+    expect(did).toMatch(/approves it in Slack/);
+    expect(did).toMatch(/library release/);
+    expect(did).toMatch(/Webflow for the Webflow components and Ship Studio for/);
+    expect(did).toMatch(/through MCP, in one repo/);
   });
 
   it("link samothraki.com to its style guide and to the booking engine", () => {

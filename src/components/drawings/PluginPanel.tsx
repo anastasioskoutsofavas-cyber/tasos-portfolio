@@ -50,7 +50,10 @@ export function PluginPanel() {
   return (
     <figure className={s.drawing} data-drawing="plugins">
       <h3 className={s.title}>The two Figma plugins</h3>
-      <p className={s.lead}>Beside the Figma link, the design team uses two plugins that bring changes in from Figma.</p>
+      <p className={s.lead}>
+        Beside the Figma link, the design team uses two plugins that bring changes in from Figma.{" "}
+        <span>Both work through Linear and GitHub, so the process knows who changed what, when, and what happens next.</span>
+      </p>
       <div className={s.plugins}>
         <TokenPlugin />
         <IssueCard />
