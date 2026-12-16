@@ -11,7 +11,7 @@ const dates = (r: { start: string; end: string }) => `${r.start} – ${r.end}`;
 export default function CvPage() {
   return (
     <>
-      <Nav />
+      <Nav current="cv" />
       <main id="main" className={`${s.main} gutter`}>
         <header className={s.header}>
           <h1 className={s.name}>{cv.name}</h1>

@@ -25,7 +25,7 @@ const jsonLd = {
 export default function Home() {
   return (
     <>
-      <Nav />
+      <Nav current="home" />
       <main id="main" className={s.main}>
         <header className={`${s.hero} gutter`}>
           <h1 className={`${s.statement} display`}>

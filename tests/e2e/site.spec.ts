@@ -418,4 +418,20 @@ test.describe("ui audit", () => {
     });
   }
 
+  for (const [path, name, value] of [["/", "Tasos:", "page"], ["/work/voy/", "Work", "true"], ["/cv/", "CV", "page"], ["/design-system/", "System", "page"]] as const) {
+    test(`the top bar marks where you are on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const nav = page.getByRole("navigation", { name: "Main" });
+      const current = nav.getByRole("link", { name, exact: true });
+      await expect(current).toHaveAttribute("aria-current", value);
+      expect(await current.evaluate((a) => getComputedStyle(a).textDecorationLine)).toContain("underline");
+      expect(await nav.locator("a[aria-current]").count()).toBe(1);
+    });
+  }
+
+  test("the 404 page marks nothing as current", async ({ page }) => {
+    await page.goto("/nowhere/");
+    expect(await page.locator("header a[aria-current]").count()).toBe(0);
+  });
+
 });

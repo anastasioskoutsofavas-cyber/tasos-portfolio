@@ -19,7 +19,7 @@ const tints = Object.entries(tokens.color).filter(([, v]) => !v.startsWith("#"))
 export default function DesignSystemPage() {
   return (
     <>
-      <Nav />
+      <Nav current="system" />
       <main id="main" className={`${s.main} gutter`}>
         <header className={s.header}>
           <h1 className="display">Design system</h1>

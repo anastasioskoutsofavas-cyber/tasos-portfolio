@@ -38,7 +38,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
 
   return (
     <>
-      <Nav />
+      <Nav current="work" />
       <main id="main" className={s.main}>
         <article className="gutter">
           <header className={s.header}>

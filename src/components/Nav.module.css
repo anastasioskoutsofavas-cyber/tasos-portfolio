@@ -43,6 +43,14 @@
   color: var(--color-blue);
 }
 
+/* Where you are: blue and underlined, like a hover that stays. */
+.link[aria-current] {
+  color: var(--color-blue);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
 @media (max-width: 767px) {
   .bar {
     height: 56px;
