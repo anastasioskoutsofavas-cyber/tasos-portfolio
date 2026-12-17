@@ -952,6 +952,31 @@ test.describe("the terminal's questions", () => {
 });
 
 // Without JavaScript the terminal can't ask one question at a time: a plain form takes the prompt's place.
+test.describe("page titles", () => {
+  for (const theme of ["light", "dark"]) {
+    test(`a page's title is in the main colour, its prompt grey, as a project's is in its own, in ${theme} mode`, async ({ page }) => {
+      // The owner: "the title should have our main color".
+      await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
+      for (const path of ["/cv/", "/design-system/", "/word-ascii/"]) {
+        await page.goto(path);
+        const [title, prompt, main, muted] = await page.locator("main h1").first().evaluate((e) => {
+          const probe = (v: string) => {
+            const p = document.createElement("i");
+            p.style.color = v;
+            e.parentElement!.append(p);
+            const c = getComputedStyle(p).color;
+            p.remove();
+            return c;
+          };
+          return [getComputedStyle(e).color, getComputedStyle(e, "::before").color, probe("var(--color-action)"), probe("var(--color-muted)")];
+        });
+        expect(title, path).toBe(main);
+        expect(prompt, path).toBe(muted);
+      }
+    });
+  }
+});
+
 test.describe("the terminal opens what you name", () => {
   test("a page's name opens it here, a link's name in a new tab, and a question about it gets the answer", async ({ page, context }) => {
     // The owner: as "home" goes home, the same for every page or link.
@@ -1481,6 +1506,7 @@ test.describe("hero window", () => {
     const win = page.locator(W);
     const field = win.getByRole("textbox", { name: /Ask a question/ });
     await field.fill("what is your process?");
+    const asked = Date.now();
     await field.press("Enter");
     const thinking = win.locator("[data-part='thinking']");
     await expect(thinking).toBeVisible();
@@ -1490,6 +1516,8 @@ test.describe("hero window", () => {
     await expect.poll(glyph).not.toBe(first);
     await expect(win.getByRole("log")).toContainText("Systematically.");
     await expect(thinking).toHaveCount(0);
+    // The owner: long enough to read the word, two seconds at least.
+    expect(Date.now() - asked).toBeGreaterThanOrEqual(2000);
   });
 
   test("never thinks the same word twice in a visit, from page to page and through a reload", async ({ page }) => {

@@ -202,6 +202,11 @@ main h2:not(figure h2)::before {
   content: var(--term-prompt) " " / "";
 }
 
+/* A page's title is in the main colour, as a project's is in its own (its page sets --kind). */
+main h1 {
+  color: var(--kind, var(--color-action));
+}
+
 /* The title's prompt is grey, as a terminal's is; a heading's takes the colour of the project or role it is in. */
 main h1::before {
   color: var(--color-muted);

@@ -207,8 +207,8 @@ export const tokens = {
      * stars (✢ ✳ ✻ ✽) aren't in JetBrains Mono, so it grows from a dot into the ✶ and back with glyphs that are.
      */
     spinner: { frames: ["·", "+", "*", "✶", "*", "+"], interval: 120 },
-    /** How long it thinks before answering, in ms: a random time between the two. */
-    think: { min: 700, max: 1400 },
+    /** How long it thinks before answering, in ms: a random time between the two, two seconds at least (the owner's ask: long enough to read the word). */
+    think: { min: 2000, max: 2600 },
   },
   /**
    * Dark mode (the visitor's own switch, never the system's): the window is Cursor Dark High Contrast's #181818, its bar and the pane under
