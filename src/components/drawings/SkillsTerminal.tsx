@@ -1,3 +1,4 @@
+import { Marker } from "./Diagram";
 import s from "./drawings.module.css";
 
 const skills = ["Corrective", "Build", "Probe", "Token sync"];
@@ -30,7 +31,10 @@ export function SkillsTerminal() {
       </div>
       <ul className={s.skills}>
         {skills.map((skill) => (
-          <li key={skill}>{skill}</li>
+          <li key={skill}>
+            <Marker kind="agent" size={16} />
+            {skill}
+          </li>
         ))}
         <li className={s.more}>and more</li>
       </ul>

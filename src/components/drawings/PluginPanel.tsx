@@ -1,3 +1,4 @@
+import { Flow } from "./Diagram";
 import { IssueCard } from "./IssueCard";
 import s from "./drawings.module.css";
 
@@ -33,11 +34,13 @@ function TokenPlugin() {
         </ul>
         <span className={s.choiceSolid}>Push to GitHub</span>
       </div>
-      <ol className={s.flow}>
-        <li>Token values</li>
-        <li>Web variables</li>
-        <li>Push to GitHub</li>
-      </ol>
+      <Flow
+        steps={[
+          { name: "Token values", kind: "agent" },
+          { name: "Web variables", kind: "agent" },
+          { name: "Push to GitHub", kind: "agent" },
+        ]}
+      />
       <p className={s.caption}>
         Turns Figma token values into web values, adds them to the code’s variables and pushes them to GitHub.
       </p>

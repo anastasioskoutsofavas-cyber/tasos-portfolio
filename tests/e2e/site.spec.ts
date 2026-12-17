@@ -541,6 +541,17 @@ test.describe("diagram language", () => {
     }
   });
 
+  test("the terminal and the plugins speak the same language", async ({ page }) => {
+    await page.goto("/work/voy/");
+    const skills = page.locator("[data-drawing='skills']");
+    await expect(skills.locator("ul > li [data-part='marker'][data-kind='agent']")).toHaveCount(4);
+    expect(await skills.locator("pre").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^ui-monospace/);
+    const flows = page.locator("[data-drawing='plugins'] ol");
+    await expect(flows).toHaveCount(2);
+    expect(await flows.nth(0).locator("[data-part='marker']").evaluateAll((ms) => ms.map((m) => m.getAttribute("data-kind")))).toEqual(["agent", "agent", "agent"]);
+    expect(await flows.nth(1).locator("[data-part='marker']").evaluateAll((ms) => ms.map((m) => m.getAttribute("data-kind")))).toEqual(["person", "check"]);
+  });
+
   test("each diagram has a key of the shapes and lines it uses", async ({ page }) => {
     await page.goto("/work/voy/");
     const key = page.locator("[data-drawing='pipeline']").getByRole("list", { name: "Key" });
