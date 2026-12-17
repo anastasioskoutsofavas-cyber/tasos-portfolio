@@ -35,12 +35,32 @@
   cursor: grabbing;
 }
 
+/*
+ * The three lights are buttons. Each is 24px to hit (WCAG's minimum target), so they sit 24px apart (macOS: 23pt);
+ * the light itself is drawn in the middle, and the Mac's symbols show on it when the pointer is over the three.
+ */
 .lights {
+  position: relative;
+  z-index: 1;
   display: flex;
-  gap: var(--term-light-gap);
+  margin-inline-start: calc((var(--term-light) - 24px) / 2);
 }
 
-.lights i {
+.light {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+
+.light::before {
+  content: "";
   width: var(--term-light);
   height: var(--term-light);
   border-radius: 50%;
@@ -48,12 +68,44 @@
   box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2);
 }
 
-.lights i:nth-child(2) {
+.light[data-light="minimise"]::before {
   background: var(--window-minimise);
 }
 
-.lights i:nth-child(3) {
+.light[data-light="zoom"]::before {
   background: var(--window-zoom);
+}
+
+/* The symbols: × close, − minimise, and the two corner arrows of full screen. */
+.light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.lights:hover .light::after,
+.light:focus-visible::after {
+  opacity: 1;
+}
+
+.light[data-light="close"]::after {
+  width: 7px;
+  height: 7px;
+  clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
+}
+
+.light[data-light="minimise"]::after {
+  width: 7px;
+  height: 1.5px;
+}
+
+.light[data-light="zoom"]::after {
+  width: 7px;
+  height: 7px;
+  clip-path: polygon(0 0, 62% 0, 0 62%, 0 0, 100% 100%, 38% 100%, 100% 38%, 100% 100%);
 }
 
 /* The title, as macOS sets it: centred, cut with an ellipsis when the window is narrow. */
@@ -100,6 +152,59 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+  transition:
+    height var(--win-fold) ease,
+    padding var(--win-fold) ease;
+}
+
+/* Yellow: the window rolls up under its title bar, which stays where it is. */
+.window[data-mode="folded"] .bar {
+  border-bottom-color: transparent;
+}
+
+.window[data-mode="folded"] .body {
+  height: 0;
+  padding-block: 0;
+  visibility: hidden;
+  transition:
+    height var(--win-fold) ease,
+    padding var(--win-fold) ease,
+    visibility 0s var(--win-fold);
+}
+
+/* Green: the window fills the screen, over the page; the lines keep to a readable length. */
+.window[data-mode="zoomed"] {
+  position: fixed;
+  z-index: 50;
+  inset: var(--term-inset);
+  width: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.window[data-mode="zoomed"] .bar {
+  cursor: default;
+}
+
+.window[data-mode="zoomed"] .body {
+  flex: 1;
+  height: auto;
+}
+
+.window[data-mode="zoomed"] .body > * {
+  max-width: 100ch;
+}
+
+.window[data-mode="zoomed"] .grip,
+.window[data-mode="folded"] .grip {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body,
+  .window[data-mode="folded"] .body {
+    transition: none;
+  }
 }
 
 /* The headline is a ● message: the dot, the words hanging after it. */
@@ -191,6 +296,83 @@
   cursor: nwse-resize;
 }
 
+/* Red: the window closes into a tab at the bottom of the screen, as an app sits in the Dock with its dot. */
+.dock {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 6px var(--space-3) 6px 6px;
+  border: 0;
+  border-radius: 16px;
+  font: var(--win-title-font);
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--flip-bg) 94%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.5),
+    inset 0 0 0 1px var(--flip-rule),
+    0 10px 30px rgb(0 0 0 / 0.3);
+  transform: translateX(-50%);
+  cursor: pointer;
+  animation: dock-in var(--win-fold) ease-out;
+}
+
+/* The Terminal app's icon, drawn: a dark rounded square with its prompt, and the running dot under it. */
+.app {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font: 700 12px / 1 var(--win-font);
+  color: #f2f2f2;
+  background: #1e1e1e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+.app::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  transform: translateX(-50%);
+}
+
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    animation: none;
+  }
+}
+
+/* Phones: the tab's icon alone, with the title for screen readers in its label. */
+@media (max-width: 479px) {
+  .dockTitle {
+    display: none;
+  }
+
+  .dock {
+    padding-inline-end: 6px;
+  }
+}
+
 /* Ten cells, measured for snapping. */
 .cell {
   position: absolute;
@@ -215,6 +397,15 @@
 
   .bar {
     cursor: default;
+  }
+
+  .window[data-mode="zoomed"] {
+    inset: 0 !important;
+    border-radius: 0;
+  }
+
+  .window[data-mode="zoomed"] .body {
+    max-height: none;
   }
 
   .body {

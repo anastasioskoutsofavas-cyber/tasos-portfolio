@@ -425,6 +425,76 @@ test.describe("hero window", () => {
     });
   }
 
+  test("its three lights are buttons, each at least 24px to hit, labelled close, minimise and full screen", async ({ page }) => {
+    await page.goto("/");
+    const bar = page.locator(W).locator("[data-bar]");
+    for (const name of ["Close", "Minimise", "Full screen"]) {
+      const b = bar.getByRole("button", { name, exact: true });
+      await expect(b).toBeVisible();
+      const box = (await b.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(24);
+      expect(box.height).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  test("green fills the screen as a full terminal, the page still behind it; green again or Esc puts it back", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    const before = (await win.boundingBox())!;
+    await win.getByRole("button", { name: "Full screen", exact: true }).click();
+    const full = (await win.boundingBox())!;
+    expect(full.width).toBeGreaterThan(1440 - 2 * 24);
+    expect(full.height).toBeGreaterThan(900 - 2 * 24);
+    const [, cols, rows] = (await win.locator("[data-title]").innerText()).match(/(\d+)×(\d+)$/)!.map(Number);
+    expect(cols).toBeGreaterThan(64);
+    expect(rows).toBeGreaterThan(12);
+    await expect(win.getByRole("textbox", { name: /Ask a question/ })).toBeFocused();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
+    await page.keyboard.press("Escape");
+    expect(await win.boundingBox()).toEqual(before);
+    await win.getByRole("button", { name: "Full screen", exact: true }).click();
+    await win.getByRole("button", { name: "Exit full screen", exact: true }).click();
+    expect(await win.boundingBox()).toEqual(before);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden");
+  });
+
+  test("yellow folds the window up to its title bar, where it stands; yellow again unfolds it", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    const before = (await win.boundingBox())!;
+    await win.getByRole("button", { name: "Minimise", exact: true }).click();
+    const folded = (await win.boundingBox())!;
+    expect(folded.height).toBeLessThan(40);
+    expect(Math.round(folded.y)).toBe(Math.round(before.y));
+    await expect(win.getByRole("textbox", { name: /Ask a question/ })).toBeHidden();
+    await win.getByRole("button", { name: "Unfold", exact: true }).click();
+    expect(Math.round((await win.boundingBox())!.height)).toBe(Math.round(before.height));
+  });
+
+  test("red closes the window into a tab at the bottom of the screen; the tab opens it again where it was", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    const before = (await win.boundingBox())!;
+    await win.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(win).toBeHidden();
+    const tab = page.getByRole("button", { name: "Open the terminal: Tasos — AI-first Design Engineer" });
+    await expect(tab).toBeFocused();
+    const box = (await tab.boundingBox())!;
+    expect(box.y + box.height).toBeGreaterThan(900 - 40);
+    expect(Math.abs(box.x + box.width / 2 - 720)).toBeLessThan(2);
+    // It stays at the bottom of the screen as the page scrolls.
+    await page.mouse.wheel(0, 1200);
+    await expect(tab).toBeInViewport();
+    await tab.click();
+    await expect(win).toBeVisible();
+    await expect(tab).toBeHidden();
+    await expect(win.getByRole("textbox", { name: /Ask a question/ })).toBeFocused();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(await win.boundingBox()).toEqual(before);
+    const results = await new AxeBuilder({ page }).include(W).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+
   test("on a phone, sits docked at the bottom of the hero, inside the screen", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");

@@ -146,6 +146,8 @@ export const tokens = {
       bar: 32,
       radius: 16,
       inset: 48,
+      /** How long the window takes to fold up under its title bar, in ms; the Dock tab rises as long. */
+      fold: 180,
       // Terminal's font is SF Mono: only Safari can reach it (ui-monospace), so the rest get the site's JetBrains Mono.
       font: 'ui-monospace, "SF Mono", "JetBrains Mono", monospace',
       // macOS sets a window's title in SF Pro bold 13/16 (the "Headline" style), at 85% of black or white.
@@ -246,7 +248,7 @@ export function tokensToCss(t: Tokens): string {
   const w = tm.window;
   base.push(
     `--win-size:${px(w.size)};--win-line:${px(w.line)};--win-pad-x:${px(w.padX)};--win-pad-y:${px(w.padY)};`,
-    `--win-bar:${px(w.bar)};--win-radius:${px(w.radius)};--win-inset:${px(w.inset)};--win-font:${w.font};--win-title-font:${w.titleFont};`,
+    `--win-bar:${px(w.bar)};--win-radius:${px(w.radius)};--win-inset:${px(w.inset)};--win-fold:${w.fold}ms;--win-font:${w.font};--win-title-font:${w.titleFont};`,
   );
   base.push(`--focus-width:${t.focus.width};--focus-offset:${t.focus.offset};--focus-color:${t.focus.color};--focus-color-on-blue:${t.focus.colorOnBlue};`);
 
