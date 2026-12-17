@@ -198,7 +198,7 @@ export const tokens = {
     think: { min: 700, max: 1400 },
   },
   /**
-   * Dark mode (the system's setting): the window is Cursor Dark High Contrast's #181818, its bar and the pane under
+   * Dark mode (the visitor's own switch, never the system's): the window is Cursor Dark High Contrast's #181818, its bar and the pane under
    * the hero #141414, text #e4e4e4 and Claude Code's grey #a8a8a8. Each overrides the light colour of the same name.
    */
   dark: {
@@ -307,6 +307,7 @@ export function tokensToCss(t: Tokens): string {
     `--color-ink:${t.color.ink};--color-muted:${t.color.muted};--color-action:${t.color.action};--focus-color:${t.focus.color};`,
     ...Object.entries(t.ansi).map(([k, c]) => `--ansi-${k}:${c.light};`),
   ].join("");
-  const flip = `.flip{${face(win.dark)}${onDark}}@media (prefers-color-scheme:dark){.flip{${face(win.light)}${onLight}}}`;
-  return `:root{color-scheme:light dark;${base.join("")}}${media.join("")}@media (prefers-color-scheme:dark){:root{${dark}}}.on-dark{${onDark}}${flip}`;
+  const flip = `.flip{${face(win.dark)}${onDark}}:root[data-theme="dark"] .flip{${face(win.light)}${onLight}}`;
+  // Light until the visitor switches dark mode on (src/lib/theme.ts): the site never follows the system's setting.
+  return `:root{color-scheme:light;${base.join("")}}${media.join("")}:root[data-theme="dark"]{color-scheme:dark;${dark}}.on-dark{${onDark}}${flip}`;
 }

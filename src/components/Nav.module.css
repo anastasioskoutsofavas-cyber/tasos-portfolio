@@ -77,6 +77,42 @@
   color: var(--color-action);
 }
 
+/* Dark mode's switch, at the end of the bar: a moon, 24px wide to hit and as tall as the bar. */
+.theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: var(--term-bar);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.theme svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.theme:hover {
+  color: var(--color-ink);
+}
+
+/* On, the moon is filled, in the ink's own colour. Drawn from the page's theme, so it is right from the first paint. */
+:global(:root[data-theme="dark"]) .theme {
+  color: var(--color-ink);
+}
+
+:global(:root[data-theme="dark"]) .theme svg {
+  fill: currentColor;
+}
+
 /* Phones: no title, so the sections fit beside the lights. */
 @media (max-width: 767px) {
   .bar {

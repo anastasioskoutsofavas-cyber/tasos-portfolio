@@ -9,6 +9,7 @@
  */
 import type { PortraitCategory } from "@/content/portrait";
 import { tokens } from "@/tokens/tokens";
+import { onTheme } from "@/lib/theme";
 
 export const SEP = " · ";
 const SCRAMBLE = "01#*+=-:/<>{}[]%$&ABCDEFGHKMNOPRSTUVXZ";
@@ -362,14 +363,13 @@ export function createAsciiPortrait(
   });
   document.addEventListener("visibilitychange", kick);
   mq.addEventListener("change", replay);
-  // Light or dark can change while the page is open (the system's own switch): the letters are drawn again in the
+  // Light or dark can change while the page is open (the title bar's switch): the letters are drawn again in the
   // new mode's colours, as the rest of the page restyles itself.
-  const scheme = window.matchMedia("(prefers-color-scheme: dark)");
   const restyle = () => {
     resize();
     kick();
   };
-  scheme.addEventListener("change", restyle);
+  const offTheme = onTheme(restyle);
 
   W = canvas.getBoundingClientRect().width || canvas.width;
   cw = W / C;
@@ -399,7 +399,7 @@ export function createAsciiPortrait(
       io.disconnect();
       document.removeEventListener("visibilitychange", kick);
       mq.removeEventListener("change", replay);
-      scheme.removeEventListener("change", restyle);
+      offTheme();
       target.removeEventListener("pointermove", onMove);
       target.removeEventListener("pointerdown", onMove);
       target.removeEventListener("pointerleave", onLeave);

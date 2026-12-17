@@ -135,7 +135,8 @@ export default function DesignSystemPage() {
         <Section id="colour" title="Colour">
           <p className={s.measure}>
             Black and white, and one action colour, the brand blue. Highlighting is the colour of the letters, never a block.
-            Dark mode follows the system’s setting and keeps every name: only the values change.
+            The site is light until you switch dark mode on with the moon in the title bar; your choice is kept for your next
+            visit. Dark mode keeps every name: only the values change.
           </p>
           <h3>Roles, in light and dark</h3>
           <table className={s.table}>

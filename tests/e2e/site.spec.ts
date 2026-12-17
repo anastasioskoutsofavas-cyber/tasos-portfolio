@@ -377,6 +377,58 @@ test.describe("footer", () => {
   }
 });
 
+test.describe("light and dark", () => {
+  const paper = (page: import("@playwright/test").Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+  test("the site starts light, even when the computer is set to dark: only its own switch changes that", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/");
+    expect(await page.evaluate(() => document.documentElement.dataset.theme ?? "")).not.toBe("dark");
+    expect(await paper(page)).toBe("rgb(255, 255, 255)");
+    await expect(page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" })).toHaveAttribute("aria-checked", "false");
+  });
+
+  test("the switch in the title bar turns dark mode on and off, and the choice stays from page to page and through a reload", async ({ page }) => {
+    await page.goto("/");
+    const dark = page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" });
+    await expect(dark).toHaveAttribute("aria-checked", "false");
+    expect(await paper(page)).toBe("rgb(255, 255, 255)");
+    await dark.click();
+    await expect(dark).toHaveAttribute("aria-checked", "true");
+    await expect.poll(() => paper(page)).toBe("rgb(24, 24, 24)");
+    await page.locator("[data-navbar]").getByRole("link", { name: "CV" }).click();
+    await expect(page).toHaveURL(/\/cv\/$/);
+    await expect.poll(() => paper(page)).toBe("rgb(24, 24, 24)");
+    // Dark from the first paint: the choice is applied as the page is read, before any of its scripts run.
+    await page.reload({ waitUntil: "domcontentloaded" });
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+    await expect(dark).toHaveAttribute("aria-checked", "true");
+    await dark.click();
+    await expect.poll(() => paper(page)).toBe("rgb(255, 255, 255)");
+    await page.reload();
+    expect(await paper(page)).toBe("rgb(255, 255, 255)");
+    await expect(dark).toHaveAttribute("aria-checked", "false");
+  });
+
+  test("the switch is labelled, at least 24px to hit, works from the keyboard, and fits the smallest phones", async ({ page }) => {
+    await page.goto("/");
+    const dark = page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" });
+    await dark.focus();
+    await page.keyboard.press("Space");
+    await expect(dark).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Enter");
+    await expect(dark).toHaveAttribute("aria-checked", "false");
+    for (const width of [320, 360, 375, 1440]) {
+      await page.setViewportSize({ width, height: 700 });
+      const box = (await dark.boundingBox())!;
+      expect(box.width, `${width}px`).toBeGreaterThanOrEqual(24);
+      expect(box.height, `${width}px`).toBeGreaterThanOrEqual(24);
+      expect(box.x + box.width, `${width}px`).toBeLessThanOrEqual(width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
 test.describe("hero window", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
   const W = "[data-window]";
@@ -632,7 +684,7 @@ test.describe("hero window", () => {
 
   for (const scheme of ["light", "dark"] as const) {
     test(`is the page's opposite in ${scheme} mode, and everything in it passes`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      await page.addInitScript((theme) => localStorage.setItem("theme", theme), scheme);
       await page.goto("/");
       const win = page.locator(W);
       expect(await win.evaluate((w) => getComputedStyle(w).backgroundColor)).toBe(scheme === "light" ? "rgb(30, 30, 30)" : "rgb(255, 255, 255)");
@@ -912,22 +964,23 @@ test.describe("hero word-portrait", () => {
 
   // The home page sets the hero window in Terminal's own regular weight, so medium is shown on the style guide.
   test("follows the page into dark mode and back while it is open, as the rest of the page does", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
+    const dark = page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" });
     await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
     const corner = () =>
       page.locator("main header canvas").evaluate((c: HTMLCanvasElement) => Array.from(c.getContext("2d")!.getImageData(2, 2, 1, 1).data.slice(0, 3)));
     await expect.poll(corner).toEqual([255, 255, 255]);
-    await page.emulateMedia({ colorScheme: "dark" });
+    await dark.click();
     await expect.poll(corner).toEqual([24, 24, 24]);
-    await page.emulateMedia({ colorScheme: "light" });
+    await dark.click();
     await expect.poll(corner).toEqual([255, 255, 255]);
   });
 
   test("before it draws, its still picture sits in the page's own colour in either mode, with no box around it", async ({ page }) => {
+    await page.goto("/");
     for (const [scheme, blend] of [["light", "multiply"], ["dark", "screen"]] as const) {
-      await page.emulateMedia({ colorScheme: scheme });
-      await page.goto("/");
+      await page.evaluate((theme) => localStorage.setItem("theme", theme), scheme);
+      await page.reload();
       expect(await page.locator("main header figure img").evaluate((i) => getComputedStyle(i).mixBlendMode)).toBe(blend);
     }
   });

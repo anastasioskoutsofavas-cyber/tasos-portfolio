@@ -187,7 +187,7 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
     expect(light).toContain("--flip-bg:#1e1e1e;");
     expect(light).toContain("--color-ink:var(--color-editor-text);");
     expect(light).toContain("--ansi-green:var(--ansi-green-on-dark);");
-    const dark = css.match(/@media \(prefers-color-scheme:dark\)\{\.flip\{([^}]*)\}\}/)?.[1] ?? "";
+    const dark = css.match(/:root\[data-theme="dark"\] \.flip\{([^}]*)\}/)?.[1] ?? "";
     expect(dark).toContain("--flip-bg:#ffffff;");
     expect(dark).toContain(`--color-ink:${tokens.color.ink};`);
     expect(dark).toContain(`--color-muted:${tokens.color.muted};`);
@@ -195,10 +195,11 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
     expect(dark).toContain(`--ansi-green:${tokens.ansi.green.light};`);
   });
 
-  it("writes the dark colours in a prefers-color-scheme block, and says the page has both schemes", () => {
+  it("writes the dark colours for the dark theme the visitor switches on: light until then, never the system's", () => {
     const css = tokensToCss(tokens);
-    expect(css).toContain(":root{color-scheme:light dark;");
-    const dark = css.match(/@media \(prefers-color-scheme:dark\)\{:root\{([^}]*)\}\}/)?.[1] ?? "";
+    expect(css).toContain(":root{color-scheme:light;");
+    expect(css).not.toContain("prefers-color-scheme");
+    const dark = css.match(/:root\[data-theme="dark"\]\{color-scheme:dark;([^}]*)\}/)?.[1] ?? "";
     expect(dark).toContain("--color-paper:#181818;");
     expect(dark).toContain("--color-action:#8e90ff;");
     expect(dark).toContain(`--ansi-green:${tokens.ansi.green.dark};`);

@@ -49,11 +49,10 @@
   mix-blend-mode: multiply;
 }
 
-@media (prefers-color-scheme: dark) {
-  .still {
-    filter: invert(1) hue-rotate(180deg);
-    mix-blend-mode: screen;
-  }
+/* In dark mode, the visitor's choice. */
+:global(:root[data-theme="dark"]) .still {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
 }
 
 .canvas {

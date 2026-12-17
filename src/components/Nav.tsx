@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { site } from "@/content/site";
+import { ThemeSwitch } from "./ThemeSwitch";
 import s from "./Nav.module.css";
 
 type Section = "home" | "work" | "cv" | "system";
 
 /**
- * The fixed top bar: status dot, name, the three sections and a way to get in touch. `current` marks
+ * The fixed top bar: status dot, name, the three sections, a way to get in touch and the dark mode switch. `current` marks
  * where you are: the page itself ("page"), or, on a case study, the Work section it belongs to ("true").
  */
 export function Nav({ current }: { current?: Section }) {
@@ -38,6 +39,7 @@ export function Nav({ current }: { current?: Section }) {
           Contact
         </a>
       </nav>
+      <ThemeSwitch />
     </header>
   );
 }
