@@ -179,3 +179,119 @@
     animation: none;
   }
 }
+
+/*
+ * The questions for a message, in the prompt's place, as Claude Code asks its own: the question, then the options,
+ * or ❯ and the field between the input's grey rules; what's wrong in red; then the keys. The question parts
+ * (src/components/term) are set in the page's type: here the page's sizes are the window's.
+ */
+.flow {
+  --type-body-size: var(--win-size);
+  --type-body-line: var(--win-line);
+  --field-scale: var(--win-field-scale);
+  display: grid;
+  gap: calc(var(--win-line) / 3);
+}
+
+.flow legend {
+  margin-block-end: calc(var(--win-line) / 3);
+}
+
+/* A row per option, 24px at the least, so a pointer can't miss it (WCAG 2.5.8); on a touch screen, 44px. */
+@media not (pointer: coarse) {
+  .flow li > label {
+    min-height: 24px;
+  }
+}
+
+.count {
+  color: var(--color-muted);
+}
+
+/* A one-line answer (a name, an address): one window line, set and drawn as the prompt's field is. */
+.one {
+  min-height: var(--win-line);
+  height: var(--win-line);
+}
+
+/* An answer kept above the next question, as it was typed: its own line breaks, long words broken. */
+.said {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ⎿ What's wrong, in Claude Code's red; the words say it too. */
+.error {
+  position: relative;
+  margin: 0;
+  padding-inline-start: var(--claude-indent);
+  color: var(--ansi-red);
+}
+
+.error::before {
+  content: var(--glyph-result) / "";
+  position: absolute;
+  inset-inline-start: 0;
+}
+
+.error a {
+  color: inherit;
+  text-decoration-line: underline;
+}
+
+/* The keys, in the grey, as Claude Code lists them under a question; then Back and Stop, for a pointer or a finger. */
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2ch;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.move {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration-line: underline;
+  cursor: pointer;
+}
+
+.move:hover,
+.move:focus-visible {
+  color: var(--color-action);
+  text-decoration-line: none;
+}
+
+/* On a touch screen there are no keys to press: Back and Stop are the moves, each a finger wide. A one-line answer is
+   set at 16px and drawn at the window's size, as the prompt's field is above. */
+@media (pointer: coarse) {
+  .keyNames {
+    display: none;
+  }
+
+  .move {
+    min-height: 44px;
+  }
+
+  .one {
+    min-height: calc(var(--win-line) / var(--win-field-scale));
+    height: calc(var(--win-line) / var(--win-field-scale));
+  }
+
+  .field:has(> .one) {
+    min-height: var(--win-line);
+    height: var(--win-line);
+  }
+}
+
+/* Without JavaScript the prompt can't answer and the tip's commands do nothing: the plain form takes their place. */
+@media (scripting: none) {
+  .tip,
+  .input {
+    display: none;
+  }
+}

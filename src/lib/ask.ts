@@ -1,14 +1,18 @@
 import { knowledge, TOPICS, type Entry, type Topic } from "@/content/knowledge";
 
-export type Command = "work" | "cv" | "contact" | "ask" | "help";
+export type Command = "home" | "work" | "cv" | "contact" | "ask" | "help";
 export type AskResult = { kind: "command"; command: Command } | { kind: "answer"; entry: Entry } | { kind: "none"; topics: readonly Topic[] };
 
 /** A whole line that is a command. Checked first, so "did you work at Trainline?" is a question, not `work`. */
 const COMMANDS: [Command, RegExp][] = [
   ["help", /^(help|commands|man|h)$/],
+  ["home", /^(home|home ?page|go home|go to the home ?page|cd|cd ~|~)$/],
   ["work", /^(work|ls|projects?|view (the )?work|show (me )?(the |your )?work|cd work|open (the )?work)$/],
   ["cv", /^(cv|resume|open (the )?cv|view (the )?cv|show (me )?(the |your )?cv|cat cv|cd cv)$/],
-  ["contact", /^(contact|contact me|send (me )?a request|get in touch|hire me|email|message me)$/],
+  [
+    "contact",
+    /^(contact|contact me|send (me )?a (request|message)|get in touch|hire me|(e ?)?mail|message( me)?|write( to (me|you|tasos))?|reach out|talk( to (me|you|tasos))?|lets talk|let s talk)$/,
+  ],
   ["ask", /^(ask|ask a question)$/],
 ];
 
@@ -64,7 +68,9 @@ export function ask(line: string): AskResult {
   const text = normalise(line.slice(0, 500));
   if (line.trim() === "?") return { kind: "command", command: "help" };
   for (const [command, re] of COMMANDS) if (re.test(text)) return { kind: "command", command };
-  if (/\b(send (me |you )?a request|get in touch|contact (you|me))\b/.test(text)) return { kind: "command", command: "contact" };
+  // "contact" anywhere is a message, before the typo-tolerant answers can read it as "contract".
+  if (/\b(send (me |you |tasos )?a (request|message)|get in touch|contact|(message|(e ?)?mail|write to|talk to) (you|me|tasos)|reach out)\b/.test(text))
+    return { kind: "command", command: "contact" };
   if (!text) return { kind: "none", topics: TOPICS };
   const words = text.split(" ");
   let best: Entry | null = null;
@@ -77,5 +83,8 @@ export function ask(line: string): AskResult {
     }
     if (score > top) [best, top] = [entry, score];
   }
-  return best ? { kind: "answer", entry: best } : { kind: "none", topics: TOPICS };
+  if (best) return { kind: "answer", entry: best };
+  // No written answer, but a word for a message (a typo aside, as in "can i sedn you a message?"): the questions.
+  if (/\b(message|contact|(e ?)?mail|in touch)\b/.test(text)) return { kind: "command", command: "contact" };
+  return { kind: "none", topics: TOPICS };
 }

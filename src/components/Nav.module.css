@@ -72,11 +72,6 @@
   text-underline-offset: 4px;
 }
 
-/* The main action, in the action colour's letters. */
-.action {
-  color: var(--color-action);
-}
-
 /* Dark mode's switch, at the end of the bar: a moon, 24px wide to hit and as tall as the bar. */
 .theme {
   display: inline-flex;

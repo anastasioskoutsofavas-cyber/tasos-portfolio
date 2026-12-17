@@ -38,6 +38,16 @@ describe("the ask-me line's answers", () => {
     expect(id("open the cv")).toBe("cmd:cv");
     expect(id("contact")).toBe("cmd:contact");
     expect(id("send me a request")).toBe("cmd:contact");
+    // The owner: the terminal takes a message when asked for one in any of the usual words.
+    for (const q of ["message", "send a message", "send me a message", "write to me", "email", "mail", "reach out", "let's talk", "talk to tasos", "can I message you?", "I'd like to send you a message", "how do I get in touch?"]) {
+      expect(id(q), q).toBe("cmd:contact");
+    }
+    expect(id("?")).toBe("cmd:help");
+    // The owner's own tries: a typo still finds the message, once there's no written answer; home goes home.
+    expect(id("can i sedn you a message?")).toBe("cmd:contact");
+    expect(id("whats your contact")).toBe("cmd:contact");
+    expect(id("can you talk about voy")).toBe("role-voy");
+    for (const q of ["home", "home page", "homepage", "go home", "cd ~"]) expect(id(q), q).toBe("cmd:home");
     expect(id("help")).toBe("cmd:help");
     expect(id("ask a question")).toBe("cmd:ask");
   });

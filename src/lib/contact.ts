@@ -1,6 +1,7 @@
 /**
- * The footer's questions: what the contact flow asks, in order, and how each answer is checked before it moves on.
- * The same checks run in the handler on the server (public/api/contact-lib.php); these are for the visitor.
+ * The terminal's questions: what it asks a visitor who wants to send a message, in order, and how each answer is
+ * checked before it moves on. The same checks run in the handler on the server (public/api/contact-lib.php); these
+ * are for the visitor. Without scripts, the terminal's plain form asks the same (src/components/hero/PlainContact.tsx).
  */
 
 export type TopicKey = "role" | "project" | "question" | "other";
@@ -79,11 +80,45 @@ export function checkStep(step: Step, d: Draft): string | null {
   }
 }
 
-/** The terminal asks the footer to take over: its question becomes the message (src/components/ContactFlow.tsx). */
-export const CONTACT_START = "contact:start";
+/** Where the terminal is in its questions: the step in hand, the answers so far, and what's wrong with this one. */
+export type Flow = { step: Step; draft: Draft; error: string | null };
 
-export type ContactStart = { topic?: TopicKey; message?: string };
+/** The questions from the start, or past whatever they were handed: a question the terminal couldn't answer is
+ *  already the message, so it asks the name next. */
+export function startFlow(start: Partial<Draft> = {}): Flow {
+  const draft = draftFrom(start);
+  const step = STEPS.find((s) => s === "review" || checkStep(s, draft) !== null)!;
+  return { step, draft, error: null };
+}
 
-export function startContact(detail: ContactStart = {}) {
-  window.dispatchEvent(new CustomEvent<ContactStart>(CONTACT_START, { detail }));
+/** The visitor's answer to the step in hand: on to the next question, or stay with what's wrong with it. */
+export function answerStep(flow: Flow, answer: Partial<Draft>): Flow {
+  const draft = { ...flow.draft, ...answer };
+  const error = checkStep(flow.step, draft);
+  if (error) return { ...flow, draft, error };
+  return { step: STEPS[Math.min(STEPS.indexOf(flow.step) + 1, STEPS.length - 1)], draft, error: null };
+}
+
+/** The four questions, in the terminal's words: each is its answer's label. */
+export const ASK: Record<Exclude<Step, "review">, string> = {
+  topic: "What’s it about?",
+  message: "What would you like to say?",
+  name: "What’s your name?",
+  email: "And your email, so I can reply?",
+};
+
+/** What's been answered before the question in hand, as [question, answer]: the lines kept above it. */
+export function answered(flow: Flow): [string, string][] {
+  const d = flow.draft;
+  const about = d.topic === "other" ? `${TOPICS.find((t) => t.own)!.label}: ${d.other.trim()}` : (TOPICS.find((t) => t.key === d.topic)?.label ?? "");
+  const said: Record<Exclude<Step, "review">, string> = { topic: about, message: d.message.trim(), name: d.name.trim(), email: d.email.trim() };
+  return STEPS.slice(0, STEPS.indexOf(flow.step))
+    .filter((s): s is Exclude<Step, "review"> => s !== "review")
+    .map((s) => [ASK[s], said[s]]);
+}
+
+/** A step back, keeping every answer; from the first question, out of the questions (null). */
+export function backStep(flow: Flow): Flow | null {
+  const i = STEPS.indexOf(flow.step);
+  return i === 0 ? null : { ...flow, step: STEPS[i - 1], error: null };
 }

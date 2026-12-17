@@ -1,18 +1,16 @@
 import Link from "next/link";
 import { site } from "@/content/site";
-import { ContactFlow } from "./ContactFlow";
 import s from "./Footer.module.css";
 
 /**
- * The page's last lines, drawn as Claude Code's: between grey rules, where its input sits, the footer's questions
- * (the contact flow); then the command that clones this site's code, and the status line, which lists LinkedIn and
- * the free Word-ASCII skill as Claude Code's status line lists its items. It is set as the hero window is.
+ * The page's last lines, drawn as Claude Code's: the command that clones this site's code, and the status line, which
+ * lists LinkedIn and the free Word-ASCII skill as Claude Code's status line lists its items. It is set as the hero
+ * window is. A message goes through the terminal, which asks for one when you type "message" (CommandLine).
  */
 export function Footer() {
   const repo = site.repoUrl;
   return (
     <footer className={`${s.footer} gutter on-dark`}>
-      <ContactFlow />
       {repo && (
         <p className={s.code}>
           git clone{" "}

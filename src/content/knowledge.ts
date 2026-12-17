@@ -246,14 +246,14 @@ export const knowledge: Entry[] = [
     topic: "availability",
     match: ["available", "availability", "open to work", "hiring", "hire", "contract", "freelance", "roles", "job", "staff", "full time", "part time", "remote", "hybrid", "start", "based", "location", "relocate", "where are you based"],
     answer:
-      "Yes: open to Staff Design Engineer roles, and to project or contract work through Outboxed. UK based: on-site, hybrid or remote. Type contact and I'll reply.",
+      "Yes: open to Staff Design Engineer roles, and to project or contract work through Outboxed. UK based: on-site, hybrid or remote. Type message and I'll reply.",
     links: [linkedin],
   },
   {
     id: "rates",
     topic: "availability",
     match: ["rate", "rates", "day rate", "salary", "price", "pricing", "cost", "fee", "fees", "charge", "budget"],
-    answer: "That depends on the work, so I'd rather talk about it directly. Type contact, tell me about the project or the role, and I'll come back to you.",
+    answer: "That depends on the work, so I'd rather talk about it directly. Type message, tell me about the project or the role, and I'll come back to you.",
     links: [linkedin],
   },
   {
@@ -298,7 +298,7 @@ export const knowledge: Entry[] = [
     topic: "work",
     match: ["website", "my website", "build my", "my project", "services", "what can you do", "help me", "redesign", "migrate", "migration"],
     answer:
-      "Through Outboxed I take on projects: websites and products designed and built AI-first, design systems from tokens to components, moves from Webflow to Astro or Next.js, and accessibility and performance audits. Type contact and tell me about it.",
+      "Through Outboxed I take on projects: websites and products designed and built AI-first, design systems from tokens to components, moves from Webflow to Astro or Next.js, and accessibility and performance audits. Type message and tell me about it.",
     links: [{ label: "outboxed.net", href: "https://outboxed.net/" }],
   },
   {

@@ -1,7 +1,6 @@
 /*
- * The footer is the window's last lines, dark in both modes as the pane above it is: the questions between grey
- * rules, as the hero window's input is (ContactFlow.module.css), the command for this site's code, then a status line.
- * Set in the page's one size.
+ * The footer is the window's last lines, dark in both modes as the pane above it is: the command for this site's
+ * code, then a status line. Set in the page's one size.
  */
 .footer {
   display: grid;

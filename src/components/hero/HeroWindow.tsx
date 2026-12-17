@@ -213,7 +213,8 @@ export function HeroWindow({
     const html = document.documentElement;
     const was = html.style.overflow;
     html.style.overflow = "hidden";
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && go("open");
+    // Unless the terminal took Esc itself, to go back a question (CommandLine).
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && go("open");
     document.addEventListener("keydown", esc);
     return () => {
       html.style.overflow = was;
