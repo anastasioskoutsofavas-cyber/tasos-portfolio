@@ -1,0 +1,78 @@
+import { knowledge, TOPICS, type Entry, type Topic } from "@/content/knowledge";
+
+export type Command = "work" | "cv" | "contact" | "ask" | "help";
+export type AskResult = { kind: "command"; command: Command } | { kind: "answer"; entry: Entry } | { kind: "none"; topics: readonly Topic[] };
+
+/** A whole line that is a command. Checked first, so "did you work at Trainline?" is a question, not `work`. */
+const COMMANDS: [Command, RegExp][] = [
+  ["help", /^(help|commands|man|h)$/],
+  ["work", /^(work|ls|projects?|view (the )?work|show (me )?(the |your )?work|cd work|open (the )?work)$/],
+  ["cv", /^(cv|resume|open (the )?cv|view (the )?cv|show (me )?(the |your )?cv|cat cv|cd cv)$/],
+  ["contact", /^(contact|contact me|send (me )?a request|get in touch|hire me|email|message me)$/],
+  ["ask", /^(ask|ask a question)$/],
+];
+
+/** Lower case, punctuation to spaces, one space between words: "Next.js?" becomes "next js". */
+export function normalise(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** Edit distance where swapping two neighbouring letters counts once ("desing" is one step from "design"). */
+function distance(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/** Two words are the same word: exactly, or with one slip from five letters, two from eight. */
+function same(word: string, term: string): boolean {
+  if (word === term) return true;
+  if (term.length < 5 || word.length < 4) return false;
+  return distance(word, term) <= (term.length >= 8 ? 2 : 1);
+}
+
+/** Whether the words hold the phrase, word for word and in order. */
+function holds(words: string[], phrase: string[]): boolean {
+  for (let i = 0; i + phrase.length <= words.length; i++) {
+    if (phrase.every((p, k) => same(words[i + k], p))) return true;
+  }
+  return false;
+}
+
+/**
+ * What a line typed at the hero's prompt asks for: a command, a written answer, or nothing it can answer (with
+ * the topics it can). A phrase scores its length in words, so "ai pipeline" outweighs "ai"; the highest score
+ * wins, and on a tie the entry listed first.
+ */
+export function ask(line: string): AskResult {
+  const text = normalise(line.slice(0, 500));
+  if (line.trim() === "?") return { kind: "command", command: "help" };
+  for (const [command, re] of COMMANDS) if (re.test(text)) return { kind: "command", command };
+  if (/\b(send (me |you )?a request|get in touch|contact (you|me))\b/.test(text)) return { kind: "command", command: "contact" };
+  if (!text) return { kind: "none", topics: TOPICS };
+  const words = text.split(" ");
+  let best: Entry | null = null;
+  let top = 0;
+  for (const entry of knowledge) {
+    let score = 0;
+    for (const term of entry.match) {
+      const phrase = normalise(term).split(" ");
+      if (holds(words, phrase)) score += phrase.length;
+    }
+    if (score > top) [best, top] = [entry, score];
+  }
+  return best ? { kind: "answer", entry: best } : { kind: "none", topics: TOPICS };
+}

@@ -1,8 +1,8 @@
 /**
  * The site's diagrams, as data, in the owner's words. The AI Code Components ones hold placeholder content
- * only: no client name, no screens. Box widths are measured from the real text (names 14px Inter semibold,
- * sub-lines 13px Inter, tags 11px mono) with 12px of padding a side. The drawings in src/components/drawings
- * render these; tests check them against the rules in src/lib/diagram.ts.
+ * only: no client name, no screens. Every box is at least minBoxWidth wide: its name (13px) and sub-lines (12px)
+ * in JetBrains Mono, at 0.6em a letter, with 12px of padding a side; boxes with tags are wider, for the tag row.
+ * The drawings in src/components/drawings render these; tests check them against the rules in src/lib/diagram.ts.
  */
 import type { DiagramSpec } from "@/lib/diagram";
 
@@ -35,12 +35,12 @@ export const pipeline: DiagramSpec = {
     {
       name: "Figma check",
       kind: "check",
-      sub: "is Figma ready?",
+      sub: ["is Figma", "ready?"],
       detail: "Is the design ready? If not, it raises an issue, the designers fix Figma and the build waits",
       tools: ["Figma"],
       lane: 2,
       x: 108,
-      w: 124,
+      w: 112,
     },
     {
       name: "Designers fix Figma",
@@ -50,7 +50,7 @@ export const pipeline: DiagramSpec = {
       tools: ["Figma"],
       lane: 0,
       x: 368,
-      w: 164,
+      w: 176,
     },
     {
       name: "The right prompt",
@@ -59,8 +59,8 @@ export const pipeline: DiagramSpec = {
       sub: "written on the go",
       detail: "Written on the go: a corrective, token corrective, build, probe or extraction",
       lane: 2,
-      x: 288,
-      w: 140,
+      x: 276,
+      w: 152,
     },
     {
       name: "Build",
@@ -73,9 +73,9 @@ export const pipeline: DiagramSpec = {
       x: 460,
       w: 188,
     },
-    { name: "Checks", kind: "check", sub: "until 100%", detail: "Visual regression, pixel-diff and token checks, until 100%", lane: 2, x: 680, w: 92 },
+    { name: "Checks", kind: "check", sub: "until 100%", detail: "Visual regression, pixel-diff and token checks, until 100%", lane: 2, x: 680, w: 96 },
     { name: "Approval", kind: "person", sub: "by whoever asked", detail: "In Slack, by the person who asked", tools: ["Slack"], lane: 0, x: 656, w: 140 },
-    { name: "Library release", kind: "made", focal: true, sub: "with a how-to doc", detail: "Tested components, with a how-to doc", lane: 2, x: 804, w: 140 },
+    { name: "Library release", kind: "made", focal: true, sub: "with a how-to doc", detail: "Tested components, with a how-to doc", lane: 2, x: 808, w: 148 },
   ],
   lines: [
     { from: 0, to: 1, label: "EVERY HOUR" },
@@ -96,8 +96,8 @@ export const figmaLoop: DiagramSpec = {
   name: "figma",
   title: "When Figma isn't ready",
   steps: [
-    { name: "Figma link", kind: "agent", as: "Skill", sub: "a skill reads it", detail: "A skill reads the design", tools: ["Figma"], lane: 0, x: 0, w: 164 },
-    { name: "Figma check", kind: "check", sub: "is everything there?", detail: "Tokens, variables and components: is everything there?", lane: 0, x: 212, w: 160 },
+    { name: "Figma link", kind: "agent", as: "Skill", sub: "a skill reads it", detail: "A skill reads the design", tools: ["Figma"], lane: 0, x: 0, w: 176 },
+    { name: "Figma check", kind: "check", sub: "is everything there?", detail: "Tokens, variables and components: is everything there?", lane: 0, x: 224, w: 168 },
     {
       name: "An issue in GitHub",
       kind: "tool",
@@ -105,10 +105,10 @@ export const figmaLoop: DiagramSpec = {
       detail: "Tells the designers what Figma needs, like missing tokens",
       tools: ["GitHub"],
       lane: 1,
-      x: 212,
-      w: 160,
+      x: 224,
+      w: 168,
     },
-    { name: "Designers fix Figma", kind: "person", sub: "the build waits", detail: "The build waits until they do", tools: ["Figma"], lane: 1, x: 0, w: 164 },
+    { name: "Designers fix Figma", kind: "person", sub: "the build waits", detail: "The build waits until they do", tools: ["Figma"], lane: 1, x: 0, w: 176 },
     {
       name: "The right prompt",
       kind: "agent",
@@ -116,8 +116,8 @@ export const figmaLoop: DiagramSpec = {
       sub: "written on the go",
       detail: "A corrective, token corrective, build, probe or extraction, written on the go",
       lane: 0,
-      x: 428,
-      w: 140,
+      x: 448,
+      w: 152,
     },
   ],
   lines: [
@@ -134,11 +134,11 @@ export const fixLoop: DiagramSpec = {
   name: "fix",
   title: "When a check fails",
   steps: [
-    { name: "Build", kind: "agent", sub: "then check again", detail: "Builds, then checks again", lane: 0, x: 0, w: 152 },
-    { name: "Checks", kind: "check", sub: "visual, pixel-diff, tokens", detail: "Visual regression, pixel-diff or token checks", lane: 0, x: 200, w: 192 },
-    { name: "Find why", kind: "agent", sub: "against the rules", detail: "Against its own rules and instructions, Figma and the code", lane: 1, x: 200, w: 192 },
-    { name: "Write a corrective", kind: "agent", sub: "from what it found", detail: "Rewritten from what it found", lane: 1, x: 0, w: 152 },
-    { name: "Approval", kind: "person", sub: "by whoever asked", detail: "In Slack, by the person who asked", tools: ["Slack"], lane: 0, x: 448, w: 140 },
+    { name: "Build", kind: "agent", sub: "then check again", detail: "Builds, then checks again", lane: 0, x: 0, w: 168 },
+    { name: "Checks", kind: "check", sub: "visual, pixel-diff, tokens", detail: "Visual regression, pixel-diff or token checks", lane: 0, x: 216, w: 212 },
+    { name: "Find why", kind: "agent", sub: "against the rules", detail: "Against its own rules and instructions, Figma and the code", lane: 1, x: 216, w: 212 },
+    { name: "Write a corrective", kind: "agent", sub: "from what it found", detail: "Rewritten from what it found", lane: 1, x: 0, w: 168 },
+    { name: "Approval", kind: "person", sub: "by whoever asked", detail: "In Slack, by the person who asked", tools: ["Slack"], lane: 0, x: 484, w: 140 },
   ],
   lines: [
     { from: 0, to: 1 },
@@ -184,7 +184,7 @@ export const agentLoop: DiagramSpec = {
       tools: ["GitHub"],
       lane: 1,
       x: 344,
-      w: 256,
+      w: 284,
     },
     {
       name: "Status",
@@ -194,7 +194,7 @@ export const agentLoop: DiagramSpec = {
       detail: "Synced back to Linear and Slack: who did what, when, and what’s next",
       lane: 0,
       x: 344,
-      w: 256,
+      w: 284,
     },
   ],
   lines: [
@@ -213,11 +213,11 @@ export const sample: DiagramSpec = {
   lanes: ["People", "The memory", "Agents"],
   logged: "Logged",
   steps: [
-    { name: "Ask", kind: "person", sub: "asks for a change", detail: "Someone asks for a change", tools: ["Slack"], lane: 0, x: 108, w: 140 },
+    { name: "Ask", kind: "person", sub: "asks for a change", detail: "Someone asks for a change", tools: ["Slack"], lane: 0, x: 108, w: 148 },
     { name: "The memory", kind: "tool", focal: true, sub: "everything recorded", detail: "Every request and every step is recorded here", tools: ["GitHub"], lane: 1, x: 108, w: 352 },
     { name: "Build", kind: "agent", sub: "does the work", detail: "A skill does the work", lane: 2, x: 108, w: 128 },
-    { name: "Check", kind: "check", sub: "until it passes", detail: "Runs again until it passes", lane: 2, x: 268, w: 128 },
-    { name: "Release", kind: "made", focal: true, sub: "the outcome", detail: "The outcome, in mint", lane: 2, x: 428, w: 128 },
+    { name: "Check", kind: "check", sub: "until it passes", detail: "Runs again until it passes", lane: 2, x: 268, w: 132 },
+    { name: "Release", kind: "made", focal: true, sub: "the outcome", detail: "The outcome, in mint", lane: 2, x: 432, w: 128 },
   ],
   lines: [
     { from: 0, to: 1, label: "HANDOFF" },
@@ -236,11 +236,11 @@ export const booking: DiagramSpec = {
   steps: [
     { name: "The guest", kind: "person", sub: "can book and pay", detail: "Books on samothraki.com and pays on Stripe’s own page", lane: 0, x: 108, w: 140 },
     { name: "Stripe", kind: "tool", sub: "takes the payment", detail: "Takes the payment", lane: 0, x: 288, w: 320 },
-    { name: "The host", kind: "person", sub: "the host’s share", detail: "Gets the host’s share, in the host’s own Stripe account", lane: 1, x: 304, w: 128 },
-    { name: "samothraki.com", kind: "tool", sub: "a commission set per stay", detail: "Keeps a commission set per stay", lane: 1, x: 464, w: 192 },
+    { name: "The host", kind: "person", sub: "the host’s share", detail: "Gets the host’s share, in the host’s own Stripe account", lane: 1, x: 304, w: 140 },
+    { name: "samothraki.com", kind: "tool", sub: "a commission set per stay", detail: "Keeps a commission set per stay", lane: 1, x: 476, w: 204 },
     { name: "Airbnb and Booking.com", kind: "tool", sub: "kept in step", detail: "Their calendars and the stay’s are kept in step, both ways", lane: 2, x: 108, w: 196 },
-    { name: "The stay’s calendar", kind: "tool", sub: "the nights the host closed", detail: "On samothraki.com, with the nights the host closed", lane: 2, x: 344, w: 196 },
-    { name: "Never double-booked", kind: "made", focal: true, sub: "on every site", detail: "The same nights close on every site", lane: 2, x: 580, w: 180 },
+    { name: "The stay’s calendar", kind: "tool", sub: "the nights the host closed", detail: "On samothraki.com, with the nights the host closed", lane: 2, x: 344, w: 212 },
+    { name: "Never double-booked", kind: "made", focal: true, sub: "on every site", detail: "The same nights close on every site", lane: 2, x: 596, w: 180 },
   ],
   lines: [
     { from: 0, to: 1 },

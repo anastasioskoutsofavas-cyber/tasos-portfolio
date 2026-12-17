@@ -13,8 +13,6 @@ export type Project = {
   href?: string;
   /** Folder of the re-hosted copy: outboxed.net/work/<rehost>/ */
   rehost?: string;
-  /** Shown in a different typeface, as on the original site. */
-  font?: "trebuchet";
 }
 
 export const projects: Project[] = [
@@ -45,7 +43,7 @@ export const projects: Project[] = [
   {"slug": "kaloe", "name": "Kaloe ecommerce", "tags": ["User interface design & development", "user experience", "information architecture"], "status": "archived", "rehost": "kaloe"},
   {"slug": "join-juice", "name": "Join Juice", "tags": ["User interface design & development", "user experience", "information architecture"], "status": "archived", "rehost": "join-juice"},
   {"slug": "magical-recipes-online", "name": "Magical Recipes Online", "tags": ["User interface design & development", "user experience", "information architecture", "branding"], "status": "live", "href": "https://outboxed.net/projects/magical-recipes-online"},
-  {"slug": "euroglass", "name": "Euroglass", "tags": ["User interface design", "user experience", "information architecture", "branding"], "status": "live", "href": "http://www.euro-glass.com.gr", "font": "trebuchet"},
+  {"slug": "euroglass", "name": "Euroglass", "tags": ["User interface design", "user experience", "information architecture", "branding"], "status": "live", "href": "http://www.euro-glass.com.gr"},
   {"slug": "nevris-furs", "name": "Nevris furs", "tags": ["User interface design", "user experience", "information architecture"], "status": "live", "href": "https://nevrisfurs.com/"},
   {"slug": "aegean-ionian-properties", "name": "Aegean Ionian Properties", "tags": ["User interface design", "user experience", "information architecture", "branding"], "status": "live", "href": "https://outboxed.net/projects/aegian-ionian-properties"},
   {"slug": "christakis-constructions", "name": "Christakis Constructions", "tags": ["User interface design", "user experience", "information architecture", "branding"], "status": "live", "href": "http://www.christakis-construction.gr/en"},

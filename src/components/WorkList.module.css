@@ -1,58 +1,81 @@
+/* Each project is a line of output in the window, numbered in the gutter as an editor numbers lines. */
 .list {
   display: grid;
-  gap: var(--space-16);
+  gap: var(--space-8);
+  counter-reset: line;
 }
 
 .item {
   position: relative;
+  padding-inline-start: 6ch;
+  counter-increment: line;
+}
+
+.item::before {
+  content: counter(line) / "";
+  position: absolute;
+  left: 0;
+  width: 3ch;
+  text-align: right;
+  color: var(--color-muted);
 }
 
 .name {
   display: inline;
-  color: var(--color-paper);
+  color: var(--color-ink);
   text-decoration-line: line-through;
   text-decoration-color: transparent;
-  text-decoration-thickness: 3px;
+  text-decoration-thickness: 2px;
 }
 
-/* The original site's signature: a project you've already visited is struck through.
+/* The original site's signature: a project you've already visited is struck through, in grey.
    Browsers only let :visited change colours, so the line is always there and only its colour changes. */
 a.name:visited {
-  color: var(--color-white-80);
-  text-decoration-color: var(--color-white-80);
+  color: var(--color-muted);
+  text-decoration-color: var(--color-muted);
 }
 
-a.name:hover {
-  color: var(--color-white);
+/* Highlighting is the colour of the letters: the action colour, underlined. */
+a.name:hover,
+a.name:focus-visible {
+  color: var(--color-action);
   text-decoration-line: underline;
   text-decoration-color: currentColor;
 }
 
-.trebuchet {
-  font-family: "Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", sans-serif;
+/* The project's type, coloured as its kind of word, and always written out. */
+.type {
+  margin-inline-end: 2ch;
+}
+
+.type[data-type="ai-pipeline"] {
+  color: var(--kind-ai-pipeline);
+}
+
+.type[data-type="product"] {
+  color: var(--kind-product);
+}
+
+.type[data-type="design-system"] {
+  color: var(--kind-design-system);
+}
+
+.type[data-type="website"] {
+  color: var(--kind-website);
 }
 
 .offline {
-  display: inline-block;
-  vertical-align: middle;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-chip);
-  background: var(--color-paper);
-  color: var(--color-blue);
-  font-size: var(--type-small-size);
-  line-height: 1;
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+.offline::before {
+  content: "# ";
 }
 
 .tags {
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
   max-width: 66ch;
-  color: var(--color-paper);
-  font-size: var(--type-tag-size);
-  line-height: var(--type-tag-line);
-  font-weight: var(--weight-light);
-  letter-spacing: var(--type-tag-tracking);
+  color: var(--color-muted);
 }
 
 .preview {
@@ -85,6 +108,14 @@ a.name:hover {
 
 @media (max-width: 767px) {
   .list {
-    gap: var(--space-8);
+    gap: var(--space-6);
+  }
+
+  .item {
+    padding-inline-start: 4ch;
+  }
+
+  .item::before {
+    width: 2ch;
   }
 }

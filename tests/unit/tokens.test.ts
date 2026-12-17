@@ -1,31 +1,47 @@
 import { describe, expect, it } from "vitest";
 import { tokens, tokensToCss } from "@/tokens/tokens";
+import { contrast } from "@/tokens/contrast";
 
 describe("tokens", () => {
-  it("keeps the portfolio's brand colours", () => {
-    expect(tokens.color.blue).toBe("#2529d8");
-    expect(tokens.color.ink).toBe("#181428");
-    expect(tokens.color.paper).toBe("#f4f3f1");
-    expect(tokens.color.mint).toBe("#1cf1a5");
+  it("is black and white, with the brand blue as the one action colour", () => {
+    expect(tokens.color.ink).toBe("#000000");
+    expect(tokens.color.paper).toBe("#ffffff");
+    expect(tokens.color.desk).toBe("#ececec");
+    expect(tokens.color.action).toBe("#2529d8");
+    expect(contrast(tokens.color.action, tokens.color.paper)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens.dark.action, tokens.dark.paper)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tokens.dark.action, tokens.dark.editor)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("has the display scale from the Webflow site, smallest first", () => {
-    expect(tokens.type.display.map((s) => [s.minWidth, s.size, s.line])).toEqual([
-      [0, 32, 40],
-      [768, 40, 48],
-      [1280, 48, 56],
-      [1440, 56, 64],
-      [1920, 72, 80],
+  it("has one size, the body's, and a zoomed hero, smallest first", () => {
+    expect(tokens.type.display.map((s) => [s.minWidth, s.size, s.line])).toEqual([[0, 16, 24]]);
+    for (const name of ["ui", "body", "small", "tag"] as const) expect([tokens.type[name].size, tokens.type[name].line]).toEqual([16, 24]);
+    expect(tokens.type.hero.map((s) => [s.minWidth, s.size, s.line])).toEqual([
+      [0, 24, 34],
+      [768, 32, 44],
+      [1280, 40, 52],
+      [1440, 44, 58],
+      [1920, 52, 68],
     ]);
   });
 
-  it("has a mono font for technical labels only, and the diagram geometry", () => {
-    expect(tokens.font.mono).toMatch(/^ui-monospace,/);
+  it("describes the terminal window the site sits in", () => {
+    expect(tokens.terminal.wideFrom).toBe(768);
+    expect(tokens.terminal.phone).toEqual({ inset: 0, radius: 0, border: 0 });
+    expect(tokens.terminal.wide).toEqual({ inset: 16, radius: 10, border: 1 });
+    expect(tokens.terminal.prompt).toBe("~ %");
+    expect(tokens.hero.max).toBe(840);
+  });
+
+  it("has one font, JetBrains Mono, in three weights, and the diagram geometry", () => {
+    expect(tokens.font.mono).toBe('"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace');
+    expect(tokens.weight).toEqual({ regular: 400, medium: 500, bold: 700, heavy: 800 });
     expect(tokens.diagram).toEqual({ width: 960, lane: 96, pad: 24, box: 60, tags: 20, line: 1.5, hairline: 1, dash: "5 4", radius: 6, arrow: 8 });
   });
 
-  it("has a muted ink for drawings' second lines, lines and lane names", () => {
-    expect(tokens.color.muted).toBe("#4f4b5c");
+  it("has a grey for second lines that passes on white", () => {
+    expect(tokens.color.muted).toBe("#666666");
+    expect(contrast(tokens.color.muted, tokens.color.paper)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("keeps a drawn window's close, minimise and zoom colours apart from the brand colours", () => {
@@ -43,21 +59,27 @@ describe("tokensToCss", () => {
 
   it("writes every colour as a custom property on :root", () => {
     expect(css).toMatch(/^:root\{/);
-    expect(css).toContain("--color-blue:#2529d8;");
-    expect(css).toContain("--color-paper:#f4f3f1;");
+    expect(css).toContain("--color-ink:#000000;");
+    expect(css).toContain("--color-paper:#ffffff;");
+    expect(css).toContain("--color-action:#2529d8;");
   });
 
   it("writes space, radius and weight tokens", () => {
     expect(css).toContain("--space-4:1rem;");
     expect(css).toContain("--radius-pill:24px;");
+    expect(css).toContain("--weight-regular:400;");
     expect(css).toContain("--weight-heavy:800;");
+    expect(css).toContain("--weight-medium:500;");
   });
 
-  it("puts the first display step on :root and the rest in min-width media queries, in order", () => {
-    expect(css).toContain("--type-display-size:32px;--type-display-line:40px;");
+  it("puts the first hero step and the phone window on :root, the rest in min-width media queries, in order", () => {
+    expect(css).toContain("--type-display-size:16px;--type-display-line:24px;");
+    expect(css).toContain("--type-hero-size:24px;--type-hero-line:34px;");
+    expect(css).toContain("--term-inset:0px;--term-radius:0px;--term-border:0px;");
     const queries = [...css.matchAll(/@media \(min-width:(\d+)px\)\{:root\{([^}]*)\}\}/g)];
     expect(queries.map((q) => Number(q[1]))).toEqual([768, 1280, 1440, 1920]);
-    expect(queries[3][2]).toContain("--type-display-size:72px;--type-display-line:80px;");
+    expect(queries[0][2]).toContain("--term-inset:16px;--term-radius:10px;--term-border:1px;");
+    expect(queries[3][2]).toContain("--type-hero-size:52px;--type-hero-line:68px;");
   });
 
   it("puts the wider page gutters in the matching media queries", () => {
@@ -78,5 +100,108 @@ describe("tokensToCss", () => {
 
   it("writes no motion properties", () => {
     expect(css).not.toContain("--motion");
+  });
+});
+
+describe("dark mode, and Claude Code's colours and glyphs", () => {
+  it("has Claude Code's colours, each readable: the light shade on white, the dark one on the window and the pane in both modes", () => {
+    expect(Object.keys(tokens.ansi)).toEqual(["purple", "green", "yellow", "cyan", "pink", "red"]);
+    for (const [name, c] of Object.entries(tokens.ansi)) {
+      expect(contrast(c.light, tokens.color.paper), `${name} on white`).toBeGreaterThanOrEqual(4.5);
+      for (const bg of [tokens.color.editor, tokens.dark.paper, tokens.dark.editor]) {
+        expect(contrast(c.dark, bg), `${name} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("gives each project type one of those colours, branding included", () => {
+    expect(tokens.kind).toEqual({
+      "ai-pipeline": "purple",
+      product: "green",
+      "design-system": "yellow",
+      website: "cyan",
+      branding: "pink",
+    });
+  });
+
+  it("has Claude Code's glyphs: the message dot, the status star, the prompt, the result hook, done and failed", () => {
+    expect(tokens.claude.glyph).toEqual({ message: "●", status: "✶", prompt: "❯", result: "└", done: "✓", fail: "✗" });
+  });
+
+  it("keeps text and grey readable in dark mode, on the window and the pane", () => {
+    for (const bg of [tokens.dark.paper, tokens.dark.editor]) {
+      expect(contrast(tokens.dark.ink, bg)).toBeGreaterThanOrEqual(7);
+      expect(contrast(tokens.dark.muted, bg)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("writes the colours, the types and the glyphs as custom properties, with the dark shades for the dark pane", () => {
+    const css = tokensToCss(tokens);
+    for (const [name, c] of Object.entries(tokens.ansi)) {
+      expect(css).toContain(`--ansi-${name}:${c.light};`);
+      expect(css).toContain(`--ansi-${name}-on-dark:${c.dark};`);
+    }
+    for (const [type, name] of Object.entries(tokens.kind)) {
+      expect(css).toContain(`--kind-${type}:${tokens.ansi[name].light};`);
+      expect(css).toContain(`--kind-${type}-on-dark:${tokens.ansi[name].dark};`);
+    }
+    for (const [k, g] of Object.entries(tokens.claude.glyph)) expect(css).toContain(`--glyph-${k}:"${g}";`);
+  });
+
+  it("writes one .on-dark rule that points every colour role at its dark shade, for any dark surface", () => {
+    const rule = tokensToCss(tokens).match(/\.on-dark\{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toContain("--color-ink:var(--color-editor-text);");
+    expect(rule).toContain("--color-muted:var(--color-editor-gutter);");
+    expect(rule).toContain("--color-action:var(--action-on-dark);");
+    for (const name of Object.keys(tokens.ansi)) expect(rule).toContain(`--ansi-${name}:var(--ansi-${name}-on-dark);`);
+    for (const type of Object.keys(tokens.kind)) expect(rule).toContain(`--kind-${type}:var(--kind-${type}-on-dark);`);
+  });
+
+  it("describes the hero's own Terminal window: its size in cells, its type and its two faces", () => {
+    const w = tokens.terminal.window;
+    expect([w.cols, w.rows, w.size, w.line]).toEqual([64, 12, 12, 18]);
+    // Safari draws Terminal's SF Mono; other browsers can't reach it, so they get the site's own JetBrains Mono.
+    expect(w.font).toBe('ui-monospace, "SF Mono", "JetBrains Mono", monospace');
+    // macOS's title: SF Pro bold 13/16 ("Headline"), at 85% of black or white; a title-bar-only window's 16pt corners.
+    expect(w.titleFont).toMatch(/^700 13px\/16px -apple-system/);
+    expect([w.dark.title, w.light.title]).toEqual(["rgb(255 255 255 / 0.85)", "rgb(0 0 0 / 0.85)"]);
+    expect(w.title).toBe("Tasos — AI-first Design Engineer");
+    expect([w.dark.bg, w.light.bg]).toEqual(["#1e1e1e", "#ffffff"]);
+    const css = tokensToCss(tokens);
+    for (const v of ["--win-size:12px;", "--win-line:18px;", "--win-pad-x:14px;", "--win-pad-y:10px;", "--win-bar:32px;", "--win-radius:16px;", "--win-inset:48px;"]) {
+      expect(css).toContain(v);
+    }
+    expect(css).toContain(`--win-font:${w.font};`);
+  });
+
+  it("keeps the window readable in its dark face: text, grey, action and Claude Code's colours", () => {
+    const bg = tokens.terminal.window.dark.bg;
+    for (const fg of [tokens.color["editor-text"], tokens.color["editor-gutter"], tokens.dark.action, ...Object.values(tokens.ansi).map((c) => c.dark)]) {
+      expect(contrast(fg, bg), fg).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("writes a .flip rule: the window is the page's opposite, dark on the light page and white on the dark one", () => {
+    const css = tokensToCss(tokens);
+    const light = css.match(/\}\.flip\{([^}]*)\}/)?.[1] ?? "";
+    expect(light).toContain("--flip-bg:#1e1e1e;");
+    expect(light).toContain("--color-ink:var(--color-editor-text);");
+    expect(light).toContain("--ansi-green:var(--ansi-green-on-dark);");
+    const dark = css.match(/@media \(prefers-color-scheme:dark\)\{\.flip\{([^}]*)\}\}/)?.[1] ?? "";
+    expect(dark).toContain("--flip-bg:#ffffff;");
+    expect(dark).toContain(`--color-ink:${tokens.color.ink};`);
+    expect(dark).toContain(`--color-muted:${tokens.color.muted};`);
+    expect(dark).toContain(`--color-action:${tokens.color.action};`);
+    expect(dark).toContain(`--ansi-green:${tokens.ansi.green.light};`);
+  });
+
+  it("writes the dark colours in a prefers-color-scheme block, and says the page has both schemes", () => {
+    const css = tokensToCss(tokens);
+    expect(css).toContain(":root{color-scheme:light dark;");
+    const dark = css.match(/@media \(prefers-color-scheme:dark\)\{:root\{([^}]*)\}\}/)?.[1] ?? "";
+    expect(dark).toContain("--color-paper:#181818;");
+    expect(dark).toContain("--color-action:#8e90ff;");
+    expect(dark).toContain(`--ansi-green:${tokens.ansi.green.dark};`);
+    expect(dark).toContain(`--kind-product:${tokens.ansi.green.dark};`);
   });
 });

@@ -3,22 +3,26 @@
  * draws it at 40%; the still image matches), full strength under the pointer. Colours come from the site's tokens.
  */
 
+/*
+ * The portrait fills the hero's height: the grid's first 2 of 72 rows are empty, so it is 72/70 of the hero
+ * tall and starts 2/70 above it, putting the head at the window's bar and the shoulders on the hero's floor.
+ */
 .portrait {
-  --size: min(calc(100vh - 64px), 760px);
   position: absolute;
   z-index: 0;
-  /* At the top of the hero, with the head touching the nav: the grid's first 2 of 72 rows are empty. */
-  top: calc(var(--size) * -2 / 72);
-  right: 2vw;
-  width: var(--size);
+  top: calc(100% * -2 / 70);
+  right: 0;
+  height: calc(100% * 72 / 70);
+  aspect-ratio: 1;
   margin: 0;
   pointer-events: none;
 }
 
+/* Narrow screens: the portrait is wider than the window, so the face is centred behind the words. */
 @media (max-width: 991px) {
   .portrait {
-    --size: min(110vw, 560px);
-    right: -16vw;
+    right: 50%;
+    transform: translateX(50%);
   }
 }
 
@@ -45,7 +49,7 @@
   --ink-3: var(--color-muted);
   --blue: var(--color-blue);
   --green: var(--color-lime);
-  --mint: var(--color-mint);
+  --action: var(--color-action);
   --paper: var(--color-paper);
   /* The page still scrolls under a finger. */
   touch-action: pan-y;

@@ -1,0 +1,419 @@
+/*
+ * The hero's own Terminal window (macOS Terminal's frame, Claude Code inside). Every value comes from the tokens:
+ * the cells and type (--win-*), the face (--flip-*: the page's opposite) and the colours the `flip` class points at.
+ */
+.window {
+  position: absolute;
+  z-index: 2;
+  left: var(--win-inset);
+  bottom: var(--win-inset);
+  width: calc(var(--cols) * 1ch + 2 * var(--win-pad-x));
+  font: 400 var(--win-size) / var(--win-line) var(--win-font);
+  color: var(--color-ink);
+  background: var(--flip-bg);
+  border-radius: var(--win-radius);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.5),
+    inset 0 0 0 1px var(--flip-rule),
+    0 16px 48px rgb(0 0 0 / 0.32),
+    0 2px 8px rgb(0 0 0 / 0.14);
+  touch-action: none;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--win-bar);
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid var(--flip-rule);
+  cursor: grab;
+  user-select: none;
+}
+
+.window[data-moving] .bar {
+  cursor: grabbing;
+}
+
+/*
+ * The three lights are buttons. Each is 24px to hit (WCAG's minimum target), so they sit 24px apart (macOS: 23pt);
+ * the light itself is drawn in the middle, and the Mac's symbols show on it when the pointer is over the three.
+ */
+.lights {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  margin-inline-start: calc((var(--term-light) - 24px) / 2);
+}
+
+.light {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+
+.light::before {
+  content: "";
+  width: var(--term-light);
+  height: var(--term-light);
+  border-radius: 50%;
+  background: var(--window-close);
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2);
+}
+
+.light[data-light="minimise"]::before {
+  background: var(--window-minimise);
+}
+
+.light[data-light="zoom"]::before {
+  background: var(--window-zoom);
+}
+
+/* The symbols: × close, − minimise, and the two corner arrows of full screen. */
+.light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.lights:hover .light::after,
+.light:focus-visible::after {
+  opacity: 1;
+}
+
+.light[data-light="close"]::after {
+  width: 7px;
+  height: 7px;
+  clip-path: polygon(12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%, 0 12%);
+}
+
+.light[data-light="minimise"]::after {
+  width: 7px;
+  height: 1.5px;
+}
+
+.light[data-light="zoom"]::after {
+  width: 7px;
+  height: 7px;
+  clip-path: polygon(0 0, 62% 0, 0 62%, 0 0, 100% 100%, 38% 100%, 100% 38%, 100% 100%);
+}
+
+/* The title, as macOS sets it: centred, cut with an ellipsis when the window is narrow. */
+.title {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 9rem);
+  transform: translateX(-50%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--win-title-font);
+  color: var(--flip-title);
+}
+
+/* The folder icon before the title, drawn in CSS. */
+.folder {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 12px;
+  margin-inline-end: 6px;
+  vertical-align: -1px;
+  border-radius: 2px;
+  background: linear-gradient(#86c9fb, #4fa8ef);
+}
+
+.folder::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 7px;
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  background: #74bdf7;
+}
+
+/* Whole cells: `rows` lines tall, scrolled so the prompt stays in view. */
+.body {
+  box-sizing: border-box;
+  height: calc(var(--rows) * var(--win-line) + 2 * var(--win-pad-y));
+  padding: var(--win-pad-y) var(--win-pad-x);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  transition:
+    height var(--win-fold) ease,
+    padding var(--win-fold) ease;
+}
+
+/* Yellow: the window rolls up under its title bar, which stays where it is. */
+.window[data-mode="folded"] .bar {
+  border-bottom-color: transparent;
+}
+
+.window[data-mode="folded"] .body {
+  height: 0;
+  padding-block: 0;
+  visibility: hidden;
+  transition:
+    height var(--win-fold) ease,
+    padding var(--win-fold) ease,
+    visibility 0s var(--win-fold);
+}
+
+/* Green: the window fills the screen, over the page; the lines keep to a readable length. */
+.window[data-mode="zoomed"] {
+  position: fixed;
+  z-index: 50;
+  inset: var(--term-inset);
+  width: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.window[data-mode="zoomed"] .bar {
+  cursor: default;
+}
+
+.window[data-mode="zoomed"] .body {
+  flex: 1;
+  height: auto;
+}
+
+.window[data-mode="zoomed"] .body > * {
+  max-width: 100ch;
+}
+
+.window[data-mode="zoomed"] .grip,
+.window[data-mode="folded"] .grip {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body,
+  .window[data-mode="folded"] .body {
+    transition: none;
+  }
+}
+
+/* The headline is a ● message: the dot, the words hanging after it. */
+.body h1 {
+  position: relative;
+  margin: 0 0 var(--win-line);
+  padding-inline-start: 2ch;
+  font: inherit;
+}
+
+.body h1::before {
+  content: var(--glyph-message) / "";
+  position: absolute;
+  inset-inline-start: 0;
+}
+
+.body a {
+  color: var(--color-action);
+  text-underline-offset: 2px;
+}
+
+/* Resize from any edge or corner. */
+.grip {
+  position: absolute;
+  z-index: 3;
+}
+
+.grip[data-grip="n"],
+.grip[data-grip="s"] {
+  left: var(--space-2);
+  right: var(--space-2);
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.grip[data-grip="e"],
+.grip[data-grip="w"] {
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.grip[data-grip="n"] {
+  top: -4px;
+}
+
+.grip[data-grip="s"] {
+  bottom: -4px;
+}
+
+.grip[data-grip="e"] {
+  right: -4px;
+}
+
+.grip[data-grip="w"] {
+  left: -4px;
+}
+
+.grip[data-grip="ne"],
+.grip[data-grip="nw"],
+.grip[data-grip="se"],
+.grip[data-grip="sw"] {
+  width: 16px;
+  height: 16px;
+}
+
+.grip[data-grip="ne"] {
+  top: -4px;
+  right: -4px;
+  cursor: nesw-resize;
+}
+
+.grip[data-grip="sw"] {
+  bottom: -4px;
+  left: -4px;
+  cursor: nesw-resize;
+}
+
+.grip[data-grip="nw"] {
+  top: -4px;
+  left: -4px;
+  cursor: nwse-resize;
+}
+
+.grip[data-grip="se"] {
+  bottom: -4px;
+  right: -4px;
+  cursor: nwse-resize;
+}
+
+/* Red: the window closes into a tab at the bottom of the screen, as an app sits in the Dock with its dot. */
+.dock {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 6px var(--space-3) 6px 6px;
+  border: 0;
+  border-radius: 16px;
+  font: var(--win-title-font);
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--flip-bg) 94%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.5),
+    inset 0 0 0 1px var(--flip-rule),
+    0 10px 30px rgb(0 0 0 / 0.3);
+  transform: translateX(-50%);
+  cursor: pointer;
+  animation: dock-in var(--win-fold) ease-out;
+}
+
+/* The Terminal app's icon, drawn: a dark rounded square with its prompt, and the running dot under it. */
+.app {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font: 700 12px / 1 var(--win-font);
+  color: #f2f2f2;
+  background: #1e1e1e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+.app::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  transform: translateX(-50%);
+}
+
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    animation: none;
+  }
+}
+
+/* Phones: the tab's icon alone, with the title for screen readers in its label. */
+@media (max-width: 479px) {
+  .dockTitle {
+    display: none;
+  }
+
+  .dock {
+    padding-inline-end: 6px;
+  }
+}
+
+/* Ten cells, measured for snapping. */
+.cell {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+
+/* Phones: docked at the bottom of the hero, as wide as the screen allows; no dragging or resizing. */
+@media (max-width: 767px) {
+  .window {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    top: auto !important;
+    width: auto;
+  }
+
+  .window[style*="left"] {
+    left: var(--space-3) !important;
+  }
+
+  .bar {
+    cursor: default;
+  }
+
+  .window[data-mode="zoomed"] {
+    inset: 0 !important;
+    border-radius: 0;
+  }
+
+  .window[data-mode="zoomed"] .body {
+    max-height: none;
+  }
+
+  .body {
+    height: auto;
+    max-height: calc(20 * var(--win-line) + 2 * var(--win-pad-y));
+  }
+
+  .grip {
+    display: none;
+  }
+}

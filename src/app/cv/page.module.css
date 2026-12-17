@@ -1,5 +1,5 @@
 .main {
-  padding-top: calc(64px + var(--space-16));
+  padding-top: calc(var(--term-inset) + var(--term-bar) + var(--space-16));
   padding-bottom: var(--space-16);
 }
 
@@ -146,7 +146,7 @@
 
 .where {
   color: var(--color-ink-60);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
 }
 
 .role ul {
@@ -164,7 +164,7 @@
 
 @media (max-width: 767px) {
   .main {
-    padding-top: calc(56px + var(--space-8));
+    padding-top: calc(var(--term-inset) + var(--term-bar) + var(--space-8));
   }
 
   .grid {

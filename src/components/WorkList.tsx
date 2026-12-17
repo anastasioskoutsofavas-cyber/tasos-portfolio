@@ -13,7 +13,7 @@ export function WorkList() {
   return (
     <ul role="list" className={s.list}>
       {workList().map((w) => {
-        const nameClass = `${s.name} display ${w.font === "trebuchet" ? s.trebuchet : ""}`;
+        const nameClass = `${s.name} display`;
         return (
           <li key={w.key} className={s.item}>
             {w.caseStudy && w.href ? (
@@ -30,7 +30,12 @@ export function WorkList() {
                 {w.name} <span className={s.offline}>Offline</span>
               </p>
             )}
-            <p className={s.tags}>{w.tags.join(", ")}</p>
+            <p className={s.tags}>
+              <span className={s.type} data-type={w.type}>
+                {w.type}
+              </span>
+              {w.tags.join(", ")}
+            </p>
             <figure className={s.preview} aria-hidden="true">
               {w.preview ? (
                 // eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp

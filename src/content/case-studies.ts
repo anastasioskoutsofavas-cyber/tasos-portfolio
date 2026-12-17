@@ -36,7 +36,7 @@ export type CaseStudy = {
 export const caseStudies: CaseStudy[] = [
   {
     slug: "voy",
-    tags: ["AI pipeline", "Figma to production code", "Claude", "Design tokens", "Webflow, React, Next.js & Astro", "MCP", "GitHub, Linear & Slack", "Playwright"],
+    tags: ["AI pipeline", "Figma to production code", "Claude", "Design tokens", "Webflow, React, Next.js & Astro", "MCP", "GitHub, Linear & Slack"],
     title: "AI Code Components",
     org: "Voy",
     kind: "AI pipeline",
@@ -63,7 +63,7 @@ export const caseStudies: CaseStudy[] = [
       "Extended self-serve from marketing (pages) to designers (components), with two Figma plugins the design team uses: one turns Figma token values into web values, adds them to the code's variables and pushes them to GitHub; the other raises an issue on any change to a Figma page, so the AI can check it and decide whether to build it. Both work through Linear and GitHub.",
     ],
     proof: [
-      "Matched Figma with 100% accuracy, proved by Playwright visual regression, pixel-diff and token checks.",
+      "Matched Figma with 100% accuracy, proved by visual regression, pixel-diff and token checks.",
       "Scored 100 in every Google PageSpeed / Lighthouse category.",
       "The method replaces front-end development and CMS development: designers and marketers build their own components.",
       "Design, development and project management run in step: one method, one tool, one team.",
@@ -75,7 +75,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "booking-engine",
-    tags: ["Product", "PHP", "Stripe", "Availability & pricing", "Airbnb & Booking.com calendar sync", "Host accounts", "English & Greek", "Playwright"],
+    tags: ["Product", "PHP", "Stripe", "Availability & pricing", "Airbnb & Booking.com calendar sync", "Host accounts", "English & Greek"],
     title: "Booking engine",
     org: "samothraki.com",
     kind: "Product",
@@ -95,7 +95,7 @@ export const caseStudies: CaseStudy[] = [
       "Gave hosts one page, in English and Greek and made for a phone, to run their stay: bookings, calendar and closed nights. They sign in with a one-time email link and code, never a password.",
       "Keeps calendars in step with Airbnb and Booking.com, and is never double-booked.",
       "Turns a host's application into a draft listing that the owner approves.",
-      "Tested it with PHP tests, unit tests and Playwright runs against the real engine, on desktop and phone.",
+      "Tested it with PHP tests, unit tests and browser runs against the real engine, on desktop and phone.",
     ],
     proof: [
       "Live on samothraki.com: guests can book and pay through it.",
@@ -166,7 +166,7 @@ export const caseStudies: CaseStudy[] = [
       "Designed, wrote and built the site: the content, the design and the code.",
       "Rebuilt it from Webflow in Astro, TypeScript and Tailwind.",
       "Published its style guide: the design tokens in light and dark, with their contrast ratios, and the components with real content.",
-      "Tested it with Vitest, Playwright, axe and PHP tests.",
+      "Tested it with Vitest, axe and PHP tests.",
       "Built it agentically, with Claude and Ship Studio.",
       "Bookings run on its own booking engine, shown as a case study of its own.",
     ],
@@ -261,7 +261,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "alexandroupolis",
-    tags: ["Product design", "Two languages", "Search", "Maps", "Shareable trip planner", "Vitest & Playwright", "Claude & Ship Studio"],
+    tags: ["Product design", "Two languages", "Search", "Maps", "Shareable trip planner", "Vitest", "Claude & Ship Studio"],
     title: "alexandroupolis.com",
     org: "alexandroupolis.com",
     kind: "Product",
@@ -273,7 +273,7 @@ export const caseStudies: CaseStudy[] = [
     did: [
       "Designed and built alexandroupolis.com in two languages.",
       "Search, maps and a trip planner you can share.",
-      "Tested with Vitest and Playwright.",
+      "Tested with Vitest.",
       "Built agentically, with Claude and Ship Studio.",
     ],
     proof: ["Shipped by CI with Lighthouse checks."],

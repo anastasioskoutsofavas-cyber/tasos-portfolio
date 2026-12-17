@@ -11,25 +11,43 @@ type GutterStep = Step & { start: number; end: number };
 
 export const tokens = {
   color: {
-    blue: "#2529d8",
-    ink: "#181428",
-    paper: "#f4f3f1",
+    // Terminal, black and white only. The old names stay for now so every page follows; roles come next.
+    blue: "#000000",
+    ink: "#000000",
+    paper: "#ffffff",
     white: "#ffffff",
     mint: "#1cf1a5",
-    lime: "#34bf49",
+    /**
+     * The one action colour, the brand blue (8.8:1 on white). Highlighting is the colour of the letters, never a
+     * block: links, hovered and focused links, the main action. Its dark shade (#8e90ff) is in `dark`.
+     */
+    action: "#2529d8",
+    /** Lines: the window's outline, the title bar's floor. */
+    rule: "#000000",
+    lime: "#8a8a8a",
+    /** The desktop around the terminal window. */
+    desk: "#ececec",
+    /**
+     * A Cursor editor pane (Cursor Dark High Contrast): its background, its bars, its text (Cursor Dark's #d6d6dd)
+     * and its line numbers (#e4e4e4 at 55% on the pane). The work list is set in one.
+     */
+    editor: "#181818",
+    "editor-bar": "#141414",
+    "editor-text": "#d6d6dd",
+    "editor-gutter": "#898989",
     /** Drawings only: second lines, lines and lane names. 7.6:1 on paper; ink-60 is too light on the grey and blue fills. */
-    muted: "#4f4b5c",
+    muted: "#666666",
     "white-80": "rgb(255 255 255 / 0.8)",
-    "ink-25": "rgb(24 20 40 / 0.25)",
-    "ink-60": "rgb(24 20 40 / 0.6)",
-    "ink-5": "rgb(24 20 40 / 0.05)",
-    "blue-5": "rgb(37 41 216 / 0.05)",
+    "ink-25": "rgb(0 0 0 / 0.25)",
+    "ink-60": "rgb(0 0 0 / 0.6)",
+    "ink-5": "rgb(0 0 0 / 0.05)",
+    "blue-5": "rgb(0 0 0 / 0.04)",
   },
+  /** JetBrains Mono's three served weights: body text, names and headings, the display headline and nav. */
   weight: {
-    light: 300,
     regular: 400,
+    /** The hero's lines: they sit on the portrait, so a touch heavier than the body. */
     medium: 500,
-    semibold: 600,
     bold: 700,
     heavy: 800,
   },
@@ -52,28 +70,39 @@ export const tokens = {
   type: {
     /** Hero, project names, footer call to action. */
     display: [
-      { minWidth: 0, size: 32, line: 40 },
-      { minWidth: 768, size: 40, line: 48 },
-      { minWidth: 1280, size: 48, line: 56 },
-      { minWidth: 1440, size: 56, line: 64 },
-      { minWidth: 1920, size: 72, line: 80 },
+      // 28 on phones, not the Webflow site's 32: in mono, "alexandroupolis.com" at 32px is wider than a 375px phone's line.
+      // A terminal has one size: the display steps are the body's.
+      { minWidth: 0, size: 16, line: 24 },
     ] satisfies DisplayStep[],
-    ui: { size: 20, line: 20 },
+    /** The hero's lines: the terminal zoomed in, as Terminal's Bigger does. Same font and weight, larger. */
+    hero: [
+      { minWidth: 0, size: 24, line: 34 },
+      { minWidth: 768, size: 32, line: 44 },
+      { minWidth: 1280, size: 40, line: 52 },
+      { minWidth: 1440, size: 44, line: 58 },
+      { minWidth: 1920, size: 52, line: 68 },
+    ] satisfies DisplayStep[],
+    ui: { size: 16, line: 24 },
     body: { size: 16, line: 24 },
-    small: { size: 14, line: 21 },
-    tag: { size: 16, line: 24, tracking: "0.04em" },
+    small: { size: 16, line: 24 },
+    tag: { size: 16, line: 24, tracking: "0" },
   },
-  /** Page gutters: the inline start grows on wide screens, as on the original site. */
+  /**
+   * Page gutters inside the window. From 768px the window sits 16px in from the screen, so the gutter gives those
+   * 16px back: text keeps its measure, and a 1024px screen still has the 960px a diagram needs to draw its board.
+   * The inline start grows on wide screens, as on the original site.
+   */
   gutter: [
     { minWidth: 0, start: 24, end: 24 },
+    { minWidth: 768, start: 16, end: 16 },
     { minWidth: 1280, start: 48, end: 48 },
     { minWidth: 1440, start: 120, end: 48 },
   ] satisfies GutterStep[],
   breakpoint: { sm: 479, md: 767, lg: 991, xl: 1280, xxl: 1440, xxxl: 1920 },
   // Ink on light backgrounds (16:1 on paper); mint on the blue panel (5.9:1), where ink would not show.
-  focus: { width: "3px", offset: "2px", color: "#181428", colorOnBlue: "#1cf1a5" },
-  /** Mono is for technical labels only: tool tags, step numbers, line labels, the terminal. Names stay in Inter. */
-  font: { mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
+  focus: { width: "2px", offset: "2px", color: "#000000", colorOnBlue: "#ffffff" },
+  /** The site's one font, JetBrains Mono (self-hosted, see globals.css), with system monos behind it. */
+  font: { mono: '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
   /**
    * The diagram language. A wide diagram is a `width` px board of lanes, their names in a `lane` px column.
    * A box is `box` px tall, `tags` more with a tag row; a lane is its tallest box with `pad` px above and below.
@@ -82,6 +111,103 @@ export const tokens = {
   diagram: { width: 960, lane: 96, pad: 24, box: 60, tags: 20, line: 1.5, hairline: 1, dash: "5 4", radius: 6, arrow: 8 },
   /** A drawn app window's close, minimise and zoom lights, so the terminal reads as a real one. Never the site's own UI. */
   window: { close: "#ff5f57", minimise: "#febc2e", zoom: "#28c840" },
+  /**
+   * The terminal window the site sits in. Phones: the window is the screen (no margin, corners or outline).
+   * From `wideFrom` px: a window `inset` px in from the browser's edges on the desk, `radius` corners, a `border` outline.
+   */
+  terminal: {
+    wideFrom: 768,
+    phone: { inset: 0, radius: 0, border: 0 },
+    wide: { inset: 16, radius: 10, border: 1 },
+    bar: 44,
+    light: 12,
+    lightGap: 8,
+    title: { size: 13, line: 16 },
+    /** The command line's cursor: a thin bar, as Terminal's vertical-bar cursor. */
+    cursor: { width: "2px", height: "1.1em", blink: "1.06s" },
+    /** The command line types its suggestions at `type` ms a letter, waits `hold` ms, then clears them. */
+    typing: { type: 70, hold: 1600 },
+    prompt: "~ %",
+    /**
+     * The hero's own Terminal window, over the portrait: `cols` × `rows` cells of `size`/`line` px in Terminal's
+     * own font (SF Mono in Safari, JetBrains Mono elsewhere), padded `padX`/`padY`. It drags by its title bar
+     * and resizes to whole cells, never below `min`. It is the page's opposite: `dark` on the light page, `light`
+     * (Terminal's Basic white) on the dark one.
+     */
+    window: {
+      title: "Tasos — AI-first Design Engineer",
+      cols: 64,
+      rows: 12,
+      min: { cols: 30, rows: 8 },
+      size: 12,
+      line: 18,
+      padX: 14,
+      padY: 10,
+      bar: 32,
+      radius: 16,
+      inset: 48,
+      /** How long the window takes to fold up under its title bar, in ms; the Dock tab rises as long. */
+      fold: 180,
+      // Terminal's font is SF Mono: only Safari can reach it (ui-monospace), so the rest get the site's JetBrains Mono.
+      font: 'ui-monospace, "SF Mono", "JetBrains Mono", monospace',
+      // macOS sets a window's title in SF Pro bold 13/16 (the "Headline" style), at 85% of black or white.
+      titleFont: '700 13px/16px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+      dark: { bg: "#1e1e1e", rule: "rgb(255 255 255 / 0.14)", title: "rgb(255 255 255 / 0.85)" },
+      light: { bg: "#ffffff", rule: "rgb(0 0 0 / 0.1)", title: "rgb(0 0 0 / 0.85)" },
+    },
+  },
+  /**
+   * Claude Code's colours: `dark` as it draws them in a dark terminal (on the dark pane and in dark mode), `light`
+   * the same hue darkened to pass 4.5:1 on white. Highlighting is the colour of the letters, never a block, and a
+   * colour always comes with words that say the same thing.
+   */
+  ansi: {
+    purple: { light: "#8700ff", dark: "#af87ff" },
+    green: { light: "#3d8331", dark: "#99d58f" },
+    yellow: { light: "#8b7205", dark: "#f9d949" },
+    cyan: { light: "#238182", dark: "#61d4d5" },
+    pink: { light: "#e20378", dark: "#fd5db1" },
+    red: { light: "#ea0021", dark: "#ff6b80" },
+  },
+  /** Project types, each in one of Claude Code's colours, and always shown with the type's name. */
+  kind: {
+    "ai-pipeline": "purple",
+    product: "green",
+    "design-system": "yellow",
+    website: "cyan",
+    branding: "pink",
+  },
+  /**
+   * The way Claude Code draws itself: ● before a message, ✶ before a status word, ❯ at the prompt, └ before a
+   * result (Claude Code's ⎿, which JetBrains Mono lacks), ✓ and ✗ for done and failed. All six are in the font's
+   * subset. `indent` is the hanging indent under a glyph.
+   */
+  claude: {
+    glyph: { message: "●", status: "✶", prompt: "❯", result: "└", done: "✓", fail: "✗" },
+    indent: "2ch",
+  },
+  /**
+   * Dark mode (the system's setting): the window is Cursor Dark High Contrast's #181818, its bar and the pane under
+   * the hero #141414, text #e4e4e4 and Claude Code's grey #a8a8a8. Each overrides the light colour of the same name.
+   */
+  dark: {
+    paper: "#181818",
+    ink: "#e4e4e4",
+    white: "#181818",
+    blue: "#e4e4e4",
+    muted: "#a8a8a8",
+    desk: "#000000",
+    rule: "rgb(228 228 228 / 0.25)",
+    action: "#8e90ff",
+    editor: "#141414",
+    "editor-bar": "#0f0f0f",
+    "ink-25": "rgb(228 228 228 / 0.25)",
+    "ink-60": "rgb(228 228 228 / 0.6)",
+    "ink-5": "rgb(228 228 228 / 0.06)",
+    "blue-5": "rgb(228 228 228 / 0.04)",
+  },
+  /** The hero is the window's height, up to `max` px; the portrait always fills it. */
+  hero: { max: 840 },
   /** Reserved: motion comes later. Durations and easings go here, so they can be switched off as one. */
   motion: {},
 } as const;
@@ -106,6 +232,24 @@ export function tokensToCss(t: Tokens): string {
     base.push(`--diagram-${k}:${typeof v === "number" ? px(v) : v};`);
   }
   base.push(`--window-close:${t.window.close};--window-minimise:${t.window.minimise};--window-zoom:${t.window.zoom};`);
+  for (const [k, c] of Object.entries(t.ansi)) base.push(`--ansi-${k}:${c.light};--ansi-${k}-on-dark:${c.dark};`);
+  for (const [k, name] of Object.entries(t.kind)) {
+    base.push(`--kind-${k}:${t.ansi[name].light};--kind-${k}-on-dark:${t.ansi[name].dark};`);
+  }
+  for (const [k, g] of Object.entries(t.claude.glyph)) base.push(`--glyph-${k}:"${g}";`);
+  base.push(`--claude-indent:${t.claude.indent};`);
+  base.push(`--action-on-dark:${t.dark.action};`);
+  const tm = t.terminal;
+  base.push(`--term-inset:${px(tm.phone.inset)};--term-radius:${px(tm.phone.radius)};--term-border:${px(tm.phone.border)};`);
+  base.push(`--term-bar:${px(tm.bar)};--term-light:${px(tm.light)};--term-light-gap:${px(tm.lightGap)};`);
+  base.push(`--term-title-size:${px(tm.title.size)};--term-title-line:${px(tm.title.line)};`);
+  base.push(`--term-cursor-width:${tm.cursor.width};--term-cursor-height:${tm.cursor.height};--term-blink:${tm.cursor.blink};`);
+  base.push(`--term-prompt:"${tm.prompt}";--hero-max:${px(t.hero.max)};`);
+  const w = tm.window;
+  base.push(
+    `--win-size:${px(w.size)};--win-line:${px(w.line)};--win-pad-x:${px(w.padX)};--win-pad-y:${px(w.padY)};`,
+    `--win-bar:${px(w.bar)};--win-radius:${px(w.radius)};--win-inset:${px(w.inset)};--win-fold:${w.fold}ms;--win-font:${w.font};--win-title-font:${w.titleFont};`,
+  );
   base.push(`--focus-width:${t.focus.width};--focus-offset:${t.focus.offset};--focus-color:${t.focus.color};--focus-color-on-blue:${t.focus.colorOnBlue};`);
 
   const steps = new Map<number, string[]>();
@@ -117,6 +261,12 @@ export function tokensToCss(t: Tokens): string {
   for (const s of t.type.display) {
     at(s.minWidth).push(`--type-display-size:${px(s.size)};--type-display-line:${px(s.line)};`);
   }
+  at(t.terminal.wideFrom).push(
+    `--term-inset:${px(t.terminal.wide.inset)};--term-radius:${px(t.terminal.wide.radius)};--term-border:${px(t.terminal.wide.border)};`,
+  );
+  for (const s of t.type.hero) {
+    at(s.minWidth).push(`--type-hero-size:${px(s.size)};--type-hero-line:${px(s.line)};`);
+  }
   for (const g of t.gutter) {
     at(g.minWidth).push(`--gutter-start:${px(g.start)};--gutter-end:${px(g.end)};`);
   }
@@ -124,5 +274,28 @@ export function tokensToCss(t: Tokens): string {
   const media = [...steps.entries()]
     .sort(([a], [b]) => a - b)
     .map(([w, decls]) => `@media (min-width:${w}px){:root{${decls.join("")}}}`);
-  return `:root{${base.join("")}}${media.join("")}`;
+  // Dark mode: the same names, darker surfaces and lighter letters; the project types take their dark shades.
+  const dark = [
+    ...Object.entries(t.dark).map(([k, v]) => `--color-${k}:${v};`),
+    ...Object.entries(t.ansi).map(([k, c]) => `--ansi-${k}:${c.dark};`),
+    ...Object.entries(t.kind).map(([k, name]) => `--kind-${k}:${t.ansi[name].dark};`),
+    `--focus-color:${t.dark.ink};`,
+  ].join("");
+  // Any dark surface (the pane under the hero) takes this class: light letters, and the dark shade of every colour.
+  const onDark = [
+    "--color-ink:var(--color-editor-text);--color-muted:var(--color-editor-gutter);",
+    "--color-action:var(--action-on-dark);--focus-color:var(--focus-color-on-blue);",
+    ...Object.keys(t.ansi).map((k) => `--ansi-${k}:var(--ansi-${k}-on-dark);`),
+    ...Object.keys(t.kind).map((k) => `--kind-${k}:var(--kind-${k}-on-dark);`),
+  ].join("");
+  // The hero window is the page's opposite: the dark face (and the dark shades) on the light page, Terminal's white
+  // face (and the light shades) on the dark page.
+  const win = t.terminal.window;
+  const face = (f: { bg: string; rule: string; title: string }) => `--flip-bg:${f.bg};--flip-rule:${f.rule};--flip-title:${f.title};`;
+  const onLight = [
+    `--color-ink:${t.color.ink};--color-muted:${t.color.muted};--color-action:${t.color.action};--focus-color:${t.focus.color};`,
+    ...Object.entries(t.ansi).map(([k, c]) => `--ansi-${k}:${c.light};`),
+  ].join("");
+  const flip = `.flip{${face(win.dark)}${onDark}}@media (prefers-color-scheme:dark){.flip{${face(win.light)}${onLight}}}`;
+  return `:root{color-scheme:light dark;${base.join("")}}${media.join("")}@media (prefers-color-scheme:dark){:root{${dark}}}.on-dark{${onDark}}${flip}`;
 }

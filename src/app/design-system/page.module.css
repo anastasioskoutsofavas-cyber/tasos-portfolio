@@ -1,20 +1,25 @@
+/* The style guide, in the terminal's own terms: one size, one blank line between blocks, values from the tokens. */
 .main {
   display: grid;
   gap: var(--space-16);
-  padding-top: calc(64px + var(--space-16));
+  padding-top: calc(var(--term-inset) + var(--term-bar) + var(--space-16));
   padding-bottom: var(--space-16);
 }
 
 .header {
   display: grid;
   gap: var(--space-6);
-  max-width: 60rem;
+  max-width: 72ch;
+}
+
+/* A small print line under the lead, in the grey. */
+.note {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
 }
 
 .lead {
-  max-width: 60ch;
-  font-size: 1.25rem;
-  line-height: 1.5;
+  max-width: 72ch;
 }
 
 .section {
@@ -23,73 +28,146 @@
   max-width: 72rem;
 }
 
-.section h2 {
-  color: var(--color-blue);
-  font-size: 1.75rem;
-  line-height: 1.2;
-  font-weight: var(--weight-bold);
+/* Grid items may shrink below their widest word, so a phone's page never scrolls sideways; text wraps instead. */
+.main > *,
+.section > *,
+.parts > * {
+  min-width: 0;
+}
+
+/* A heading is a prompt line (globals.css); a sub-heading is a comment. */
+.section h3::before {
+  content: "# " / "";
+  color: var(--color-muted);
 }
 
 .section h3 {
-  font-size: 1.125rem;
-  font-weight: var(--weight-bold);
+  color: var(--color-muted);
 }
 
-.swatches {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: var(--space-6);
+.measure {
+  max-width: 72ch;
 }
 
-.swatches li {
-  display: grid;
-  gap: var(--space-1);
-  font-size: var(--type-small-size);
-}
-
-.chip {
-  height: 72px;
-  border: 1px solid var(--color-ink-25);
-  border-radius: var(--radius-card);
+.note {
+  color: var(--color-muted);
 }
 
 .table {
   width: 100%;
-  max-width: 40rem;
+  max-width: 48rem;
   border-collapse: collapse;
-  font-size: var(--type-small-size);
 }
 
 .table th,
 .table td {
-  padding: var(--space-2) var(--space-3);
+  /* Long token names break inside their cell rather than pushing a phone's page sideways. */
+  overflow-wrap: anywhere;
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
   border-bottom: 1px dashed var(--color-ink-25);
   text-align: left;
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--color-muted);
+  font-weight: var(--weight-regular);
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 1ch;
+}
+
+.chip {
+  display: inline-block;
+  width: 2ch;
+  height: 1em;
+  outline: 1px solid var(--color-ink-25);
 }
 
 .sample {
   display: inline-block;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-chip);
-  font-weight: var(--weight-bold);
+  padding-inline: 1ch;
 }
 
-.ui {
-  font-size: var(--type-ui-size);
-  line-height: var(--type-ui-line);
-  font-weight: var(--weight-heavy);
+/* A small drawn window, as the site's own. */
+.window {
+  max-width: 32rem;
+  border: 1px solid var(--color-ink);
+  border-radius: var(--term-radius, 10px);
+  overflow: hidden;
 }
 
-.tag {
-  font-weight: var(--weight-light);
-  letter-spacing: var(--type-tag-tracking);
+.windowBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--term-bar);
+  padding-inline: var(--space-4);
+  border-bottom: 1px solid var(--color-ink);
+}
+
+.windowLights {
+  display: flex;
+  gap: var(--term-light-gap);
+}
+
+.windowLights i {
+  width: var(--term-light);
+  height: var(--term-light);
+  border-radius: 50%;
+  background: var(--window-close);
+}
+
+.windowLights i:nth-child(2) {
+  background: var(--window-minimise);
+}
+
+.windowLights i:nth-child(3) {
+  background: var(--window-zoom);
+}
+
+.windowTitle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--term-title-size);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.windowBody {
+  padding: var(--space-4);
+}
+
+/* The project types, on the window and on the dark pane, side by side. */
+.typesPair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+  max-width: 48rem;
+}
+
+.types {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+  border: 1px solid var(--color-ink-25);
+}
+
+.pane {
+  background: var(--color-editor);
+  color: var(--color-ink);
+  border-color: transparent;
 }
 
 .weights {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-6);
-  font-size: 1.25rem;
+  display: grid;
+  gap: var(--space-2);
 }
 
 .space {
@@ -99,60 +177,27 @@
 
 .space li {
   display: grid;
-  grid-template-columns: 8rem auto 1fr;
+  grid-template-columns: 12ch auto 1fr;
   align-items: center;
   gap: var(--space-4);
-  font-size: var(--type-small-size);
 }
 
 .bar {
-  height: 16px;
-  background: var(--color-blue);
+  height: 1em;
+  background: var(--color-ink);
 }
 
-.radii {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  font-size: var(--type-small-size);
-}
-
-.radii li {
+.parts {
   display: grid;
-  gap: var(--space-2);
-}
-
-.radii li span {
-  width: 72px;
-  height: 72px;
-  background: var(--color-blue);
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
-.main code {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.875em;
+  gap: var(--space-6);
+  max-width: 72ch;
 }
 
 .rules {
   display: grid;
   gap: var(--space-3);
-  max-width: 65ch;
+  max-width: 72ch;
   padding-left: var(--space-6);
-}
-
-.onBlue {
-  display: grid;
-  place-items: center;
-  padding: var(--space-8) var(--space-6);
-  border-radius: var(--radius-card);
-  background: var(--color-blue);
-  container-type: inline-size;
 }
 
 /* Long file paths may break anywhere, so a phone never scrolls sideways. */
@@ -162,8 +207,4 @@
 
 .token {
   white-space: nowrap;
-}
-
-.measure {
-  max-width: 65ch;
 }

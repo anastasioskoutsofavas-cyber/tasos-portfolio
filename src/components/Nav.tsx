@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { site } from "@/content/site";
-import { PillLink } from "./PillLink";
 import s from "./Nav.module.css";
 
 type Section = "home" | "work" | "cv" | "system";
@@ -11,10 +10,18 @@ type Section = "home" | "work" | "cv" | "system";
  */
 export function Nav({ current }: { current?: Section }) {
   const here = (section: Section, value: "page" | "true" = "page") => (current === section ? value : undefined);
+  const path = current === "work" ? "~/work" : current === "cv" ? "~/cv" : current === "system" ? "~/system" : "~";
   return (
-    <header className={`${s.bar} gutter`}>
+    <header className={s.bar}>
+      <span className={s.lights} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+      <span className={s.title} aria-hidden="true">
+        {path} — zsh
+      </span>
       <nav aria-label="Main" className={s.nav}>
-        <span className={s.dot} aria-hidden="true" />
         <Link href="/" className={`${s.link} ${s.home}`} aria-current={here("home")}>
           {site.shortName}:
         </Link>
@@ -27,10 +34,10 @@ export function Nav({ current }: { current?: Section }) {
         <Link href="/design-system/" className={s.link} aria-current={here("system")}>
           System
         </Link>
+        <a href={site.linkedin} className={`${s.link} ${s.action}`} target="_blank" rel="noopener noreferrer">
+          Contact
+        </a>
       </nav>
-      <PillLink href={site.linkedin} external>
-        Contact
-      </PillLink>
     </header>
   );
 }

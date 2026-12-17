@@ -1,0 +1,277 @@
+import { site } from "./site";
+
+/**
+ * What the hero's command line can answer: written answers, in Tasos's words, drawn from the CV, the case studies
+ * and the work facts on his LinkedIn profile. Nothing personal, no contact details and no rates. Where the CV and
+ * LinkedIn differ, the CV wins. Add an entry to answer a new question; `match` holds the words and phrases that
+ * point to it (typos are forgiven, see src/lib/ask.ts).
+ */
+export const TOPICS = ["roles", "skills", "work", "process", "availability", "this site"] as const;
+export type Topic = (typeof TOPICS)[number];
+
+export type Link = { label: string; href: string };
+export type Entry = { id: string; topic: Topic; match: string[]; answer: string; links?: Link[] };
+
+const study = (slug: string, label: string): Link => ({ label, href: `/work/${slug}/` });
+const cv: Link = { label: "The CV", href: "/cv/" };
+const linkedin: Link = { label: "LinkedIn", href: site.linkedin };
+
+export const knowledge: Entry[] = [
+  // Specific answers first, general ones last: on a tie the one listed first wins, so a question naming a project,
+  // a company or a skill finds it before the general answers.
+  {
+    id: "work-voy",
+    topic: "work",
+    match: ["ai code components", "aicc", "ai pipeline", "figma link", "figma to code", "pipeline"],
+    answer:
+      "At Voy I created and led AI Code Components: one Figma link in, tested front-end components out. Claude writes the right prompt for each job, Linear and Slack are the queue, GitHub is the memory. One atomic, slot-based source ships Webflow, React, Next.js and Astro components, matching Figma exactly.",
+    links: [study("voy", "The case study: AI Code Components")],
+  },
+  {
+    id: "work-voy-webflow",
+    topic: "work",
+    match: ["self serve", "self-serve", "marketing team", "marketers", "freelance developers", "140 components", "joinvoy"],
+    answer:
+      "Also at Voy, as Lead Webflow Developer, I set Webflow up the right way so marketing could build pages and change properties themselves. I led three freelance developers and delivered every page as components twice: as Webflow components and as AI Code Components in React. Over 140 components shipped, and the firm reached its target: every department self-serves in Webflow.",
+    links: [{ label: "joinvoy.com", href: "https://www.joinvoy.com/" }],
+  },
+  {
+    id: "work-booking-engine",
+    topic: "work",
+    match: ["booking engine", "booking", "bookings", "stripe", "payments", "white label", "ical", "calendar sync"],
+    answer:
+      "I wrote a booking engine from scratch for samothraki.com: availability, pricing, Stripe checkout, cancellations, host accounts and calendar sync with Airbnb and Booking.com, so a stay is never double-booked. It runs live, and other businesses can use it under their own name.",
+    links: [study("booking-engine", "The case study: Booking engine")],
+  },
+  {
+    id: "work-samothraki",
+    topic: "work",
+    match: ["samothraki", "samothraki com", "island guide"],
+    answer:
+      "samothraki.com is my own bilingual guide to the Greek island of Samothraki, with over 40,000 visitors a year. I designed it, wrote it and built it, then moved it from Webflow to Astro, TypeScript and Tailwind, with Claude and Ship Studio.",
+    links: [study("samothraki", "The case study: samothraki.com")],
+  },
+  {
+    id: "work-alexandroupolis",
+    topic: "work",
+    match: ["alexandroupolis", "evros", "trip planner", "travel guide"],
+    answer:
+      "alexandroupolis.com is a bilingual travel guide I designed and built end to end in Astro, TypeScript and Tailwind: search, maps and a trip planner you can share by link, with its own identity and design tokens. Every deploy runs the build, the tests and Lighthouse checks first.",
+    links: [study("alexandroupolis", "The case study: alexandroupolis.com")],
+  },
+  // Roles and companies.
+  {
+    id: "role-voy",
+    topic: "roles",
+    match: ["voy"],
+    answer:
+      "Voy, Apr–Dec 2026. I joined as Senior Webflow Engineer and in practice led design engineering: the atomic design system, its foundations, and Webflow made headless. I created AI Code Components, which became the method the firm built on, and turned down an offered move to a Software Engineer role.",
+    links: [study("voy", "The case study: AI Code Components")],
+  },
+  {
+    id: "role-eucalyptus",
+    topic: "roles",
+    match: ["eucalyptus", "juniper", "compound", "pilot"],
+    answer:
+      "Eucalyptus, Oct 2025–Mar 2026, Lead Design Systems Developer. I led one design system serving three health brands, Juniper, Compound and Pilot, with tokens for type, space, colour and components, and ran accessibility audits and performance reviews on patient-facing sites.",
+    links: [study("eucalyptus", "The case study: Eucalyptus Design System")],
+  },
+  {
+    id: "role-deriv",
+    topic: "roles",
+    match: ["deriv"],
+    answer:
+      "Deriv, Sep–Nov 2024, Lead Webflow Developer & Designer. I moved their marketing site from custom code to Webflow in three months, on a token-based design system, with SEO landing pages marketing edits without developers.",
+    links: [cv],
+  },
+  {
+    id: "role-xbto",
+    topic: "roles",
+    match: ["xbto"],
+    answer:
+      "XBTO, Sep 2023–Sep 2024, Lead Webflow Developer. I led design and front end for a digital-asset investment firm: Webflow plus component-based custom code, one shared design system, built to WCAG and tuned for performance.",
+    links: [cv],
+  },
+  {
+    id: "role-oneworld",
+    topic: "roles",
+    match: ["one world", "one world gtm", "gtm"],
+    answer:
+      "One World GTM, May–Sep 2023, Lead Consultant and UI Designer. I built one design-system hub that brought components, documentation and React code together, through Webflow DevLink.",
+    links: [cv],
+  },
+  {
+    id: "role-zebra",
+    topic: "roles",
+    match: ["zebra", "zebra technologies"],
+    answer:
+      "Zebra Technologies, Jan–Apr 2023. I was the sole design systems designer for a global organisation: I designed and built Zebra's design system with a central hub for every team, and delivered React components faster through Webflow DevLink.",
+    links: [study("zebra", "The case study: Zebra Technologies")],
+  },
+  {
+    id: "role-trainline",
+    topic: "roles",
+    match: ["trainline"],
+    answer:
+      "Trainline, Mar 2022–Jan 2023, Lead Consultant and Design Systems Designer. I designed and evolved Trainline's design system for consistency across teams, connected its components to React, and set the quality bar for the design team.",
+    links: [study("trainline", "The case study: Trainline")],
+  },
+  {
+    id: "role-heliosx",
+    topic: "roles",
+    match: ["heliosx", "medexpress", "dermatica"],
+    answer:
+      "HeliosX, Jan–Mar 2022. I led accessible, fast Webflow builds for two health brands: Medexpress, built to meet healthcare regulations, and Dermatica.",
+    links: [cv],
+  },
+  {
+    id: "role-builder",
+    topic: "roles",
+    match: ["builder", "builder ai"],
+    answer:
+      "Builder.ai, 2020–2021, Lead Webflow Developer. I led the marketing site's Webflow development, often as the sole developer, built prototypes for product and kept the sites accessible and fast.",
+    links: [cv],
+  },
+  {
+    id: "role-outboxed",
+    topic: "roles",
+    match: ["outboxed", "studio", "agency", "your company", "founder"],
+    answer:
+      "I founded Outboxed, a London design and development studio, in 2014. Clients have included Trainline, Zebra Technologies, Deriv, XBTO, Eucalyptus and HeliosX. It is AI-first now: agentic design and development with Claude, from Figma to React, Next.js, Astro or Webflow, plus design-system and accessibility audits.",
+    links: [{ label: "outboxed.net", href: "https://outboxed.net/" }],
+  },
+  // Skills and tools.
+  {
+    id: "skill-design-systems",
+    topic: "skills",
+    match: ["design system", "design systems", "tokens", "design tokens", "components", "atomic", "figma variables", "theming"],
+    answer:
+      "Design systems are the core of my work: Trainline, Zebra Technologies, Eucalyptus (three brands from one system) and Voy. I start from tokens, Figma variables and modes for type, space and colour, and build atomic, slot-based components that ship to code, so design and code can't drift.",
+    links: [study("eucalyptus", "The case study: Eucalyptus Design System")],
+  },
+  {
+    id: "skill-code",
+    topic: "skills",
+    match: ["react", "next js", "nextjs", "typescript", "astro", "javascript", "tailwind", "front end", "frontend", "coding", "code", "html", "css", "php", "developer", "tools", "stack", "tech stack"],
+    answer:
+      "I design and write the code: TypeScript, React, Next.js, Astro, HTML, CSS and Tailwind, with PHP where a site needs a server. This site is Next.js and TypeScript; samothraki.com and alexandroupolis.com are Astro.",
+    links: [cv],
+  },
+  {
+    id: "skill-ai",
+    topic: "skills",
+    match: ["claude", "claude code", "ai", "agents", "agentic", "mcp", "llm", "ship studio", "prompting", "prompts", "ai first"],
+    answer:
+      "I work AI-first: Claude and Claude Code in the terminal, the Model Context Protocol, and agent pipelines with GitHub, Linear and Slack. At Voy that became AI Code Components; on my own sites, Claude and Ship Studio build with me, under rules for accessibility and performance.",
+    links: [study("voy", "The case study: AI Code Components")],
+  },
+  {
+    id: "skill-webflow",
+    topic: "skills",
+    match: ["webflow", "devlink", "cms", "no code", "low code"],
+    answer:
+      "Webflow Expert and Professional Partner since 2017. I have led Webflow at Voy, Deriv, XBTO, Builder.ai and HeliosX: set up so marketing can self-serve, made headless with DevLink so one source ships React too, and moved sites into and out of Webflow when that was right.",
+    links: [cv],
+  },
+  {
+    id: "skill-accessibility",
+    topic: "skills",
+    match: ["accessibility", "accessible", "wcag", "a11y", "axe", "performance", "lighthouse", "seo", "testing", "tests", "vitest"],
+    answer:
+      "Accessibility and performance are part of the build, not a pass at the end: WCAG audits, axe in the tests, Lighthouse checks on every deploy. I ran accessibility audits for Eucalyptus's patient-facing sites, and this site's tests check contrast, focus and keyboard use.",
+    links: [cv],
+  },
+  {
+    id: "skill-design",
+    topic: "skills",
+    match: ["branding", "brand", "identity", "logo", "typography", "type design", "font", "ui", "ux", "product design", "figma", "prototyping"],
+    answer:
+      "Before code there is design: product and interface design, prototyping in the browser, and twelve years of web, brand and type design before that, with an MA in typography. Outboxed still does identities and websites.",
+    links: [cv],
+  },
+  // How I work, and the rest.
+  {
+    id: "process",
+    topic: "process",
+    match: ["how do you work", "process", "approach", "workflow", "method", "methodology", "systematic", "form and function"],
+    answer:
+      "Systematically. Tokens first, then atomic components, then pages from components, so a change happens in one place. Agents do the repetitive work under written rules, every change is tested, and GitHub keeps the record of who did what and why.",
+    links: [study("voy", "The case study: AI Code Components")],
+  },
+  {
+    id: "availability",
+    topic: "availability",
+    match: ["available", "availability", "open to work", "hiring", "hire", "contract", "freelance", "roles", "job", "staff", "full time", "part time", "remote", "hybrid", "start", "based", "location", "relocate", "where are you based"],
+    answer:
+      "Yes: open to Staff Design Engineer roles, and to project or contract work through Outboxed. UK based: on-site, hybrid or remote. Type contact and I'll reply.",
+    links: [linkedin],
+  },
+  {
+    id: "rates",
+    topic: "availability",
+    match: ["rate", "rates", "day rate", "salary", "price", "pricing", "cost", "fee", "fees", "charge", "budget"],
+    answer: "That depends on the work, so I'd rather talk about it directly. Type contact, tell me about the project or the role, and I'll come back to you.",
+    links: [linkedin],
+  },
+  {
+    id: "education",
+    topic: "roles",
+    match: ["education", "degree", "university", "studied", "study", "lincoln", "montfort", "masters", "qualification", "certification", "certified"],
+    answer:
+      "MA Art & Design (Typography), University of Lincoln, 2004. BA Graphic Design, De Montfort University, 2001. Webflow Expert and Professional Partner since 2017, and The Webflow Way, 2025.",
+    links: [cv],
+  },
+  {
+    id: "languages",
+    topic: "roles",
+    match: ["languages", "speak", "greek", "english", "bilingual"],
+    answer: "English, at full professional level, and Greek, my first language. samothraki.com and alexandroupolis.com are both bilingual.",
+  },
+  {
+    id: "awards",
+    topic: "roles",
+    match: ["awards", "award", "awwwards", "recognition"],
+    answer: "An Awwwards Honorable Mention, and Site of the Day on CSS galleries, from the studio's earlier web work.",
+    links: [cv],
+  },
+  {
+    id: "site",
+    topic: "this site",
+    match: ["this site", "this website", "site built", "how was this", "built this", "portfolio", "source code", "repo", "github", "terminal look"],
+    answer:
+      "This site is Next.js and TypeScript, exported as static pages. Every value comes from one tokens file, so the same design can feed other frameworks. Its look is a Terminal window with Claude Code inside, in light and dark, and its tests check contrast, keyboard use and layout on every build.",
+    links: [{ label: "The design system", href: "/design-system/" }],
+  },
+  {
+    id: "roles",
+    topic: "roles",
+    match: ["experience", "career", "worked", "companies", "clients", "background", "jobs", "employers", "who have you worked"],
+    answer:
+      "Most recently Voy, Eucalyptus, Deriv and XBTO; before that design systems for Trainline and Zebra Technologies, and Webflow leads for Builder.ai and HeliosX. Since 2014 I have run my own studio, Outboxed, and since 2025 samothraki.com. Earlier, from 2002, web, brand and type design.",
+    links: [cv],
+  },
+  {
+    id: "services",
+    topic: "work",
+    match: ["website", "my website", "build my", "my project", "services", "what can you do", "help me", "redesign", "migrate", "migration"],
+    answer:
+      "Through Outboxed I take on projects: websites and products designed and built AI-first, design systems from tokens to components, moves from Webflow to Astro or Next.js, and accessibility and performance audits. Type contact and tell me about it.",
+    links: [{ label: "outboxed.net", href: "https://outboxed.net/" }],
+  },
+  {
+    id: "skills",
+    topic: "skills",
+    match: ["skills", "skill", "strengths", "good at", "expertise", "specialise", "specialize"],
+    answer:
+      "Design engineering (product and interface design, TypeScript, React, Next.js, Astro), design systems (Figma variables, tokens, atomic components, documentation), AI and agentic workflows (Claude, Claude Code, MCP, agent pipelines), and quality: accessibility, performance and tests. Ask about any of them.",
+    links: [cv],
+  },
+  {
+    id: "about",
+    topic: "roles",
+    match: ["who are you", "about you", "about yourself", "introduce", "tasos", "what do you do", "bio", "summary"],
+    answer:
+      "I'm Tasos, an AI-first Design Engineer: I design and write the code. Design systems for Trainline, Zebra Technologies and Eucalyptus; at Voy, AI Code Components, a pipeline from a Figma link to tested components; and samothraki.com, booking engine included.",
+    links: [cv],
+  },
+];

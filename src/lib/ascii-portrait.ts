@@ -2,20 +2,21 @@
  * The hero's word-portrait engine: a TypeScript port of the brief's reference (ascii-portrait.js v2).
  * A portrait of Tasos drawn in words from his LinkedIn profile. Letter strength comes from the photo, letter
  * colour from the word's category. Motion: an intro decode, quiet glitches, a diagonal scan, and Reveal under
- * the cursor with a mint block behind the word it is on. Under prefers-reduced-motion: one still frame.
- * Colours are read from CSS custom properties on the canvas (--ink --ink-3 --blue --green --mint --paper), set
+ * the cursor, the word it is on turned the action colour (letters only, no block). Under prefers-reduced-motion: one still frame.
+ * Colours are read from CSS custom properties on the canvas (--ink --ink-3 --blue --green --action --paper), set
  * from the site's tokens in hero.module.css. Canvas 2D, a pre-drawn glyph atlas, DPR capped at 2, and it draws
  * only while on screen and the tab is visible. No dependencies.
  */
 import type { PortraitCategory } from "@/content/portrait";
+import { tokens } from "@/tokens/tokens";
 
 export const SEP = " · ";
 const SCRAMBLE = "01#*+=-:/<>{}[]%$&ABCDEFGHKMNOPRSTUVXZ";
 const D36 = "0123456789abcdefghijklmnopqrstuvwxyz";
 const CELL_ASPECT = 0.62; // glyph width / line height
 export const CUT = 0.03; // the identity standard (v3): faint "ghost" letters stay, as in the approved avatar
-// The brand typeface of the word-ASCII identity, self-hosted in 400, 700 and 800 (@font-face in globals.css).
-export const FONT = '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+// The brand typeface of the word-ASCII identity and the site's font, self-hosted in 400, 700 and 800 (globals.css).
+export const FONT = tokens.font.mono;
 // Weight ladder (the identity's "light"): Regular, Bold above 0.35, ExtraBold above 0.55, and ExtraBold with a
 // hairline stroke of 0.035 × the font size above 0.75.
 export const WEIGHT = ["400 ", "700 ", "800 ", "800 "];
@@ -167,9 +168,10 @@ export function createAsciiPortrait(
 
   function buildAtlas() {
     const cs = getComputedStyle(canvas);
-    for (const k of ["--ink", "--ink-3", "--blue", "--green", "--mint", "--paper"]) colors[k] = cs.getPropertyValue(k).trim();
+    for (const k of ["--ink", "--ink-3", "--blue", "--green", "--action", "--paper"]) colors[k] = cs.getPropertyValue(k).trim();
     const ink = colors["--ink"];
-    const sets = [ink, colors["--ink-3"], colors["--blue"], mix(ink, colors["--blue"], 0.5), colors["--green"], mix(ink, colors["--green"], 0.5)];
+    // Set 6 is the highlighted word's: its letters in the action colour, as the site highlights everything.
+    const sets = [ink, colors["--ink-3"], colors["--blue"], mix(ink, colors["--blue"], 0.5), colors["--green"], mix(ink, colors["--green"], 0.5), colors["--action"]];
     const fs = chh * dpr;
     const gw = Math.ceil(cw * dpr);
     const gh = Math.ceil(chh * dpr);
@@ -251,13 +253,6 @@ export function createAsciiPortrait(
     ctx.fillStyle = colors["--paper"];
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // The mint block behind the word under the cursor, drawn first, with its letters on top in ink.
-    if (pr && hot >= 0 && !intro) {
-      ctx.fillStyle = colors["--mint"];
-      for (let h = 0; h < N; h++)
-        if (word[h] === hot) ctx.fillRect(Math.round(col[h] * cw * dpr), Math.round(row[h] * chh * dpr), Math.ceil(cw * dpr) + 1, Math.ceil(chh * dpr));
-    }
-
     for (let i = 0; i < N; i++) {
       const b = base[i];
       const x = col[i] * cw;
@@ -311,7 +306,7 @@ export function createAsciiPortrait(
       if (s < 0.03) continue;
       const v = weightStep(s);
       const isHot = !!pr && word[i] === hot && hot >= 0;
-      const si = isHot ? 0 : setIx[i]; // the highlighted word: ink on mint
+      const si = isHot ? 6 : setIx[i]; // the highlighted word: its letters in the action colour, no block
       ctx.globalAlpha = Math.min(1, 0.03 + 0.97 * s) * (isHot ? 1 : light + (1 - light) * lift[i]);
       ctx.drawImage(atlas, gi * aw, (si * 4 + v) * ah, aw, ah, Math.round(x * dpr), Math.round(y * dpr), aw, ah);
     }

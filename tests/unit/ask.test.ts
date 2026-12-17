@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { ask } from "@/lib/ask";
+import { knowledge, TOPICS } from "@/content/knowledge";
+
+const id = (q: string) => {
+  const r = ask(q);
+  return r.kind === "answer" ? r.entry.id : r.kind === "command" ? `cmd:${r.command}` : "none";
+};
+
+describe("the ask-me line's answers", () => {
+  it("answers the questions people ask, from the CV, the case studies and the profile", () => {
+    expect(id("did you work at Trainline?")).toBe("role-trainline");
+    expect(id("What did you do at Zebra")).toBe("role-zebra");
+    expect(id("tell me about the AI pipeline at Voy")).toBe("work-voy");
+    expect(id("how do you build design systems?")).toBe("skill-design-systems");
+    expect(id("do you know react and next.js")).toBe("skill-code");
+    expect(id("do you use Claude Code?")).toBe("skill-ai");
+    expect(id("are you open to work?")).toBe("availability");
+    expect(id("can you do contract work")).toBe("availability");
+    expect(id("how was this site built")).toBe("site");
+    expect(id("tell me about the booking engine")).toBe("work-booking-engine");
+    expect(id("Webflow experience?")).toBe("skill-webflow");
+    expect(id("accessibility")).toBe("skill-accessibility");
+    expect(id("how do you work")).toBe("process");
+    expect(id("what's your education")).toBe("education");
+  });
+
+  it("forgives a typo or two", () => {
+    expect(id("trainlne")).toBe("role-trainline");
+    expect(id("desing systems")).toBe("skill-design-systems");
+    expect(id("availabilty")).toBe("availability");
+  });
+
+  it("runs the commands: work, cv, contact, ask and help", () => {
+    expect(id("work")).toBe("cmd:work");
+    expect(id("view the work")).toBe("cmd:work");
+    expect(id("cv")).toBe("cmd:cv");
+    expect(id("open the cv")).toBe("cmd:cv");
+    expect(id("contact")).toBe("cmd:contact");
+    expect(id("send me a request")).toBe("cmd:contact");
+    expect(id("help")).toBe("cmd:help");
+    expect(id("ask a question")).toBe("cmd:ask");
+  });
+
+  it("answers what it can't with the list of what it can, and says nothing personal", () => {
+    for (const q of ["how old are you", "where do you live", "are you married", "asdfghjkl", ""]) {
+      const r = ask(q);
+      expect(r.kind, q).toBe("none");
+      if (r.kind === "none") expect(r.topics).toEqual(TOPICS);
+    }
+  });
+
+  it("talks about rates only to say they are discussed directly", () => {
+    const r = ask("what is your day rate?");
+    expect(r.kind).toBe("answer");
+    if (r.kind === "answer") {
+      expect(r.entry.id).toBe("rates");
+      expect(r.entry.answer).not.toMatch(/[£$€]\s?\d|\d+\s?(k|per day|an hour)/i);
+    }
+  });
+
+  it("copes with very long and odd input", () => {
+    expect(() => ask("design ".repeat(80))).not.toThrow();
+    expect(() => ask("?!.,;:'\"()[]{}<>")).not.toThrow();
+    expect(id("DESIGN SYSTEMS!!!")).toBe("skill-design-systems");
+  });
+
+  it("holds no contact details, nothing personal and no Playwright", () => {
+    const text = JSON.stringify(knowledge);
+    expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
+    expect(text).not.toMatch(/\+?\d[\d\s()-]{8,}\d/);
+    expect(text).not.toMatch(/playwright/i);
+    expect(text).not.toMatch(/married|wife|husband|children|born in|years old/i);
+  });
+
+  it("gives every answer a topic, words to match and links only to the site or the owner's profile", () => {
+    const ids = new Set<string>();
+    for (const e of knowledge) {
+      expect(ids.has(e.id), e.id).toBe(false);
+      ids.add(e.id);
+      expect(TOPICS).toContain(e.topic);
+      expect(e.match.length, e.id).toBeGreaterThan(0);
+      expect(e.answer.length, e.id).toBeGreaterThan(20);
+      for (const l of e.links ?? []) expect(l.href, e.id).toMatch(/^(\/|https:\/\/(www\.)?linkedin\.com\/|https:\/\/[\w.-]+\.\w+)/);
+    }
+  });
+});

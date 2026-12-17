@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { preload } from "react-dom";
 import { site } from "@/content/site";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { WorkList } from "@/components/WorkList";
 import { AsciiPortrait } from "@/components/hero/AsciiPortrait";
+import { CommandLine } from "@/components/hero/CommandLine";
+import { HeroWindow } from "@/components/hero/HeroWindow";
 import s from "./page.module.css";
 
 const jsonLd = {
@@ -22,27 +23,26 @@ const jsonLd = {
   },
 };
 
-/** The hero's word-portrait draws in JetBrains Mono (see globals.css). Only the 700 is preloaded; the 400 and 800 load when the portrait asks for them. */
-const PORTRAIT_FONT_PRELOAD = "/fonts/jetbrains-mono-latin-700.woff2";
-
 export default function Home() {
-  // crossOrigin is required: font fetches are CORS, and a preload without it is thrown away and fetched again.
-  preload(PORTRAIT_FONT_PRELOAD, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <>
       <Nav current="home" />
       <main id="main" className={s.main}>
         <header className={`${s.hero} gutter`}>
-          <h1 className={`${s.statement} display`}>
-            Hello! I’m an <Link href="/cv/">AI-first Design Engineer</Link> and the founder of{" "}
-            <a href={site.outboxed}>Outboxed</a>, in London. I bridge design and development with a systematic approach to
-            Form &amp; Function.
-          </h1>
           <AsciiPortrait />
+          <HeroWindow>
+            <h1>
+              Hello! I’m an <Link href="/cv/">AI-first Design Engineer</Link> and the founder of{" "}
+              <a href={site.outboxed}>Outboxed</a>. I bridge design and development with a systematic approach to
+              Form &amp; Function.
+            </h1>
+            <CommandLine />
+          </HeroWindow>
         </header>
 
-        <section id="work" aria-labelledby="all-projects" className={`${s.panel} gutter`}>
-          <h2 id="all-projects" className={s.panelHeading}>
+        <section id="work" aria-labelledby="all-projects" className={`${s.panel} gutter on-dark`}>
+          {/* No visible title: the panel goes straight to the list. Screen readers still hear the section's name. */}
+          <h2 id="all-projects" className="visually-hidden">
             All projects
           </h2>
           <WorkList />

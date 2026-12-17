@@ -1,5 +1,5 @@
 .main {
-  padding-top: 64px;
+  padding-top: calc(var(--term-inset) + var(--term-bar));
 }
 
 /* One measure for every block of a case study: header, figures and sections share
@@ -14,7 +14,7 @@
 .kind {
   color: var(--color-blue);
   font-size: var(--type-small-size);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -47,7 +47,7 @@
   border-radius: var(--radius-card);
   background: var(--color-blue-5);
   color: var(--color-blue);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
 }
 
 .hero,
@@ -143,7 +143,7 @@
 
 @media (max-width: 767px) {
   .main {
-    padding-top: 56px;
+    padding-top: calc(var(--term-inset) + var(--term-bar));
   }
 
   .lead {

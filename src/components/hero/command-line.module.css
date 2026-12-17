@@ -1,0 +1,102 @@
+/* The hero window's session, as Claude Code draws one. Every value comes from the tokens. */
+.session {
+  display: grid;
+  gap: var(--win-line);
+}
+
+.log {
+  display: grid;
+  gap: var(--win-line);
+}
+
+.log:empty {
+  display: none;
+}
+
+.turn {
+  display: grid;
+}
+
+/* The tip under the headline, in the grey, as Claude Code's tips. */
+.tip {
+  margin: 0;
+  padding-inline-start: 2ch;
+  color: var(--color-muted);
+}
+
+/* What you asked, as Claude Code echoes your prompt: "> " and the words, in the grey. */
+.asked {
+  margin: 0 0 calc(var(--win-line) / 2);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.asked::before {
+  content: "> " / "";
+}
+
+.turn p {
+  margin: 0;
+}
+
+/* The input: a grey rule above and below, ❯ at the start, a field two lines tall that grows to four. */
+.input {
+  display: flex;
+  gap: 1ch;
+  padding-block: calc(var(--win-line) / 3);
+  border-block: 1px solid var(--color-muted);
+}
+
+.input::before {
+  content: var(--glyph-prompt) / "";
+  flex: none;
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.text {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(2 * var(--win-line));
+  max-height: calc(4 * var(--win-line));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  resize: none;
+  overflow-y: auto;
+  background: transparent;
+  font: inherit;
+  color: var(--color-ink);
+  caret-color: var(--color-ink);
+}
+
+/* The site's own focus ring (globals.css), as on every other control: the ui audit holds every page to it. */
+
+/* The suggestion being typed, over the empty field, in the grey, with Terminal's block cursor. */
+.ghost {
+  position: absolute;
+  inset: 0;
+  color: var(--color-muted);
+  white-space: pre;
+  cursor: text;
+}
+
+.cursor {
+  display: inline-block;
+  width: 1ch;
+  height: var(--win-line);
+  vertical-align: top;
+  background: var(--color-muted);
+  animation: term-blink var(--term-blink) step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
