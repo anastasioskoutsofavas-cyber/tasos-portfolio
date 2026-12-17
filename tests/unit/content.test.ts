@@ -157,6 +157,13 @@ describe("case studies", () => {
 });
 
 describe("the home page's one list of work", () => {
+  it("names Playwright in no case study and no CV line: the owner says it is a small part of the work", async () => {
+    const { caseStudies } = await import("@/content/case-studies");
+    const cv = (await import("@/content/cv.json")).default;
+    expect(JSON.stringify(caseStudies)).not.toMatch(/playwright/i);
+    expect(JSON.stringify(cv)).not.toMatch(/playwright/i);
+  });
+
   it("tags no project with Playwright: the owner says testing tools are a small part of the work", async () => {
     const { workList } = await import("@/content/work-list");
     const tagged = workList().filter((w) => w.tags.some((t) => /playwright/i.test(t)));
