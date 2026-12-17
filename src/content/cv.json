@@ -19,9 +19,9 @@
       "end": "Dec 2026",
       "bullets": [
         "Created and led AI Code Components, an in-house product that turns a Figma link into tested, production front-end code. It became the method the firm built on.",
-        "Matched Figma with 100% accuracy on an atomic, slot-based system, proved by Playwright visual regression, pixel-diff and token checks. Automated corrective briefs so designs were right before each build.",
-        "Set up the token foundations (Figma variables and modes) that drove design and code, and made Webflow headless: one source ships Webflow, React, Next.js and Astro components.",
-        "Ran an agentic workflow: Claude as the brain, GitHub as the memory, Linear and Slack as the task queue. Agents picked up tasks, opened issues and PRs and synced status under global rules.",
+        "Matched Figma with 100% accuracy, proved by Playwright visual regression, pixel-diff and token checks. Before a build it checks Figma; if tokens are missing, designers get a GitHub issue and the build waits.",
+        "Set up the token foundations (Figma variables and modes) that drove design and code, and made Webflow headless: one atomic, slot-based source ships Webflow, React, Next.js and Astro components.",
+        "Ran it as an agentic workflow: Claude writes the right prompt for each job under rules for accessibility, performance and speed; GitHub is the memory of every prompt and who did what, across teams' repos.",
         "Gave designers self-serve with two Figma plugins: one pushes token values to GitHub as web variables in the code; one raises an issue on any page change for AI to decide what to build. 100 in every Lighthouse category.",
         "Joined as Senior Webflow Engineer and led design engineering in practice; turned down an offered move to a Software Engineer role."
       ]
@@ -47,12 +47,12 @@
       "start": "Feb 2025",
       "end": "Present",
       "bullets": [
-        "Designed, wrote and built samothraki.com, a bilingual island guide with about 42,000 visitors a year.",
+        "Designed, wrote and built samothraki.com, a bilingual island guide with over 40,000 visitors a year.",
         "Wrote its PHP booking engine: availability, pricing, Stripe checkout, cancellations, host accounts and iCal sync.",
         "Rebuilt it from Webflow in Astro, TypeScript and Tailwind, tested with Vitest, Playwright, axe and PHP tests.",
         "The engine is live on samothraki.com and offered to other businesses as a white-label product: hosts paid to their own Stripe accounts, a commission per stay, Airbnb and Booking.com calendar sync, never double-booked.",
         "Designed and built alexandroupolis.com, a bilingual travel guide with search, maps and a shareable trip planner, tested with Vitest and Playwright and shipped by CI with Lighthouse checks.",
-        "Built both agentically with Claude and Ship Studio; samothraki.com scores 100 in every Lighthouse category."
+        "Built both agentically with Claude and Ship Studio."
       ]
     },
     {
