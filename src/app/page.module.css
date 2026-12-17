@@ -2,25 +2,21 @@
   padding-top: 64px;
 }
 
+/* The words span the hero; the word-portrait sits behind them, to the right. */
 .hero {
-  display: grid;
-  gap: var(--space-8);
-  align-content: center;
+  position: relative;
+  display: flex;
   align-items: center;
-  min-height: calc(90vh - 64px);
+  min-height: calc(100vh - 64px);
   padding-block: var(--space-16);
-}
-
-/* Words on the left, the word-portrait on the right; below 992px the portrait stacks under the words. */
-@media (min-width: 992px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, min(42vw, 600px));
-    column-gap: var(--space-16);
-  }
+  overflow: hidden;
+  overflow: clip;
 }
 
 .statement {
-  max-width: 32ch;
+  position: relative;
+  z-index: 1;
+  width: 100%;
 }
 
 .statement a {

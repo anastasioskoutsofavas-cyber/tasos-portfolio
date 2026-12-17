@@ -5,6 +5,9 @@ import { createAsciiPortrait, type Portrait } from "@/lib/ascii-portrait";
 import { portraitGrid, portraitWords } from "@/content/portrait";
 import s from "./hero.module.css";
 
+/** How strong the portrait is at rest, behind the words; the still image matches it in hero.module.css. */
+const LIGHT = 0.4;
+
 /**
  * The hero's portrait of Tasos, drawn in the words of his name, roles, skills and clients. The still image is
  * what loads and paints first, and all there is without JavaScript; the canvas mounts over it once the page is
@@ -17,7 +20,16 @@ export function AsciiPortrait() {
   useEffect(() => {
     let portrait: Portrait | undefined;
     const start = () => {
-      if (canvas.current) portrait = createAsciiPortrait(canvas.current, { grid: portraitGrid, words: portraitWords, onFirstDraw: () => setDrawn(true) });
+      const c = canvas.current;
+      if (!c) return;
+      // The portrait sits behind the hero's words, so the whole hero listens for the pointer.
+      portrait = createAsciiPortrait(c, {
+        grid: portraitGrid,
+        words: portraitWords,
+        light: LIGHT,
+        pointerTarget: c.closest("header") ?? c,
+        onFirstDraw: () => setDrawn(true),
+      });
     };
     const idle = "requestIdleCallback" in window;
     const id = idle ? window.requestIdleCallback(start, { timeout: 1500 }) : window.setTimeout(start, 200);
@@ -36,7 +48,7 @@ export function AsciiPortrait() {
           className={s.still}
           src="/hero/portrait-600.webp"
           srcSet="/hero/portrait-600.webp 600w, /hero/portrait-800.webp 800w, /hero/portrait-1200.webp 1200w"
-          sizes="(min-width: 992px) min(42vw, 600px), calc(100vw - 48px)"
+          sizes="(min-width: 992px) min(calc(100vh - 64px), 760px), min(110vw, 560px)"
           width={600}
           height={600}
           alt=""
@@ -49,11 +61,6 @@ export function AsciiPortrait() {
           aria-label="Portrait of Tasos Koutsofavas drawn in the words of his name, roles, skills and clients"
         />
       </div>
-      <ul className={s.legend} role="list" aria-hidden="true">
-        <li data-cat="name">Name and roles</li>
-        <li data-cat="skill">Skills</li>
-        <li data-cat="client">Clients</li>
-      </ul>
     </figure>
   );
 }

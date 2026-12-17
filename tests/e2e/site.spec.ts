@@ -272,6 +272,37 @@ test.describe("hero word-portrait", () => {
     });
   }
 
+  for (const width of [375, 1470]) {
+    test(`the words span the hero, with a light portrait behind them, set to the right and with no key (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const hero = page.locator("main > header");
+      const h1 = (await hero.locator("h1").boundingBox())!;
+      const inner = await hero.evaluate((h) => {
+        const cs = getComputedStyle(h);
+        return h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      });
+      expect(h1.width).toBeGreaterThan(inner * 0.9);
+      await expect(hero.locator("figure ul, figure [data-cat]")).toHaveCount(0);
+      await expect(hero.locator("figure")).toHaveAttribute("data-drawn", "");
+      const c = (await hero.locator("canvas").boundingBox())!;
+      expect(c.x + c.width / 2).toBeGreaterThan(width / 2);
+      // Behind the words: where they overlap, the page hits the words, not the portrait.
+      const [x, y] = [Math.max(h1.x, c.x) + 20, Math.max(h1.y, c.y) + 20];
+      expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px, py)?.closest("h1"), [x, y])).toBe(true);
+      // Light at rest: no letter darker than about half ink.
+      await page.waitForTimeout(1800);
+      await page.mouse.move(0, 0);
+      const darkest = await hero.locator("canvas").evaluate((cv: HTMLCanvasElement) => {
+        const d = cv.getContext("2d")!.getImageData(0, 0, cv.width, cv.height).data;
+        let min = 255;
+        for (let i = 0; i < d.length; i += 4) min = Math.min(min, (d[i] + d[i + 1] + d[i + 2]) / 3);
+        return min;
+      });
+      expect(darkest).toBeGreaterThan(110);
+    });
+  }
+
   test("without JavaScript shows the still portrait at its full size", async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1470, height: 900 } });
     const page = await ctx.newPage();

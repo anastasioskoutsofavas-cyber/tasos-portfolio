@@ -87,8 +87,18 @@ export type Portrait = { destroy: () => void };
 
 export function createAsciiPortrait(
   canvas: HTMLCanvasElement,
-  opts: { grid: string; words: [string, PortraitCategory][]; onFirstDraw?: () => void },
+  opts: {
+    grid: string;
+    words: [string, PortraitCategory][];
+    onFirstDraw?: () => void;
+    /** How strong the portrait is at rest, 0 to 1; it comes up to full strength under the pointer. */
+    light?: number;
+    /** What listens for the pointer, when the canvas sits behind other content. */
+    pointerTarget?: HTMLElement;
+  },
 ): Portrait {
+  const light = opts.light ?? 1;
+  const target = opts.pointerTarget ?? canvas;
   const ctx = canvas.getContext("2d")!;
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
   const S = buildStream(opts.words);
@@ -117,6 +127,7 @@ export function createAsciiPortrait(
   const delay = new Float32Array(N);
   const col = new Uint16Array(N);
   const row = new Uint16Array(N);
+  const lift = new Float32Array(N); // eased 0..1: how far the pointer brings a letter up to full strength
   const glyphs = [...new Set([...S.text.replace(/ /g, ""), ...SCRAMBLE])];
   const gIndex: Record<string, number> = {};
   glyphs.forEach((ch, j) => (gIndex[ch] = j));
@@ -255,12 +266,14 @@ export function createAsciiPortrait(
         const boost = Math.exp(-du * du);
         if (boost > 0.01) tgt = Math.max(tgt, b + boost * (0.12 + 0.3 * b));
       }
+      let near = 0;
       if (pr) {
         const dx = x + cw / 2 - pr.x;
         const dy = y + chh / 2 - pr.y;
         const d2 = dx * dx + dy * dy;
         if (d2 < R2) {
           const f = 1 - smooth(0, Rr, Math.sqrt(d2));
+          near = f;
           // Reveal: hidden fine letters come back at their true shade and the darks get bolder.
           tgt = Math.max(tgt, Math.min(1, b * (1 + 0.9 * f) + (b > 0.02 ? 0.05 * f : 0)));
         }
@@ -278,6 +291,7 @@ export function createAsciiPortrait(
       }
       const c0 = cur[i];
       cur[i] = motion ? c0 + (tgt - c0) * (tgt > c0 ? 0.28 : 0.075) : tgt;
+      lift[i] = motion ? lift[i] + (near - lift[i]) * (near > lift[i] ? 0.28 : 0.075) : 0;
 
       let gi = glyph[i];
       if (over[i] >= 0) {
@@ -293,8 +307,9 @@ export function createAsciiPortrait(
       const s = cur[i];
       if (s < 0.03) continue;
       const v = s > 0.75 ? 3 : s > 0.55 ? 2 : s > 0.35 ? 1 : 0;
-      const si = pr && word[i] === hot && hot >= 0 ? 0 : setIx[i]; // the highlighted word: ink on mint
-      ctx.globalAlpha = Math.min(1, 0.03 + 0.97 * s);
+      const isHot = !!pr && word[i] === hot && hot >= 0;
+      const si = isHot ? 0 : setIx[i]; // the highlighted word: ink on mint
+      ctx.globalAlpha = Math.min(1, 0.03 + 0.97 * s) * (isHot ? 1 : light + (1 - light) * lift[i]);
       ctx.drawImage(atlas, gi * aw, (si * 4 + v) * ah, aw, ah, Math.round(x * dpr), Math.round(y * dpr), aw, ah);
     }
     ctx.globalAlpha = 1;
@@ -338,10 +353,10 @@ export function createAsciiPortrait(
     kick();
   }
 
-  canvas.addEventListener("pointermove", onMove);
-  canvas.addEventListener("pointerdown", onMove);
-  canvas.addEventListener("pointerleave", onLeave);
-  canvas.addEventListener("pointercancel", onLeave);
+  target.addEventListener("pointermove", onMove);
+  target.addEventListener("pointerdown", onMove);
+  target.addEventListener("pointerleave", onLeave);
+  target.addEventListener("pointercancel", onLeave);
   const ro = new ResizeObserver(() => resize());
   const io = new IntersectionObserver((es) => {
     visible = es[0].isIntersecting;
@@ -365,10 +380,10 @@ export function createAsciiPortrait(
       io.disconnect();
       document.removeEventListener("visibilitychange", kick);
       mq.removeEventListener("change", replay);
-      canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("pointerdown", onMove);
-      canvas.removeEventListener("pointerleave", onLeave);
-      canvas.removeEventListener("pointercancel", onLeave);
+      target.removeEventListener("pointermove", onMove);
+      target.removeEventListener("pointerdown", onMove);
+      target.removeEventListener("pointerleave", onLeave);
+      target.removeEventListener("pointercancel", onLeave);
     },
   };
 }
