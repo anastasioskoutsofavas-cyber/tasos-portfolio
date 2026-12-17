@@ -37,14 +37,6 @@
   background: var(--color-blue);
 }
 
-.panelHeading {
-  margin-bottom: var(--space-16);
-  color: var(--color-paper);
-  font-size: var(--type-ui-size);
-  line-height: var(--type-ui-line);
-  font-weight: var(--weight-heavy);
-}
-
 @media (max-width: 767px) {
   .main {
     padding-top: 56px;

@@ -60,6 +60,19 @@ test.describe("home", () => {
     await expect(page).toHaveURL(/\/work\/voy\/$/);
   });
 
+  test("the blue panel starts straight with the list: its title is for screen readers only", async ({ page }) => {
+    await page.goto("/");
+    const panel = page.getByRole("region", { name: "All projects" });
+    const title = panel.getByRole("heading", { name: "All projects" });
+    await expect(title).toHaveClass(/visually-hidden/);
+    const box = await title.boundingBox();
+    expect(box!.height).toBeLessThanOrEqual(1);
+    // The first item sits at the panel's top padding, with nothing drawn above it.
+    const top = (await panel.boundingBox())!.y;
+    const first = (await panel.getByRole("listitem").first().boundingBox())!.y;
+    expect(first - top).toBeLessThanOrEqual(128);
+  });
+
   test("lists all 35 projects plus the 3 case studies that have no project of their own, with every item alike", async ({ page }) => {
     await page.goto("/");
     const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
