@@ -98,7 +98,7 @@ export function tokensToCss(t: Tokens): string {
   base.push(`--type-tag-tracking:${t.type.tag.tracking};`);
   base.push(`--font-mono:${t.font.mono};`);
   for (const [k, v] of Object.entries(t.diagram)) {
-    if (k !== "width") base.push(`--diagram-${k}:${typeof v === "number" ? px(v) : v};`);
+    base.push(`--diagram-${k}:${typeof v === "number" ? px(v) : v};`);
   }
   base.push(`--focus-width:${t.focus.width};--focus-offset:${t.focus.offset};--focus-color:${t.focus.color};--focus-color-on-blue:${t.focus.colorOnBlue};`);
 

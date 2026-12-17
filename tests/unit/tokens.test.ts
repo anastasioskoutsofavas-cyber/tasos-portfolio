@@ -58,7 +58,7 @@ describe("tokensToCss", () => {
 
   it("writes the mono font and the diagram values, lengths in px", () => {
     expect(css).toContain(`--font-mono:${tokens.font.mono};`);
-    for (const decl of ["--diagram-band:112px;", "--diagram-marker:32px;", "--diagram-line:3px;", "--diagram-handoff:2px;", "--diagram-hairline:1px;", "--diagram-dash:6 4;", "--diagram-radius:2px;"]) {
+    for (const decl of ["--diagram-width:960px;", "--diagram-band:112px;", "--diagram-marker:32px;", "--diagram-line:3px;", "--diagram-handoff:2px;", "--diagram-hairline:1px;", "--diagram-dash:6 4;", "--diagram-radius:2px;"]) {
       expect(css).toContain(decl);
     }
   });

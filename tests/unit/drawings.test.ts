@@ -6,9 +6,19 @@ const files = () => (existsSync(dir) ? readdirSync(dir).filter((f) => /\.(css|ts
 const colourLiteral = /#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i;
 
 describe("drawings", () => {
-  it("exist as the drawings and their one stylesheet", () => {
+  it("exist as the drawings, the diagram engine and their two stylesheets", () => {
     expect(files().sort()).toEqual(
-      ["AgentLoop.tsx", "IssueCard.tsx", "MoneyFlow.tsx", "PipelineStrip.tsx", "PluginPanel.tsx", "SkillsTerminal.tsx", "drawings.module.css"].sort(),
+      [
+        "AgentLoop.tsx",
+        "Diagram.tsx",
+        "IssueCard.tsx",
+        "MoneyFlow.tsx",
+        "PipelineStrip.tsx",
+        "PluginPanel.tsx",
+        "SkillsTerminal.tsx",
+        "diagram.module.css",
+        "drawings.module.css",
+      ].sort(),
     );
   });
 
@@ -17,8 +27,9 @@ describe("drawings", () => {
       const text = readFileSync(new URL(f, dir), "utf8");
       expect(text, f).not.toMatch(colourLiteral);
     }
-    const css = readFileSync(new URL("drawings.module.css", dir), "utf8");
-    expect(css).toMatch(/var\(--color-blue\)/);
+    for (const sheet of ["drawings.module.css", "diagram.module.css"]) {
+      expect(readFileSync(new URL(sheet, dir), "utf8"), sheet).toMatch(/var\(--color-blue\)/);
+    }
   });
 
   it("name no client", () => {
