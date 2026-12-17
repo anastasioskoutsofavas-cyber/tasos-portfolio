@@ -5,14 +5,17 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { londonTime, pageName } from "@/lib/window-title";
 import { tokens } from "@/tokens/tokens";
 import s from "./hero-window.module.css";
 
 const W = tokens.terminal.window;
+const T = W.title;
 const EDGES = ["n", "s", "e", "w", "ne", "nw", "se", "sw"] as const;
 type Edge = (typeof EDGES)[number];
 type Box = { left: number; top: number };
@@ -63,11 +66,35 @@ function onDesk(box: Box, width: number, height: number): Box | null {
 const narrow = () =>
   window.matchMedia(`(max-width: ${tokens.terminal.wideFrom - 1}px)`).matches;
 
+/** Calls `change` as each minute turns over, until unsubscribed. */
+function everyMinute(change: () => void) {
+  let timer = 0;
+  const next = () => {
+    timer = window.setTimeout(
+      () => {
+        change();
+        next();
+      },
+      60_000 - (Date.now() % 60_000) + 20,
+    );
+  };
+  next();
+  return () => window.clearTimeout(timer);
+}
+
+/** London's time for the title, to the minute; null in the static page, until the browser has the real time. */
+const useLondonTime = () =>
+  useSyncExternalStore(
+    everyMinute,
+    () => londonTime(new Date()),
+    () => null,
+  );
+
 /**
  * The site's Terminal window, on every page: it floats over the page, fixed to the screen, and drags by its title
  * bar anywhere under the site's title bar, and resizes from any edge or corner, as a real one does. Sizes snap to
- * whole character cells and the title shows columns × rows. It is the page's opposite (the tokens' `flip` class):
- * dark on the light page, white on the dark one.
+ * whole character cells. Its title is a breadcrumb: the name, the page or project you are on, and London's time.
+ * It is the page's opposite (the tokens' `flip` class): dark on the light page, white on the dark one.
  *
  * It lives in the root layout, so going to another page keeps it as it is: its place, size, state and conversation.
  * A reload keeps them too, for the visit. Opened first on the home page it sits at the hero's bottom left; on any
@@ -87,15 +114,12 @@ export function HeroWindow({
   const body = useRef<HTMLDivElement>(null);
   const cell = useRef<HTMLSpanElement>(null);
   const dock = useRef<HTMLButtonElement>(null);
-  // `size` is the window's own size, set by resizing; `shown` is what the title says, measured as drawn.
+  // The window's own size, set by resizing.
   const [size, setSize] = useState<{ cols: number; rows: number }>({
     cols: W.cols,
     rows: W.rows,
   });
-  const [shown, setShown] = useState<{ cols: number; rows: number }>({
-    cols: W.cols,
-    rows: W.rows,
-  });
+  const time = useLondonTime();
   const [box, setBox] = useState<Box | null>(null);
   const [moving, setMoving] = useState(false);
   const [mode, setMode] = useState<Mode>("open");
@@ -160,6 +184,7 @@ export function HeroWindow({
 
   // Another page: full screen gives way to it. The window itself stays as it is.
   const path = usePathname();
+  const place = pageName(path);
   const lastPath = useRef(path);
   useEffect(() => {
     if (lastPath.current === path) return;
@@ -219,28 +244,9 @@ export function HeroWindow({
     (cell.current?.getBoundingClientRect().width ?? 70) / 10;
   const here = () => placeOf(win.current!);
 
-  // The title tells the truth: columns × rows as drawn, on any screen, after any resize.
   useEffect(() => {
-    const el = win.current;
     const b = body.current;
-    if (!el || !b) return;
-    const measure = () => {
-      // Folded or closed, the title keeps the size the window had.
-      if (
-        modeRef.current === "folded" ||
-        modeRef.current === "closed" ||
-        b.clientHeight < W.line
-      )
-        return;
-      const cw = (cell.current?.getBoundingClientRect().width ?? 70) / 10;
-      const cols = Math.round((b.clientWidth - 2 * W.padX) / cw);
-      const rows = Math.round((b.clientHeight - 2 * W.padY) / W.line);
-      setShown((p) =>
-        p.cols === cols && p.rows === rows ? p : { cols, rows },
-      );
-    };
-    const ro = new ResizeObserver(measure);
-    ro.observe(b);
+    if (!b) return;
     // A smaller browser window moves the window back onto the screen, or to where it starts if it can't fit.
     const fit = () => {
       if (!win.current) return;
@@ -260,7 +266,6 @@ export function HeroWindow({
     });
     mo.observe(b, { childList: true, subtree: true });
     return () => {
-      ro.disconnect();
       mo.disconnect();
       window.removeEventListener("resize", fit);
     };
@@ -416,7 +421,14 @@ export function HeroWindow({
           </span>
           <span className={s.title} aria-hidden="true" data-title="">
             <span className={s.folder} />
-            {W.title} — {shown.cols}×{shown.rows}
+            {`${T.name} — ${place}`}
+            <span className={s.clock}>
+              {` — ${T.city} `}
+              {/* The static page holds the clock's place, so the title doesn't shift when the time comes in. */}
+              <span className={time ? undefined : s.unset}>
+                {time ?? "00:00"}
+              </span>
+            </span>
           </span>
         </div>
         <div ref={body} className={s.body} data-body="">
@@ -441,7 +453,7 @@ export function HeroWindow({
           type="button"
           className={`${s.dock} flip`}
           data-start={mode === "closed" ? undefined : "tab"}
-          aria-label={`Open the terminal: ${W.title}`}
+          aria-label={`Open the terminal: ${T.name} — ${place}`}
           onClick={() => go("open")}
         >
           <svg className={s.app} viewBox="0 0 32 32" aria-hidden="true">
@@ -467,7 +479,7 @@ export function HeroWindow({
             <rect x="17" y="10" width="7" height="12" rx="1" fill="#f2f2f2" />
           </svg>
           <span className={s.dockTitle} aria-hidden="true">
-            {W.title}
+            {T.name} — {place}
           </span>
         </button>
       )}

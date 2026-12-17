@@ -152,6 +152,16 @@
   color: var(--flip-title);
 }
 
+/* London's time after the page, in figures of one width so the title holds still as the minutes turn. */
+.clock {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The static page keeps the time's place, unseen, until the browser has the real time. */
+.unset {
+  visibility: hidden;
+}
+
 /* The folder icon before the title, drawn in CSS. */
 .folder {
   position: relative;
@@ -448,6 +458,11 @@
   }
 
   .grip {
+    display: none;
+  }
+
+  /* A phone's title bar has room for the name and the page; the clock needs a wider one. */
+  .clock {
     display: none;
   }
 }

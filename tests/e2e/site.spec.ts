@@ -381,11 +381,12 @@ test.describe("hero window", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
   const W = "[data-window]";
 
-  test("holds the headline as a Claude Code message, in Terminal's type, titled with the name and the size in cells", async ({ page }) => {
+  test("holds the headline as a Claude Code message, in Terminal's type, titled with the name, the page and London's time", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-17T16:48:00Z"));
     await page.goto("/");
     const win = page.locator(W);
     await expect(win.locator("h1")).toContainText("AI-first Design Engineer");
-    await expect(win.locator("[data-title]")).toHaveText("Tasos — AI-first Design Engineer — 64×12");
+    await expect(win.locator("[data-title]")).toHaveText("Tasos — AI-first Design Engineer — London 16:48");
     const [size, line, family, dot] = await win
       .locator("h1")
       .evaluate((h) => [getComputedStyle(h).fontSize, getComputedStyle(h).lineHeight, getComputedStyle(h).fontFamily, getComputedStyle(h, "::before").content]);
@@ -502,7 +503,7 @@ test.describe("hero window", () => {
     await expect(page.locator(W).getByRole("textbox", { name: /Ask a question/ })).toBeFocused();
   });
 
-  test("drags by its title bar, and resizes from a corner to whole cells, the title showing the new size", async ({ page }) => {
+  test("drags by its title bar, and resizes from a corner to whole cells", async ({ page }) => {
     await page.goto("/");
     const win = page.locator(W);
     const bar = (await win.locator("[data-bar]").boundingBox())!;
@@ -519,12 +520,47 @@ test.describe("hero window", () => {
     await page.mouse.down();
     await page.mouse.move(grip.x - 200, grip.y - 90, { steps: 5 });
     await page.mouse.up();
-    const [, cols, rows] = (await win.locator("[data-title]").innerText()).match(/(\d+)×(\d+)$/)!.map(Number);
-    expect(cols).toBeLessThan(64);
-    expect(rows).toBeLessThan(12);
-    expect(rows).toBeGreaterThanOrEqual(8);
-    const body = await win.locator("[data-body]").evaluate((b) => b.clientHeight);
+    // Cells of Terminal's 12px type: 7.2px wide in JetBrains Mono, 18px lines, inside 14px and 10px of padding.
+    const [width, body] = await win.locator("[data-body]").evaluate((b) => [b.clientWidth, b.clientHeight]);
+    expect(Math.round((width - 28) / 7.2)).toBeLessThan(64);
+    expect((body - 20) / 18).toBeLessThan(12);
+    expect((body - 20) / 18).toBeGreaterThanOrEqual(8);
     expect((body - 20) % 18).toBe(0);
+  });
+
+  test("its title is a breadcrumb: the page or the project you are on, as you move from page to page", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.clock.setFixedTime(new Date("2026-07-01T15:05:00Z"));
+    await page.goto("/");
+    const title = page.locator(W).locator("[data-title]");
+    await expect(title).toHaveText("Tasos — AI-first Design Engineer — London 16:05");
+    await page.locator("[data-navbar]").getByRole("link", { name: "System" }).click();
+    await expect(page).toHaveURL(/\/design-system\/$/);
+    await expect(title).toHaveText("Tasos — Design system — London 16:05");
+    await page.goto("/work/eucalyptus/");
+    await expect(title).toHaveText("Tasos — Eucalyptus Design System — London 16:05");
+    await page.goto("/nope/");
+    await expect(page.locator("main h1")).toHaveText("This page isn’t here.");
+    await expect(title).toHaveText("Tasos — Not found — London 16:05");
+    // The 404 page's own status is the one expected message; anything else, such as a hydration mismatch, fails.
+    expect(errors.filter((e) => !/status of 404/.test(e)), "no hydration mismatch on any page").toEqual([]);
+  });
+
+  test("its clock keeps London's time, turning over with the minute", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-17T16:48:30Z") });
+    await page.goto("/");
+    const title = page.locator(W).locator("[data-title]");
+    await expect(title).toHaveText("Tasos — AI-first Design Engineer — London 16:48");
+    await page.clock.fastForward("00:45");
+    await expect(title).toHaveText("Tasos — AI-first Design Engineer — London 16:49");
+  });
+
+  test("on a phone its title keeps to the name and the page: the clock needs a wider bar", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    await expect(page.locator(W).locator("[data-title]")).toHaveText("Tasos — AI-first Design Engineer", { useInnerText: true });
   });
 
   test("answers a typed question in writing, says what it can answer, and runs a command", async ({ page }) => {
@@ -629,9 +665,6 @@ test.describe("hero window", () => {
     const full = (await win.boundingBox())!;
     expect(full.width).toBeGreaterThan(1440 - 2 * 24);
     expect(full.height).toBeGreaterThan(900 - 2 * 24);
-    const [, cols, rows] = (await win.locator("[data-title]").innerText()).match(/(\d+)×(\d+)$/)!.map(Number);
-    expect(cols).toBeGreaterThan(64);
-    expect(rows).toBeGreaterThan(12);
     await expect(win.getByRole("textbox", { name: /Ask a question/ })).toBeFocused();
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
     await page.keyboard.press("Escape");

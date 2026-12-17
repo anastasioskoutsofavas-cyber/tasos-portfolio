@@ -135,7 +135,11 @@ export const tokens = {
      * (Terminal's Basic white) on the dark one.
      */
     window: {
-      title: "Tasos — AI-first Design Engineer",
+      /**
+       * The title bar is a breadcrumb: `name` — the page or project you are on (`home` on the home page) — the time
+       * in `city`, `timeZone`'s 24-hour clock, for every visitor wherever they are.
+       */
+      title: { name: "Tasos", home: "AI-first Design Engineer", city: "London", timeZone: "Europe/London" },
       cols: 64,
       rows: 12,
       min: { cols: 30, rows: 8 },
