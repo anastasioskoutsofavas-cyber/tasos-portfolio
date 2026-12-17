@@ -29,7 +29,7 @@ export default function Home() {
         <header className={`${s.hero} gutter`}>
           <h1 className={`${s.statement} display`}>
             Hello! I’m an <Link href="/cv/">AI-first Design Engineer</Link> and the founder of{" "}
-            <a href={site.outboxed}>Outboxed</a>, in London. I bridge design and development with a systematic approach to
+            <a href={site.outboxed}>Outboxed</a>. I bridge design and development with a systematic approach to
             Form &amp; Function.
           </h1>
           <AsciiPortrait />

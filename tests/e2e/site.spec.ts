@@ -309,7 +309,7 @@ test.describe("hero word-portrait", () => {
   test("says who Tasos is in the new words, beside the portrait", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveText(
-      "Hello! I’m an AI-first Design Engineer and the founder of Outboxed, in London. I bridge design and development with a systematic approach to Form & Function.",
+      "Hello! I’m an AI-first Design Engineer and the founder of Outboxed. I bridge design and development with a systematic approach to Form & Function.",
     );
     await expect(page.getByRole("img", { name: /Portrait of Tasos Koutsofavas drawn in the words/ })).toBeVisible();
   });
