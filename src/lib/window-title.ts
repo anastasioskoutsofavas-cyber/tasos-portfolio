@@ -8,6 +8,7 @@ const PAGES = new Map<string, string>([
   ["/", T.home],
   ["/cv/", "CV"],
   ["/design-system/", "Design system"],
+  ["/word-ascii/", "Word-ASCII"],
   ...workList().flatMap((item) => (item.href?.startsWith("/work/") ? [[item.href, item.name] as [string, string]] : [])),
 ]);
 

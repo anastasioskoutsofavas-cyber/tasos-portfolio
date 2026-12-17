@@ -9,6 +9,7 @@ describe("the Terminal window's title", () => {
     expect(pageName("/cv/")).toBe("CV");
     expect(pageName("/cv")).toBe("CV");
     expect(pageName("/design-system/")).toBe("Design system");
+    expect(pageName("/word-ascii/")).toBe("Word-ASCII");
   });
 
   it("names a work page as the list names it, so the crumb is the link you followed", () => {

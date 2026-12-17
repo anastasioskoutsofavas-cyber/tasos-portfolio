@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const pages = ["/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/"];
+const pages = ["/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/", "/word-ascii/"];
 
 test.describe("every page", () => {
   for (const path of pages) {
@@ -259,6 +259,29 @@ test.describe("case studies", () => {
   });
 });
 
+test.describe("the Word-ASCII skill", () => {
+  test("offers the skill as a zip that downloads, the size it says, with pictures made with it", async ({ page, request }) => {
+    await page.goto("/word-ascii/");
+    const link = page.getByRole("link", { name: /Download word-ascii\.zip/ });
+    await expect(link).toHaveAttribute("href", "/downloads/word-ascii.zip");
+    await expect(link).toContainText("(ZIP, 1.4 MB)");
+    const zip = await request.get("/downloads/word-ascii.zip");
+    expect(zip.status()).toBe(200);
+    const bytes = (await zip.body()).length;
+    expect(bytes / 1e6).toBeGreaterThan(1.35);
+    expect(bytes / 1e6).toBeLessThan(1.45);
+    expect((await zip.body()).subarray(0, 2).toString()).toBe("PK");
+    const pictures = page.getByRole("main").getByRole("img");
+    await expect(pictures).toHaveCount(6);
+    for (const alt of await pictures.evaluateAll((imgs) => imgs.map((i) => i.getAttribute("alt") ?? ""))) expect(alt.length).toBeGreaterThan(10);
+  });
+
+  test("names itself in the window's title", async ({ page }) => {
+    await page.goto("/word-ascii/");
+    await expect(page.locator("[data-title]").first()).toContainText("Tasos — Word-ASCII");
+  });
+});
+
 test.describe("design system", () => {
   const section = (page: import("@playwright/test").Page, name: string) =>
     page.locator("section", { has: page.getByRole("heading", { name, level: 2, exact: true }) });
@@ -281,6 +304,17 @@ test.describe("design system", () => {
     expect(ratios.length).toBeGreaterThan(15);
     expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
     await expect(page.locator("main").getByText(/\bInter\b/)).toHaveCount(0);
+  });
+
+  test("ends with a bonus, the Word-ASCII skill, linked to its own page", async ({ page }) => {
+    await page.goto("/design-system/");
+    const headings = await page.locator("main h2").allTextContents();
+    expect(headings.at(-1)).toBe("Bonus: the Word-ASCII skill");
+    const bonus = section(page, "Bonus: the Word-ASCII skill");
+    await expect(bonus).toContainText("a picture drawn with your own words");
+    await bonus.getByRole("link", { name: "Get the Word-ASCII skill" }).click();
+    await expect(page).toHaveURL(/\/word-ascii\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Word-ASCII, a skill for Claude");
   });
 
   test("shows Claude Code's parts live; a question takes a letter, the arrows and its own words", async ({ page }) => {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { tokens } from "@/tokens/tokens";
 import { contrast, textPairs } from "@/tokens/contrast";
 import { Footer } from "@/components/Footer";
@@ -447,6 +448,16 @@ export default function DesignSystemPage() {
             The command line types its suggestions at {tm.typing.type}ms a letter and holds each for {tm.typing.hold}ms; its cursor
             is a {tm.cursor.width} bar that blinks every {tm.cursor.blink}. The portrait decodes in, glitches quietly and lights the
             word under the pointer. Reduced motion stops all of it: one still frame, one still suggestion.
+          </p>
+        </Section>
+
+        <Section id="bonus" title="Bonus: the Word-ASCII skill">
+          <p className={s.measure}>
+            Turn any photo into a picture drawn with your own words, like the portrait on the home page: your name, your
+            headline, your skills and the companies you’ve worked with. It’s a free skill for Claude and Claude Code.
+          </p>
+          <p>
+            <Link href="/word-ascii/">Get the Word-ASCII skill</Link>
           </p>
         </Section>
       </main>

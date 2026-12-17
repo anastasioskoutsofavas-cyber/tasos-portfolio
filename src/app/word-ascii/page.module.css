@@ -1,0 +1,126 @@
+/* The skill's page, set as the style guide is: one size, prompt-line headings, one blank line between blocks. */
+.main {
+  display: grid;
+  gap: var(--space-16);
+  padding-top: calc(var(--term-inset) + var(--term-bar) + var(--space-16));
+  padding-bottom: var(--space-16);
+}
+
+/* Grid items may shrink below their widest word, so a phone's page never scrolls sideways; text wraps instead. */
+.main > *,
+.section > * {
+  min-width: 0;
+}
+
+.header {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 72ch;
+}
+
+/* The title is the style guide's size; when it wraps on a phone, its lines need room. */
+.header h1 {
+  line-height: 1.25;
+}
+
+.lead,
+.measure {
+  max-width: 72ch;
+}
+
+.note {
+  color: var(--color-muted);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 72rem;
+}
+
+/* The one button on the page: the download, in the action colour, as a selected line in a terminal menu.
+   The file's name never breaks; on a narrow phone its size goes to the next line. */
+.download {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 1ch;
+  align-items: baseline;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  align-content: center;
+  color: var(--color-paper);
+  background: var(--color-action);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.download:hover,
+.download:focus-visible {
+  color: var(--color-paper);
+  text-decoration-line: underline;
+}
+
+.label {
+  white-space: nowrap;
+}
+
+.size {
+  font-weight: var(--weight-regular);
+}
+
+/* A list is lines of output, each led by a dash, as a README reads in a terminal. */
+.list {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 72ch;
+}
+
+.list li {
+  position: relative;
+  padding-inline-start: 2ch;
+}
+
+.list li::before {
+  content: "-" / "";
+  position: absolute;
+  left: 0;
+  color: var(--color-muted);
+}
+
+.measure code,
+.list code {
+  overflow-wrap: anywhere;
+}
+
+/* The pictures: the four avatars side by side where they fit, the covers full width under them. */
+.avatars {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-6);
+}
+
+.covers {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.figure {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.figure img {
+  width: 100%;
+  height: auto;
+  outline: 1px solid var(--color-ink-25);
+}
+
+/* A caption is a comment under its picture. */
+.caption {
+  color: var(--color-muted);
+}
+
+.caption::before {
+  content: "# " / "";
+}
