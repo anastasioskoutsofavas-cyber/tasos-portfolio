@@ -8,6 +8,7 @@
 type Step = { minWidth: number };
 type DisplayStep = Step & { size: number; line: number };
 type GutterStep = Step & { start: number; end: number };
+type CardsStep = Step & { columns: number };
 
 export const tokens = {
   color: {
@@ -98,6 +99,17 @@ export const tokens = {
     { minWidth: 1280, start: 48, end: 48 },
     { minWidth: 1440, start: 120, end: 48 },
   ] satisfies GutterStep[],
+  /**
+   * The work as cards, a periodic table of projects: how many to a row at each of the page's own breakpoints, from
+   * two on a phone to eight on the widest screens.
+   */
+  cards: [
+    { minWidth: 0, columns: 2 },
+    { minWidth: 768, columns: 4 },
+    { minWidth: 1280, columns: 6 },
+    { minWidth: 1440, columns: 7 },
+    { minWidth: 1920, columns: 8 },
+  ] satisfies CardsStep[],
   breakpoint: { sm: 479, md: 767, lg: 991, xl: 1280, xxl: 1440, xxxl: 1920 },
   // Ink on light backgrounds (16:1 on paper); mint on the blue panel (5.9:1), where ink would not show.
   focus: { width: "2px", offset: "2px", color: "#000000", colorOnBlue: "#ffffff" },
@@ -281,6 +293,7 @@ export function tokensToCss(t: Tokens): string {
   for (const g of t.gutter) {
     at(g.minWidth).push(`--gutter-start:${px(g.start)};--gutter-end:${px(g.end)};`);
   }
+  for (const c of t.cards) at(c.minWidth).push(`--cards-columns:${c.columns};`);
 
   const media = [...steps.entries()]
     .sort(([a], [b]) => a - b)

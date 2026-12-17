@@ -87,6 +87,13 @@ describe("tokensToCss", () => {
     expect(at1440).toContain("--gutter-start:120px;");
   });
 
+  it("lays the work out as cards in 2, 4, 6, 7 or 8 columns, at the page's own breakpoints", () => {
+    const columns = (rule: string) => rule.match(/--cards-columns:(\d+);/)?.[1];
+    expect(columns(css.match(/^:root\{([^}]*)\}/)?.[1] ?? "")).toBe("2");
+    const at = (width: number) => css.match(new RegExp(`@media \\(min-width:${width}px\\)\\{:root\\{([^}]*)\\}\\}`))?.[1] ?? "";
+    expect([768, 1280, 1440, 1920].map((width) => columns(at(width)))).toEqual(["4", "6", "7", "8"]);
+  });
+
   it("writes the mono font and the diagram values, lengths in px", () => {
     expect(css).toContain(`--font-mono:${tokens.font.mono};`);
     for (const decl of ["--diagram-width:960px;", "--diagram-lane:96px;", "--diagram-pad:24px;", "--diagram-box:60px;", "--diagram-tags:20px;", "--diagram-line:1.5px;", "--diagram-hairline:1px;", "--diagram-dash:5 4;", "--diagram-radius:6px;", "--diagram-arrow:8px;"]) {

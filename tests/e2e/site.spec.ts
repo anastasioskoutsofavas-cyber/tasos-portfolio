@@ -263,6 +263,108 @@ test.describe("case studies", () => {
   });
 });
 
+test.describe("the work as cards", () => {
+  const view = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "All projects" }).getByRole("group", { name: "View" });
+  const boxes = (page: import("@playwright/test").Page) =>
+    page.evaluate(() => {
+      const list = document.querySelector("#work ul")!.getBoundingClientRect();
+      const tiles = [...document.querySelectorAll("#work li")].map((li) => li.getBoundingClientRect());
+      return {
+        list: { left: list.left, right: list.right },
+        tiles: tiles.map((r) => ({ left: r.left, right: r.right, top: r.top, width: r.width, height: r.height })),
+        columns: new Set(tiles.map((r) => Math.round(r.left))).size,
+        sideways: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+
+  test("the list comes first; the switch above it lays the work out as a periodic table of projects, and back", async ({ page }) => {
+    await page.goto("/");
+    const list = view(page).getByRole("button", { name: "List" });
+    const cards = view(page).getByRole("button", { name: "Cards" });
+    await expect(list).toHaveAttribute("aria-pressed", "true");
+    await expect(cards).toHaveAttribute("aria-pressed", "false");
+    expect((await boxes(page)).columns).toBe(1);
+    await cards.click();
+    await expect(cards).toHaveAttribute("aria-pressed", "true");
+    await expect(list).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(async () => (await boxes(page)).columns).toBe(7);
+    await list.click();
+    await expect(list).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(async () => (await boxes(page)).columns).toBe(1);
+  });
+
+  test("a card is one project: its number, its symbol, its name and its types, and the whole card opens its page", async ({ page }) => {
+    await page.goto("/");
+    await view(page).getByRole("button", { name: "Cards" }).click();
+    const numbers = await page.locator("#work [data-number]").allTextContents();
+    expect(numbers).toEqual(Array.from({ length: 55 }, (_, i) => String(i + 1)));
+    const card = page.locator("#work li").filter({ hasText: "Euroglass" });
+    await expect(card.locator("[data-symbol]")).toHaveText("Er");
+    await expect(card.locator("[data-symbol]")).toHaveAttribute("aria-hidden", "true");
+    await expect(card.locator("[data-type]")).toHaveText(["website", "branding"]);
+    // What was done stays in the list and on the project's page: a card has no room for it.
+    await expect(card.getByText("User interface design, user experience")).toBeHidden();
+    await expect(card.getByRole("link")).toHaveAccessibleName("Euroglass");
+    await card.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    const box = (await card.boundingBox())!;
+    await page.mouse.click(box.x + 20, box.y + box.height / 2);
+    await expect(page).toHaveURL(/\/work\/euroglass\/$/);
+  });
+
+  for (const [width, columns] of [[375, 2], [768, 4], [1280, 6], [1440, 7], [1920, 8]] as const) {
+    test(`at ${width}px the cards run ${columns} to a row, square, from gutter to gutter, every row level`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await view(page).getByRole("button", { name: "Cards" }).click();
+      await expect.poll(async () => (await boxes(page)).columns).toBe(columns);
+      const b = await boxes(page);
+      expect(Math.abs(b.tiles[0].left - b.list.left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(b.tiles[columns - 1].right - b.list.right)).toBeLessThanOrEqual(1);
+      for (let i = 0; i < b.tiles.length; i += columns) {
+        const row = b.tiles.slice(i, i + columns);
+        for (const t of row) {
+          expect(Math.abs(t.top - row[0].top)).toBeLessThanOrEqual(1);
+          expect(Math.abs(t.height - row[0].height)).toBeLessThanOrEqual(1);
+        }
+      }
+      for (const t of b.tiles) expect(Math.abs(t.height - t.width)).toBeLessThanOrEqual(1);
+      expect(b.sideways).toBe(false);
+      // A type is one word, never broken across lines: when a card's types need two lines, they wrap between words.
+      const broken = await page.locator("#work [data-type]").evaluateAll((ts) => ts.filter((t) => t.getClientRects().length > 1).map((t) => t.textContent));
+      expect(broken).toEqual([]);
+    });
+  }
+
+  test("the choice is kept: through a reload, from the first paint, and back from a project's page", async ({ page }) => {
+    await page.goto("/");
+    await view(page).getByRole("button", { name: "Cards" }).click();
+    await page.reload({ waitUntil: "domcontentloaded" });
+    expect(await page.evaluate(() => document.documentElement.dataset.workView)).toBe("cards");
+    await expect(view(page).getByRole("button", { name: "Cards" })).toHaveAttribute("aria-pressed", "true");
+    await page.locator("#work li").filter({ hasText: "Fundmap" }).getByRole("link").click();
+    await expect(page).toHaveURL(/\/work\/fundmap\/$/);
+    await page.goBack();
+    expect((await boxes(page)).columns).toBe(7);
+    await view(page).getByRole("button", { name: "List" }).click();
+    await page.reload();
+    expect((await boxes(page)).columns).toBe(1);
+  });
+
+  test("the switch works from the keyboard, and the cards pass an accessibility check", async ({ page }) => {
+    await page.goto("/");
+    const cards = view(page).getByRole("button", { name: "Cards" });
+    await cards.focus();
+    await page.keyboard.press("Enter");
+    await expect(cards).toHaveAttribute("aria-pressed", "true");
+    for (const b of await view(page).getByRole("button").all()) {
+      const r = (await b.boundingBox())!;
+      expect(r.height).toBeGreaterThanOrEqual(24);
+    }
+    const { violations } = await new AxeBuilder({ page }).include("#work").analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+  });
+});
+
 test.describe("project pages", () => {
   const NEVER = /mydrupal\.gr|honda-motorcycles\.gr|elite\.com\.gr|withintelligence\.com|hfm\.global|playfields\.co|t-caine\.com|fotografiaencurs\.org|facebook\.com\/pitsos/i;
   const luminance = (rgb: string) => {
@@ -388,6 +490,13 @@ test.describe("the Word-ASCII skill", () => {
 });
 
 test.describe("design system", () => {
+  test("lists the work's card columns beside the gutters, at each of the page's breakpoints", async ({ page }) => {
+    await page.goto("/design-system/");
+    await expect(section(page, "Space")).toContainText(
+      "The work as cards: 2 columns from any width, 4 from 768px, 6 from 1280px, 7 from 1440px, 8 from 1920px.",
+    );
+  });
+
   const section = (page: import("@playwright/test").Page, name: string) =>
     page.locator("section", { has: page.getByRole("heading", { name, level: 2, exact: true }) });
 

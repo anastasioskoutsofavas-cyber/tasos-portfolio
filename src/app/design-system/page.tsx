@@ -291,6 +291,10 @@ export default function DesignSystemPage() {
             Gutters inside the window:{" "}
             {tokens.gutter.map((g) => `${g.start}px from ${g.minWidth === 0 ? "any width" : `${g.minWidth}px`}`).join(", ")}.
           </p>
+          <p>
+            The work as cards:{" "}
+            {tokens.cards.map((c, i) => `${c.columns}${i === 0 ? " columns" : ""} from ${c.minWidth === 0 ? "any width" : `${c.minWidth}px`}`).join(", ")}.
+          </p>
         </Section>
 
         <Section id="focus" title="Focus">

@@ -302,6 +302,27 @@ describe("the home page's one list of work", () => {
     for (const w of workList()) expect(w.href, w.name).toBe(`/work/${w.key}/`);
   });
 
+  it("gives every item its symbol, as the periodic table does: two letters from its name, never the same twice", async () => {
+    const { workList } = await import("@/content/work-list");
+    const list = workList();
+    for (const w of list) expect(w.symbol, w.name).toMatch(/^[A-Z][a-z]$/);
+    expect(new Set(list.map((w) => w.symbol)).size).toBe(list.length);
+    const symbol = (name: string) => list.find((w) => w.name === name)?.symbol;
+    // The brand's first two letters, past "Design System for", "The" and a web address's ending…
+    expect(symbol("AI Code Components")).toBe("Ai");
+    expect(symbol("Eucalyptus Design System")).toBe("Eu");
+    expect(symbol("Design System for Zebra Technologies")).toBe("Ze");
+    expect(symbol("samothraki.com")).toBe("Sa");
+    expect(symbol("The Digitas 2021 review")).toBe("Di");
+    // …or, when an item before it has them, its first letter and the next word's…
+    expect(symbol("Sapon Soaps")).toBe("Ss");
+    expect(symbol("One Dealer")).toBe("Od");
+    expect(symbol("W-BAC")).toBe("Wb");
+    // …or its first letter and the next of its letters that is still free.
+    expect(symbol("Builder.ai")).toBe("Bi");
+    expect(symbol("Euroglass")).toBe("Er");
+  });
+
   it("names Playwright in no case study and no CV line: the owner says it is a small part of the work", async () => {
     const { caseStudies } = await import("@/content/case-studies");
     const cv = (await import("@/content/cv.json")).default;

@@ -5,6 +5,7 @@ import { InputModality } from "@/components/InputModality";
 import { SiteNav } from "@/components/SiteNav";
 import { Terminal } from "@/components/hero/Terminal";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { VIEW_SCRIPT } from "@/lib/work-view";
 import { tokens, tokensToCss } from "@/tokens/tokens";
 import "./globals.css";
 
@@ -24,11 +25,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   // crossOrigin is required: font fetches are CORS, and a preload without it is thrown away and fetched again.
   preload(FONT_PRELOAD, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
-    // Light until the visitor switches dark mode on; the script below applies their choice before the first paint,
-    // so <html> may differ from the static page by that one attribute.
+    // Light until the visitor switches dark mode on, and the work a list until they pick its cards: the scripts below
+    // apply their choices before the first paint, so <html> may differ from the static page by those two attributes.
     <html lang="en-GB" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: VIEW_SCRIPT }} />
         {/* A hoisted style (href + precedence): React places it as a resource, not by position, so a style a tool
             injects into the head (Ship Studio's preview adds one) can't be mistaken for it while hydrating. */}
         <style href="tokens" precedence="default">

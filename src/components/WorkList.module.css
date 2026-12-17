@@ -5,23 +5,26 @@
 .list {
   display: grid;
   gap: var(--win-line);
-  counter-reset: line;
   font: 400 var(--win-size) / var(--win-line) var(--win-font);
 }
 
 .item {
   position: relative;
   padding-inline-start: 6ch;
-  counter-increment: line;
 }
 
-.item::before {
-  content: counter(line) / "";
+/* The line's number, in the gutter. A number only to the eye: a screen reader hears the list's own count. */
+.number {
   position: absolute;
   left: 0;
   width: 3ch;
   text-align: right;
   color: var(--color-muted);
+}
+
+/* A card's symbol: only the cards show it. */
+.symbol {
+  display: none;
 }
 
 .name {
@@ -47,13 +50,15 @@ a.name:focus-visible {
   text-decoration-color: currentColor;
 }
 
-/* The project's types, each coloured as its kind of word and always written out, a space apart, then two before the tags. */
+/* The project's types, each coloured as its kind of word and always written out, a space apart, then two before
+   what was done. A type is one word: it never breaks at its hyphen. */
 .type {
   margin-inline-end: 1ch;
+  white-space: nowrap;
 }
 
-.type:last-of-type {
-  margin-inline-end: 2ch;
+.did {
+  margin-inline-start: 1ch;
 }
 
 .type[data-type="ai-pipeline"] {
@@ -76,6 +81,27 @@ a.name:focus-visible {
   color: var(--kind-branding);
 }
 
+/* Each item's first type colours its card's symbol. */
+.item[data-kind="ai-pipeline"] {
+  --kind: var(--kind-ai-pipeline);
+}
+
+.item[data-kind="product"] {
+  --kind: var(--kind-product);
+}
+
+.item[data-kind="design-system"] {
+  --kind: var(--kind-design-system);
+}
+
+.item[data-kind="website"] {
+  --kind: var(--kind-website);
+}
+
+.item[data-kind="branding"] {
+  --kind: var(--kind-branding);
+}
+
 .tags {
   max-width: 80ch;
   color: var(--color-muted);
@@ -86,7 +112,122 @@ a.name:focus-visible {
     padding-inline-start: 4ch;
   }
 
-  .item::before {
+  .number {
     width: 2ch;
   }
+}
+
+/*
+ * The switch above the work: List or Cards. The one showing is in the ink and underlined, the other muted. Which one
+ * looks chosen follows the page's data-work-view, set before the first paint (src/lib/work-view.ts).
+ */
+.views {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2ch;
+  margin-block-end: var(--win-line);
+  font: 400 var(--win-size) / var(--win-line) var(--win-font);
+}
+
+.view {
+  min-height: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.view[data-view="list"],
+:global(:root[data-work-view="cards"]) .view[data-view="cards"] {
+  color: var(--color-ink);
+  text-decoration-line: underline;
+}
+
+:global(:root[data-work-view="cards"]) .view[data-view="list"] {
+  color: var(--color-muted);
+  text-decoration-line: none;
+}
+
+.view:hover,
+:global(:root[data-work-view="cards"]) .view:hover {
+  color: var(--color-action);
+}
+
+/*
+ * The work as cards: a periodic table of projects. As many to a row as the page's breakpoint gives (--cards-columns:
+ * two on a phone, up to eight on the widest screens), each card a square, every row level, from gutter to gutter.
+ * A card is its number, its symbol in its first type's colour, its name and its types; the whole card opens it.
+ */
+:global(:root[data-work-view="cards"]) .list {
+  grid-template-columns: repeat(var(--cards-columns), minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+:global(:root[data-work-view="cards"]) .item {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  aspect-ratio: 1;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-ink-25);
+  border-radius: var(--radius-chip);
+  overflow-wrap: break-word;
+}
+
+:global(:root[data-work-view="cards"]) .item:hover {
+  border-color: var(--color-action);
+}
+
+:global(:root[data-work-view="cards"]) .number {
+  position: static;
+  width: auto;
+  text-align: start;
+}
+
+/* The symbol grows with its card, as the periodic table's do: about a quarter of the card's width. */
+:global(:root[data-work-view="cards"]) .symbol {
+  display: block;
+  color: var(--kind);
+  font-size: 28cqi;
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+}
+
+/* The whole card is the link: its name's box stretches over the card. */
+:global(:root[data-work-view="cards"]) .name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-chip);
+}
+
+:global(:root[data-work-view="cards"]) .name:focus-visible {
+  outline: none;
+}
+
+:global(:root[data-work-view="cards"]) .name:focus-visible::after {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+/* A card's types sit at its foot, wrapping between words when they need two lines. */
+:global(:root[data-work-view="cards"]) .tags {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1ch;
+  margin-block-start: auto;
+}
+
+:global(:root[data-work-view="cards"]) .type {
+  margin-inline-end: 0;
+}
+
+/* What was done stays in the list and on the project's page: a card has no room for it. */
+:global(:root[data-work-view="cards"]) .did {
+  display: none;
 }
