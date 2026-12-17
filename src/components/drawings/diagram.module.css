@@ -14,8 +14,9 @@
 .box,
 .chip,
 .swatch {
+  --bd: var(--diagram-hairline);
   box-sizing: border-box;
-  border: var(--diagram-hairline) solid var(--color-ink);
+  border: var(--bd) solid var(--color-ink);
   border-radius: var(--diagram-radius);
   background: var(--color-white);
   color: var(--color-ink);
@@ -27,12 +28,14 @@
 }
 
 [data-tone="focus"]:is(.box, .chip, .swatch) {
-  border: 1.5px solid var(--color-blue);
+  --bd: 1.5px;
+  border: var(--bd) solid var(--color-blue);
   background: linear-gradient(var(--color-blue-5), var(--color-blue-5)), var(--color-paper);
 }
 
 [data-tone="outcome"]:is(.box, .chip, .swatch) {
-  border: 1.5px solid var(--color-ink);
+  --bd: 1.5px;
+  border: var(--bd) solid var(--color-ink);
   background: var(--color-mint);
 }
 
@@ -119,8 +122,8 @@
 }
 
 /* A label masks whatever rule runs behind it. */
-.label > span,
-.label .tags li {
+.step > .label > span,
+.step > .label .tags li {
   background: var(--color-paper);
 }
 
@@ -193,6 +196,7 @@
     justify-items: start;
     gap: var(--space-2);
     padding-top: var(--space-6);
+    overflow: hidden;
     overflow: clip;
   }
 
@@ -216,9 +220,13 @@
     display: none;
   }
 
-  /* A line's words sit right of the line that joins the boxes. */
-  .label {
+  /* The words of the line that joins two boxes sit right of it; any other line's words are the box's last row. */
+  .step > .label {
     margin-left: 40px;
+  }
+
+  .box > .label {
+    margin-top: var(--space-1);
   }
 
   /* The line in, from the step above, and the line out, to the step below: clipped to the step's own box. */
@@ -251,7 +259,7 @@
     display: block;
     position: absolute;
     top: 2px;
-    left: 19px;
+    left: 20px;
     width: 9px;
     height: 8px;
     clip-path: polygon(50% 0, 100% 100%, 0 100%);
@@ -380,7 +388,7 @@
     white-space: nowrap;
   }
 
-  .label > span:first-child {
+  .label > .word {
     padding-inline: 4px;
   }
 
@@ -391,6 +399,22 @@
   .label[data-side="left"] {
     left: auto;
     right: var(--lr);
+  }
+
+  /* Placed from the box's outer edge, not inside its border. */
+  .box > .label {
+    top: calc(var(--ly) - var(--bd));
+    left: calc(var(--lx) - var(--bd));
+  }
+
+  .box > .label[data-side="left"] {
+    left: auto;
+    right: calc(var(--lr) - var(--bd));
+  }
+
+  .box > .label > span,
+  .box > .label .tags li {
+    background: var(--color-paper);
   }
 
   .label[data-side="above"] {

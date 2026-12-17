@@ -484,13 +484,15 @@ test.describe("diagram language", () => {
             const out: string[] = [];
             const box = f.getBoundingClientRect();
             const parts = [...f.querySelectorAll("[data-part='box'], [data-part='label']")]
-              .map((el) => ({ text: (el.textContent || "").slice(0, 24), r: el.getBoundingClientRect() }))
+              .map((el) => ({ el, text: (el.textContent || "").slice(0, 24), r: el.getBoundingClientRect() }))
               .filter((p) => p.r.width > 2 && p.r.height > 2);
             for (const p of parts) {
               if (p.r.right > box.right + 0.5 || p.r.left < box.left - 0.5) out.push(`${p.text} leaves the figure`);
             }
             for (let i = 0; i < parts.length; i++) {
               for (let j = i + 1; j < parts.length; j++) {
+                // A line's words written inside their own box (stacked) are part of that box.
+                if (parts[i].el.contains(parts[j].el) || parts[j].el.contains(parts[i].el)) continue;
                 const [a, b] = [parts[i].r, parts[j].r];
                 const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
                 const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -500,6 +502,29 @@ test.describe("diagram language", () => {
             return out;
           });
           expect(problems, name).toEqual([]);
+        }
+      }
+    });
+  }
+
+  for (const width of [375, 768]) {
+    test(`when stacked, only the line between two boxes is labelled beside it; other lines' words sit inside their box (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [path, diagrams] of pages) {
+        await page.goto(path);
+        for (const name of diagrams) {
+          const misplaced = await page.locator(`[data-drawing='${name}']`).evaluate((f) =>
+            [...f.querySelectorAll("ol > li")].flatMap((li) => {
+              const box = li.querySelector("[data-part='box']")!.getBoundingClientRect();
+              return [...li.querySelectorAll<HTMLElement>("[data-place='into'], [data-place='out']")]
+                .filter((n) => {
+                  const r = n.getBoundingClientRect();
+                  return r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom;
+                })
+                .map((n) => (n.textContent || "").trim());
+            }),
+          );
+          expect(misplaced, name).toEqual([]);
         }
       }
     });
@@ -542,7 +567,10 @@ test.describe("diagram language", () => {
         const spills = await page.locator("figure[data-drawing] ol > li [data-part='box']").evaluateAll((els) =>
           els.flatMap((el) => {
             const r = el.getBoundingClientRect();
-            const words = [...el.querySelectorAll<HTMLElement>("strong, span, li")].filter((w) => w.getClientRects().length && getComputedStyle(w).position !== "absolute");
+            // A line's words are written in its box but drawn beside the line on a wide board, so they don't count here.
+            const words = [...el.querySelectorAll<HTMLElement>("strong, span, li")].filter(
+              (w) => w.getClientRects().length && getComputedStyle(w).position !== "absolute" && !w.closest("[data-place]"),
+            );
             const out = words.filter((w) => {
               const q = w.getBoundingClientRect();
               return q.width > 1 && (q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5);

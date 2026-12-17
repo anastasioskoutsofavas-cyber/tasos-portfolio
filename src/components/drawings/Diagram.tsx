@@ -126,7 +126,7 @@ function NoteText({ spec, note, owner, L }: { spec: DiagramSpec; note: Note; own
   }
   return (
     <div className={d.label} data-part={line.label ? "label" : "note"} data-side={r?.side} data-place={place} style={style}>
-      {line.label && <span>{line.label}</span>}
+      {line.label && <span className={d.word}>{line.label}</span>}
       {place !== "join" && (
         <span className={d.from} data-part="from">
           {line.label ? ", " : ""}
@@ -138,7 +138,8 @@ function NoteText({ spec, note, owner, L }: { spec: DiagramSpec; note: Note; own
   );
 }
 
-function Box({ st, tags }: { st: Step; tags: boolean }) {
+/** A step's box. `children` are the words of lines that start or end here without joining the next step. */
+function Box({ st, tags, children }: { st: Step; tags: boolean; children?: ReactNode }) {
   return (
     <div className={d.box} data-part="box" data-kind={st.kind} data-tone={tone(st)}>
       <i className={d.tip} aria-hidden="true" />
@@ -155,6 +156,7 @@ function Box({ st, tags }: { st: Step; tags: boolean }) {
         </span>
       ))}
       {st.detail && <span className={d.detail}>{st.detail}</span>}
+      {children}
     </div>
   );
 }
@@ -224,17 +226,16 @@ export function Diagram({ spec, children }: { spec: DiagramSpec; children?: Reac
                   style={vars({ "--x": px(b.x), "--y": px(b.y), "--bw": px(b.w), "--bh": px(b.h) })}
                 >
                   {owned[i]
-                    .filter((n) => n.place !== "out")
+                    .filter((n) => n.place === "join")
                     .map((n) => (
                       <NoteText key={`${n.line.from}-${n.line.to}`} spec={spec} note={n} owner={i} L={L} />
                     ))}
                   {both && <i className={d.tipBack} aria-hidden="true" />}
-                  <Box st={st} tags={tags} />
-                  {owned[i]
-                    .filter((n) => n.place === "out")
-                    .map((n) => (
+                  <Box st={st} tags={tags}>
+                    {[...owned[i].filter((n) => n.place === "into"), ...owned[i].filter((n) => n.place === "out")].map((n) => (
                       <NoteText key={`${n.line.from}-${n.line.to}`} spec={spec} note={n} owner={i} L={L} />
                     ))}
+                  </Box>
                 </li>
               );
             })}
