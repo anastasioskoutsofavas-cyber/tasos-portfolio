@@ -1414,6 +1414,15 @@ test.describe("hero window", () => {
     expect((body - 20) % 18).toBe(0);
   });
 
+  test("its title shows whole on the home page, London's time included", async ({ page }) => {
+    // It was cut by 12px ("London 2…"); the owner chose to narrow the gaps either side of it by 8px.
+    await page.clock.setFixedTime(new Date("2026-07-01T15:05:00Z"));
+    await page.goto("/");
+    const title = page.locator(W).locator("[data-title]");
+    await expect(title).toHaveText("Tasos — AI-first Design Engineer — London 16:05");
+    expect(await title.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
   test("its title is a breadcrumb: the page or the project you are on, as you move from page to page", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));

@@ -181,8 +181,10 @@
 .title {
   position: absolute;
   left: 50%;
-  /* Centred in the bar, and as wide as it can be while it stays a gap clear of the lights on either side. */
-  max-width: calc(100% - 2 * (var(--space-3) + 3 * var(--term-light) + 2 * var(--term-light-gap) + var(--space-4)));
+  /* Centred in the bar, and as wide as it can be while it stays a gap clear of the lights on either side: 8px where
+     the clock shows, so the home page's title shows whole, London's time included (a phone keeps 16px, below). */
+  --title-gap: var(--space-2);
+  max-width: calc(100% - 2 * (var(--space-3) + 3 * var(--term-light) + 2 * var(--term-light-gap) + var(--title-gap)));
   transform: translateX(-50%);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -499,5 +501,10 @@
   /* A phone's title bar has room for the name and the page; the clock needs a wider one. */
   .clock {
     display: none;
+  }
+
+  /* Without the clock, the title keeps a whole 16px clear of the lights, whose buttons reach past their dots. */
+  .title {
+    --title-gap: var(--space-4);
   }
 }
