@@ -142,3 +142,32 @@
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 0.875em;
 }
+
+.rules {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 65ch;
+  padding-left: var(--space-6);
+}
+
+.onBlue {
+  display: grid;
+  place-items: center;
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius-card);
+  background: var(--color-blue);
+  container-type: inline-size;
+}
+
+/* Long file paths may break anywhere, so a phone never scrolls sideways. */
+.lead code {
+  overflow-wrap: anywhere;
+}
+
+.token {
+  white-space: nowrap;
+}
+
+.measure {
+  max-width: 65ch;
+}

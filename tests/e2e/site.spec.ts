@@ -552,6 +552,27 @@ test.describe("diagram language", () => {
     expect(await flows.nth(1).locator("[data-part='marker']").evaluateAll((ms) => ms.map((m) => m.getAttribute("data-kind")))).toEqual(["person", "check"]);
   });
 
+  test("the style guide documents the language with its real pieces", async ({ page }) => {
+    await page.goto("/design-system/");
+    const section = page.locator("section", { has: page.getByRole("heading", { name: "Diagrams", level: 2 }) });
+    await expect(section).toBeVisible();
+    for (const rule of ["The shape says who acts", "Tags name the tool", "Two kinds of line", "Mint marks the outcome", "Steps are numbered", "No cards"]) {
+      await expect(section.getByText(rule, { exact: false }).first()).toBeVisible();
+    }
+    const sample = section.locator("[data-drawing]");
+    await expect(sample.locator("ol > li")).toHaveCount(5);
+    for (const key of ["A person", "A skill or agent", "A check", "A tool that holds the work", "What it makes", "Runs on its own", "A handoff"]) {
+      await expect(sample.getByRole("list", { name: "Key" }).getByText(key)).toBeVisible();
+    }
+    for (const value of ["--diagram-line", "--diagram-dash", "--diagram-band", "--font-mono"]) {
+      await expect(section.getByText(value, { exact: true })).toBeVisible();
+    }
+    await expect(section.getByText("On the blue panel", { exact: false }).first()).toBeVisible();
+    await expect(section.locator("svg[aria-hidden='true'] text").first()).toBeAttached();
+    const ids = await page.locator("[id]").evaluateAll((els) => els.map((el) => el.id));
+    expect(ids.length).toBe(new Set(ids).size);
+  });
+
   test("each diagram has a key of the shapes and lines it uses", async ({ page }) => {
     await page.goto("/work/voy/");
     const key = page.locator("[data-drawing='pipeline']").getByRole("list", { name: "Key" });

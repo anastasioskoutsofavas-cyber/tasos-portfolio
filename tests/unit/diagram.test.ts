@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkRules, geometry, joins, labelOffset, route, type DiagramSpec, type Step } from "@/lib/diagram";
-import { agentLoop, fixLoop, pipeline } from "@/content/diagrams";
+import { agentLoop, fixLoop, pipeline, sample } from "@/content/diagrams";
 
 const step = (col: number, row: Step["row"], kind: Step["kind"] = "agent"): Step => ({ name: `s${col}${row}`, kind, col, row });
 const spec = (steps: Step[], lines: DiagramSpec["lines"], extra: Partial<DiagramSpec> = {}): DiagramSpec => ({
@@ -97,7 +97,7 @@ describe("checkRules", () => {
 });
 
 describe("the AI Code Components diagrams", () => {
-  for (const d of [pipeline, fixLoop, agentLoop]) {
+  for (const d of [pipeline, fixLoop, agentLoop, sample]) {
     it(`${d.name} keeps every rule of the language`, () => {
       expect(checkRules(d)).toEqual([]);
     });

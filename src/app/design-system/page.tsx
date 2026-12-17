@@ -5,6 +5,8 @@ import { CaseCard } from "@/components/CaseCard";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { PillLink } from "@/components/PillLink";
+import { Diagram, DiagramMini } from "@/components/drawings/Diagram";
+import { sample } from "@/content/diagrams";
 import { caseStudies } from "@/content/case-studies";
 import s from "./page.module.css";
 
@@ -167,6 +169,82 @@ export default function DesignSystemPage() {
             On the blue panel. Hover or focus shows the project’s screenshot; a visited project is struck through, as on the
             original site. Offline projects keep their screenshot and lose their link.
           </p>
+        </section>
+
+        <section aria-labelledby="diagrams" className={s.section}>
+          <h2 id="diagrams">Diagrams</h2>
+          <p className={s.lead}>
+            The language the case-study drawings are drawn in. Everything below is the real component from{" "}
+            <code>src/components/drawings/Diagram.tsx</code>, and its geometry comes from <code>tokens.diagram</code>, so a
+            drawing can’t drift from this page.
+          </p>
+          <h3>Rules</h3>
+          <ol className={s.rules}>
+            <li>
+              <strong>The shape says who acts.</strong> An ink circle is a person, a blue square a skill or agent, an outlined
+              diamond a check, an outlined square a tool that holds the work, and a folded sheet what it makes.
+            </li>
+            <li>
+              <strong>Tags name the tool.</strong> Small mono capitals with a hairline border say where a step happens: Slack,
+              Linear, Figma, Webflow, Ship Studio, GitHub.
+            </li>
+            <li>
+              <strong>Two kinds of line.</strong> Solid blue runs on its own; dashed ink is a handoff between people and agents.
+              Lines turn only at right angles, and a label sits beside its line, never on it.
+            </li>
+            <li>
+              <strong>Mint marks the outcome,</strong> on two things in a drawing at most.
+            </li>
+            <li>
+              <strong>Steps are numbered 01, 02…</strong> so the order holds when the layout changes. From 960px wide a drawing
+              has lanes and a band of lines; narrower, the same list stacks into one line going down.
+            </li>
+            <li>
+              <strong>No cards, no shadows, no big rounded corners,</strong> and nine steps at most. The words are real text;
+              each step says its kind in words, so meaning never sits in a shape alone.
+            </li>
+          </ol>
+          <Diagram spec={sample} />
+          <h3>Values</h3>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th scope="col">Token and value</th>
+                <th scope="col">Used for</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(
+                [
+                  ["--diagram-line", `${tokens.diagram.line}px`, "A line that runs on its own: solid blue"],
+                  ["--diagram-handoff", `${tokens.diagram.handoff}px`, "A handoff: dashed ink"],
+                  ["--diagram-dash", tokens.diagram.dash, "The handoff’s dash and gap"],
+                  ["--diagram-marker", `${tokens.diagram.marker}px`, "Every marker’s size"],
+                  ["--diagram-radius", `${tokens.diagram.radius}px`, "Square corners on markers and tags"],
+                  ["--diagram-band", `${tokens.diagram.band}px`, "The band of lines between the two rows"],
+                  ["--diagram-width", `${tokens.diagram.width}px`, "Where a drawing switches from stacked to lanes"],
+                  ["--font-mono", tokens.font.mono, "Tags, step numbers and line labels only; names stay in Inter"],
+                ] as const
+              ).map(([name, value, use]) => (
+                <tr key={name}>
+                  <td>
+                    <code className={s.token}>{name}</code>
+                    <br />
+                    <code>{value}</code>
+                  </td>
+                  <td>{use}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h3>On the blue panel</h3>
+          <p className={s.measure}>
+            On the blue panel, as on the home page’s first card, lines and people and agents turn white, checks and tools keep a
+            white outline, and the outcome stays mint. Names only, no details: the card says the rest.
+          </p>
+          <div className={s.onBlue}>
+            <DiagramMini spec={sample} />
+          </div>
         </section>
 
         <section aria-labelledby="motion" className={s.section}>

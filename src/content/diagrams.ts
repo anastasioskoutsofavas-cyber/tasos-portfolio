@@ -76,3 +76,24 @@ export const agentLoop: DiagramSpec = {
     { from: 3, to: 0, kind: "auto" },
   ],
 };
+
+/** The style guide's sample: every shape, both lines, a tag and a repeat, in five steps. */
+export const sample: DiagramSpec = {
+  name: "sample",
+  title: "Five shapes, two lines",
+  cols: 5,
+  lanes: { top: "People", bottom: "Agents" },
+  steps: [
+    { name: "Ask", kind: "person", detail: "Someone asks for a change", tools: ["Slack"], col: 0, row: "top" },
+    { name: "Queue", kind: "tool", detail: "Holds the work until it is picked up", tools: ["Linear"], col: 1, row: "bottom" },
+    { name: "Build", kind: "agent", detail: "A skill does the work", col: 2, row: "bottom" },
+    { name: "Check", kind: "check", repeats: true, detail: "Runs again until it passes", col: 3, row: "bottom" },
+    { name: "Release", kind: "made", focal: true, detail: "The outcome, in mint", col: 4, row: "bottom" },
+  ],
+  lines: [
+    { from: 0, to: 1, kind: "handoff", label: "Handoff" },
+    { from: 1, to: 2, kind: "auto" },
+    { from: 2, to: 3, kind: "auto" },
+    { from: 3, to: 4, kind: "auto" },
+  ],
+};
