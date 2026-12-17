@@ -1,0 +1,4 @@
+# The contact handler's own files are not pages: only contact.php answers the web.
+<FilesMatch "^contact-.+\.php$">
+  Require all denied
+</FilesMatch>

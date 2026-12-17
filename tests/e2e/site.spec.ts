@@ -668,6 +668,17 @@ test.describe("design system", () => {
     await expect(radios.nth(2)).toBeChecked();
     await page.keyboard.press("ArrowUp");
     await expect(radios.nth(1)).toBeChecked();
+    // The own-words field is seen, on the rest of its line, takes a click, and choosing it is choosing Other.
+    const own = await q.getByRole("textbox", { name: "Other" }).evaluate((f) => {
+      const words = f.closest("label")!.querySelector("span:not([aria-hidden])")!.getBoundingClientRect();
+      const box = f.getBoundingClientRect();
+      return { opacity: getComputedStyle(f).opacity, startsAfterTheWords: box.left >= words.right, oneLine: box.height <= 23 };
+    });
+    expect(own).toEqual({ opacity: "1", startsAfterTheWords: true, oneLine: true });
+    await q.getByRole("textbox", { name: "Other" }).click();
+    await expect(q.getByRole("textbox", { name: "Other" })).toBeFocused();
+    await expect(radios.last()).toBeChecked();
+    await page.keyboard.press("ArrowUp");
     await q.getByRole("textbox", { name: "Other" }).fill("A talk");
     await expect(radios.last()).toBeChecked();
     const dot = await parts.locator("[data-part='message']").first().evaluate((e) => getComputedStyle(e, "::before").content);
@@ -741,31 +752,211 @@ test("the tab shows the site's own icon, a prompt and a block cursor, not Next.j
 
 test.describe("footer", () => {
   for (const path of ["/", "/work/voy/", "/cv/"]) {
-    test(`on ${path} it is the window's last lines: a prompt that clones this site's code, then the status line`, async ({ page }) => {
+    test(`on ${path} it is the window's last lines: the questions between grey rules, then the code and the status line`, async ({ page }) => {
       await page.goto(path);
       const footer = page.locator("body > footer, footer").last();
-      // The code on GitHub and the free skill, nothing more: no pills, no photo, no place name.
-      const links = footer.getByRole("link");
-      await expect(links).toHaveCount(2);
-      await expect(links.first()).toHaveAttribute("href", "https://github.com/anastasioskoutsofavas-cyber/tasos-portfolio");
-      await expect(footer.getByRole("link", { name: "Word-ASCII skill" })).toHaveAttribute("href", "/word-ascii/");
-      await expect(footer).toContainText("git clone github.com/anastasioskoutsofavas-cyber/tasos-portfolio");
-      await expect(footer.locator("p").last()).toHaveText("© 2026 Anastasios (Tasos) Koutsofavas · Word-ASCII skill (free)");
-      await expect(footer).not.toContainText("London");
-      expect(await footer.evaluate((f) => getComputedStyle(f, "::after").backgroundImage)).toBe("none");
-      // Room under the status line, and the prompt on one line on a wide screen.
-      expect(await footer.evaluate((f) => parseFloat(getComputedStyle(f).paddingBottom))).toBeGreaterThanOrEqual(48);
-      expect((await footer.locator("p").first().boundingBox())!.height).toBeLessThanOrEqual(22 + 2 * 10 + 2 + 1);
-      // The prompt sits between grey rules, in the page's one size.
-      const prompt = footer.locator("p").first();
-      const style = await prompt.evaluate((p) => {
-        const c = getComputedStyle(p);
-        return { top: c.borderTopStyle, bottom: c.borderBottomStyle, size: c.fontSize, line: c.lineHeight };
+      // The questions take the prompt's place, between grey rules, in the page's one size.
+      const contact = footer.locator("#contact");
+      const style = await contact.evaluate((c) => {
+        const s = getComputedStyle(c);
+        return { top: s.borderTopStyle, bottom: s.borderBottomStyle, size: s.fontSize, line: s.lineHeight };
       });
       expect(style).toEqual({ top: "solid", bottom: "solid", size: "14px", line: "22px" });
+      // Then the code on GitHub, and the status line: LinkedIn and the free skill. No pills, no photo, no place name.
+      const lines = footer.locator(":scope > p");
+      await expect(lines).toHaveCount(2);
+      await expect(lines.first()).toHaveText("git clone github.com/anastasioskoutsofavas-cyber/tasos-portfolio (opens in a new tab) # this site’s code");
+      await expect(lines.first().getByRole("link")).toHaveAttribute("href", "https://github.com/anastasioskoutsofavas-cyber/tasos-portfolio");
+      expect((await lines.first().boundingBox())!.height).toBeLessThanOrEqual(22 + 1);
+      await expect(lines.last()).toHaveText("© 2026 Anastasios (Tasos) Koutsofavas · LinkedIn (opens in a new tab) · Word-ASCII skill (free)");
+      await expect(lines.last().getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/tasoskapa/");
+      await expect(footer.getByRole("link", { name: "Word-ASCII skill" })).toHaveAttribute("href", "/word-ascii/");
+      await expect(footer).not.toContainText("London");
+      expect(await footer.evaluate((f) => getComputedStyle(f, "::after").backgroundImage)).toBe("none");
+      expect(await footer.evaluate((f) => parseFloat(getComputedStyle(f).paddingBottom))).toBeGreaterThanOrEqual(48);
       expect(await new AxeBuilder({ page }).include("footer").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
     });
   }
+});
+
+test.describe("the footer's questions", () => {
+  type Post = Record<string, string>;
+  /** Answers the handler as the server would, and keeps what was posted. */
+  async function handler(page: import("@playwright/test").Page, ok = true) {
+    const posts: Post[] = [];
+    await page.route("**/api/contact.php", async (route) => {
+      posts.push(Object.fromEntries(new URLSearchParams(route.request().postData() ?? "")));
+      await route.fulfill({ status: ok ? 200 : 500, contentType: "application/json", body: JSON.stringify({ ok }) });
+    });
+    return posts;
+  }
+  const axe = (page: import("@playwright/test").Page) =>
+    new AxeBuilder({ page }).include("#contact").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze().then((r) => r.violations.map((v) => v.id));
+
+  test("the nav's Contact opens them, and they can be answered from the keyboard alone, one at a time", async ({ page }) => {
+    const posts = await handler(page);
+    await page.goto("/");
+    const contact = page.locator("#contact");
+    await expect(page.locator("[data-navbar]").getByRole("link", { name: "Contact" })).toHaveAttribute("href", "#contact");
+    await page.locator("[data-navbar]").getByRole("link", { name: "Contact" }).click();
+    // What's it about: lettered options, the first one focused, one question showing.
+    await expect(contact.getByRole("radio", { name: "A role" })).toBeFocused();
+    await expect(contact.getByText("What’s it about?")).toBeVisible();
+    await expect(contact.getByRole("textbox", { name: "Your message" })).toBeHidden();
+    await expect(contact.getByText("Pick with ↑ ↓ and Enter, or press a letter.")).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+    await page.keyboard.press("ArrowDown");
+    await expect(contact.getByRole("radio", { name: "Project work" })).toBeChecked();
+    await page.keyboard.press("Enter");
+    // The message, then the name, then the email, each going on with Enter.
+    await expect(contact.getByRole("textbox", { name: "Your message" })).toBeFocused();
+    await expect(contact.getByRole("radio", { name: "A role" })).toBeHidden();
+    await page.keyboard.type("A Webflow rebuild with a design system.");
+    await page.keyboard.press("Enter");
+    await expect(contact.getByRole("textbox", { name: "Your name" })).toBeFocused();
+    await page.keyboard.type("Ada Lovelace");
+    await page.keyboard.press("Enter");
+    const email = contact.getByRole("textbox", { name: "Your email" });
+    await expect(email).toBeFocused();
+    await page.keyboard.type("ada");
+    await page.keyboard.press("Enter");
+    // An address that won't do stops it, and says why beside the field.
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute("aria-invalid", "true");
+    const error = contact.getByText("Write your full email address, so I can reply.");
+    await expect(error).toBeVisible();
+    expect(await email.getAttribute("aria-describedby")).toContain(await error.getAttribute("id"));
+    expect(await axe(page)).toEqual([]);
+    await page.keyboard.type("@lovelace.dev");
+    await page.keyboard.press("Enter");
+    // The review shows every answer; Escape goes back a step with the answer kept.
+    await expect(contact.getByRole("button", { name: "Send" })).toBeFocused();
+    for (const answer of ["Project work", "A Webflow rebuild with a design system.", "Ada Lovelace", "ada@lovelace.dev"]) await expect(contact).toContainText(answer);
+    expect(await axe(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(email).toBeFocused();
+    await expect(email).toHaveValue("ada@lovelace.dev");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    // Sent: the thanks takes the questions' place, and keeps the focus.
+    const thanks = contact.getByText("Thanks, it’s in my inbox. I’ll reply soon.");
+    await expect(thanks).toBeFocused();
+    expect(posts).toHaveLength(1);
+    expect(posts[0]).toMatchObject({ topic: "project", other: "", message: "A Webflow rebuild with a design system.", name: "Ada Lovelace", email: "ada@lovelace.dev", website: "" });
+    expect(Number(posts[0].elapsed)).toBeGreaterThan(0);
+  });
+
+  test("a letter picks and goes on, a click does too, Something else asks for your words, and Back steps back", async ({ page }) => {
+    await page.goto("/");
+    const contact = page.locator("#contact");
+    await page.locator("[data-navbar]").getByRole("link", { name: "Contact" }).click();
+    await page.keyboard.press("c");
+    const message = contact.getByRole("textbox", { name: "Your message" });
+    await expect(message).toBeFocused();
+    await contact.getByRole("button", { name: "Back" }).click();
+    await expect(contact.getByRole("radio", { name: "A question" })).toBeChecked();
+    await contact.getByRole("radio", { name: "A role" }).click();
+    await expect(message).toBeFocused();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("d");
+    const own = contact.getByRole("textbox", { name: "In your words" });
+    await expect(own).toBeFocused();
+    await contact.getByRole("radio", { name: "A role" }).focus();
+    await own.click();
+    await expect(own).toBeFocused();
+    await expect(contact.getByRole("radio", { name: "Something else" })).toBeChecked();
+    await page.keyboard.press("Enter");
+    await expect(contact.getByText("Say in a few words what it’s about.")).toBeVisible();
+    await page.keyboard.type("A talk at a meetup");
+    await page.keyboard.press("Enter");
+    await expect(message).toBeFocused();
+    // The trap for spam is out of reach: no tab stop, hidden from screen readers.
+    const trap = contact.locator('input[name="website"]');
+    await expect(trap).toHaveAttribute("tabindex", "-1");
+    expect(await trap.evaluate((t) => !!t.closest('[aria-hidden="true"]'))).toBe(true);
+  });
+
+  test("when it doesn't go through, everything typed stays, and LinkedIn is offered", async ({ page }) => {
+    await handler(page, false);
+    await page.goto("/");
+    const contact = page.locator("#contact");
+    await page.locator("[data-navbar]").getByRole("link", { name: "Contact" }).click();
+    await page.keyboard.press("a");
+    await page.keyboard.type("Hello");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Ada");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("ada@lovelace.dev");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await expect(contact.getByRole("alert")).toHaveText("It didn’t go through. Please try again, or message me on LinkedIn (opens in a new tab).");
+    await expect(contact.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/tasoskapa/");
+    await expect(contact.getByRole("button", { name: "Send" })).toBeVisible();
+    for (const answer of ["A role", "Hello", "Ada", "ada@lovelace.dev"]) await expect(contact).toContainText(answer);
+  });
+
+  test("the terminal hands over a question it has no answer for, ready to send", async ({ page }) => {
+    await page.goto("/");
+    const field = page.locator("[data-window] textarea");
+    await field.fill("Do you have a favourite bicycle?");
+    await field.press("Enter");
+    const handover = page.locator("[data-window]").getByRole("button", { name: "Send this question to Tasos" });
+    await handover.click();
+    const message = page.locator("#contact").getByRole("textbox", { name: "Your message" });
+    await expect(message).toBeFocused();
+    await expect(message).toHaveValue("Do you have a favourite bicycle?");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#contact").getByRole("radio", { name: "A question" })).toBeChecked();
+  });
+
+  test("when the site's scripts don't load, they are the plain form, and it passes the accessibility checks", async ({ page }) => {
+    // The scripts only: the stylesheets are served from the same folder.
+    await page.route(/\/_next\/static\/.+\.js(\?.*)?$/, (route) => route.abort());
+    await page.goto("/");
+    const contact = page.locator("#contact");
+    for (const field of ["Your message", "Your name", "Your email", "In your words"]) await expect(contact.getByRole("textbox", { name: field })).toBeVisible();
+    await expect(contact.getByRole("button", { name: "Send" })).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test("the terminal's contact command opens them too", async ({ page }) => {
+    await page.goto("/");
+    const field = page.locator("[data-window] textarea");
+    await field.fill("contact");
+    await field.press("Enter");
+    await expect(page.locator("#contact").getByRole("radio", { name: "A role" })).toBeFocused();
+  });
+});
+
+test.describe("the footer's questions without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("are one plain form that posts to the handler, which answers with the sent page", async ({ page }) => {
+    const posts: Record<string, string>[] = [];
+    await page.route("**/api/contact.php", async (route) => {
+      posts.push(Object.fromEntries(new URLSearchParams(route.request().postData() ?? "")));
+      await route.fulfill({ status: 303, headers: { Location: "/contact/sent/" } });
+    });
+    await page.goto("/");
+    const contact = page.locator("#contact");
+    for (const field of ["Your message", "Your name", "Your email", "In your words"]) await expect(contact.getByRole("textbox", { name: field })).toBeVisible();
+    await contact.getByRole("radio", { name: "Project work" }).check();
+    await contact.getByRole("textbox", { name: "Your message" }).fill("A Next.js site.");
+    await contact.getByRole("textbox", { name: "Your name" }).fill("Ada");
+    await contact.getByRole("textbox", { name: "Your email" }).fill("ada@lovelace.dev");
+    await contact.getByRole("button", { name: "Send" }).click();
+    await expect(page).toHaveURL(/\/contact\/sent\/$/);
+    await expect(page.getByText("Thanks, it’s in my inbox. I’ll reply soon.")).toBeVisible();
+    expect(posts[0]).toMatchObject({ topic: "project", message: "A Next.js site.", name: "Ada", email: "ada@lovelace.dev", website: "" });
+    expect(posts[0].elapsed).toBeUndefined();
+  });
+
+  test("the didn't-go-through page offers the form again and LinkedIn", async ({ page }) => {
+    await page.goto("/contact/failed/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("It didn’t go through");
+    await expect(page.locator("main").getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/tasoskapa/");
+    await expect(page.locator("main").getByRole("link", { name: "Try again" })).toHaveAttribute("href", "#contact");
+  });
 });
 
 test.describe("one colour, from the circle in the terminal", () => {
@@ -910,6 +1101,25 @@ test.describe("the terminal on a touch screen", () => {
     expect(grown.lines).toBeGreaterThan(2);
     expect(Number.isInteger(grown.lines), JSON.stringify(grown)).toBe(true);
     expect(grown).toMatchObject({ width: 0, around: 14 });
+  });
+});
+
+test.describe("the footer's questions on a touch screen", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, javaScriptEnabled: false });
+
+  test("typing doesn't zoom the page: every field is set at 16px and drawn in the page's own 14/22 lines", async ({ page }) => {
+    await page.goto("/");
+    const contact = page.locator("#contact");
+    for (const [name, lines] of [["In your words", 1], ["Your message", 4], ["Your name", 1], ["Your email", 1]] as const) {
+      const drawn = await contact.getByRole("textbox", { name }).evaluate((f) => {
+        // Its place is the underlined line it sits in: the place's inside, the underline aside.
+        const [d, place] = [f.getBoundingClientRect(), f.parentElement!];
+        return { size: parseFloat(getComputedStyle(f).fontSize), lines: Math.round((d.height / 22) * 100) / 100, width: Math.abs(Math.round(d.width - place.clientWidth)), place: Math.round(place.clientHeight - d.height) };
+      });
+      // A phone zooms the page into any field set under 16px; drawn, each fills its place, in whole 22px lines.
+      expect(drawn.size, name).toBeGreaterThanOrEqual(16);
+      expect({ lines: drawn.lines, width: drawn.width, place: drawn.place }, name).toEqual({ lines, width: 0, place: 0 });
+    }
   });
 });
 

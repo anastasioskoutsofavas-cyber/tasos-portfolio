@@ -1,9 +1,18 @@
 import Link from "next/link";
+import type { MouseEvent } from "react";
 import { site } from "@/content/site";
+import { startContact } from "@/lib/contact";
 import { ThemeSwitch } from "./ThemeSwitch";
 import s from "./Nav.module.css";
 
 type Section = "home" | "work" | "cv" | "system";
+
+/** Contact opens the footer's questions at the first one. Without JavaScript the link goes to them. */
+function openContact(e: MouseEvent<HTMLAnchorElement>) {
+  if (!document.getElementById("contact")) return;
+  e.preventDefault();
+  startContact();
+}
 
 /**
  * The fixed top bar: status dot, name, the three sections, a way to get in touch and the dark mode switch. `current` marks
@@ -35,7 +44,7 @@ export function Nav({ current }: { current?: Section }) {
         <Link href="/design-system/" className={s.link} aria-current={here("system")}>
           System
         </Link>
-        <a href={site.linkedin} className={`${s.link} ${s.action}`} target="_blank" rel="noopener noreferrer">
+        <a href="#contact" className={`${s.link} ${s.action}`} onClick={openContact}>
           Contact
         </a>
       </nav>

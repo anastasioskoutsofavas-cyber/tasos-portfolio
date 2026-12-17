@@ -1,6 +1,7 @@
 /*
- * The footer is the window's last lines, dark in both modes as the pane above it is: a prompt between grey rules,
- * as the hero window's input is, then a status line. Set in the page's one size.
+ * The footer is the window's last lines, dark in both modes as the pane above it is: the questions between grey
+ * rules, as the hero window's input is (ContactFlow.module.css), the command for this site's code, then a status line.
+ * Set in the page's one size.
  */
 .footer {
   display: grid;
@@ -11,21 +12,19 @@
   color: var(--color-ink);
 }
 
-.prompt {
+.code {
   margin: 0;
-  padding-block: var(--win-pad-y);
-  border-block: 1px solid var(--color-muted);
   overflow-wrap: anywhere;
 }
 
 /* Claude Code's prompt glyph, drawn as the window's is: not part of the text. */
-.prompt::before {
+.code::before {
   content: "❯" / "";
   margin-inline-end: 1ch;
   color: var(--color-muted);
 }
 
-.prompt a,
+.code a,
 .status a {
   color: var(--color-action);
 }

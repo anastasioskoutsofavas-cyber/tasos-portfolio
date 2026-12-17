@@ -24,6 +24,8 @@ describe("tokens", () => {
     // A phone zooms into a field set under 16px, so on a touch screen the window's field is set at 16px and drawn at
     // this scale, its own 12px.
     expect(tokensToCss(tokens)).toContain("--win-field-scale:0.75;");
+    // The page's fields are drawn at its 14px the same way: set at 16px on a touch screen, scaled by 14/16.
+    expect(tokensToCss(tokens)).toContain("--field-scale:0.875;");
     expect(tokens.type.hero.map((s) => [s.minWidth, s.size, s.line])).toEqual([
       [0, 24, 34],
       [768, 32, 44],

@@ -9,10 +9,10 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { site } from "@/content/site";
 import type { Link as AnswerLink } from "@/content/knowledge";
 import { thinkingWord } from "@/content/thinking";
 import { ask, type Command } from "@/lib/ask";
+import { startContact } from "@/lib/contact";
 import { tokens } from "@/tokens/tokens";
 import { Message, Result, StatusLine } from "@/components/term/Term";
 import s from "./command-line.module.css";
@@ -34,6 +34,8 @@ type Turn = {
   links?: AnswerLink[];
   word?: string;
   ready: boolean;
+  /** No written answer: the question can go to the owner, through the footer's questions. */
+  handover?: boolean;
 };
 
 const SPIN = tokens.claude.spinner;
@@ -82,12 +84,17 @@ function Thinking({ word }: { word: string }) {
   );
 }
 
-/** Where a command goes. Contact opens LinkedIn until the footer's questions exist. */
-const GO: Partial<Record<Command, { href: string; external?: boolean }>> = {
+/** Where a command goes. Contact opens the footer's questions, on whichever page this is. */
+const GO: Partial<Record<Command, { href: string }>> = {
   work: { href: "/#work" },
   cv: { href: "/cv/" },
-  contact: { href: site.linkedin, external: true },
 };
+
+/** To the footer's questions, with the terminal's question when there is one. A full-screen window gives way. */
+function toQuestions(question?: string) {
+  window.dispatchEvent(new Event("terminal:go"));
+  startContact(question ? { topic: "question", message: question } : {});
+}
 
 const REPLY: Partial<Record<Command, string>> = {
   ask: `Go ahead: ask me about ${TOPICS_LINE}, in your own words.`,
@@ -179,14 +186,14 @@ export function CommandLine() {
     if (!question) return;
     const r = ask(question);
     setValue("");
+    if (r.kind === "command" && r.command === "contact") {
+      toQuestions();
+      return;
+    }
     if (r.kind === "command" && GO[r.command]) {
-      const go = GO[r.command]!;
-      if (go.external) window.open(go.href, "_blank", "noopener,noreferrer");
-      else {
-        // Inside the site, without a reload: the window stays as it is, and gives way if it fills the screen.
-        window.dispatchEvent(new Event("terminal:go"));
-        router.push(go.href);
-      }
+      // Inside the site, without a reload: the window stays as it is, and gives way if it fills the screen.
+      window.dispatchEvent(new Event("terminal:go"));
+      router.push(GO[r.command]!.href);
       return;
     }
     const word = nextThought();
@@ -211,9 +218,10 @@ export function CommandLine() {
           : {
               id: Date.now(),
               question,
-              answer: `I don’t have a written answer for that yet. Ask me about ${TOPICS_LINE}, or type contact.`,
+              answer: `I don’t have a written answer for that yet. Ask me about ${TOPICS_LINE}, or send the question to me.`,
               word,
               ready: false,
+              handover: true,
             };
     setTurns((t) => [...t, turn]);
     // It thinks for a moment, as Claude Code does, then the answer takes the thinking line's place.
@@ -259,6 +267,13 @@ export function CommandLine() {
                   </a>
                 </Result>
               ))}
+            {t.ready && t.handover && (
+              <Result>
+                <button type="button" className={s.handover} onClick={() => toQuestions(t.question)}>
+                  Send this question to Tasos
+                </button>
+              </Result>
+            )}
           </div>
         ))}
       </div>

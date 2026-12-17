@@ -136,6 +136,23 @@
   }
 }
 
+/* The hand-off to the footer's questions, drawn as the answers' links are: underlined, the action colour on hover. */
+.handover {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration-line: underline;
+  cursor: pointer;
+}
+
+.handover:hover,
+.handover:focus-visible {
+  color: var(--color-action);
+  text-decoration-line: none;
+}
+
 /* The site's own focus ring (globals.css), as on every other control: the ui audit holds every page to it. */
 
 /* The suggestion being typed, over the empty field, in the grey, with Terminal's block cursor. */

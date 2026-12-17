@@ -47,6 +47,15 @@ DRY="--dry-run"
 [ "${1:-}" = "--live" ] && DRY=""
 [ -n "$DRY" ] && echo "Dry run: nothing will change on the server."
 
+# The contact form's settings, written from .env into the built site once the build has checked out/ for contact
+# details: the address goes to the server only, never into the repo or the pages. Without it the form can't send,
+# so a live upload stops; a dry run only says so.
+if [ -n "$DRY" ]; then
+  node scripts/write-contact-config.mjs out/api/contact-config.php
+else
+  node scripts/write-contact-config.mjs out/api/contact-config.php --required
+fi
+
 lftp -u "$DEPLOY_FTP_USER" --env-password "$DEPLOY_FTP_HOST" <<LFTP
 $lftp_settings
 set mirror:parallel-transfer-count 8

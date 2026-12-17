@@ -259,6 +259,9 @@ export function tokensToCss(t: Tokens): string {
   for (const [k, v] of Object.entries(t.space)) base.push(`--space-${k}:${v};`);
   for (const [k, v] of Object.entries(t.radius)) base.push(`--radius-${k}:${v};`);
   base.push(`--type-body-size:${px(t.type.body.size)};--type-body-line:${px(t.type.body.line)};`);
+  // A phone zooms the page into a field set under 16px: on a touch screen the page's fields are set at 16px and drawn
+  // at this scale, the page's own size.
+  base.push(`--field-scale:${Math.min(1, t.type.body.size / 16)};`);
   base.push(`--font-mono:${t.font.mono};`);
   for (const [k, v] of Object.entries(t.diagram)) {
     base.push(`--diagram-${k}:${typeof v === "number" ? px(v) : v};`);
