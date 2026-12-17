@@ -173,7 +173,23 @@ body::after {
     0 0 0 100vmax var(--color-desk);
 }
 
-/* One size and one weight, as in a terminal: headings are prompt lines. */
+/*
+ * A terminal's type: one size for every word (the body's), and a page's title on a double-height line, as a terminal
+ * draws big letters. Headings are prompt lines, told apart by their prompt, weight and colour, not by size.
+ */
+h1,
+.display {
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-line);
+}
+
+h2,
+h3,
+h4 {
+  font-size: inherit;
+  line-height: inherit;
+}
+
 h1,
 h2,
 h3,
@@ -184,6 +200,15 @@ h3,
 main h1::before,
 main h2:not(figure h2)::before {
   content: var(--term-prompt) " " / "";
+}
+
+/* The title's prompt is grey, as a terminal's is; a heading's takes the colour of the project or role it is in. */
+main h1::before {
+  color: var(--color-muted);
+}
+
+main h2:not(figure h2)::before {
+  color: var(--kind, currentColor);
 }
 
 /*

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import cv from "@/content/cv.json";
+import { roleTypes } from "@/content/cv-work";
 import { Footer } from "@/components/Footer";
 import s from "./page.module.css";
 
@@ -22,7 +23,7 @@ export default function CvPage() {
             height={320}
             alt="Anastasios (Tasos) Koutsofavas, drawn in the letters of his name and Outboxed"
           />
-          <h1 className={s.name}>{cv.name}</h1>
+          <h1>{cv.name}</h1>
           <p className={s.headline}>{cv.headline}</p>
           <p className={s.summary}>{cv.summary}</p>
         </header>
@@ -83,11 +84,18 @@ export default function CvPage() {
               </h2>
               <ol role="list" className={s.roles}>
                 {cv.experience.map((r) => (
-                  <li key={r.id} className={s.role}>
+                  <li key={r.id} className={s.role} data-kind={roleTypes(r.id)[0]}>
                     <h3>{r.title}</h3>
                     <p className={s.where}>
                       {r.org}
                       {r.location ? ` · ${r.location}` : ""} · {dates(r)}
+                    </p>
+                    <p className={s.types}>
+                      {roleTypes(r.id).map((t) => (
+                        <span key={t} data-type={t}>
+                          {t}
+                        </span>
+                      ))}
                     </p>
                     <ul>
                       {r.bullets.map((b) => (

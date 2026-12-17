@@ -1,12 +1,11 @@
 /*
  * The footer is the window's last lines, dark in both modes as the pane above it is: a prompt between grey rules,
- * as the hero window's input is, then a status line. Set in the window's type.
+ * as the hero window's input is, then a status line. Set in the page's one size.
  */
 .footer {
   display: grid;
-  gap: var(--win-line);
+  gap: var(--type-body-line);
   padding-block: var(--space-8) var(--space-16);
-  font: 400 var(--win-size) / var(--win-line) var(--win-font);
   color: var(--color-ink);
   background: var(--color-editor);
 }

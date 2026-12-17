@@ -68,13 +68,19 @@ export const tokens = {
     pill: "24px",
     round: "50%",
   },
+  /**
+   * A terminal's type: one size for every word of the page (the list, the cards, the project pages, the CV, the
+   * footer), the middle ground between the window's 12px and the 16px and more the inner pages had. Hierarchy comes
+   * from colour, the prompt, grey and blank lines, as in a terminal, not from sizes. The hero window keeps its own
+   * 12/18 (terminal.window); the hero's lines are the terminal zoomed in.
+   */
   type: {
-    /** Hero, project names, footer call to action. */
-    display: [
-      // 28 on phones, not the Webflow site's 32: in mono, "alexandroupolis.com" at 32px is wider than a 375px phone's line.
-      // A terminal has one size: the display steps are the body's.
-      { minWidth: 0, size: 16, line: 24 },
-    ] satisfies DisplayStep[],
+    body: { size: 14, line: 22 },
+    /**
+     * A page's title, and a card's symbol: a double-height line, twice the size and the line, as a terminal draws big
+     * letters. "alexandroupolis.com" at 28px fits a 375px phone's line.
+     */
+    display: [{ minWidth: 0, size: 28, line: 44 }] satisfies DisplayStep[],
     /** The hero's lines: the terminal zoomed in, as Terminal's Bigger does. Same font and weight, larger. */
     hero: [
       { minWidth: 0, size: 24, line: 34 },
@@ -83,10 +89,6 @@ export const tokens = {
       { minWidth: 1440, size: 44, line: 58 },
       { minWidth: 1920, size: 52, line: 68 },
     ] satisfies DisplayStep[],
-    ui: { size: 16, line: 24 },
-    body: { size: 16, line: 24 },
-    small: { size: 16, line: 24 },
-    tag: { size: 16, line: 24, tracking: "0" },
   },
   /**
    * Page gutters inside the window. From 768px the window sits 16px in from the screen, so the gutter gives those
@@ -246,10 +248,7 @@ export function tokensToCss(t: Tokens): string {
   for (const [k, v] of Object.entries(t.weight)) base.push(`--weight-${k}:${v};`);
   for (const [k, v] of Object.entries(t.space)) base.push(`--space-${k}:${v};`);
   for (const [k, v] of Object.entries(t.radius)) base.push(`--radius-${k}:${v};`);
-  for (const name of ["ui", "body", "small", "tag"] as const) {
-    base.push(`--type-${name}-size:${px(t.type[name].size)};--type-${name}-line:${px(t.type[name].line)};`);
-  }
-  base.push(`--type-tag-tracking:${t.type.tag.tracking};`);
+  base.push(`--type-body-size:${px(t.type.body.size)};--type-body-line:${px(t.type.body.line)};`);
   base.push(`--font-mono:${t.font.mono};`);
   for (const [k, v] of Object.entries(t.diagram)) {
     base.push(`--diagram-${k}:${typeof v === "number" ? px(v) : v};`);
@@ -326,6 +325,12 @@ export function tokensToCss(t: Tokens): string {
     ...Object.entries(t.kind).map(([k, name]) => `--kind-${k}:${t.ansi[name].light};`),
   ].join("");
   const flip = `.flip{${face(win.dark)}${onDark}}:root[data-theme="dark"] .flip{${face(win.light)}${onLight}}`;
+  // The colour code, the same on every page: a type's word in its colour, and --kind, the colour of whatever carries
+  // a project or a role (its first type). A custom property is worked out where it is set, so a dark surface inside
+  // one works --kind out again, from its own dark shades.
+  const kinds = Object.keys(t.kind)
+    .map((k) => `[data-type="${k}"]{color:var(--kind-${k});}[data-kind="${k}"],[data-kind="${k}"] .on-dark{--kind:var(--kind-${k});}`)
+    .join("");
   // Light until the visitor switches dark mode on (src/lib/theme.ts): the site never follows the system's setting.
-  return `:root{color-scheme:light;${base.join("")}}${media.join("")}:root[data-theme="dark"]{color-scheme:dark;${dark}}.on-dark{${onDark}}${flip}`;
+  return `:root{color-scheme:light;${base.join("")}}${media.join("")}:root[data-theme="dark"]{color-scheme:dark;${dark}}.on-dark{${onDark}}${flip}${kinds}`;
 }

@@ -59,8 +59,8 @@
 }
 
 .detail {
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
   color: var(--color-muted);
 }
 
@@ -432,8 +432,8 @@
   margin: 0;
   padding: var(--space-4) 0 0;
   list-style: none;
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
   color: var(--color-muted);
 }
 
@@ -462,7 +462,7 @@
   display: inline-flex;
   align-items: center;
   padding: 3px var(--space-3);
-  font-size: var(--type-small-size);
+  font-size: var(--type-body-size);
   line-height: 20px;
   font-weight: var(--weight-bold);
   white-space: nowrap;

@@ -34,24 +34,12 @@
   }
 }
 
-.name {
-  color: var(--color-blue);
-  font-size: var(--type-display-size);
-  line-height: var(--type-display-line);
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.02em;
-}
-
 .headline {
-  font-size: var(--type-ui-size);
-  line-height: 1.4;
-  font-weight: var(--weight-heavy);
+  font-weight: var(--weight-bold);
 }
 
 .summary {
-  max-width: 66ch;
-  font-size: 1.125rem;
-  line-height: 1.55;
+  max-width: 72ch;
 }
 
 .grid {
@@ -75,15 +63,11 @@
 }
 
 .card h2 {
-  color: var(--color-blue);
-  font-size: var(--type-ui-size);
-  line-height: var(--type-ui-line);
-  font-weight: var(--weight-heavy);
+  font-weight: var(--weight-bold);
 }
 
 .group h3 {
   margin-bottom: var(--space-2);
-  font-size: var(--type-small-size);
   font-weight: var(--weight-bold);
 }
 
@@ -97,20 +81,15 @@
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-card);
   background: var(--color-white);
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
 }
 
 .plain {
   display: grid;
   gap: var(--space-2);
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
 }
 
 .plain a {
-  color: var(--color-blue);
-  font-weight: var(--weight-bold);
+  color: var(--color-action);
 }
 
 .story {
@@ -119,10 +98,7 @@
 }
 
 .sectionTitle {
-  margin-bottom: var(--space-8);
-  color: var(--color-blue);
-  font-size: 1.75rem;
-  line-height: 1.2;
+  margin-bottom: var(--type-body-line);
   font-weight: var(--weight-bold);
 }
 
@@ -139,22 +115,31 @@
 }
 
 .role h3 {
-  font-size: 1.25rem;
-  line-height: 1.3;
   font-weight: var(--weight-bold);
 }
 
 .where {
-  color: var(--color-ink-60);
-  font-weight: var(--weight-bold);
+  color: var(--color-muted);
+}
+
+/* A role wears its projects' colours, as the home page's list does (the tokens' colour code): its types each in
+   their own, written out, and its first type's colour (--kind, from the role's data-kind) on its bullets. */
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1ch;
 }
 
 .role ul {
   display: grid;
   gap: var(--space-2);
   margin-top: var(--space-2);
-  padding-left: 1.25em;
+  padding-left: 2ch;
   max-width: 77ch;
+}
+
+.role li::marker {
+  color: var(--kind);
 }
 
 .earlier {

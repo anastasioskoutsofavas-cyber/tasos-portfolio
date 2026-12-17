@@ -1,11 +1,10 @@
 /*
- * Each project is a line of output, numbered in the gutter as an editor numbers lines. It is set exactly as the
- * hero window is (its font, size and line height tokens), with one blank line between projects.
+ * Each project is a line of output, numbered in the gutter as an editor numbers lines. It is set in the page's one
+ * size (the body's), with one blank line between projects.
  */
 .list {
   display: grid;
-  gap: var(--win-line);
-  font: 400 var(--win-size) / var(--win-line) var(--win-font);
+  gap: var(--type-body-line);
 }
 
 .item {
@@ -53,7 +52,6 @@ a.name:focus-visible {
 /* The project's types, each coloured as its kind of word and always written out, a space apart, then two before
    what was done. A type is one word: it never breaks at its hyphen. */
 .type {
-  margin-inline-end: 1ch;
   white-space: nowrap;
 }
 
@@ -61,46 +59,8 @@ a.name:focus-visible {
   margin-inline-start: 1ch;
 }
 
-.type[data-type="ai-pipeline"] {
-  color: var(--kind-ai-pipeline);
-}
-
-.type[data-type="product"] {
-  color: var(--kind-product);
-}
-
-.type[data-type="design-system"] {
-  color: var(--kind-design-system);
-}
-
-.type[data-type="website"] {
-  color: var(--kind-website);
-}
-
-.type[data-type="branding"] {
-  color: var(--kind-branding);
-}
-
-/* Each item's first type colours its card's symbol. */
-.item[data-kind="ai-pipeline"] {
-  --kind: var(--kind-ai-pipeline);
-}
-
-.item[data-kind="product"] {
-  --kind: var(--kind-product);
-}
-
-.item[data-kind="design-system"] {
-  --kind: var(--kind-design-system);
-}
-
-.item[data-kind="website"] {
-  --kind: var(--kind-website);
-}
-
-.item[data-kind="branding"] {
-  --kind: var(--kind-branding);
-}
+/* A type's word takes its colour, and an item's first type its card's symbol (--kind): both from the tokens' colour
+   code, the same on every page. */
 
 .tags {
   max-width: 80ch;
@@ -125,8 +85,7 @@ a.name:focus-visible {
   display: flex;
   justify-content: flex-end;
   gap: 2ch;
-  margin-block-end: var(--win-line);
-  font: 400 var(--win-size) / var(--win-line) var(--win-font);
+  margin-block-end: var(--type-body-line);
 }
 
 .view {
@@ -185,20 +144,23 @@ a.name:focus-visible {
   border-color: var(--color-action);
 }
 
+/* The number sits in the card's top corner, on the symbol's line, as an element's does on the periodic table: the
+   name and types keep the rest of the square. */
 :global(:root[data-work-view="cards"]) .number {
-  position: static;
+  top: var(--space-2);
+  right: var(--space-3);
+  left: auto;
   width: auto;
-  text-align: start;
 }
 
-/* The symbol is a double-height line, as a terminal draws big letters: the window's own type at twice its size and
-   line, in the regular weight, so the card keeps to the window's grid of lines. */
+/* The symbol is a double-height line, as a terminal draws big letters: the page's type at twice its size and line
+   (the display step), in the regular weight, so the card keeps to the page's grid of lines. */
 :global(:root[data-work-view="cards"]) .symbol {
   display: block;
   color: var(--kind);
-  font-size: calc(2 * var(--win-size));
+  font-size: var(--type-display-size);
   font-weight: var(--weight-regular);
-  line-height: calc(2 * var(--win-line));
+  line-height: var(--type-display-line);
 }
 
 /* The whole card is the link: its name's box stretches over the card. */

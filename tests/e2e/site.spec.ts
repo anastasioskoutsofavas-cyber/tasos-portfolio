@@ -4,7 +4,7 @@ import { VIEW_KEY, type WorkView } from "../../src/lib/work-view";
 
 /** Opens the home page's work as a visitor who chose this view, whatever the window's width. */
 const choose = (page: import("@playwright/test").Page, view: WorkView) =>
-  page.addInitScript(([key, v]) => localStorage.setItem(key, v), [VIEW_KEY, view]);
+  page.addInitScript(([key, v]) => sessionStorage.setItem(key, v), [VIEW_KEY, view]);
 
 const pages = ["/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/", "/word-ascii/", "/work/voy-webflow/", "/work/euroglass/", "/work/fundmap/"];
 
@@ -142,7 +142,7 @@ test.describe("home", () => {
     await expect(items.nth(0).locator("p").last()).toContainText("Figma to production code");
   });
 
-  test("sets the list in the hero window's type: its font, size and line height, one blank line between projects", async ({ page }) => {
+  test("sets the list in the page's one size, 14/22, one blank line between projects; the window keeps its own 12/18", async ({ page }) => {
     await choose(page, "list");
     await page.goto("/");
     const type = (sel: string) =>
@@ -150,11 +150,12 @@ test.describe("home", () => {
         const c = getComputedStyle(e);
         return [c.fontFamily, c.fontSize, c.lineHeight].join(" | ");
       });
-    const win = await type("[data-window]");
-    expect(await type("#work li:first-child > :first-child")).toBe(win);
-    expect(await type("#work li:first-child > p:last-of-type")).toBe(win);
-    const line = await page.locator("[data-window]").evaluate((e) => getComputedStyle(e).lineHeight);
-    expect(await page.locator("#work ul").evaluate((e) => getComputedStyle(e).rowGap)).toBe(line);
+    const body = await type("body");
+    expect(body).toMatch(/^"JetBrains Mono".* \| 14px \| 22px$/);
+    expect(await type("#work li:first-child > :first-child")).toBe(body);
+    expect(await type("#work li:first-child > p:last-of-type")).toBe(body);
+    expect(await page.locator("#work ul").evaluate((e) => getComputedStyle(e).rowGap)).toBe("22px");
+    expect(await type("[data-window]")).toMatch(/ \| 12px \| 18px$/);
   });
 
   test("shows no pictures, on hover or ever: a project's images belong on its own page", async ({ page }) => {
@@ -362,13 +363,43 @@ test.describe("the work as cards", () => {
       }
       for (const t of b.tiles) expect(Math.abs(t.height - t.width)).toBeLessThanOrEqual(1);
       expect(b.sideways).toBe(false);
+      // A web address breaks before its ending, not inside its word.
+      await expect(page.locator("#work li").filter({ hasText: "alexandroupolis.com" }).getByRole("link")).toHaveAccessibleName("alexandroupolis.com");
+      // Its two pieces, "alexandroupolis" and ".com", each stay whole on a line.
+      const pieces = await page.locator("#work li").filter({ hasText: "alexandroupolis.com" }).getByRole("link").evaluate((a) =>
+        [...a.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          return [n.textContent, range.getClientRects().length];
+        }),
+      );
+      expect(pieces).toEqual([["alexandroupolis", 1], [".com", 1]]);
+      // Each card holds its number, symbol, name and types inside its square: nothing spills past an edge.
+      const spills = await page.locator("#work li").evaluateAll((lis) =>
+        lis.filter((li) => li.scrollHeight > li.clientHeight + 1 || li.scrollWidth > li.clientWidth + 1).map((li) => li.textContent),
+      );
+      expect(spills).toEqual([]);
       // A type is one word, never broken across lines: when a card's types need two lines, they wrap between words.
       const broken = await page.locator("#work [data-type]").evaluateAll((ts) => ts.filter((t) => t.getClientRects().length > 1).map((t) => t.textContent));
       expect(broken).toEqual([]);
     });
   }
 
-  test("the visitor's choice is kept: through a reload, from the first paint, back from a project's page, on any screen", async ({ page }) => {
+  test("every visit starts afresh: a computer opens on the cards, even after the list was chosen on an earlier visit", async ({ page, context }) => {
+    // A choice kept for good by the site before this change is not read.
+    await page.addInitScript((key) => localStorage.setItem(key, "list"), VIEW_KEY);
+    await page.goto("/");
+    expect((await boxes(page)).columns).toBe(7);
+    await view(page).getByRole("button", { name: "List" }).click();
+    await expect.poll(async () => (await boxes(page)).columns).toBe(1);
+    // A new visit, in a new tab, opens on the cards again.
+    const next = await context.newPage();
+    await next.goto("/");
+    expect(await next.evaluate(() => document.documentElement.dataset.workView)).toBe("cards");
+    await expect(view(next).getByRole("button", { name: "Cards" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("the visitor's choice is kept for the visit: through a reload, from the first paint, back from a project's page, on any screen", async ({ page }) => {
     await page.goto("/");
     await view(page).getByRole("button", { name: "List" }).click();
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -444,12 +475,58 @@ test.describe("project pages", () => {
       expect(luminance(await band.evaluate((e) => getComputedStyle(e).backgroundColor))).toBeLessThan(0.15);
       expect(luminance(await page.evaluate(() => getComputedStyle(document.body).backgroundColor))).toBeGreaterThan(0.9);
       await expect(band.locator("h1")).toHaveCount(1);
-      expect(luminance(await band.locator("h1").evaluate((e) => getComputedStyle(e).color))).toBeGreaterThan(0.6);
+      const [title, ground] = await band.locator("h1").evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e.closest("[data-band]")!).backgroundColor]);
+      expect(contrast(title, ground), `${title} on ${ground}`).toBeGreaterThanOrEqual(4.5);
       expect(luminance(await band.locator("p").first().evaluate((e) => getComputedStyle(e).color))).toBeGreaterThan(0.6);
       await expect(band.locator("img")).toHaveCount(pictures);
       // The band starts right under the title bar: no light strip above it.
       const bar = (await page.locator("[data-navbar]").boundingBox())!;
       expect((await band.boundingBox())!.y).toBeLessThanOrEqual(bar.y + bar.height + 1);
+    });
+  }
+
+  test("a project's page wears its colours as its card does: its name in its first type's, each type in its own, its prompts and bullets too", async ({ page }) => {
+    await page.goto("/work/voy-webflow/");
+    const band = page.locator("[data-band]");
+    const colour = (l: import("@playwright/test").Locator, pseudo: string | null = null) => l.evaluate((e, p) => getComputedStyle(e, p).color, pseudo);
+    // On the dark band, the types' dark shades: design-system yellow, website cyan.
+    expect(await colour(band.locator("h1"))).toBe("rgb(249, 217, 73)");
+    await expect(band.locator("[data-type]")).toHaveText(["design-system", "website"]);
+    expect(await band.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(249, 217, 73)", "rgb(97, 212, 213)"]);
+    // The title's prompt stays grey, as a terminal's does.
+    expect(await colour(band.locator("h1"), "::before")).toBe(await colour(band.locator("dt").first()));
+    // On the light page under it, the first type's light shade marks each heading's prompt and each bullet.
+    const did = page.locator("section[aria-labelledby='did']");
+    expect(await colour(did.locator("h2"), "::before")).toBe("rgb(139, 114, 5)");
+    expect(await did.locator("li").first().evaluate((e) => getComputedStyle(e, "::marker").color)).toBe("rgb(139, 114, 5)");
+    expect(await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
+  });
+
+  test("a case study names its type as the list does: the word in its colour, not a capitalised label", async ({ page }) => {
+    await page.goto("/work/samothraki/");
+    const band = page.locator("[data-band]");
+    const type = band.locator("[data-type]");
+    await expect(type).toHaveText(["product"]);
+    expect(await type.evaluate((t) => [getComputedStyle(t).color, getComputedStyle(t).textTransform])).toEqual(["rgb(153, 213, 143)", "none"]);
+    expect(await band.locator("h1").evaluate((e) => getComputedStyle(e).color)).toBe("rgb(153, 213, 143)");
+  });
+
+  for (const path of ["/work/voy-webflow/", "/work/samothraki/", "/cv/", "/word-ascii/"]) {
+    test(`${path} is set in the one size: every word 14/22, the title its double, 28/44`, async ({ page }) => {
+      await page.goto(path);
+      const sizes = await page.evaluate(() => {
+        const own = "[data-window], [data-drawing], figure, pre, button";
+        const seen = new Set<string>();
+        for (const el of document.querySelectorAll("main :is(p, li, dt, dd, h2, h3, a, td, th)")) {
+          if (el.closest(own) || !(el as HTMLElement).innerText.trim()) continue;
+          const c = getComputedStyle(el);
+          seen.add(`${c.fontSize}/${c.lineHeight}`);
+        }
+        const h1 = getComputedStyle(document.querySelector("main h1")!);
+        return { text: [...seen], title: `${h1.fontSize}/${h1.lineHeight}` };
+      });
+      expect(sizes.text).toEqual(["14px/22px"]);
+      expect(sizes.title).toBe("28px/44px");
     });
   }
 
@@ -594,6 +671,21 @@ test.describe("CV", () => {
     await expect(page.getByRole("link", { name: /LinkedIn/ }).first()).toHaveAttribute("href", "https://www.linkedin.com/in/tasoskapa/");
   });
 
+  test("colours each role as the home colours its projects: its types written out in their colours, its bullets in its first", async ({ page }) => {
+    await page.goto("/cv/");
+    const roles = page.locator("section[aria-labelledby='experience'] > ol > li");
+    const voy = roles.first();
+    await expect(voy.locator("[data-type]")).toHaveText(["ai-pipeline", "design-system", "website"]);
+    // The types' light shades on the light page: purple, yellow, cyan.
+    expect(await voy.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(135, 0, 255)", "rgb(139, 114, 5)", "rgb(35, 129, 130)"]);
+    expect(await voy.locator("ul > li").first().evaluate((e) => getComputedStyle(e, "::marker").color)).toBe("rgb(135, 0, 255)");
+    // A role by its own company line: other roles' bullets name some of the same companies.
+    const role = (company: string) => roles.filter({ has: page.locator("p", { hasText: new RegExp(`^${company} ·`) }) });
+    await expect(role("HeliosX Group").locator("[data-type]")).toHaveText(["website"]);
+    await expect(role("Eucalyptus").locator("[data-type]")).toHaveText(["design-system"]);
+    expect(await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
+  });
+
   for (const [width, size] of [[375, 112], [1470, 160]] as const) {
     test(`shows the word-portrait avatar beside the name, sharp and clear of the text (${width}px)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -649,14 +741,14 @@ test.describe("footer", () => {
       expect(await footer.evaluate((f) => getComputedStyle(f, "::after").backgroundImage)).toBe("none");
       // Room under the status line, and the prompt on one line on a wide screen.
       expect(await footer.evaluate((f) => parseFloat(getComputedStyle(f).paddingBottom))).toBeGreaterThanOrEqual(48);
-      expect((await footer.locator("p").first().boundingBox())!.height).toBeLessThanOrEqual(18 + 2 * 10 + 2 + 1);
-      // The prompt sits between grey rules and is set as the window is.
+      expect((await footer.locator("p").first().boundingBox())!.height).toBeLessThanOrEqual(22 + 2 * 10 + 2 + 1);
+      // The prompt sits between grey rules, in the page's one size.
       const prompt = footer.locator("p").first();
       const style = await prompt.evaluate((p) => {
         const c = getComputedStyle(p);
         return { top: c.borderTopStyle, bottom: c.borderBottomStyle, size: c.fontSize, line: c.lineHeight };
       });
-      expect(style).toEqual({ top: "solid", bottom: "solid", size: "12px", line: "18px" });
+      expect(style).toEqual({ top: "solid", bottom: "solid", size: "14px", line: "22px" });
       expect(await new AxeBuilder({ page }).include("footer").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
     });
   }

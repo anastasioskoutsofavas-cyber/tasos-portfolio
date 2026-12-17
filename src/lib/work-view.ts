@@ -1,8 +1,9 @@
 /**
  * The home page's work as cards or as a list. A visitor who never chose sees the cards from the tablet breakpoint up and
  * the list on a phone, and the view follows the window across that width; once they choose, their choice holds on any
- * screen. The choice is kept in localStorage under VIEW_KEY; the view is shown as `data-work-view` on <html>, which the
- * list's styles follow.
+ * screen for the rest of the visit. Every visit starts afresh, on the cards on a computer, as the owner asked: the
+ * choice is kept in sessionStorage under VIEW_KEY (one tab's visit), not for good. The view is shown as
+ * `data-work-view` on <html>, which the list's styles follow.
  */
 export const VIEW_KEY = "work-view-choice";
 
@@ -16,7 +17,7 @@ export const CARDS_FROM = 768;
  * the right way from the first paint. A stored value other than a view, or storage the browser refuses, counts as no
  * choice; a browser without matchMedia gets the list.
  */
-export const VIEW_SCRIPT = `(function(){var d=document.documentElement,m;function chosen(){try{var v=localStorage.getItem("${VIEW_KEY}");return v==="cards"||v==="list"?v:null}catch(e){return null}}function show(){d.setAttribute("data-work-view",chosen()||(m&&m.matches?"cards":"list"))}try{m=matchMedia("(min-width:${CARDS_FROM}px)");m.addEventListener("change",show)}catch(e){}show()})()`;
+export const VIEW_SCRIPT = `(function(){var d=document.documentElement,m;function chosen(){try{var v=sessionStorage.getItem("${VIEW_KEY}");return v==="cards"||v==="list"?v:null}catch(e){return null}}function show(){d.setAttribute("data-work-view",chosen()||(m&&m.matches?"cards":"list"))}try{m=matchMedia("(min-width:${CARDS_FROM}px)");m.addEventListener("change",show)}catch(e){}show()})()`;
 
 export const workView = (): WorkView => (document.documentElement.dataset.workView === "cards" ? "cards" : "list");
 
@@ -27,11 +28,11 @@ export function onWorkView(change: () => void): () => void {
   return () => mo.disconnect();
 }
 
-/** Shows the work as a list or as cards, and keeps the choice for later visits. */
+/** Shows the work as a list or as cards, and keeps the choice for the rest of the visit. */
 export function setWorkView(view: WorkView) {
   document.documentElement.dataset.workView = view;
   try {
-    localStorage.setItem(VIEW_KEY, view);
+    sessionStorage.setItem(VIEW_KEY, view);
   } catch {
     // Storage blocked: the choice holds for this page only.
   }

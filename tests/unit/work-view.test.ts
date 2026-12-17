@@ -6,7 +6,7 @@ import { tokens } from "@/tokens/tokens";
  * Runs the head script as a page of the given width would, with what the visitor stored ("blocked" when the browser
  * refuses storage), and returns that page: its view, and ways to resize it or to store a choice later.
  */
-function page(width: number, stored: string | null) {
+function page(width: number, stored: string | null, remembered: string | null = null) {
   const attributes = new Map<string, string>();
   const listeners: (() => void)[] = [];
   const media = { matches: false, addEventListener: (_: string, f: () => void) => listeners.push(f) };
@@ -23,8 +23,10 @@ function page(width: number, stored: string | null) {
     media.matches = width >= Number(q.match(/min-width:(\d+)px/)?.[1]);
     return media;
   };
+  // What an earlier visit kept for good: the view must not read it (see "starts every visit").
+  const localStorage = { getItem: (key: string) => (key === VIEW_KEY ? remembered : null) };
   const document = { documentElement: { setAttribute: (k: string, v: string) => attributes.set(k, v) } };
-  new Function("document", "localStorage", "matchMedia", VIEW_SCRIPT)(document, storage, matchMedia);
+  new Function("document", "sessionStorage", "localStorage", "matchMedia", VIEW_SCRIPT)(document, storage, localStorage, matchMedia);
   return {
     query: () => query,
     view: () => attributes.get("data-work-view"),
@@ -48,7 +50,12 @@ describe("the work's view, before the first paint", () => {
     expect(page(375, null).view()).toBe("list");
   });
 
-  it("keeps the visitor's own choice, whatever the screen", () => {
+  it("starts every visit afresh: a choice kept by an earlier visit is not read, so a computer opens on the cards", () => {
+    expect(page(1440, null, "list").view()).toBe("cards");
+    expect(page(375, null, "cards").view()).toBe("list");
+  });
+
+  it("keeps the visitor's own choice for the visit, whatever the screen", () => {
     expect(page(1440, "list").view()).toBe("list");
     expect(page(375, "cards").view()).toBe("cards");
   });

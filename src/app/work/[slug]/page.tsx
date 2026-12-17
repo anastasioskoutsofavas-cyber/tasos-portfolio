@@ -46,6 +46,8 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
 
 /** A case study: it opens on the dark band, as a project's page does, then tells the problem, the work and the proof. */
 function CaseStudyPage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
+  // Its types, as the home page's list gives them: the first is the page's colour.
+  const types = workList().find((w) => w.key === study.slug)!.types;
   const project = study.project ? projects.find((p) => p.slug === study.project) : undefined;
   const projectLink = project ? projectHref(project) : null;
   const links = [...study.links, ...(projectLink ? [{ label: `See the ${project!.name.replace(/^Design System for /, "")} design system`, href: projectLink }] : [])];
@@ -53,11 +55,16 @@ function CaseStudyPage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
   return (
     <>
       <main id="main" className={s.main}>
-        <article>
+        <article data-kind={types[0]}>
           <div className={`${s.band} gutter on-dark`} data-band="">
             <header className={s.header}>
-              <p className={s.kind}>
-                {study.kind} · {study.org}
+              <p className={s.types}>
+                {types.map((t) => (
+                  <span key={t} data-type={t}>
+                    {t}
+                  </span>
+                ))}
+                <span className={s.org}>· {study.org}</span>
               </p>
               <h1 className="display">{study.title}</h1>
               <p className={s.lead}>{study.summary}</p>
@@ -162,7 +169,7 @@ function CaseStudyPage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
             </div>
 
             <nav aria-label="Case studies" className={s.next}>
-              <Link href={`/work/${next.slug}/`} className="display">
+              <Link href={`/work/${next.slug}/`}>
                 Next: {next.title}
               </Link>
             </nav>

@@ -15,7 +15,8 @@ function nextProject(slug: string) {
 /**
  * A project's own page. It opens on the dark band, as the home page's list sits on its dark pane: the project's
  * types, its name, what it is, its details and its first picture. Then, on the page's own light or dark, what was
- * done, any measured results, the rest of its pictures and every way to see it.
+ * done, any measured results, the rest of its pictures and every way to see it. It wears its colours as its card
+ * does: its first type's on the article (data-kind), each type's on its word.
  */
 export function ProjectPage({ project: p }: { project: Project }) {
   const [cover, ...pictures] = p.images;
@@ -31,12 +32,12 @@ export function ProjectPage({ project: p }: { project: Project }) {
   return (
     <>
       <main id="main" className={s.main}>
-        <article>
+        <article data-kind={p.types[0]}>
           <div className={`${s.band} gutter on-dark`} data-band="">
             <header className={s.header}>
               <p className={s.types}>
                 {p.types.map((t) => (
-                  <span key={t} className={s.type} data-type={t}>
+                  <span key={t} data-type={t}>
                     {t}
                   </span>
                 ))}
@@ -121,7 +122,7 @@ export function ProjectPage({ project: p }: { project: Project }) {
             </div>
 
             <nav aria-label="Projects" className={s.next}>
-              <Link href={next.href} className="display">
+              <Link href={next.href}>
                 Next: {next.name}
               </Link>
             </nav>

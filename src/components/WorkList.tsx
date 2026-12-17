@@ -1,7 +1,22 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { workList } from "@/content/work-list";
 import { WorkViewSwitch } from "./WorkViewSwitch";
 import s from "./WorkList.module.css";
+
+/** A web address may break before its ending (alexandroupolis / .com) on a narrow card, never inside its word. */
+function Name({ name }: { name: string }) {
+  const address = name.match(/^(.+)(\.[a-z]{2,4})$/);
+  return address ? (
+    <>
+      {address[1]}
+      <wbr />
+      {address[2]}
+    </>
+  ) : (
+    <>{name}</>
+  );
+}
 
 /**
  * All the work on the dark pane, case studies first, every item alike: its name opens its page here, where its
@@ -23,13 +38,16 @@ export function WorkList() {
               {w.symbol}
             </span>
             <Link className={s.name} href={w.href}>
-              {w.name}
+              <Name name={w.name} />
             </Link>
             <p className={s.tags}>
+              {/* A real space after each type, so a phone's line can break between them. */}
               {w.types.map((t) => (
-                <span key={t} className={s.type} data-type={t}>
-                  {t}
-                </span>
+                <Fragment key={t}>
+                  <span className={s.type} data-type={t}>
+                    {t}
+                  </span>{" "}
+                </Fragment>
               ))}
               <span className={s.did}>{w.tags.join(", ")}</span>
             </p>

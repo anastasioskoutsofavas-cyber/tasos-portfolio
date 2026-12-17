@@ -239,8 +239,12 @@ export default function DesignSystemPage() {
 
         <Section id="type" title="Type">
           <p className={s.measure}>
-            JetBrains Mono, self-hosted, for every word. A terminal has one size: {tokens.type.body.size}/{tokens.type.body.line}px.
-            The hero is the terminal zoomed in, as Terminal’s Bigger does, in medium so its words stay clear of the portrait:
+            JetBrains Mono, self-hosted, for every word, in one size: {tokens.type.body.size}/{tokens.type.body.line}px, from
+            the list to the CV. A page’s title, and a card’s symbol, is its double, {tokens.type.display[0].size}/
+            {tokens.type.display[0].line}px, as a terminal draws big letters. Headings are prompt lines, told apart by their
+            prompt, weight and colour, never by size. The window on the desk keeps its own {tokens.terminal.window.size}/
+            {tokens.terminal.window.line}px. The hero is the terminal zoomed in, as Terminal’s Bigger does, in medium so its
+            words stay clear of the portrait:
           </p>
           <table className={s.table}>
             <thead>

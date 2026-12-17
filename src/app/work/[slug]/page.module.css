@@ -13,34 +13,23 @@
   color: var(--color-ink);
 }
 
-/* A project's types, as the list writes them: each word in its own colour, a space apart. */
+/*
+ * The page wears its project's colours, as its card does (the tokens' colour code): its types each in their own, and
+ * its first type's colour (--kind, set by the article's data-kind) on its name, its prompts, its bullets and its
+ * measures. A case study adds who it was for, in grey.
+ */
 .types {
-  font-size: var(--type-small-size);
-  font-weight: var(--weight-bold);
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1ch;
 }
 
-.type + .type {
-  margin-inline-start: 1ch;
+.org {
+  color: var(--color-muted);
 }
 
-.type[data-type="ai-pipeline"] {
-  color: var(--kind-ai-pipeline);
-}
-
-.type[data-type="product"] {
-  color: var(--kind-product);
-}
-
-.type[data-type="design-system"] {
-  color: var(--kind-design-system);
-}
-
-.type[data-type="website"] {
-  color: var(--kind-website);
-}
-
-.type[data-type="branding"] {
-  color: var(--kind-branding);
+.header h1 {
+  color: var(--kind);
 }
 
 /* Measured results, one to a line: the measure, then its value. */
@@ -58,6 +47,7 @@
 }
 
 .scores dd {
+  color: var(--kind);
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
 }
@@ -66,23 +56,13 @@
    the same edges; running text inside them stops at 65ch. */
 .header {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--type-body-line);
   max-width: 64rem;
   padding-block: var(--space-16) var(--space-8);
 }
 
-.kind {
-  color: var(--color-blue);
-  font-size: var(--type-small-size);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .lead {
-  max-width: 50ch;
-  font-size: 1.375rem;
-  line-height: 1.45;
+  max-width: 65ch;
 }
 
 .meta {
@@ -94,8 +74,7 @@
 }
 
 .meta dt {
-  color: var(--color-ink-60);
-  font-size: var(--type-small-size);
+  color: var(--color-muted);
 }
 
 .meta dd {
@@ -129,8 +108,6 @@
 .hero figcaption,
 .figure figcaption {
   padding: var(--space-3) var(--space-4);
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
   color: var(--color-ink);
 }
 
@@ -152,26 +129,22 @@
 }
 
 .section h2 {
-  color: var(--color-blue);
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--color-ink);
   font-weight: var(--weight-bold);
 }
 
 .section > ul {
   display: grid;
-  gap: var(--space-3);
-  padding-left: 1.25em;
+  gap: var(--space-2);
+  padding-left: 2ch;
+}
+
+.section > ul > li::marker {
+  color: var(--kind);
 }
 
 .proof li {
-  font-size: 1.25rem;
-  line-height: 1.4;
   font-weight: var(--weight-bold);
-}
-
-.proof li::marker {
-  color: var(--color-blue);
 }
 
 /* Each link is a 44px-tall tap area, one under the other with no overlap. */
@@ -183,8 +156,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--color-blue);
-  font-weight: var(--weight-bold);
+  color: var(--color-action);
 }
 
 .next {
@@ -193,7 +165,7 @@
 }
 
 .next a {
-  color: var(--color-blue);
+  color: var(--color-action);
   text-decoration: none;
 }
 
@@ -204,9 +176,5 @@
 @media (max-width: 767px) {
   .main {
     padding-top: calc(var(--term-inset) + var(--term-bar));
-  }
-
-  .lead {
-    font-size: 1.125rem;
   }
 }

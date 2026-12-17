@@ -13,9 +13,14 @@ describe("tokens", () => {
     expect(contrast(tokens.dark.action, tokens.dark.editor)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("has one size, the body's, and a zoomed hero, smallest first", () => {
-    expect(tokens.type.display.map((s) => [s.minWidth, s.size, s.line])).toEqual([[0, 16, 24]]);
-    for (const name of ["ui", "body", "small", "tag"] as const) expect([tokens.type[name].size, tokens.type[name].line]).toEqual([16, 24]);
+  it("has one size for every word, its double for titles, and a zoomed hero, smallest first", () => {
+    // The middle ground the owner asked for: between the window's 12px, which the home's list used, and the 16px and
+    // more of the inner pages. A page's title is a double-height line, as a terminal draws big letters.
+    expect([tokens.type.body.size, tokens.type.body.line]).toEqual([14, 22]);
+    expect(tokens.type.display.map((s) => [s.minWidth, s.size, s.line])).toEqual([[0, 2 * 14, 2 * 22]]);
+    expect(Object.keys(tokens.type).sort()).toEqual(["body", "display", "hero"]);
+    // The window keeps its own, smaller type: the terminal on the desk is not the page.
+    expect([tokens.terminal.window.size, tokens.terminal.window.line]).toEqual([12, 18]);
     expect(tokens.type.hero.map((s) => [s.minWidth, s.size, s.line])).toEqual([
       [0, 24, 34],
       [768, 32, 44],
@@ -73,7 +78,8 @@ describe("tokensToCss", () => {
   });
 
   it("puts the first hero step and the phone window on :root, the rest in min-width media queries, in order", () => {
-    expect(css).toContain("--type-display-size:16px;--type-display-line:24px;");
+    expect(css).toContain("--type-body-size:14px;--type-body-line:22px;");
+    expect(css).toContain("--type-display-size:28px;--type-display-line:44px;");
     expect(css).toContain("--type-hero-size:24px;--type-hero-line:34px;");
     expect(css).toContain("--term-inset:0px;--term-radius:0px;--term-border:0px;");
     const queries = [...css.matchAll(/@media \(min-width:(\d+)px\)\{:root\{([^}]*)\}\}/g)];
@@ -153,6 +159,15 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
       expect(css).toContain(`--kind-${type}-on-dark:${tokens.ansi[name].dark};`);
     }
     for (const [k, g] of Object.entries(tokens.claude.glyph)) expect(css).toContain(`--glyph-${k}:"${g}";`);
+  });
+
+  it("colours every project type the same way on every page: its word, and the --kind of whatever carries it", () => {
+    const css = tokensToCss(tokens);
+    for (const type of Object.keys(tokens.kind)) {
+      expect(css).toContain(`[data-type="${type}"]{color:var(--kind-${type});}`);
+      // --kind is worked out where it is set, so a dark surface inside works it out again, from its own dark shades.
+      expect(css).toContain(`[data-kind="${type}"],[data-kind="${type}"] .on-dark{--kind:var(--kind-${type});}`);
+    }
   });
 
   it("writes one .on-dark rule that points every colour role at its dark shade, for any dark surface", () => {
