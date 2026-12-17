@@ -14,18 +14,10 @@
   font-weight: var(--weight-bold);
 }
 
-.lead {
-  max-width: 65ch;
-}
-
 .caption {
   font-size: var(--type-body-size);
   line-height: var(--type-body-line);
   color: var(--color-ink-60);
-}
-
-.caption {
-  max-width: 65ch;
 }
 
 /* ---------- The two Figma plugins ---------- */

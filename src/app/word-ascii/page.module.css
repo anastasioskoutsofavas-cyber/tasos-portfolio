@@ -15,12 +15,6 @@
 .header {
   display: grid;
   gap: var(--space-6);
-  max-width: 72ch;
-}
-
-.lead,
-.measure {
-  max-width: 72ch;
 }
 
 .note {
@@ -30,7 +24,6 @@
 .section {
   display: grid;
   gap: var(--space-6);
-  max-width: 72rem;
 }
 
 /* The one button on the page: the download, in the action colour, as a selected line in a terminal menu.
@@ -67,7 +60,6 @@
 .list {
   display: grid;
   gap: var(--space-1);
-  max-width: 72ch;
 }
 
 .list li {

@@ -9,7 +9,6 @@
 .header {
   display: grid;
   gap: var(--space-6);
-  max-width: 72ch;
 }
 
 /* A small print line under the lead, in the grey. */
@@ -18,14 +17,9 @@
   color: var(--color-muted);
 }
 
-.lead {
-  max-width: 72ch;
-}
-
 .section {
   display: grid;
   gap: var(--space-6);
-  max-width: 72rem;
 }
 
 /* Grid items may shrink below their widest word, so a phone's page never scrolls sideways; text wraps instead. */
@@ -43,10 +37,6 @@
 
 .section h3 {
   color: var(--color-muted);
-}
-
-.measure {
-  max-width: 72ch;
 }
 
 .note {
@@ -189,13 +179,11 @@
 .parts {
   display: grid;
   gap: var(--space-6);
-  max-width: 72ch;
 }
 
 .rules {
   display: grid;
   gap: var(--space-3);
-  max-width: 72ch;
   padding-left: var(--space-6);
 }
 

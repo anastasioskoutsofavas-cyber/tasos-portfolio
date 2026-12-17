@@ -51,17 +51,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* One measure for every block of a case study: header, figures and sections share
-   the same edges; running text inside them stops at 65ch. */
+/* Every block of a case study runs the window's full width, as a terminal's lines do: header, figures and sections
+   share the same edges. */
 .header {
   display: grid;
   gap: var(--type-body-line);
-  max-width: 64rem;
   padding-block: var(--space-16) var(--space-8);
-}
-
-.lead {
-  max-width: 65ch;
 }
 
 .meta {
@@ -90,13 +85,13 @@
 
 .hero,
 .figure {
-  max-width: 64rem;
   overflow: hidden;
   border-radius: var(--radius-card);
   background: var(--color-ink-5);
 }
 
-/* Tall screens (a phone, a host page) are shown whole on the grey panel, not stretched to the measure. */
+/* A picture fills the panel's width, up to the 48rem a screen may stand; a tall one (a phone, a host page) is shown
+   whole on the grey panel, never stretched. */
 .hero img,
 .figure img {
   width: 100%;
@@ -113,18 +108,12 @@
 .body {
   display: grid;
   gap: var(--space-16);
-  max-width: 64rem;
   padding-block: var(--space-16);
 }
 
 .section {
   display: grid;
   gap: var(--space-4);
-}
-
-.section > p,
-.section > ul {
-  max-width: 65ch;
 }
 
 .section h2 {

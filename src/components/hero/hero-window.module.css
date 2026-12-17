@@ -277,10 +277,6 @@
   height: auto;
 }
 
-.window[data-mode="zoomed"] .body > * {
-  max-width: 100ch;
-}
-
 .window[data-mode="zoomed"] .grip,
 .window[data-mode="folded"] .grip {
   display: none;

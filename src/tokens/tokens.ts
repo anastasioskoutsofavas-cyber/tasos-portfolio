@@ -94,7 +94,7 @@ export const tokens = {
   },
   /**
    * Page gutters inside the window. From 768px the window sits 16px in from the screen, so the gutter gives those
-   * 16px back: text keeps its measure, and a 1024px screen still has the 960px a diagram needs to draw its board.
+   * 16px back: a 1024px screen still has the 960px a diagram needs to draw its board.
    * The inline start grows on wide screens, as on the original site.
    */
   gutter: [

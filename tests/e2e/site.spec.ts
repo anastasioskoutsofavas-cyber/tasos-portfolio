@@ -1575,11 +1575,60 @@ test("an unknown address shows the site's own 404 page", async ({ page }) => {
   await expect(page.locator("h1")).toContainText("isn’t here");
 });
 
+// The owner: type goes full width, like a terminal's, on every page. A block of words reaches its gutter's right edge,
+// where a terminal's lines would wrap; pictures, drawings and tables keep their own sizes.
+test.describe("type runs the window's full width, as a terminal's does", () => {
+  /** The blocks that stop short of their gutter's right edge, and by how much. */
+  const short = (page: import("@playwright/test").Page, selector: string) =>
+    page.locator(selector).evaluateAll((els) =>
+      els
+        .map((el) => {
+          const g = el.closest(".gutter")!;
+          const edge = g.getBoundingClientRect().right - parseFloat(getComputedStyle(g).paddingRight);
+          return { text: (el.textContent ?? "").trim().slice(0, 32), by: Math.round(edge - el.getBoundingClientRect().right) };
+        })
+        .filter((b) => b.by > 1),
+    );
+
+  for (const [what, path, selector] of [
+    ["the CV's summary and each role's lines", "/cv/", "main header > p, section[aria-labelledby='experience'] li li"],
+    ["a case study's header and sections", "/work/voy/", "main article header > p, main article section > p, main article section > ul > li"],
+    ["the style guide's words", "/design-system/", "main header > p, main section > p"],
+    ["the word-ASCII page's words", "/word-ascii/", "main header > p, main section > p, main section:not([aria-labelledby='examples']) > ul > li"],
+  ] as const) {
+    test(`${what} wrap at the window's edge`, async ({ page }) => {
+      await page.goto(path);
+      expect(await page.locator(selector).count()).toBeGreaterThan(2);
+      expect(await short(page, selector)).toEqual([]);
+    });
+  }
+
+  test("the work list's lines wrap at the window's edge", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#work").getByRole("button", { name: "List" }).click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.workView)).toBe("list");
+    expect(await short(page, "#work li > p")).toEqual([]);
+  });
+
+  test("the terminal, zoomed to full screen, wraps its lines at its own edge", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-window]").getByRole("button", { name: "Full screen" }).click();
+    await expect(page.locator("[data-window]").getByRole("button", { name: "Exit full screen" })).toBeVisible();
+    const by = await page.locator("[data-window] [data-body] > *").evaluateAll((els) => {
+      const body = els[0].parentElement!;
+      const edge = body.getBoundingClientRect().right - parseFloat(getComputedStyle(body).paddingRight);
+      return els.map((e) => Math.round(edge - e.getBoundingClientRect().right));
+    });
+    expect(by.length).toBeGreaterThan(1);
+    for (const b of by) expect(b).toBeLessThanOrEqual(1);
+  });
+});
+
 test.describe("layout", () => {
   test.use({ viewport: { width: 1470, height: 900 } });
 
   for (const path of ["/work/voy/", "/work/booking-engine/", "/work/euroglass/", "/work/voy-webflow/"]) {
-    test(`a work page's blocks share one measure on ${path}, on the dark band and under it`, async ({ page }) => {
+    test(`a work page's blocks share one edge on ${path}, the window's, on the dark band and under it`, async ({ page }) => {
       await page.goto(path);
       const boxes = await page.evaluate(() => {
         const rect = (el: Element) => el.getBoundingClientRect();
@@ -1588,27 +1637,19 @@ test.describe("layout", () => {
             "main article [data-band] > header, main article [data-band] > figure, main article [data-band] ~ div > div > section, main article [data-band] ~ div > div > figure",
           ),
         ).map((el) => ({ tag: el.tagName, left: rect(el).left, right: rect(el).right }));
-        const text = Array.from(document.querySelectorAll("main article section > p, main article section > ul > li")).map((el) => {
-          const probe = document.createElement("span");
-          probe.style.cssText = "display:block;width:65ch;position:absolute;visibility:hidden";
-          el.appendChild(probe);
-          const max = probe.getBoundingClientRect().width;
-          probe.remove();
-          return { width: rect(el).width, max };
-        });
-        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        return { blocks, text, rem };
+        const gutter = document.querySelector("main article [data-band]")!;
+        const edge = rect(gutter).right - parseFloat(getComputedStyle(gutter).paddingRight);
+        return { blocks, edge };
       });
       const [head, ...rest] = boxes.blocks;
       expect(head.tag).toBe("HEADER");
       expect(rest.length).toBeGreaterThanOrEqual(4);
-      expect(head.right - head.left).toBeLessThanOrEqual(64 * boxes.rem + 1);
+      // One edge for every block, the gutter's: the page runs the window's full width, as a terminal's lines do.
+      expect(Math.abs(head.right - boxes.edge)).toBeLessThanOrEqual(1);
       for (const b of rest) {
         expect(Math.abs(b.left - head.left), `${b.tag} left edge`).toBeLessThanOrEqual(1);
         expect(Math.abs(b.right - head.right), `${b.tag} right edge`).toBeLessThanOrEqual(1);
       }
-      expect(boxes.text.length).toBeGreaterThan(0);
-      for (const t of boxes.text) expect(t.width).toBeLessThanOrEqual(t.max + 1);
     });
   }
 
@@ -1742,18 +1783,20 @@ test.describe("ui audit", () => {
   });
 
   for (const path of ["/work/voy/"]) {
-    test(`text in the drawings on ${path} keeps to a readable line length`, async ({ page }) => {
+    // The owner: type runs the window's full width, as a terminal's does; a drawing's words wrap where the page's do.
+    test(`text in the drawings on ${path} runs the window's full width, as the page's does`, async ({ page }) => {
       await page.setViewportSize({ width: 1470, height: 900 });
       await page.goto(path);
-      const lines = await page.locator("[data-drawing] p").evaluateAll((ps) =>
-        ps.filter((p) => (p.textContent || "").length > 90).map((p) => {
-          const r = document.createRange(); r.selectNodeContents(p);
-          const n = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
-          return { text: (p.textContent || "").slice(0, 30), perLine: Math.round((p.textContent || "").length / n) };
+      // A drawing's own words, its lead and caption: the words inside a drawn card keep to the drawing.
+      const lines = await page.locator("[data-drawing] > p").evaluateAll((ps) =>
+        ps.map((p) => {
+          const g = p.closest(".gutter")!;
+          const edge = g.getBoundingClientRect().right - parseFloat(getComputedStyle(g).paddingRight);
+          return { text: (p.textContent || "").slice(0, 30), by: Math.round(edge - p.getBoundingClientRect().right) };
         }),
       );
       expect(lines.length).toBeGreaterThan(0);
-      for (const l of lines) expect(l.perLine, l.text).toBeLessThanOrEqual(75);
+      for (const l of lines) expect(l.by, l.text).toBeLessThanOrEqual(1);
     });
   }
 
