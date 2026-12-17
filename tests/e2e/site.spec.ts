@@ -541,6 +541,58 @@ test.describe("diagram language", () => {
     }
   });
 
+  test("the plugin flows say each step's kind in words too", async ({ page }) => {
+    await page.goto("/work/voy/");
+    const flows = page.locator("[data-drawing='plugins'] ol");
+    await expect(flows).toHaveCount(2);
+    const kinds = await flows.evaluateAll((ols) => ols.map((ol) => [...ol.children].map((li) => li.querySelector("[data-part='kind']")?.textContent?.trim() ?? "")));
+    expect(kinds).toEqual([["Plugin", "Plugin", "Plugin"], ["Person", "Check"]]);
+  });
+
+  for (const width of [375, 1470]) {
+    test(`a line that skips the step before says where it comes from (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/work/voy/");
+      const approval = page.locator("[data-drawing='fix'] ol > li").last();
+      await expect(approval.locator("[data-part='label']")).toContainText(/from Checks/i);
+      const from = await approval.locator("[data-part='from']").boundingBox();
+      if (width < 960) expect(from!.width).toBeGreaterThan(40);
+    });
+  }
+
+  for (const width of [1024, 1470]) {
+    test(`the repeat sign stays off every line (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ["/work/voy/", "/design-system/"]) {
+        await page.goto(path);
+        const result = await page.evaluate(() => {
+          const hits: string[] = [];
+          let glyphs = 0;
+          for (const fig of document.querySelectorAll("figure[data-drawing]")) {
+            const paths = [...fig.querySelectorAll<SVGPathElement>("svg g[data-from] path")];
+            for (const glyph of fig.querySelectorAll("ol > li [data-part='marker'] > svg:nth-of-type(2)")) {
+              glyphs++;
+              const r = glyph.getBoundingClientRect();
+              for (const p of paths) {
+                const ctm = p.getScreenCTM()!;
+                for (let t = 0; t <= p.getTotalLength(); t += 1) {
+                  const pt = p.getPointAtLength(t).matrixTransform(ctm);
+                  if (pt.x > r.left - 1.5 && pt.x < r.right + 1.5 && pt.y > r.top - 1.5 && pt.y < r.bottom + 1.5) {
+                    hits.push(`${fig.getAttribute("data-drawing")}: repeat sign on line ${p.parentElement!.getAttribute("data-from")}→${p.parentElement!.getAttribute("data-to")}`);
+                    break;
+                  }
+                }
+              }
+            }
+          }
+          return { glyphs, hits: [...new Set(hits)] };
+        });
+        expect(result.glyphs, path).toBeGreaterThan(0);
+        expect(result.hits, path).toEqual([]);
+      }
+    });
+  }
+
   test("the terminal looks like a real terminal window", async ({ page }) => {
     await page.setViewportSize({ width: 1470, height: 900 });
     await page.goto("/work/voy/");

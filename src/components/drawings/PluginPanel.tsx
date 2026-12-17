@@ -36,9 +36,9 @@ function TokenPlugin() {
       </div>
       <Flow
         steps={[
-          { name: "Token values", kind: "agent" },
-          { name: "Web variables", kind: "agent" },
-          { name: "Push to GitHub", kind: "agent" },
+          { name: "Token values", kind: "agent", as: "Plugin" },
+          { name: "Web variables", kind: "agent", as: "Plugin" },
+          { name: "Push to GitHub", kind: "agent", as: "Plugin" },
         ]}
       />
       <p className={s.caption}>

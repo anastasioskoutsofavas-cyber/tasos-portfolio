@@ -69,12 +69,13 @@
   stroke-linejoin: round;
 }
 
+/* Beside the marker's top corner: clear of the words, and of any line, which meets a marker mid-side. */
 .repeat {
   position: absolute;
-  left: calc(100% + 4px);
-  top: 0;
-  width: 16px;
-  height: 16px;
+  left: calc(100% + 1px);
+  top: -8px;
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: var(--color-blue);
   stroke-width: 2px;
@@ -238,14 +239,6 @@
 
   .step:last-child {
     padding-bottom: 0;
-  }
-
-  /* Beside the marker's top corner, clear of the words. */
-  .repeat {
-    left: calc(100% + 1px);
-    top: -8px;
-    width: 14px;
-    height: 14px;
   }
 
   .step > .label {
@@ -438,8 +431,9 @@
     padding-top: var(--space-3);
   }
 
-  /* The lane, or the legend, already says who acts: the words stay for screen readers. */
-  .kind {
+  /* The lane, or the legend, already says who acts, and the line shows where it comes from: the words stay for screen readers. */
+  .kind,
+  .label > .from {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -483,6 +477,9 @@
 
 .keyRepeat .repeat {
   left: 0;
+  top: 0;
+  width: 16px;
+  height: 16px;
 }
 
 /* ---------- A short flow, inside a plugin drawing ---------- */
@@ -501,9 +498,20 @@
 }
 
 .flow li {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* The shape says the kind; the words are for screen readers. */
+.flow [data-part="kind"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* A short line with an arrowhead leads each later step, so a wrapped row starts with it. */

@@ -183,6 +183,14 @@ export function Diagram({ spec, children }: { spec: DiagramSpec; children?: Reac
                   {into.map((l) => (
                     <div key={l.from} className={d.label} data-part="label" style={vars({ "--offset": `${labelOffset(spec, l, g)}px` })}>
                       <span>{l.label}</span>
+                      {l.from !== i - 1 && (
+                        <>
+                          {" "}
+                          <span className={d.from} data-part="from">
+                            from {steps[l.from].name}
+                          </span>
+                        </>
+                      )}
                       {l.tools && <Tags tools={l.tools} />}
                     </div>
                   ))}
@@ -223,12 +231,13 @@ export function Diagram({ spec, children }: { spec: DiagramSpec; children?: Reac
 }
 
 /** A short flow in a plugin's drawing: small markers joined by one kind of line. */
-export function Flow({ steps, join = "auto" }: { steps: { name: string; kind: Kind }[]; join?: Join }) {
+export function Flow({ steps, join = "auto" }: { steps: { name: string; kind: Kind; as?: string }[]; join?: Join }) {
   return (
     <ol className={d.flow} data-join={join}>
       {steps.map((st) => (
         <li key={st.name}>
           <Marker kind={st.kind} size={20} />
+          <span data-part="kind">{st.as ?? KIND_WORDS[st.kind]}</span>{" "}
           <span>{st.name}</span>
         </li>
       ))}
