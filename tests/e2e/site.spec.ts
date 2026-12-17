@@ -731,10 +731,10 @@ test.describe("hero window", () => {
     expect(family).toMatch(/^ui-monospace/);
     expect(dot).toContain("●");
     await expect(win.getByText("Ask me anything about my work")).toBeVisible();
-    // Fixed to the screen at the hero's bottom right, beside the portrait: the page's frame (16px) plus the window's
+    // Fixed to the screen at the hero's bottom left, beside the portrait: the page's frame (16px) plus the window's
     // inset (48px).
     const box = (await win.boundingBox())!;
-    expect(Math.round(1440 - (box.x + box.width))).toBe(64);
+    expect(Math.round(box.x)).toBe(64);
     expect(Math.round(900 - (box.y + box.height))).toBe(64);
   });
 
@@ -745,11 +745,11 @@ test.describe("hero window", () => {
     const before = (await win.boundingBox())!;
     await page.mouse.move(bar.x + 120, bar.y + 10);
     await page.mouse.down();
-    await page.mouse.move(bar.x - 380, bar.y + 70, { steps: 6 });
+    await page.mouse.move(bar.x + 620, bar.y + 70, { steps: 6 });
     await page.mouse.up();
     const moved = (await win.boundingBox())!;
     // 60px down is below the hero's edge, where the window used to stop.
-    expect(Math.round(moved.x - before.x)).toBe(-500);
+    expect(Math.round(moved.x - before.x)).toBe(500);
     expect(Math.round(moved.y - before.y)).toBe(60);
     await page.mouse.wheel(0, 1200);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(900);
@@ -848,10 +848,10 @@ test.describe("hero window", () => {
     const before = (await win.boundingBox())!;
     await page.mouse.move(bar.x + 120, bar.y + 10);
     await page.mouse.down();
-    await page.mouse.move(bar.x - 80, bar.y - 90, { steps: 5 });
+    await page.mouse.move(bar.x + 320, bar.y - 90, { steps: 5 });
     await page.mouse.up();
     const moved = (await win.boundingBox())!;
-    expect(Math.round(moved.x - before.x)).toBe(-200);
+    expect(Math.round(moved.x - before.x)).toBe(200);
     expect(Math.round(moved.y - before.y)).toBe(-100);
     const grip = (await win.locator("[data-grip='se']").boundingBox())!;
     await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
@@ -1197,17 +1197,18 @@ test.describe("hero word-portrait", () => {
   }
 
   for (const width of [375, 1470]) {
-    test(`the portrait fills the hero, light, to the left on wide screens and centred on phones, with no key (${width}px)`, async ({ page }) => {
+    test(`the portrait fills the hero, light, to the right on wide screens and centred on phones, with no key (${width}px)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
       const hero = page.locator("main > header");
       await expect(hero.locator("figure ul, figure [data-cat]")).toHaveCount(0);
       await expect(hero.locator("figure")).toHaveAttribute("data-drawn", "");
       const c = (await hero.locator("canvas").boundingBox())!;
-      // Wide: set to the left, the window to its right. Phones: centred, so the face is not cut by the screen's edge.
+      // Wide: set to the right, the window to its left. Phones: centred, so the face is not cut by the screen's edge.
       if (width >= 992) {
-        expect(c.x + c.width / 2).toBeLessThan(width / 2);
-        expect((await page.locator("[data-window]").boundingBox())!.x).toBeGreaterThan(c.x + c.width / 2);
+        expect(c.x + c.width / 2).toBeGreaterThan(width / 2);
+        const win = (await page.locator("[data-window]").boundingBox())!;
+        expect(win.x + win.width).toBeLessThan(c.x + c.width / 2);
       } else expect(Math.abs(c.x + c.width / 2 - width / 2)).toBeLessThan(2);
       const h = (await hero.boundingBox())!;
       expect(c.height).toBeGreaterThanOrEqual(h.height - 1);

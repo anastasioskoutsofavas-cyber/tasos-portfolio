@@ -1,5 +1,5 @@
 /*
- * The hero's word-portrait, toward the left, with the site's window to its right. Light at rest (the engine
+ * The hero's word-portrait, behind the words and toward the right. Light at rest (the engine
  * draws it at 40%; the still image matches), full strength under the pointer. Colours come from the site's tokens.
  */
 
@@ -11,7 +11,7 @@
   position: absolute;
   z-index: 0;
   top: calc(100% * -2 / 70);
-  left: 0;
+  right: 0;
   height: calc(100% * 72 / 70);
   aspect-ratio: 1;
   margin: 0;
@@ -21,8 +21,8 @@
 /* Narrow screens: the portrait is wider than the window, so the face is centred behind the words. */
 @media (max-width: 991px) {
   .portrait {
-    left: 50%;
-    transform: translateX(-50%);
+    right: 50%;
+    transform: translateX(50%);
   }
 }
 
