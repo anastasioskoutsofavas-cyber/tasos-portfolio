@@ -803,9 +803,11 @@ test.describe("the terminal's questions", () => {
     await expect(page.locator("[data-navbar]").getByRole("link", { name: "Contact" })).toHaveCount(0);
     expect(await page.locator("#contact, footer form").count()).toBe(0);
     await expect(term(page)).toContainText("message");
+    // "?" opens the questions, and the status line says so where Claude Code says "? for shortcuts".
+    await expect(term(page).getByRole("list", { name: "Status" })).toContainText("? to message me");
   });
 
-  for (const words of ["message", "send me a message", "how do I get in touch?", "email"]) {
+  for (const words of ["message", "send me a message", "how do I get in touch?", "email", "?"]) {
     test(`"${words}" starts the questions`, async ({ page }) => {
       await page.goto("/");
       await begin(page, words);
@@ -950,6 +952,37 @@ test.describe("the terminal's questions", () => {
 });
 
 // Without JavaScript the terminal can't ask one question at a time: a plain form takes the prompt's place.
+test.describe("the terminal opens what you name", () => {
+  test("a page's name opens it here, a link's name in a new tab, and a question about it gets the answer", async ({ page, context }) => {
+    // The owner: as "home" goes home, the same for every page or link.
+    await context.route(/linkedin\.com/, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "" }));
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("voy");
+    await field.press("Enter");
+    await expect(page).toHaveURL(/\/work\/voy\/$/);
+    await field.fill("go to the trainline page");
+    await field.press("Enter");
+    await expect(page).toHaveURL(/\/work\/trainline\/$/);
+    await field.fill("style guide");
+    await field.press("Enter");
+    await expect(page).toHaveURL(/\/design-system\/$/);
+    const opened = context.waitForEvent("page");
+    await field.fill("linkedin");
+    await field.press("Enter");
+    expect((await opened).url()).toMatch(/linkedin\.com\/in\//);
+    const log = win.getByRole("log");
+    await expect(log).toContainText("Opening LinkedIn in a new tab.");
+    await expect(log.getByRole("link", { name: "LinkedIn (opens in a new tab)" })).toHaveAttribute("target", "_blank");
+    await expect(page).toHaveURL(/\/design-system\/$/);
+    await field.fill("trainline?");
+    await field.press("Enter");
+    await expect(log).toContainText("Trainline");
+    await expect(page).toHaveURL(/\/design-system\/$/);
+  });
+});
+
 test.describe("the terminal's questions without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

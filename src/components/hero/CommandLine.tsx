@@ -131,7 +131,7 @@ const GO: Partial<Record<Command, { href: string }>> = {
 
 const REPLY: Partial<Record<Command, string>> = {
   ask: `Go ahead: ask me about ${TOPICS_LINE}, in your own words.`,
-  help: `Type a question in your own words, or a command: message, work, cv. I can answer about ${TOPICS_LINE}.`,
+  help: `Type a question in your own words, a page’s name (voy, trainline, linkedin), or a command: message, work, cv. I can answer about ${TOPICS_LINE}.`,
 };
 
 /** The questions for a message (src/lib/contact.ts), as the terminal asks them. */
@@ -432,15 +432,28 @@ export function CommandLine() {
       begin({}, question);
       return;
     }
-    if (r.kind === "command" && GO[r.command]) {
+    const inside = r.kind === "command" ? GO[r.command]?.href : r.kind === "go" && !r.external ? r.href : undefined;
+    if (inside) {
       // Inside the site, without a reload: the window stays as it is, and gives way if it fills the screen.
       window.dispatchEvent(new Event("terminal:go"));
-      router.push(GO[r.command]!.href);
+      router.push(inside);
       return;
     }
+    // A link out opens now, while the key press still counts as the visitor's (later, browsers block the tab);
+    // the reply links it too, in case they did.
+    if (r.kind === "go") window.open(r.href, "_blank", "noopener,noreferrer");
     const word = nextThought();
     const turn: Turn =
-      r.kind === "answer"
+      r.kind === "go"
+        ? {
+            id: stamp(),
+            question,
+            answer: `Opening ${r.label} in a new tab.`,
+            links: [{ label: r.label, href: r.href }],
+            word,
+            ready: false,
+          }
+        : r.kind === "answer"
         ? {
             id: stamp(),
             question,
@@ -522,6 +535,7 @@ export function CommandLine() {
                       : {})}
                   >
                     {l.label}
+                    {l.href.startsWith("http") && <span className="visually-hidden"> (opens in a new tab)</span>}
                   </a>
                 </Result>
               ))}
@@ -730,7 +744,7 @@ export function CommandLine() {
           { text: "written answers", tone: "yellow" },
           { text: "~/portfolio", tone: "cyan" },
           { text: "open to work", tone: "green" },
-          { text: "? for help" },
+          { text: "? to message me" },
         ]}
       />
     </div>

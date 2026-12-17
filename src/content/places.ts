@@ -1,0 +1,116 @@
+import { site } from "./site";
+
+/**
+ * The pages and links the terminal goes to by name ("voy", "open trainline", "linkedin"), as "home" goes home
+ * (src/lib/ask.ts). A question about one ("what did you do at voy?") still gets its written answer.
+ */
+export type Place = {
+  href: string;
+  label: string;
+  /** The words that name it, as normalise() writes them: lower case, punctuation as spaces. */
+  names: string[];
+  /** Names that are a place only after "open", "go to" or "show": alone, "design system" asks about the skill. */
+  opened?: string[];
+  external?: boolean;
+};
+
+/**
+ * The home page's list of work, in its order: key, name, then other names people would type. Kept here, small,
+ * so the terminal on every page doesn't carry the projects' content; a test keeps it in step with workList().
+ */
+export const WORK: [key: string, name: string, ...also: string[]][] = [
+  ["voy", "AI Code Components"],
+  ["booking-engine", "Booking engine"],
+  ["samothraki", "samothraki.com"],
+  ["eucalyptus", "Eucalyptus Design System"],
+  ["trainline", "Design System for Trainline", "trainline design system"],
+  ["zebra", "Design System for Zebra Technologies", "zebra technologies", "zebra design system"],
+  ["alexandroupolis", "alexandroupolis.com"],
+  ["voy-webflow", "Voy Webflow"],
+  ["deriv", "Deriv"],
+  ["xbto", "XBTO"],
+  ["one-design-system", "One Design System", "one world", "oneworld", "one world gtm"],
+  ["builder-design-system", "Design system for Builder.ai", "builder ai design system"],
+  ["freetrade", "Freetrade.io"],
+  ["builder-ai", "Builder.ai", "builder"],
+  ["noodio", "Noodio.fm"],
+  ["digitas-2021", "The Digitas 2021 review", "digitas", "digitas review", "digitas 2021 review"],
+  ["outboxed", "Outboxed"],
+  ["dermatica", "Dermatica"],
+  ["medexpress", "Medexpress"],
+  ["hedge-fund-magazine", "Hedge Fund Magazine"],
+  ["process-hub", "Process Hub"],
+  ["color-in-tech", "Color In Tech", "colour in tech"],
+  ["fundmap", "Fundmap"],
+  ["material-cultures-of-energy", "Material Cultures of Energy"],
+  ["reluctant-internationalists", "Reluctant Internationalists"],
+  ["one-dealer", "One Dealer"],
+  ["metron-lifts", "Metron Lifts", "metron"],
+  ["rist", "Rist ecommerce"],
+  ["kaloe", "Kaloe ecommerce"],
+  ["join-juice", "Join Juice"],
+  ["magical-recipes-online", "Magical Recipes Online", "magical recipes"],
+  ["euroglass", "Euroglass"],
+  ["nevris-furs", "Nevris furs", "nevris"],
+  ["aegean-ionian-properties", "Aegean Ionian Properties", "aegean ionian"],
+  ["christakis-constructions", "Christakis Constructions", "christakis"],
+  ["canda", "Canda.io"],
+  ["upscalespaces", "Upscalespaces Interiors"],
+  ["asymmethree", "Asymmethree Architects"],
+  ["proentasi", "Proentasi"],
+  ["global-m2m-communications", "Global M2M Communications", "global m2m", "m2m"],
+  ["sapon-soaps", "Sapon Soaps", "sapon"],
+  ["elite-resort", "Elite Resort"],
+  ["honda-mobile", "Honda Mobile Site", "honda"],
+  ["w-bac", "W-BAC", "wbac"],
+  ["my-drupal", "My Drupal", "mydrupal"],
+  ["tatarna-font", "Tatarna Font", "tatarna"],
+  ["blackstock", "Blackstock"],
+  ["metaltech", "Metaltech"],
+  ["t-caine", "T-Caine", "tcaine"],
+  ["alcatel-lucent", "Alcatel-Lucent", "alcatel"],
+  ["fotografia-en-curs", "Fotografia en curs", "fotografia"],
+  ["callisto", "Callisto"],
+  ["figure-eat-out", "Figure Eat Out"],
+  ["pitsos", "Pitsos"],
+  ["messinia", "Messinia"],
+];
+
+/** Lower case, punctuation to spaces, one space between words, as src/lib/ask.ts reads a line. */
+const plain = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+/** Every place, the work first: a name two places share goes to the first (the list's own order). */
+export const PLACES: Place[] = [
+  ...WORK.map(([key, name, ...also]) => ({
+    href: `/work/${key}/`,
+    label: name,
+    names: [...new Set([plain(name), plain(key), ...also])],
+  })),
+  {
+    href: "/design-system/",
+    label: "This site’s design system",
+    names: ["system", "style guide", "styleguide", "design system page", "this site s design system", "the site s design system"],
+    opened: ["design system", "the design system"],
+  },
+  {
+    href: "/word-ascii/",
+    label: "The Word-ASCII skill",
+    names: ["word ascii", "word ascii skill", "wordascii", "ascii", "ascii skill"],
+  },
+  { href: site.linkedin, label: "LinkedIn", names: ["linkedin", "linked in", "linkedin profile"], external: true },
+  ...(site.repoUrl
+    ? [
+        {
+          href: site.repoUrl,
+          label: "This site’s code on GitHub",
+          names: ["github", "git hub", "repo", "repository", "source code", "this site s code", "the site s code", "site code", "git clone"],
+          external: true,
+        },
+      ]
+    : []),
+  { href: site.outboxed, label: "outboxed.net", names: ["outboxed net", "www outboxed net"], external: true },
+];

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { ask } from "@/lib/ask";
 import { knowledge, TOPICS } from "@/content/knowledge";
+import { WORK } from "@/content/places";
+import { site } from "@/content/site";
+import { workList } from "@/content/work-list";
 
 const id = (q: string) => {
   const r = ask(q);
-  return r.kind === "answer" ? r.entry.id : r.kind === "command" ? `cmd:${r.command}` : "none";
+  return r.kind === "answer" ? r.entry.id : r.kind === "command" ? `cmd:${r.command}` : r.kind === "go" ? `go:${r.href}` : "none";
 };
 
 describe("the ask-me line's answers", () => {
@@ -26,7 +29,9 @@ describe("the ask-me line's answers", () => {
   });
 
   it("forgives a typo or two", () => {
-    expect(id("trainlne")).toBe("role-trainline");
+    // A bare name opens its page, slip and all; asked as a question, it's the answer.
+    expect(id("trainlne")).toBe("go:/work/trainline/");
+    expect(id("did you work at trainlne?")).toBe("role-trainline");
     expect(id("desing systems")).toBe("skill-design-systems");
     expect(id("availabilty")).toBe("availability");
   });
@@ -42,7 +47,9 @@ describe("the ask-me line's answers", () => {
     for (const q of ["message", "send a message", "send me a message", "write to me", "email", "mail", "reach out", "let's talk", "talk to tasos", "can I message you?", "I'd like to send you a message", "how do I get in touch?"]) {
       expect(id(q), q).toBe("cmd:contact");
     }
-    expect(id("?")).toBe("cmd:help");
+    // The owner: "?" opens the questions for a message straight away; help is "help".
+    expect(id("?")).toBe("cmd:contact");
+    expect(id(" ? ")).toBe("cmd:contact");
     // The owner's own tries: a typo still finds the message, once there's no written answer; home goes home.
     expect(id("can i sedn you a message?")).toBe("cmd:contact");
     expect(id("whats your contact")).toBe("cmd:contact");
@@ -110,4 +117,41 @@ describe("the ask-me line's answers", () => {
     const job = ask("are you looking for a job?");
     expect(job.kind === "answer" && job.entry.id).toBe("availability");
   });
+
+  it("goes to every page here, and to the site's own links, by name, as it goes home", () => {
+    const go = (q: string) => {
+      const r = ask(q);
+      return r.kind === "go" ? r.href : `not a place: ${r.kind === "answer" ? r.entry.id : r.kind}`;
+    };
+    // The owner: "same for every page or link in this project overall".
+    expect(go("voy")).toBe("/work/voy/");
+    expect(go("AI Code Components")).toBe("/work/voy/");
+    expect(go("open trainline")).toBe("/work/trainline/");
+    expect(go("go to the trainline page")).toBe("/work/trainline/");
+    expect(go("samothraki.com")).toBe("/work/samothraki/");
+    expect(go("zebra technologies")).toBe("/work/zebra/");
+    expect(go("Builder.ai")).toBe("/work/builder-ai/");
+    expect(go("cd fundmap")).toBe("/work/fundmap/");
+    expect(go("style guide")).toBe("/design-system/");
+    expect(go("system")).toBe("/design-system/");
+    expect(go("word-ascii")).toBe("/word-ascii/");
+    expect(go("linkedin")).toBe(site.linkedin);
+    expect(go("open github")).toBe(site.repoUrl);
+    for (const w of workList()) {
+      expect(go(w.name), w.name).toBe(w.href);
+      expect(go(w.key.replace(/-/g, " ")), w.key).toBe(w.href);
+    }
+    // A question about a place still gets its written answer, and the commands stay commands.
+    expect(ask("what did you build at voy?").kind).toBe("answer");
+    expect(ask("voy?").kind).toBe("answer");
+    expect(go("design system")).toBe("not a place: skill-design-systems");
+    expect(go("open design system")).toBe("/design-system/");
+    expect(go("go to the cv")).toBe("not a place: command");
+    expect(go("cv")).toBe("not a place: command");
+  });
+
+  it("keeps its index of pages in step with the home page's list of work", () => {
+    expect(WORK.map(([key, name]) => [key, name])).toEqual(workList().map((w) => [w.key, w.name]));
+  });
 });
+

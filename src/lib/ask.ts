@@ -1,7 +1,12 @@
 import { knowledge, TOPICS, type Entry, type Topic } from "@/content/knowledge";
+import { PLACES } from "@/content/places";
 
 export type Command = "home" | "work" | "cv" | "contact" | "ask" | "help";
-export type AskResult = { kind: "command"; command: Command } | { kind: "answer"; entry: Entry } | { kind: "none"; topics: readonly Topic[] };
+export type AskResult =
+  | { kind: "command"; command: Command }
+  | { kind: "go"; href: string; label: string; external: boolean }
+  | { kind: "answer"; entry: Entry }
+  | { kind: "none"; topics: readonly Topic[] };
 
 /** A whole line that is a command. Checked first, so "did you work at Trainline?" is a question, not `work`. */
 const COMMANDS: [Command, RegExp][] = [
@@ -59,19 +64,63 @@ function holds(words: string[], phrase: string[]): boolean {
   return false;
 }
 
+/** The words before a place's name ("open", "go to the") and after it ("page"), which name no place themselves. */
+const OPEN = /^(?:please )?(?:open|go to|goto|go|show me|show|view|see|visit|take me to|bring me to|navigate to|load|launch|jump to|cd)\s+(.+)$/;
+const THE = /^(?:the|your)\s+(.+)$/;
+const PAGE = /^(.+?)\s+(?:page|project|case study|site|website|profile|please)$/;
+
+/** Where a whole line names a page here or one of the site's links: by name, with a slip forgiven as answers are. */
+function place(text: string): AskResult | null {
+  const opened = OPEN.exec(text)?.[1];
+  const variants: [string, boolean][] = [[text, false]];
+  for (const [from, verb] of [[opened ?? text, opened !== undefined]] as [string, boolean][]) {
+    if (opened !== undefined) variants.push([from, verb]);
+    const bare = THE.exec(from)?.[1] ?? from;
+    if (bare !== from) variants.push([bare, verb]);
+    const core = PAGE.exec(bare)?.[1];
+    if (core) variants.push([core, verb]);
+  }
+  // "go to the cv" is the cv, as "cv" is.
+  for (const [v] of variants.slice(1)) {
+    for (const [command, re] of COMMANDS) if ((command === "home" || command === "work" || command === "cv") && re.test(v)) return { kind: "command", command };
+  }
+  const names = (p: (typeof PLACES)[number], verb: boolean) => (verb ? [...p.names, ...(p.opened ?? [])] : p.names);
+  const found = (match: (v: string, name: string) => boolean) => {
+    for (const [v, verb] of variants) {
+      const hit = PLACES.find((p) => names(p, verb).some((n) => match(v, n)));
+      if (hit) return { kind: "go", href: hit.href, label: hit.label, external: hit.external === true } as const;
+    }
+    return null;
+  };
+  return (
+    found((v, n) => v === n) ??
+    found((v, n) => {
+      const a = v.split(" ");
+      const b = n.split(" ");
+      return a.length === b.length && b.every((w, i) => same(a[i], w));
+    })
+  );
+}
+
 /**
- * What a line typed at the hero's prompt asks for: a command, a written answer, or nothing it can answer (with
- * the topics it can). A phrase scores its length in words, so "ai pipeline" outweighs "ai"; the highest score
- * wins, and on a tie the entry listed first.
+ * What a line typed at the hero's prompt asks for: a command, a page or link to open, a written answer, or nothing
+ * it can answer (with the topics it can). A line that is only a place's name opens it, unless it ends in "?": then
+ * it's a question. A phrase scores its length in words, so "ai pipeline" outweighs "ai"; the highest score wins,
+ * and on a tie the entry listed first.
  */
 export function ask(line: string): AskResult {
   const text = normalise(line.slice(0, 500));
-  if (line.trim() === "?") return { kind: "command", command: "help" };
+  // The owner: "?" opens the questions for a message straight away (the status line says so); help is "help".
+  if (line.trim() === "?") return { kind: "command", command: "contact" };
   for (const [command, re] of COMMANDS) if (re.test(text)) return { kind: "command", command };
   // "contact" anywhere is a message, before the typo-tolerant answers can read it as "contract".
   if (/\b(send (me |you |tasos )?a (request|message)|get in touch|contact|(message|(e ?)?mail|write to|talk to) (you|me|tasos)|reach out)\b/.test(text))
     return { kind: "command", command: "contact" };
   if (!text) return { kind: "none", topics: TOPICS };
+  if (!line.trim().endsWith("?")) {
+    const there = place(text);
+    if (there) return there;
+  }
   const words = text.split(" ");
   let best: Entry | null = null;
   let top = 0;
