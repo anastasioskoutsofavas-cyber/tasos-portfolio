@@ -47,12 +47,12 @@
       "start": "Feb 2025",
       "end": "Present",
       "bullets": [
-        "Designed, wrote and built samothraki.com, a bilingual island guide with about 42,000 visitors a year.",
+        "Designed, wrote and built samothraki.com, a bilingual island guide with over 40,000 visitors a year.",
         "Wrote its PHP booking engine: availability, pricing, Stripe checkout, cancellations, host accounts and iCal sync.",
         "Rebuilt it from Webflow in Astro, TypeScript and Tailwind, tested with Vitest, Playwright, axe and PHP tests.",
         "The engine is live on samothraki.com and offered to other businesses as a white-label product: hosts paid to their own Stripe accounts, a commission per stay, Airbnb and Booking.com calendar sync, never double-booked.",
         "Designed and built alexandroupolis.com, a bilingual travel guide with search, maps and a shareable trip planner, tested with Vitest and Playwright and shipped by CI with Lighthouse checks.",
-        "Built both agentically with Claude and Ship Studio; samothraki.com scores 100 in every Lighthouse category."
+        "Built both agentically with Claude and Ship Studio."
       ]
     },
     {

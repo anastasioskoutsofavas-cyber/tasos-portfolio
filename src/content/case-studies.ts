@@ -151,7 +151,7 @@ export const caseStudies: CaseStudy[] = [
     role: "AI-first Design Engineer",
     dates: "Feb 2025 – Present",
     summary:
-      "A bilingual island guide, designed, written and built end to end, with its own public style guide. About 42,000 visitors a year.",
+      "A bilingual island guide, designed, written and built end to end, with its own public style guide. Over 40,000 visitors a year.",
     problem: [
       "An island guide that works for visitors in English and Greek, and lets them book stays directly, with the hosts managing their own listings.",
     ],
@@ -163,7 +163,7 @@ export const caseStudies: CaseStudy[] = [
       "Built it agentically, with Claude and Ship Studio.",
       "Bookings run on its own booking engine, shown as a case study of its own.",
     ],
-    proof: ["About 42,000 visitors a year.", "100 in every Lighthouse category."],
+    proof: ["Over 40,000 visitors a year."],
     links: [
       { label: "Visit samothraki.com", href: "https://www.samothraki.com/en" },
       { label: "See the style guide", href: "https://www.samothraki.com/style-guide" },
