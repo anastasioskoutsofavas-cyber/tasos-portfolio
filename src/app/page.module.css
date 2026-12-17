@@ -1,26 +1,48 @@
 .main {
-  padding-top: 64px;
+  padding-top: calc(var(--term-inset) + var(--term-bar));
 }
 
 /* The words span the hero; the word-portrait sits behind them, to the right. */
 .hero {
   position: relative;
   display: flex;
-  align-items: center;
-  min-height: calc(100vh - 64px);
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-8);
+  /* The window's height below its bar, up to the hero's max; the portrait fills it. */
+  min-height: min(calc(100svh - 2 * var(--term-inset) - var(--term-bar)), var(--hero-max));
   padding-block: var(--space-16);
   overflow: hidden;
   overflow: clip;
 }
 
-.statement {
+.hero .statement {
   position: relative;
   z-index: 1;
-  width: 100%;
+  /* The terminal zoomed in, a touch heavier, across the window: the words run over the portrait. */
+  margin: 0;
+  font-size: var(--type-hero-size);
+  line-height: var(--type-hero-line);
+  font-weight: var(--weight-medium);
+}
+
+/*
+ * Each line of words keeps the window's fill behind it, as a terminal draws text on its own background: black on
+ * white wherever the portrait is, and the portrait shows between the lines.
+ */
+.hero .statement,
+.hero .statement::before {
+  background: var(--color-paper);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.hero .statement {
+  display: inline;
 }
 
 .statement a {
-  color: var(--color-blue);
+  color: var(--color-action);
   text-decoration-thickness: 3px;
 }
 
@@ -29,21 +51,27 @@
 }
 
 .panel {
-  /* On blue, the ink focus ring would not show: links here take the mint one. */
+  /*
+   * A dark pane under the light hero (Cursor Dark High Contrast's editor). It is a dark surface in both modes, so it
+   * points the colour roles at their dark shades: light letters, the dark action colour and project types.
+   */
   --focus-color: var(--focus-color-on-blue);
+  --color-ink: var(--color-editor-text);
+  --color-muted: var(--color-editor-gutter);
+  --color-action: var(--action-on-dark);
+  --kind-ai-pipeline: var(--kind-ai-pipeline-on-dark);
+  --kind-product: var(--kind-product-on-dark);
+  --kind-design-system: var(--kind-design-system-on-dark);
+  --kind-website: var(--kind-website-on-dark);
   position: relative;
   isolation: isolate;
-  padding-block: var(--space-32) var(--space-16);
-  background: var(--color-blue);
+  padding-block: var(--space-16);
+  background: var(--color-editor);
+  color: var(--color-ink);
 }
 
 @media (max-width: 767px) {
   .main {
-    padding-top: 56px;
-  }
-
-  .hero {
-    min-height: calc(100vh - 56px);
   }
 
   .panel {

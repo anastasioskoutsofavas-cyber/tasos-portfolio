@@ -30,7 +30,12 @@ export function WorkList() {
                 {w.name} <span className={s.offline}>Offline</span>
               </p>
             )}
-            <p className={s.tags}>{w.tags.join(", ")}</p>
+            <p className={s.tags}>
+              <span className={s.type} data-type={w.type}>
+                {w.type}
+              </span>
+              {w.tags.join(", ")}
+            </p>
             <figure className={s.preview} aria-hidden="true">
               {w.preview ? (
                 // eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp

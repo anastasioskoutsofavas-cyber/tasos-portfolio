@@ -18,6 +18,15 @@
 @font-face {
   font-family: "JetBrains Mono";
   font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-500.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2713, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
   font-weight: 700;
   font-display: swap;
   src: url("/fonts/jetbrains-mono-latin-700.woff2") format("woff2");
@@ -131,5 +140,64 @@ a {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/*
+ * The terminal window (preview). The site sits in one window on the desk: phones get the whole screen, wider
+ * screens a window --term-inset in from the edges. The page scrolls as normal under a fixed frame whose outline and
+ * rounded corners stay put, and whose spread paints the desk around it. Every value comes from the tokens.
+ */
+html {
+  background: var(--color-paper);
+}
+
+body {
+  padding: 0 var(--term-inset) var(--term-inset);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: var(--term-inset);
+  z-index: 60;
+  pointer-events: none;
+  border-radius: var(--term-radius);
+  box-shadow:
+    inset 0 0 0 var(--term-border) var(--color-ink),
+    0 0 0 100vmax var(--color-desk);
+}
+
+/* One size and one weight, as in a terminal: headings are prompt lines. */
+h1,
+h2,
+h3,
+.display {
+  font-weight: var(--weight-regular);
+}
+
+main h1::before,
+main h2:not(figure h2)::before {
+  content: var(--term-prompt) " " / "";
+}
+
+/*
+ * Highlighting is the colour of the letters, as in a terminal. Links in running text are in the action colour,
+ * underlined; under the pointer or the keyboard the underline goes. Lists and the title bar set their own.
+ */
+main p a,
+main h1 a {
+  color: var(--color-action);
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--color-action);
+  text-decoration-line: none;
+}
+
+@keyframes term-blink {
+  50% {
+    opacity: 0;
   }
 }

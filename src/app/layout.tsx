@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-/** The site's font (see globals.css). Only the 700 is preloaded: names, headings and the portrait's bulk use it. */
-const FONT_PRELOAD = "/fonts/jetbrains-mono-latin-700.woff2";
+/** The site's font (see globals.css). Only the 500 is preloaded: the hero's words, the first thing read, use it. */
+const FONT_PRELOAD = "/fonts/jetbrains-mono-latin-500.woff2";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   // crossOrigin is required: font fetches are CORS, and a preload without it is thrown away and fetched again.

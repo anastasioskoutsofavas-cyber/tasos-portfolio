@@ -157,6 +157,18 @@ describe("case studies", () => {
 });
 
 describe("the home page's one list of work", () => {
+  it("gives every item one of four types, from the case study's kind or the project's own words", async () => {
+    const { workList } = await import("@/content/work-list");
+    const list = workList();
+    const typeOf = (name: string) => list.find((w) => w.name === name)?.type;
+    expect(new Set(list.map((w) => w.type))).toEqual(new Set(["ai-pipeline", "product", "design-system", "website"]));
+    expect(typeOf("AI Code Components")).toBe("ai-pipeline");
+    expect(typeOf("samothraki.com")).toBe("product");
+    expect(typeOf("Eucalyptus Design System")).toBe("design-system");
+    expect(typeOf("Deriv")).toBe("design-system");
+    expect(typeOf("Euroglass")).toBe("website");
+  });
+
   it("names Playwright in no case study and no CV line: the owner says it is a small part of the work", async () => {
     const { caseStudies } = await import("@/content/case-studies");
     const cv = (await import("@/content/cv.json")).default;

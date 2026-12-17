@@ -7,7 +7,7 @@
   justify-content: center;
   gap: var(--space-8);
   min-height: calc(var(--photo-width) * 9 / 16);
-  padding-block: var(--space-32) var(--space-16);
+  padding-block: var(--space-24) var(--space-16);
   background: var(--color-paper);
   overflow: hidden;
 }

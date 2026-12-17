@@ -1,5 +1,5 @@
 .main {
-  padding-top: 64px;
+  padding-top: calc(var(--term-inset) + var(--term-bar));
 }
 
 /* One measure for every block of a case study: header, figures and sections share
@@ -143,7 +143,7 @@
 
 @media (max-width: 767px) {
   .main {
-    padding-top: 56px;
+    padding-top: calc(var(--term-inset) + var(--term-bar));
   }
 
   .lead {

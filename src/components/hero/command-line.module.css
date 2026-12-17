@@ -1,0 +1,91 @@
+/* The hero's command line, at the hero's zoomed size. Every value comes from the tokens. */
+.cli {
+  position: relative;
+  z-index: 1;
+  font-size: var(--type-hero-size);
+  line-height: var(--type-hero-line);
+  /* Medium, as the headline: the words sit on the portrait, and the weight keeps them clear of it. */
+  font-weight: var(--weight-medium);
+}
+
+.line {
+  /* The window's fill behind the line, as behind the headline. */
+  width: fit-content;
+  background: var(--color-paper);
+  display: flex;
+  gap: 1ch;
+  align-items: baseline;
+}
+
+.prompt {
+  flex: none;
+}
+
+.field {
+  position: relative;
+  width: 20ch;
+}
+
+.input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--color-ink);
+  caret-color: var(--color-ink);
+}
+
+/* The site's own focus ring (globals.css), as on every other control. */
+
+/* The suggestion being typed, drawn over the empty field with a thin bar cursor. */
+.ghost {
+  position: absolute;
+  inset: 0;
+  color: var(--color-muted);
+  white-space: nowrap;
+  cursor: text;
+}
+
+.cursor {
+  display: inline-block;
+  width: var(--term-cursor-width);
+  height: var(--term-cursor-height);
+  margin-inline-start: 1px;
+  vertical-align: -0.2em;
+  background: var(--color-ink);
+  animation: term-blink var(--term-blink) step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}
+
+.reply:empty {
+  display: none;
+}
+
+.reply {
+  width: fit-content;
+  background: var(--color-paper);
+  margin: var(--space-2) 0 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+.commands {
+  width: fit-content;
+  background: var(--color-paper);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2ch;
+  margin: var(--space-4) 0 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+.try {
+  color: var(--color-muted);
+}

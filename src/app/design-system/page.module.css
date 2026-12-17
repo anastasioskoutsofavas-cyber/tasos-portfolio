@@ -1,7 +1,7 @@
 .main {
   display: grid;
   gap: var(--space-16);
-  padding-top: calc(64px + var(--space-16));
+  padding-top: calc(var(--term-inset) + var(--term-bar) + var(--space-16));
   padding-bottom: var(--space-16);
 }
 
@@ -62,6 +62,8 @@
 
 .table th,
 .table td {
+  /* Long token names break inside their cell rather than pushing a phone's page sideways. */
+  overflow-wrap: anywhere;
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px dashed var(--color-ink-25);
   text-align: left;

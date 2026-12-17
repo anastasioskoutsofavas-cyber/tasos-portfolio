@@ -45,11 +45,11 @@ describe("the hero's word-portrait", () => {
     ]);
   });
 
-  it("self-hosts JetBrains Mono in 400, 700 and 800 with font-display swap, and the layout preloads only the 700", () => {
+  it("self-hosts JetBrains Mono in 400, 500, 700 and 800 with font-display swap, and the layout preloads only the 500", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
     const jb = faces.filter((f) => f.includes('font-family: "JetBrains Mono"'));
-    expect(jb.map((f) => f.match(/font-weight:\s*(\d+)/)?.[1])).toEqual(["400", "700", "800"]);
+    expect(jb.map((f) => f.match(/font-weight:\s*(\d+)/)?.[1])).toEqual(["400", "500", "700", "800"]);
     for (const f of jb) {
       expect(f).toContain("font-display: swap");
       const url = f.match(/url\("([^"]+\.woff2)"\)/)![1];
@@ -57,7 +57,7 @@ describe("the hero's word-portrait", () => {
     }
     expect(existsSync("public/fonts/OFL-JetBrainsMono.txt")).toBe(true);
     const layout = readFileSync("src/app/layout.tsx", "utf8");
-    expect(layout.match(/\/fonts\/[\w-]+\.woff2/g)).toEqual(["/fonts/jetbrains-mono-latin-700.woff2"]);
+    expect(layout.match(/\/fonts\/[\w-]+\.woff2/g)).toEqual(["/fonts/jetbrains-mono-latin-500.woff2"]);
     expect(readFileSync("src/app/page.tsx", "utf8")).not.toMatch(/\.woff2/);
   });
 
@@ -67,7 +67,7 @@ describe("the hero's word-portrait", () => {
       expect(text, f).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
     }
     const css = readFileSync("src/components/hero/hero.module.css", "utf8");
-    for (const v of ["--ink: var(--color-ink)", "--blue: var(--color-blue)", "--green: var(--color-lime)", "--mint: var(--color-mint)", "--paper: var(--color-paper)"]) {
+    for (const v of ["--ink: var(--color-ink)", "--blue: var(--color-blue)", "--green: var(--color-lime)", "--action: var(--color-action)", "--paper: var(--color-paper)"]) {
       expect(css).toContain(v);
     }
   });

@@ -50,10 +50,10 @@ test.describe("every page", () => {
       expect(missing).toEqual([]);
     });
 
-    test(`${path} preloads only the 700 of JetBrains Mono`, async ({ page }) => {
+    test(`${path} preloads only the 500 of JetBrains Mono`, async ({ page }) => {
       await page.goto(path);
       const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll((ls) => ls.map((l) => l.getAttribute("href")));
-      expect(preloads).toEqual(["/fonts/jetbrains-mono-latin-700.woff2"]);
+      expect(preloads).toEqual(["/fonts/jetbrains-mono-latin-500.woff2"]);
     });
 
     test(`${path} shows no phone number or email address`, async ({ page }) => {
@@ -297,6 +297,17 @@ test.describe("CV", () => {
   }
 });
 
+test("the hero is set in medium: the headline, its prompt, the command line and what is typed in it", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.locator("main > header");
+  const weights = await hero.evaluate((h) => {
+    const els = [h.querySelector("h1")!, ...h.querySelectorAll("form *")].filter((e) => e.getClientRects().length && (e.textContent || (e as HTMLInputElement).placeholder !== undefined));
+    return [getComputedStyle(h.querySelector("h1")!, "::before").fontWeight, ...els.map((e) => getComputedStyle(e).fontWeight)];
+  });
+  expect(weights.length).toBeGreaterThan(3);
+  expect([...new Set(weights)]).toEqual(["500"]);
+});
+
 test.describe("hero word-portrait", () => {
   const pixels = (page: import("@playwright/test").Page) =>
     page.locator("main header canvas").evaluate((c: HTMLCanvasElement) => {
@@ -332,7 +343,7 @@ test.describe("hero word-portrait", () => {
   }
 
   for (const width of [375, 1470]) {
-    test(`the words span the hero, with a light portrait behind them, set to the right and with no key (${width}px)`, async ({ page }) => {
+    test(`the words span the hero, with a light portrait behind them, to the right on wide screens and centred on phones, with no key (${width}px)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
       const hero = page.locator("main > header");
@@ -345,7 +356,9 @@ test.describe("hero word-portrait", () => {
       await expect(hero.locator("figure ul, figure [data-cat]")).toHaveCount(0);
       await expect(hero.locator("figure")).toHaveAttribute("data-drawn", "");
       const c = (await hero.locator("canvas").boundingBox())!;
-      expect(c.x + c.width / 2).toBeGreaterThan(width / 2);
+      // Wide: set to the right. Phones: centred, so the face is not cut by the screen's edge.
+      if (width >= 992) expect(c.x + c.width / 2).toBeGreaterThan(width / 2);
+      else expect(Math.abs(c.x + c.width / 2 - width / 2)).toBeLessThan(2);
       // Behind the words: where they overlap, the page hits the words, not the portrait.
       const [x, y] = [Math.max(h1.x, c.x) + 20, Math.max(h1.y, c.y) + 20];
       expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px, py)?.closest("h1"), [x, y])).toBe(true);
@@ -381,25 +394,27 @@ test.describe("hero word-portrait", () => {
     await page.goto("/");
     await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
     // The engine redraws once JetBrains Mono has loaded; let that happen before the still frame is compared.
-    await page.evaluate(() => Promise.all(["400", "700", "800"].map((w) => document.fonts.load(`${w} 16px "JetBrains Mono"`))));
+    await page.evaluate(() => Promise.all(["400", "500", "700", "800"].map((w) => document.fonts.load(`${w} 16px "JetBrains Mono"`))));
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const a = await pixels(page);
     await page.waitForTimeout(1000);
     expect(await pixels(page)).toBe(a);
   });
 
-  test("draws in self-hosted JetBrains Mono, in all three weights", async ({ page }) => {
+  test("draws in self-hosted JetBrains Mono, in all four weights", async ({ page }) => {
     const fonts: string[] = [];
     page.on("response", (r) => r.url().includes("/fonts/") && r.ok() && fonts.push(r.url().split("/").pop()!));
     await page.goto("/");
     await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
     await expect
-      .poll(() => page.evaluate(() => ["400", "700", "800"].map((w) => document.fonts.check(`${w} 16px "JetBrains Mono"`))))
-      .toEqual([true, true, true]);
-    await expect.poll(() => [...new Set(fonts)].sort()).toEqual(["jetbrains-mono-latin-400.woff2", "jetbrains-mono-latin-700.woff2", "jetbrains-mono-latin-800.woff2"]);
+      .poll(() => page.evaluate(() => ["400", "500", "700", "800"].map((w) => document.fonts.check(`${w} 16px "JetBrains Mono"`))))
+      .toEqual([true, true, true, true]);
+    await expect
+      .poll(() => [...new Set(fonts)].sort())
+      .toEqual(["jetbrains-mono-latin-400.woff2", "jetbrains-mono-latin-500.woff2", "jetbrains-mono-latin-700.woff2", "jetbrains-mono-latin-800.woff2"]);
   });
 
-  test("Reveal: the pointer over the face changes the letters and puts a mint block behind a word", async ({ page }) => {
+  test("Reveal: the word under the pointer turns the action colour, in its letters, with no block behind it", async ({ page }) => {
     await page.setViewportSize({ width: 1470, height: 900 });
     await page.goto("/");
     const canvas = page.locator("main header canvas");
@@ -410,15 +425,23 @@ test.describe("hero word-portrait", () => {
     await page.mouse.move(x, y);
     await page.mouse.move(x + 4, y + 2);
     await page.waitForTimeout(400);
-    const mint = await canvas.evaluate((c: HTMLCanvasElement) => {
-      const want = getComputedStyle(c).getPropertyValue("--mint").trim();
+    const hot = await canvas.evaluate((c: HTMLCanvasElement) => {
+      const want = getComputedStyle(c).getPropertyValue("--action").trim();
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(want.slice(i, i + 2), 16));
       const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
-      let n = 0;
-      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) < 6 && Math.abs(d[i + 1] - g) < 6 && Math.abs(d[i + 2] - b) < 6) n++;
-      return n;
+      let n = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+      for (let i = 0; i < d.length; i += 4) {
+        if (Math.abs(d[i] - r) < 24 && Math.abs(d[i + 1] - g) < 24 && Math.abs(d[i + 2] - b) < 24) {
+          n++;
+          const p = i / 4, px = p % c.width, py = (p / c.width) | 0;
+          x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+        }
+      }
+      return { n, fill: n / Math.max(1, (x1 - x0 + 1) * (y1 - y0 + 1)) };
     });
-    expect(mint).toBeGreaterThan(50);
+    expect(hot.n).toBeGreaterThan(30);
+    // Letters, not a block: well under half of the word's box is the colour.
+    expect(hot.fill).toBeLessThan(0.5);
     await expect(canvas).toHaveCSS("touch-action", "pan-y");
   });
 });
@@ -508,15 +531,17 @@ test.describe("layout", () => {
   }
 
   for (const width of [320, 360, 375]) {
-    test(`the top bar fits a ${width}px phone`, async ({ page }) => {
+    test(`the title bar's links fit a ${width}px phone in one row, apart, with full-size tap areas`, async ({ page }) => {
       await page.setViewportSize({ width, height: 812 });
       await page.goto("/");
-      const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
-      const last = (await links.last().boundingBox())!;
-      const contact = (await page.locator("header").first().getByRole("link", { name: "Contact" }).boundingBox())!;
-      expect(contact.x - (last.x + last.width)).toBeGreaterThanOrEqual(12);
-      expect(contact.x + contact.width).toBeLessThanOrEqual(width - 12);
-      expect(contact.height).toBeGreaterThanOrEqual(44);
+      const boxes = await page
+        .getByRole("navigation", { name: "Main" })
+        .getByRole("link")
+        .evaluateAll((as) => as.map((a) => a.getBoundingClientRect().toJSON() as DOMRect));
+      expect(boxes.map((b) => b.height >= 44)).toEqual(boxes.map(() => true));
+      expect(boxes.map((b) => Math.round(b.y))).toEqual(boxes.map(() => Math.round(boxes[0].y)));
+      for (let i = 1; i < boxes.length; i++) expect(boxes[i].x - boxes[i - 1].right).toBeGreaterThanOrEqual(8);
+      expect(boxes[boxes.length - 1].right).toBeLessThanOrEqual(width - 12);
     });
   }
 });

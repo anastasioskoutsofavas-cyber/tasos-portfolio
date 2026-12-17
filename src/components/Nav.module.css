@@ -1,98 +1,101 @@
+/*
+ * The terminal window's title bar: the close, minimise and zoom lights, the path as the title, and the sections.
+ * Fixed at the top of the window; every value comes from the tokens.
+ */
 .bar {
   position: fixed;
-  inset: 0 0 auto;
+  top: var(--term-inset);
+  left: var(--term-inset);
+  right: var(--term-inset);
   z-index: 50;
-  height: 64px;
+  height: var(--term-bar);
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-4);
+  padding-inline: var(--space-4);
+  border-radius: var(--term-radius) var(--term-radius) 0 0;
+  border-bottom: 1px solid var(--color-ink);
   background: var(--color-paper);
+}
+
+.lights {
+  display: flex;
+  gap: var(--term-light-gap);
+}
+
+.lights i {
+  width: var(--term-light);
+  height: var(--term-light);
+  border-radius: 50%;
+  background: var(--window-close);
+}
+
+.lights i:nth-child(2) {
+  background: var(--window-minimise);
+}
+
+.lights i:nth-child(3) {
+  background: var(--window-zoom);
+}
+
+.title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--term-title-size);
+  line-height: var(--term-title-line);
+  color: var(--color-muted);
+  white-space: nowrap;
 }
 
 .nav {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-round);
-  background: var(--color-lime);
+  margin-inline-start: auto;
 }
 
 .link {
-  /* A 44px-tall tap area around short text; the bar is taller, so nothing moves. */
+  /* A 44px-tall tap area: the bar's own height. */
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  font-size: var(--type-ui-size);
-  line-height: var(--type-ui-line);
-  font-weight: var(--weight-heavy);
+  min-height: var(--term-bar);
+  font-size: var(--term-title-size);
+  color: var(--color-muted);
   text-decoration: none;
 }
 
-.link:hover {
-  color: var(--color-blue);
-  text-decoration: underline;
-}
-
-.home {
-  color: var(--color-blue);
-}
-
-/* Where you are: blue and underlined, like a hover that stays. */
+.link:hover,
 .link[aria-current] {
-  color: var(--color-blue);
+  color: var(--color-ink);
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+  text-underline-offset: 4px;
 }
 
+/* The main action, in the action colour's letters. */
+.action {
+  color: var(--color-action);
+}
+
+/* Phones: no title, so the sections fit beside the lights. */
 @media (max-width: 767px) {
   .bar {
-    height: 56px;
-  }
-
-  .nav {
     gap: var(--space-3);
+    padding-inline: var(--space-3);
   }
 
-  .link {
-    font-size: var(--type-body-size);
-  }
-}
-
-/* Small phones: the links and Contact must fit on one line beside each other. */
-@media (max-width: 399px) {
-  .bar {
-    gap: var(--space-3);
-  }
-
-  .nav {
-    gap: var(--space-2);
-  }
-
-  .dot {
+  .title {
     display: none;
   }
 
-  .bar > a {
-    padding-inline: var(--space-3);
+  .nav {
+    gap: var(--space-3);
   }
 }
 
-@media (max-width: 374px) {
-  .link,
-  .bar > a {
-    font-size: var(--type-small-size);
-  }
-}
-
-@media (max-width: 339px) {
-  .bar {
-    padding-inline: var(--space-4);
+/* The smallest phones: the lights are decoration, and the five sections need the room. */
+@media (max-width: 359px) {
+  .lights {
+    display: none;
   }
 }

@@ -2,6 +2,16 @@ import { caseStudies } from "./case-studies";
 import { projects } from "./projects";
 import { projectHref } from "./site";
 
+/** What kind of work an item is: its colour and label in the list, from Cursor's syntax palette. */
+export type ProjectType = "ai-pipeline" | "product" | "design-system" | "website";
+
+const KIND_TYPES = { "AI pipeline": "ai-pipeline", Product: "product", "Design system": "design-system" } as const;
+
+/** A project without a case study is a design system when its name or tags say so; otherwise a website. */
+function projectType(name: string, tags: string[]): ProjectType {
+  return /design system/i.test([name, ...tags].join(" ")) ? "design-system" : "website";
+}
+
 export type WorkItem = {
   key: string;
   name: string;
@@ -11,6 +21,7 @@ export type WorkItem = {
   caseStudy: boolean;
   /** The picture shown behind the list on hover; null for a study with no screens, which shows its drawing. */
   preview: string | null;
+  type: ProjectType;
 };
 
 /**
@@ -30,10 +41,11 @@ export function workList(): WorkItem[] {
       href: `/work/${c.slug}/`,
       caseStudy: true,
       preview: p ? `/previews/${p.slug}.webp` : (c.cover?.src ?? null),
+      type: KIND_TYPES[c.kind],
     };
   });
   const rest = projects
     .filter((p) => !listed.has(p.slug))
-    .map((p): WorkItem => ({ key: p.slug, name: p.name, tags: p.tags, href: projectHref(p), caseStudy: false, preview: `/previews/${p.slug}.webp` }));
+    .map((p): WorkItem => ({ key: p.slug, name: p.name, tags: p.tags, href: projectHref(p), caseStudy: false, preview: `/previews/${p.slug}.webp`, type: projectType(p.name, p.tags) }));
   return [...studies, ...rest];
 }

@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { WorkList } from "@/components/WorkList";
 import { AsciiPortrait } from "@/components/hero/AsciiPortrait";
+import { CommandLine } from "@/components/hero/CommandLine";
 import s from "./page.module.css";
 
 const jsonLd = {
@@ -32,6 +33,7 @@ export default function Home() {
             <a href={site.outboxed}>Outboxed</a>. I bridge design and development with a systematic approach to
             Form &amp; Function.
           </h1>
+          <CommandLine />
           <AsciiPortrait />
         </header>
 
