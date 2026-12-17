@@ -28,29 +28,6 @@
   text-decoration: none;
 }
 
-.cases {
-  padding-block: var(--space-16) var(--space-32);
-}
-
-.heading {
-  margin-bottom: var(--space-8);
-  color: var(--color-blue);
-  font-size: var(--type-ui-size);
-  line-height: var(--type-ui-line);
-  font-weight: var(--weight-heavy);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  gap: var(--space-16) var(--space-8);
-}
-
-/* Seven cards: the first takes the whole row, so the other six pair up. */
-.grid > li:first-child {
-  grid-column: 1 / -1;
-}
-
 .panel {
   /* On blue, the ink focus ring would not show: links here take the mint one. */
   --focus-color: var(--focus-color-on-blue);

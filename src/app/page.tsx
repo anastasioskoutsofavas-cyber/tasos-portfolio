@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { preload } from "react-dom";
-import { caseStudies } from "@/content/case-studies";
 import { site } from "@/content/site";
-import { CaseCard } from "@/components/CaseCard";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { WorkList } from "@/components/WorkList";
@@ -42,19 +40,6 @@ export default function Home() {
           </h1>
           <AsciiPortrait />
         </header>
-
-        <section aria-labelledby="selected-work" className={`${s.cases} gutter`}>
-          <h2 id="selected-work" className={s.heading}>
-            Selected work
-          </h2>
-          <ul role="list" className={s.grid}>
-            {caseStudies.map((c, i) => (
-              <li key={c.slug}>
-                <CaseCard study={c} wide={i === 0} />
-              </li>
-            ))}
-          </ul>
-        </section>
 
         <section id="work" aria-labelledby="all-projects" className={`${s.panel} gutter`}>
           <h2 id="all-projects" className={s.panelHeading}>

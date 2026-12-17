@@ -1,34 +1,43 @@
-import { projects } from "@/content/projects";
-import { projectHref } from "@/content/site";
+import Link from "next/link";
+import { workList } from "@/content/work-list";
 import { imageSize } from "@/lib/image-size";
+import { PipelineStrip } from "./drawings/PipelineStrip";
 import s from "./WorkList.module.css";
 
 /**
- * All projects on the blue panel. On wide screens a project's screenshot appears
- * while its name is hovered or focused: plain CSS, no script, no animation.
+ * All the work on the blue panel, case studies first, every item alike. A case study's name links to its page
+ * here; a project's opens its site. On wide screens an item's screenshot appears while its name is hovered or
+ * focused: plain CSS, no script, no animation. A study with no screens shows its drawing instead.
  */
 export function WorkList() {
   return (
     <ul role="list" className={s.list}>
-      {projects.map((p) => {
-        const href = projectHref(p);
-        const nameClass = `${s.name} display ${p.font === "trebuchet" ? s.trebuchet : ""}`;
+      {workList().map((w) => {
+        const nameClass = `${s.name} display ${w.font === "trebuchet" ? s.trebuchet : ""}`;
         return (
-          <li key={p.slug} className={s.item}>
-            {href ? (
-              <a className={nameClass} href={href} target="_blank" rel="noopener noreferrer">
-                {p.name}
+          <li key={w.key} className={s.item}>
+            {w.caseStudy && w.href ? (
+              <Link className={nameClass} href={w.href}>
+                {w.name}
+              </Link>
+            ) : w.href ? (
+              <a className={nameClass} href={w.href} target="_blank" rel="noopener noreferrer">
+                {w.name}
                 <span className="visually-hidden"> (opens in a new tab)</span>
               </a>
             ) : (
               <p className={nameClass}>
-                {p.name} <span className={s.offline}>Offline</span>
+                {w.name} <span className={s.offline}>Offline</span>
               </p>
             )}
-            <p className={s.tags}>{p.tags.join(", ")}</p>
+            <p className={s.tags}>{w.tags.join(", ")}</p>
             <figure className={s.preview} aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}
-              <img src={`/previews/${p.slug}.webp`} alt="" {...imageSize(`/previews/${p.slug}.webp`)} loading="lazy" decoding="async" />
+              {w.preview ? (
+                // eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp
+                <img src={w.preview} alt="" {...imageSize(w.preview)} loading="lazy" decoding="async" />
+              ) : (
+                <PipelineStrip compact />
+              )}
             </figure>
           </li>
         );

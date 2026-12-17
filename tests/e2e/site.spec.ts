@@ -43,29 +43,37 @@ test.describe("home", () => {
     await expect(page.locator("h1")).toContainText("AI-first Design Engineer");
   });
 
-  test("leads the case studies with AI Code Components, then the booking engine", async ({ page }) => {
+  test("has one list of work, with no Selected work section: the seven case studies first, each linking to its page", async ({ page }) => {
     await page.goto("/");
-    const cards = page.getByRole("region", { name: "Selected work" }).getByRole("listitem");
-    await expect(cards).toHaveCount(7);
-    await expect(cards.nth(0)).toContainText("Voy");
-    await expect(cards.nth(1)).toContainText("Booking engine");
-    await expect(cards.nth(2)).toContainText("samothraki.com");
-    await cards.nth(0).getByRole("link").click();
+    await expect(page.getByRole("region", { name: "Selected work" })).toHaveCount(0);
+    const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
+    const studies = ["voy", "booking-engine", "samothraki", "eucalyptus", "trainline", "zebra", "alexandroupolis"];
+    for (const [i, slug] of studies.entries()) {
+      await expect(items.nth(i).getByRole("link")).toHaveAttribute("href", `/work/${slug}/`);
+      await expect(items.nth(i).getByRole("link")).not.toHaveAttribute("target", "_blank");
+    }
+    await expect(items.nth(0)).toContainText("AI Code Components");
+    await expect(items.nth(1)).toContainText("Booking engine");
+    await expect(items.nth(2)).toContainText("samothraki.com");
+    await expect(items.nth(7).getByRole("link")).toHaveAttribute("target", "_blank");
+    await items.nth(0).getByRole("link").click();
     await expect(page).toHaveURL(/\/work\/voy\/$/);
   });
 
-  test("lists all 35 projects, links archived ones to outboxed.net, and none that is offline", async ({ page }) => {
+  test("lists all 35 projects plus the 3 case studies that have no project of their own, with every item alike", async ({ page }) => {
     await page.goto("/");
     const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
-    await expect(items).toHaveCount(35);
-    const trainline = items.filter({ hasText: "Design System for Trainline" });
-    await expect(trainline.getByRole("link")).toHaveAttribute("href", "https://outboxed.net/work/trainline-design-system/");
-    await expect(trainline).not.toContainText("Offline");
+    await expect(items).toHaveCount(38);
+    const digitas = items.filter({ hasText: "The Digitas 2021 review" });
+    await expect(digitas.getByRole("link")).toHaveAttribute("href", "https://outboxed.net/work/digitas-2021/");
+    await expect(digitas).not.toContainText("Offline");
     const fundmap = items.filter({ hasText: "Fundmap" });
     await expect(fundmap.getByRole("link")).toHaveCount(0);
     await expect(fundmap).toContainText("Offline");
-    const zebra = items.filter({ hasText: "Design System for Zebra Technologies" });
-    await expect(zebra.getByRole("link")).toHaveAttribute("href", "https://zeta-ds.webflow.io/");
+    // A case study looks like any other project: its name in the same type, its tags under it.
+    const name = (i: number) => items.nth(i).locator("a, p").first().evaluate((el) => { const cs = getComputedStyle(el); return [cs.fontSize, cs.fontWeight, cs.color].join(" "); });
+    expect(await name(0)).toBe(await name(8));
+    await expect(items.nth(0).locator("p").last()).toContainText("Figma to production code");
   });
 
   test("shows a project's screenshot on hover and on keyboard focus, with no animation", async ({ page }) => {
@@ -154,14 +162,17 @@ test.describe("case studies", () => {
     }
   });
 
-  test("the AI Code Components card shows the drawing", async ({ page }) => {
+  test("AI Code Components, which has no screens, shows its drawing as its hover picture", async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 900 });
     await page.goto("/");
-    const card = page.getByRole("region", { name: "Selected work" }).getByRole("listitem").first();
-    await expect(card.locator("[data-drawing='pipeline']")).toBeVisible();
-    await expect(card.locator("svg").first()).toBeVisible();
-    expect(await card.locator("svg rect[data-tone]").count()).toBe(9);
-    await expect(card.locator("img")).toHaveCount(0);
-    await expect(card.getByRole("link")).toHaveAccessibleName(/AI Code Components/);
+    const item = page.getByRole("region", { name: "All projects" }).getByRole("listitem").first();
+    const drawing = item.locator("[data-drawing='pipeline']");
+    await expect(drawing).toBeHidden();
+    await item.getByRole("link").hover();
+    await expect(drawing).toBeVisible();
+    expect(await item.locator("svg rect[data-tone]").count()).toBe(9);
+    await expect(item.locator("img")).toHaveCount(0);
+    await expect(item.getByRole("link")).toHaveAccessibleName("AI Code Components");
   });
 
   test("samothraki.com shows its screens and links to the live site", async ({ page }) => {
@@ -342,7 +353,6 @@ test.describe("hero word-portrait", () => {
     await expect.poll(() => [...new Set(fonts)].sort()).toEqual(["jetbrains-mono-latin-400.woff2", "jetbrains-mono-latin-700.woff2", "jetbrains-mono-latin-800.woff2"]);
   });
 
-
   test("Reveal: the pointer over the face changes the letters and puts a mint block behind a word", async ({ page }) => {
     await page.setViewportSize({ width: 1470, height: 900 });
     await page.goto("/");
@@ -450,26 +460,6 @@ test.describe("layout", () => {
       expect(overlaps).toEqual([]);
     });
   }
-
-  test("the first case card spans the row and the rest pair up", async ({ page }) => {
-    await page.goto("/");
-    const grid = page.getByRole("region", { name: "Selected work" }).getByRole("list").first();
-    const g = (await grid.boundingBox())!;
-    const cards = grid.getByRole("listitem");
-    const c = await Promise.all([0, 1, 2, 3, 4, 5, 6].map(async (i) => (await cards.nth(i).boundingBox())!));
-    expect(c[0].width).toBeGreaterThanOrEqual(0.95 * g.width);
-    for (const [a, b] of [[1, 2], [3, 4], [5, 6]]) {
-      expect(Math.abs(c[a].y - c[b].y)).toBeLessThanOrEqual(1);
-      expect(c[b].x).toBeGreaterThan(c[a].x);
-    }
-  });
-
-  test("cards side by side line up their titles", async ({ page }) => {
-    await page.goto("/");
-    const titles = page.getByRole("region", { name: "Selected work" }).getByRole("heading", { level: 3 });
-    const y = await Promise.all([1, 2, 3, 4, 5, 6].map(async (i) => (await titles.nth(i).boundingBox())!.y));
-    for (const [a, b] of [[0, 1], [2, 3], [4, 5]]) expect(Math.abs(y[a] - y[b])).toBeLessThanOrEqual(1);
-  });
 
   for (const width of [320, 360, 375]) {
     test(`the top bar fits a ${width}px phone`, async ({ page }) => {

@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { tokens } from "@/tokens/tokens";
 import { contrast, textPairs } from "@/tokens/contrast";
-import { CaseCard } from "@/components/CaseCard";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { PillLink } from "@/components/PillLink";
 import { Diagram, DiagramMini } from "@/components/drawings/Diagram";
 import { sample } from "@/content/diagrams";
-import { caseStudies } from "@/content/case-studies";
 import s from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -160,14 +158,12 @@ export default function DesignSystemPage() {
               Outline
             </PillLink>
           </div>
-          <h3>Case card</h3>
-          <div className={s.cardDemo}>
-            <CaseCard study={caseStudies[0]} />
-          </div>
           <h3>Project list item</h3>
           <p>
-            On the blue panel. Hover or focus shows the project’s screenshot; a visited project is struck through, as on the
-            original site. Offline projects keep their screenshot and lose their link.
+            On the blue panel, the home page’s one list of work: the case studies first, then the rest, every item alike. A case
+            study links to its page here; a project opens its site. Hover or focus shows the screenshot (a study with no screens
+            shows its drawing); a visited item is struck through, as on the original site. Offline projects keep their
+            screenshot and lose their link.
           </p>
         </section>
 
