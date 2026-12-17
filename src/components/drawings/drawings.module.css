@@ -20,11 +20,6 @@
   max-width: 65ch;
 }
 
-.name {
-  font-weight: var(--weight-bold);
-}
-
-.detail,
 .caption {
   font-size: var(--type-small-size);
   line-height: var(--type-small-line);
@@ -33,27 +28,6 @@
 
 .caption {
   max-width: 65ch;
-}
-
-/* Shapes inside the SVGs take the colour of their text. */
-
-.line {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.node {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  border: 1px solid var(--color-ink-25);
-  border-radius: var(--radius-card);
-  background: var(--color-white);
 }
 
 /* ---------- The two Figma plugins ---------- */
@@ -196,141 +170,6 @@
 
 /* ---------- Where the money and the nights go ---------- */
 
-.lanes {
-  display: grid;
-  gap: var(--space-8);
-}
-
-.laneTitle {
-  margin: 0 0 var(--space-3);
-  color: var(--color-blue);
-  font-size: var(--type-small-size);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.lane {
-  display: grid;
-  gap: var(--space-2);
-  align-items: center;
-  padding: 0;
-  list-style: none;
-}
-
-.moneyLane {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas:
-  "a a"
-  "b b"
-  "c c"
-  "d1 d2"
-  "e1 e2";
-}
-
-.nightsLane {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas:
-  "a a"
-  "d1 d2"
-  "e1 e2";
-}
-
-.node {
-  align-self: stretch;
-}
-
-.arrow {
-  width: 2rem;
-  height: 2rem;
-  justify-self: center;
-  color: var(--color-blue);
-}
-
-.a {
-  grid-area: a;
-}
-
-.b {
-  grid-area: b;
-  transform: rotate(90deg);
-}
-
-.c {
-  grid-area: c;
-}
-
-.d1 {
-  grid-area: d1;
-  transform: rotate(125deg);
-}
-
-.d2 {
-  grid-area: d2;
-  transform: rotate(55deg);
-}
-
-.e1 {
-  grid-area: e1;
-}
-
-.e2 {
-  grid-area: e2;
-}
-
-@media (min-width: 768px) {
-  .moneyLane {
-    grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr) 2.5rem minmax(0, 1fr);
-    grid-template-areas:
-    "a b c d1 e1"
-    "a b c d2 e2";
-  }
-
-  .nightsLane {
-    grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr);
-    grid-template-areas:
-    "a d1 e1"
-    "a d2 e2";
-  }
-
-  .moneyLane .node.a,
-  .moneyLane .node.c,
-  .nightsLane .node.a {
-    align-self: center;
-  }
-
-  .b {
-    transform: none;
-  }
-
-  .d1 {
-    align-self: end;
-    transform: rotate(-35deg);
-  }
-
-  .d2 {
-    align-self: start;
-    transform: rotate(35deg);
-  }
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--color-mint);
-  color: var(--color-ink);
-  font-weight: var(--weight-bold);
-}
-
-.badgeIcon {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
 /* ---------- Skills, run from the terminal ---------- */
 
 /* A drawn macOS terminal window: lights, a centred title, a zsh prompt and a block cursor. Static, no motion. */
@@ -438,24 +277,18 @@
   list-style: none;
 }
 
-/* Skill names carry the diagram language's agent square; "and more" an empty dashed one. */
+/* Each skill is a small box in the diagram language; "and more" an empty dashed one. */
 
 .skills li {
   display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-ink);
-  font-weight: var(--weight-semibold);
 }
 
 .skills .more {
-  color: var(--color-ink-60);
-}
-
-.skills .more::before {
-  content: "";
-  width: 14px;
-  height: 14px;
+  align-items: center;
+  padding: 3px var(--space-3);
   border: 1px dashed var(--color-ink-60);
   border-radius: var(--diagram-radius);
+  color: var(--color-muted);
+  font-size: var(--type-small-size);
+  line-height: 20px;
 }

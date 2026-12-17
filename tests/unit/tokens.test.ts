@@ -21,7 +21,11 @@ describe("tokens", () => {
 
   it("has a mono font for technical labels only, and the diagram geometry", () => {
     expect(tokens.font.mono).toMatch(/^ui-monospace,/);
-    expect(tokens.diagram).toEqual({ width: 960, band: 112, marker: 32, line: 3, handoff: 2, hairline: 1, dash: "6 4", radius: 2 });
+    expect(tokens.diagram).toEqual({ width: 960, lane: 96, pad: 24, box: 60, tags: 20, line: 1.5, hairline: 1, dash: "5 4", radius: 6, arrow: 8 });
+  });
+
+  it("has a muted ink for drawings' second lines, lines and lane names", () => {
+    expect(tokens.color.muted).toBe("#4f4b5c");
   });
 
   it("keeps a drawn window's close, minimise and zoom colours apart from the brand colours", () => {
@@ -63,7 +67,7 @@ describe("tokensToCss", () => {
 
   it("writes the mono font and the diagram values, lengths in px", () => {
     expect(css).toContain(`--font-mono:${tokens.font.mono};`);
-    for (const decl of ["--diagram-width:960px;", "--diagram-band:112px;", "--diagram-marker:32px;", "--diagram-line:3px;", "--diagram-handoff:2px;", "--diagram-hairline:1px;", "--diagram-dash:6 4;", "--diagram-radius:2px;"]) {
+    for (const decl of ["--diagram-width:960px;", "--diagram-lane:96px;", "--diagram-pad:24px;", "--diagram-box:60px;", "--diagram-tags:20px;", "--diagram-line:1.5px;", "--diagram-hairline:1px;", "--diagram-dash:5 4;", "--diagram-radius:6px;", "--diagram-arrow:8px;"]) {
       expect(css).toContain(decl);
     }
   });

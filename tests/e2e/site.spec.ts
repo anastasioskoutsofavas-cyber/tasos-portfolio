@@ -140,7 +140,7 @@ test.describe("case studies", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/work/voy/");
     const steps = page.locator("figure", { has: page.getByRole("heading", { name: "From a Slack request to a library release" }) }).locator("ol > li");
-    await expect(steps).toHaveCount(8);
+    await expect(steps).toHaveCount(9);
     const xs = await steps.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
     expect(new Set(xs).size).toBe(1);
   });
@@ -159,6 +159,7 @@ test.describe("case studies", () => {
     const card = page.getByRole("region", { name: "Selected work" }).getByRole("listitem").first();
     await expect(card.locator("[data-drawing='pipeline']")).toBeVisible();
     await expect(card.locator("svg").first()).toBeVisible();
+    expect(await card.locator("svg rect[data-tone]").count()).toBe(9);
     await expect(card.locator("img")).toHaveCount(0);
     await expect(card.getByRole("link")).toHaveAccessibleName(/AI Code Components/);
   });
@@ -466,79 +467,103 @@ test.describe("ui audit", () => {
 });
 
 test.describe("diagram language", () => {
-  const diagrams = ["pipeline", "figma", "fix", "loop"];
+  const pages = [
+    ["/work/voy/", ["pipeline", "figma", "fix", "loop"]],
+    ["/work/booking-engine/", ["money"]],
+  ] as const;
 
   for (const width of [375, 768, 1024, 1470]) {
-    test(`words and labels keep apart and inside their figure at ${width}px`, async ({ page }) => {
+    test(`boxes and labels keep apart and inside their figure at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/work/voy/");
-      for (const name of diagrams) {
-        const fig = page.locator(`[data-drawing='${name}']`);
-        await expect(fig.locator("[data-part='words']").first()).toBeVisible();
-        const problems = await fig.evaluate((f) => {
-          const out: string[] = [];
-          const box = f.getBoundingClientRect();
-          const parts = [...f.querySelectorAll("[data-part='words'], [data-part='label']")]
-            .map((el) => ({ text: (el.textContent || "").slice(0, 24), r: el.getBoundingClientRect() }))
-            .filter((p) => p.r.width > 2 && p.r.height > 2);
-          for (const p of parts) {
-            if (p.r.right > box.right + 0.5 || p.r.left < box.left - 0.5) out.push(`${p.text} leaves the figure`);
-          }
-          for (let i = 0; i < parts.length; i++) {
-            for (let j = i + 1; j < parts.length; j++) {
-              const [a, b] = [parts[i].r, parts[j].r];
-              const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-              const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-              if (x > 1 && y > 1) out.push(`${parts[i].text} overlaps ${parts[j].text}`);
+      for (const [path, diagrams] of pages) {
+        await page.goto(path);
+        for (const name of diagrams) {
+          const fig = page.locator(`[data-drawing='${name}']`);
+          await expect(fig.locator("[data-part='box']").first()).toBeVisible();
+          const problems = await fig.evaluate((f) => {
+            const out: string[] = [];
+            const box = f.getBoundingClientRect();
+            const parts = [...f.querySelectorAll("[data-part='box'], [data-part='label']")]
+              .map((el) => ({ text: (el.textContent || "").slice(0, 24), r: el.getBoundingClientRect() }))
+              .filter((p) => p.r.width > 2 && p.r.height > 2);
+            for (const p of parts) {
+              if (p.r.right > box.right + 0.5 || p.r.left < box.left - 0.5) out.push(`${p.text} leaves the figure`);
             }
-          }
-          return out;
-        });
-        expect(problems, name).toEqual([]);
+            for (let i = 0; i < parts.length; i++) {
+              for (let j = i + 1; j < parts.length; j++) {
+                const [a, b] = [parts[i].r, parts[j].r];
+                const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+                const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                if (x > 1 && y > 1) out.push(`${parts[i].text} overlaps ${parts[j].text}`);
+              }
+            }
+            return out;
+          });
+          expect(problems, name).toEqual([]);
+        }
       }
     });
   }
 
   for (const width of [1024, 1470]) {
-    test(`every line meets its markers on a wide screen (${width}px)`, async ({ page }) => {
+    test(`every line starts and ends on its boxes on a wide screen (${width}px)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/work/voy/");
-      for (const name of diagrams) {
-        const misses = await page.locator(`[data-drawing='${name}']`).evaluate((f) => {
-          const out: string[] = [];
-          const markers = [...f.querySelectorAll("ol > li > [data-part='marker']")].map((m) => m.getBoundingClientRect());
-          const wires = [...f.querySelectorAll<SVGGElement>("svg g[data-from]")];
-          if (wires.length === 0) out.push("no lines");
-          const gap = (pt: DOMPoint, r: DOMRect) => Math.hypot(Math.max(r.left - pt.x, 0, pt.x - r.right), Math.max(r.top - pt.y, 0, pt.y - r.bottom));
-          for (const w of wires) {
-            const svg = w.ownerSVGElement!;
-            const ctm = svg.getScreenCTM()!;
-            const [line, head] = w.querySelectorAll("path");
-            const at = (d: string) => {
-              const [x, y] = d.match(/^M\s*([\d.-]+)[ ,]([\d.-]+)/)!.slice(1).map(Number);
-              return new DOMPoint(x, y).matrixTransform(ctm);
-            };
-            const from = markers[Number(w.getAttribute("data-from"))];
-            const to = markers[Number(w.getAttribute("data-to"))];
-            const start = gap(at(line.getAttribute("d")!), from);
-            const tip = gap(at(head.getAttribute("d")!), to);
-            if (start > 1.5) out.push(`line ${w.getAttribute("data-from")}→${w.getAttribute("data-to")} starts ${start.toFixed(1)}px from its marker`);
-            if (tip > 3) out.push(`line ${w.getAttribute("data-from")}→${w.getAttribute("data-to")} ends ${tip.toFixed(1)}px from its marker`);
-          }
-          return out;
-        });
-        expect(misses, name).toEqual([]);
+      for (const [path, diagrams] of pages) {
+        await page.goto(path);
+        for (const name of diagrams) {
+          const misses = await page.locator(`[data-drawing='${name}']`).evaluate((f) => {
+            const out: string[] = [];
+            const boxes = [...f.querySelectorAll("ol > li [data-part='box']")].map((m) => m.getBoundingClientRect());
+            const wires = [...f.querySelectorAll<SVGGElement>("svg g[data-from]")];
+            if (wires.length === 0) out.push("no lines");
+            const gap = (pt: DOMPoint, r: DOMRect) => Math.hypot(Math.max(r.left - pt.x, 0, pt.x - r.right), Math.max(r.top - pt.y, 0, pt.y - r.bottom));
+            for (const w of wires) {
+              const ctm = w.ownerSVGElement!.getScreenCTM()!;
+              const starts = [...w.querySelectorAll("path")].map((p) => {
+                const [x, y] = p.getAttribute("d")!.match(/^M\s*([\d.-]+)[ ,]([\d.-]+)/)!.slice(1).map(Number);
+                return new DOMPoint(x, y).matrixTransform(ctm);
+              });
+              const [from, to] = [boxes[Number(w.dataset.from)], boxes[Number(w.dataset.to)]];
+              const id = `line ${w.dataset.from}→${w.dataset.to}`;
+              if (Math.min(...starts.map((p) => gap(p, from))) > 3) out.push(`${id} starts off its box`);
+              if (Math.min(...starts.map((p) => gap(p, to))) > 3) out.push(`${id} ends off its box`);
+            }
+            return out;
+          });
+          expect(misses, name).toEqual([]);
+        }
+      }
+    });
+
+    test(`every box's words fit inside it (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ["/work/voy/", "/work/booking-engine/", "/design-system/"]) {
+        await page.goto(path);
+        const spills = await page.locator("figure[data-drawing] ol > li [data-part='box']").evaluateAll((els) =>
+          els.flatMap((el) => {
+            const r = el.getBoundingClientRect();
+            const words = [...el.querySelectorAll<HTMLElement>("strong, span, li")].filter((w) => w.getClientRects().length && getComputedStyle(w).position !== "absolute");
+            const out = words.filter((w) => {
+              const q = w.getBoundingClientRect();
+              return q.width > 1 && (q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5);
+            });
+            return out.map((w) => `${(el.querySelector("strong")?.textContent || "").trim()}: ${(w.textContent || "").trim().slice(0, 30)}`);
+          }),
+        );
+        expect(spills, path).toEqual([]);
       }
     });
   }
 
   test("every step says its kind in words, for screen readers too", async ({ page }) => {
-    await page.goto("/work/voy/");
-    for (const name of diagrams) {
-      const steps = page.locator(`[data-drawing='${name}'] ol > li`);
-      expect(await steps.count(), name).toBeGreaterThan(2);
-      const kinds = await steps.evaluateAll((lis) => lis.map((li) => li.querySelector("[data-part='kind']")?.textContent?.trim() ?? ""));
-      expect(kinds.filter((k) => !k), name).toEqual([]);
+    for (const [path, diagrams] of pages) {
+      await page.goto(path);
+      for (const name of diagrams) {
+        const steps = page.locator(`[data-drawing='${name}'] ol > li`);
+        expect(await steps.count(), name).toBeGreaterThan(2);
+        const kinds = await steps.evaluateAll((lis) => lis.map((li) => li.querySelector("[data-part='kind']")?.textContent?.trim() ?? ""));
+        expect(kinds.filter((k) => !k), name).toEqual([]);
+      }
     }
   });
 
@@ -558,39 +583,6 @@ test.describe("diagram language", () => {
       await expect(approval.locator("[data-part='label']")).toContainText(/from Checks/i);
       const from = await approval.locator("[data-part='from']").boundingBox();
       if (width < 960) expect(from!.width).toBeGreaterThan(40);
-    });
-  }
-
-  for (const width of [1024, 1470]) {
-    test(`the repeat sign stays off every line (${width}px)`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      for (const path of ["/work/voy/", "/design-system/"]) {
-        await page.goto(path);
-        const result = await page.evaluate(() => {
-          const hits: string[] = [];
-          let glyphs = 0;
-          for (const fig of document.querySelectorAll("figure[data-drawing]")) {
-            const paths = [...fig.querySelectorAll<SVGPathElement>("svg g[data-from] path")];
-            for (const glyph of fig.querySelectorAll("ol > li [data-part='marker'] > svg:nth-of-type(2)")) {
-              glyphs++;
-              const r = glyph.getBoundingClientRect();
-              for (const p of paths) {
-                const ctm = p.getScreenCTM()!;
-                for (let t = 0; t <= p.getTotalLength(); t += 1) {
-                  const pt = p.getPointAtLength(t).matrixTransform(ctm);
-                  if (pt.x > r.left - 1.5 && pt.x < r.right + 1.5 && pt.y > r.top - 1.5 && pt.y < r.bottom + 1.5) {
-                    hits.push(`${fig.getAttribute("data-drawing")}: repeat sign on line ${p.parentElement!.getAttribute("data-from")}→${p.parentElement!.getAttribute("data-to")}`);
-                    break;
-                  }
-                }
-              }
-            }
-          }
-          return { glyphs, hits: [...new Set(hits)] };
-        });
-        expect(result.glyphs, path).toBeGreaterThan(0);
-        expect(result.hits, path).toEqual([]);
-      }
     });
   }
 
@@ -619,27 +611,48 @@ test.describe("diagram language", () => {
   test("the terminal and the plugins speak the same language", async ({ page }) => {
     await page.goto("/work/voy/");
     const skills = page.locator("[data-drawing='skills']");
-    await expect(skills.locator("ul > li [data-part='marker'][data-kind='agent']")).toHaveCount(6);
+    await expect(skills.locator("ul > li [data-part='box'][data-kind='agent']")).toHaveCount(6);
     expect(await skills.locator("pre").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^ui-monospace/);
     const flows = page.locator("[data-drawing='plugins'] ol");
     await expect(flows).toHaveCount(2);
-    expect(await flows.nth(0).locator("[data-part='marker']").evaluateAll((ms) => ms.map((m) => m.getAttribute("data-kind")))).toEqual(["agent", "agent", "agent"]);
-    expect(await flows.nth(1).locator("[data-part='marker']").evaluateAll((ms) => ms.map((m) => m.getAttribute("data-kind")))).toEqual(["person", "check"]);
+    expect(await flows.nth(0).locator("[data-part='box']").evaluateAll((ms) => ms.map((m) => m.getAttribute("data-kind")))).toEqual(["agent", "agent", "agent"]);
+    expect(await flows.nth(1).locator("[data-part='box']").evaluateAll((ms) => ms.map((m) => m.getAttribute("data-kind")))).toEqual(["person", "check"]);
+  });
+
+  test("every drawing on the site is drawn in boxes, in one look", async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 900 });
+    const seen = new Set<string>();
+    for (const path of ["/", "/work/voy/", "/work/booking-engine/", "/design-system/"]) {
+      await page.goto(path);
+      const looks = await page.locator("[data-part='box']").evaluateAll((els) =>
+        els.map((el) => {
+          const s = getComputedStyle(el);
+          return `${el.getAttribute("data-tone")}|${s.borderTopLeftRadius}|${s.backgroundColor}`;
+        }),
+      );
+      for (const l of looks) seen.add(l);
+      expect(await page.locator("[data-part='marker']").count(), path).toBe(0);
+    }
+    const tones = [...seen].map((l) => l.split("|")[0]);
+    expect(new Set(tones)).toEqual(new Set(["step", "person", "focus", "outcome"]));
+    for (const tone of ["step", "person", "focus", "outcome"]) {
+      expect(new Set([...seen].filter((l) => l.startsWith(`${tone}|`))).size, tone).toBe(1);
+    }
   });
 
   test("the style guide documents the language with its real pieces", async ({ page }) => {
     await page.goto("/design-system/");
     const section = page.locator("section", { has: page.getByRole("heading", { name: "Diagrams", level: 2 }) });
     await expect(section).toBeVisible();
-    for (const rule of ["The shape says who acts", "Tags name the tool", "Two kinds of line", "Mint marks the outcome", "Steps are numbered", "No cards"]) {
+    for (const rule of ["Boxes say who acts", "Blue marks the focus", "Tags name the tool", "Lanes say where", "Two kinds of line", "No shadows"]) {
       await expect(section.getByText(rule, { exact: false }).first()).toBeVisible();
     }
     const sample = section.locator("[data-drawing]");
     await expect(sample.locator("ol > li")).toHaveCount(5);
-    for (const key of ["A person", "A skill or agent", "A check", "A tool that holds the work", "What it makes", "Runs on its own", "A handoff"]) {
-      await expect(sample.getByRole("list", { name: "Key" }).getByText(key)).toBeVisible();
+    for (const key of ["A step", "A person", "The memory", "What it makes", "Where it happens", "The flow", "Logged"]) {
+      await expect(sample.getByRole("list", { name: "Key" }).getByText(key, { exact: true })).toBeVisible();
     }
-    for (const value of ["--diagram-line", "--diagram-dash", "--diagram-band", "--font-mono"]) {
+    for (const value of ["--diagram-line", "--diagram-dash", "--diagram-box", "--diagram-lane", "--color-muted", "--font-mono"]) {
       await expect(section.getByText(value, { exact: true })).toBeVisible();
     }
     await expect(section.getByText("On the blue panel", { exact: false }).first()).toBeVisible();
@@ -648,12 +661,13 @@ test.describe("diagram language", () => {
     expect(ids.length).toBe(new Set(ids).size);
   });
 
-  test("each diagram has a key of the shapes and lines it uses", async ({ page }) => {
+  test("each diagram has a key of the boxes and lines it uses", async ({ page }) => {
     await page.goto("/work/voy/");
     const key = page.locator("[data-drawing='pipeline']").getByRole("list", { name: "Key" });
-    for (const text of ["A person", "A skill or agent", "A check", "What it makes", "Where it happens", "Runs on its own", "A handoff", "Repeats until it passes"]) {
-      await expect(key.getByText(text)).toBeVisible();
+    for (const text of ["A step", "A person", "The memory", "What it makes", "Where it happens", "The flow", "Logged to the memory"]) {
+      await expect(key.getByText(text, { exact: true })).toBeVisible();
     }
+    await page.goto("/work/booking-engine/");
+    await expect(page.locator("[data-drawing='money']").getByRole("list", { name: "Key" }).getByText("Both ways", { exact: true })).toBeVisible();
   });
 });
-

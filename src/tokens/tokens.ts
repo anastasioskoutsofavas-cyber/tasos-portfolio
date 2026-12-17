@@ -17,6 +17,8 @@ export const tokens = {
     white: "#ffffff",
     mint: "#1cf1a5",
     lime: "#34bf49",
+    /** Drawings only: second lines, lines and lane names. 7.6:1 on paper; ink-60 is too light on the grey and blue fills. */
+    muted: "#4f4b5c",
     "white-80": "rgb(255 255 255 / 0.8)",
     "ink-25": "rgb(24 20 40 / 0.25)",
     "ink-60": "rgb(24 20 40 / 0.6)",
@@ -73,10 +75,11 @@ export const tokens = {
   /** Mono is for technical labels only: tool tags, step numbers, line labels, the terminal. Names stay in Inter. */
   font: { mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
   /**
-   * The diagram language. Wide diagrams are `width` px: text above, a `band` of lines, text below.
-   * Markers are `marker` px; automated lines `line` px solid blue, handoffs `handoff` px dashed `dash`.
+   * The diagram language. A wide diagram is a `width` px board of lanes, their names in a `lane` px column.
+   * A box is `box` px tall, `tags` more with a tag row; a lane is its tallest box with `pad` px above and below.
+   * Lines are `line` px muted ink, dashed `dash` when they record rather than flow, with `arrow` px heads.
    */
-  diagram: { width: 960, band: 112, marker: 32, line: 3, handoff: 2, hairline: 1, dash: "6 4", radius: 2 },
+  diagram: { width: 960, lane: 96, pad: 24, box: 60, tags: 20, line: 1.5, hairline: 1, dash: "5 4", radius: 6, arrow: 8 },
   /** A drawn app window's close, minimise and zoom lights, so the terminal reads as a real one. Never the site's own UI. */
   window: { close: "#ff5f57", minimise: "#febc2e", zoom: "#28c840" },
   /** Reserved: motion comes later. Durations and easings go here, so they can be switched off as one. */

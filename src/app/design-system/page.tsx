@@ -181,27 +181,27 @@ export default function DesignSystemPage() {
           <h3>Rules</h3>
           <ol className={s.rules}>
             <li>
-              <strong>The shape says who acts.</strong> An ink circle is a person, a blue square a skill or agent, an outlined
-              diamond a check, an outlined square a tool that holds the work, and a folded sheet what it makes.
+              <strong>Boxes say who acts.</strong> A white box is a skill, an agent, a check or a tool; a grey box is a person.
+              Each box says its kind in words too, so meaning never sits in a fill alone.
+            </li>
+            <li>
+              <strong>Blue marks the focus, mint the outcome,</strong> on two things in a drawing at most.
             </li>
             <li>
               <strong>Tags name the tool.</strong> Small mono capitals with a hairline border say where a step happens: Slack,
               Linear, Figma, Webflow, Ship Studio, GitHub.
             </li>
             <li>
-              <strong>Two kinds of line.</strong> Solid blue runs on its own; dashed ink is a handoff between people and agents.
-              Lines turn only at right angles, and a label sits beside its line, never on it.
+              <strong>Lanes say where it happens,</strong> named down the left. From 960px wide a drawing is a board of lanes;
+              narrower, the same boxes stack into one column, with the full sentence in each.
             </li>
             <li>
-              <strong>Mint marks the outcome,</strong> on two things in a drawing at most.
+              <strong>Two kinds of line.</strong> Solid is the flow; dashed records it somewhere. Lines are muted ink, turn only at
+              right angles and meet a box on its edge; a label sits beside its line on a paper mask, never on it.
             </li>
             <li>
-              <strong>Steps are numbered 01, 02…</strong> so the order holds when the layout changes. From 960px wide a drawing
-              has lanes and a band of lines; narrower, the same list stacks into one line going down.
-            </li>
-            <li>
-              <strong>No cards, no shadows, no big rounded corners,</strong> and nine steps at most. The words are real text;
-              each step says its kind in words, so meaning never sits in a shape alone.
+              <strong>No shadows, no big rounded corners,</strong> nine boxes and twelve lines at most. Names are Inter; mono is
+              for tags, line labels and lane names only.
             </li>
           </ol>
           <Diagram spec={sample} />
@@ -216,14 +216,16 @@ export default function DesignSystemPage() {
             <tbody>
               {(
                 [
-                  ["--diagram-line", `${tokens.diagram.line}px`, "A line that runs on its own: solid blue"],
-                  ["--diagram-handoff", `${tokens.diagram.handoff}px`, "A handoff: dashed ink"],
-                  ["--diagram-dash", tokens.diagram.dash, "The handoff’s dash and gap"],
-                  ["--diagram-marker", `${tokens.diagram.marker}px`, "Every marker’s size"],
-                  ["--diagram-radius", `${tokens.diagram.radius}px`, "Square corners on markers and tags"],
-                  ["--diagram-band", `${tokens.diagram.band}px`, "The band of lines between the two rows"],
-                  ["--diagram-width", `${tokens.diagram.width}px`, "Where a drawing switches from stacked to lanes"],
-                  ["--font-mono", tokens.font.mono, "Tags, step numbers and line labels only; names stay in Inter"],
+                  ["--diagram-box", `${tokens.diagram.box}px`, `A box’s height; ${tokens.diagram.tags}px more with a tag row`],
+                  ["--diagram-lane", `${tokens.diagram.lane}px`, "The column of lane names"],
+                  ["--diagram-pad", `${tokens.diagram.pad}px`, "Room above and below the tallest box in a lane"],
+                  ["--diagram-line", `${tokens.diagram.line}px`, "Every line, in muted ink"],
+                  ["--diagram-dash", tokens.diagram.dash, "A dashed line’s dash and gap: it records, rather than flows"],
+                  ["--diagram-arrow", `${tokens.diagram.arrow}px`, "An arrowhead’s length"],
+                  ["--diagram-radius", `${tokens.diagram.radius}px`, "A box’s corners"],
+                  ["--diagram-width", `${tokens.diagram.width}px`, "The board’s width, and where a drawing switches from stacked to lanes"],
+                  ["--color-muted", tokens.color.muted, "Second lines, lines and lane names"],
+                  ["--font-mono", tokens.font.mono, "Tags, line labels and lane names only; names stay in Inter"],
                 ] as const
               ).map(([name, value, use]) => (
                 <tr key={name}>
@@ -239,8 +241,8 @@ export default function DesignSystemPage() {
           </table>
           <h3>On the blue panel</h3>
           <p className={s.measure}>
-            On the blue panel, as on the home page’s first card, lines and people and agents turn white, checks and tools keep a
-            white outline, and the outcome stays mint. Names only, no details: the card says the rest.
+            On the blue panel, as on the home page’s first card, the same boxes and lines turn white, the focus fills white and
+            the outcome stays mint. Names only, no details: the card says the rest.
           </p>
           <div className={s.onBlue}>
             <DiagramMini spec={sample} />
