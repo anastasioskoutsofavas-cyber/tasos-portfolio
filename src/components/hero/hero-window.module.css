@@ -1,12 +1,18 @@
 /*
- * The hero's own Terminal window (macOS Terminal's frame, Claude Code inside). Every value comes from the tokens:
- * the cells and type (--win-*), the face (--flip-*: the page's opposite) and the colours the `flip` class points at.
+ * The site's Terminal window (macOS Terminal's frame, Claude Code inside), fixed to the screen over every page.
+ * Every value comes from the tokens: the cells and type (--win-*), the face (--flip-*: the page's opposite) and the
+ * colours the `flip` class points at. It starts inside the page's frame (--term-inset) by the window's own inset.
  */
 .window {
-  position: absolute;
-  z-index: 2;
-  left: var(--win-inset);
-  bottom: var(--win-inset);
+  position: fixed;
+  /* Above everything on the page: the site's title bar and the page's frame included. */
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  /* It never reaches under the site's title bar: on a short screen it shrinks, and its lines scroll. */
+  max-height: calc(100dvh - 2 * var(--term-inset) - var(--term-bar) - var(--win-inset) - var(--space-3));
+  left: calc(var(--term-inset) + var(--win-inset));
+  bottom: calc(var(--term-inset) + var(--win-inset));
   width: calc(var(--cols) * 1ch + 2 * var(--win-pad-x));
   font: 400 var(--win-size) / var(--win-line) var(--win-font);
   color: var(--color-ink);
@@ -18,6 +24,17 @@
     0 16px 48px rgb(0 0 0 / 0.32),
     0 2px 8px rgb(0 0 0 / 0.14);
   touch-action: none;
+}
+
+/* Closed (red): the window's `hidden` attribute must win over its flex layout. */
+.window[hidden] {
+  display: none;
+}
+
+/* Opened first on a page other than the home page, it starts at the bottom right, clear of the page's text. */
+.window[data-corner="right"] {
+  left: auto;
+  right: calc(var(--term-inset) + var(--win-inset));
 }
 
 .bar {
@@ -147,6 +164,8 @@
 /* Whole cells: `rows` lines tall, scrolled so the prompt stays in view. */
 .body {
   box-sizing: border-box;
+  flex: 0 1 auto;
+  min-height: 0;
   height: calc(var(--rows) * var(--win-line) + 2 * var(--win-pad-y));
   padding: var(--win-pad-y) var(--win-pad-x);
   overflow: hidden auto;
@@ -181,12 +200,9 @@
 
 /* Green: the window fills the screen, over the page; the lines keep to a readable length. */
 .window[data-mode="zoomed"] {
-  position: fixed;
-  z-index: 50;
   inset: var(--term-inset);
   width: auto;
-  display: flex;
-  flex-direction: column;
+  max-height: none;
 }
 
 .window[data-mode="zoomed"] .bar {
@@ -213,15 +229,15 @@
   }
 }
 
-/* The headline is a ● message: the dot, the words hanging after it. */
-.body h1 {
+/* The greeting is a ● message (the home page's headline): the dot, the words hanging after it. */
+.greeting {
   position: relative;
   margin: 0 0 var(--win-line);
   padding-inline-start: 2ch;
   font: inherit;
 }
 
-.body h1::before {
+.greeting::before {
   content: var(--glyph-message) / "";
   position: absolute;
   inset-inline-start: 0;
@@ -305,7 +321,7 @@
 /* Red: the window closes into a tab at the bottom of the screen, as an app sits in the Dock with its dot. */
 .dock {
   position: fixed;
-  z-index: 40;
+  z-index: 70;
   left: 50%;
   bottom: var(--space-3);
   display: flex;
@@ -361,6 +377,13 @@
   }
 }
 
+/* The tab stood in for an inner page's window before the script ran: on wide screens the window shows instead. */
+@media (min-width: 768px) {
+  .dock[data-start="tab"] {
+    display: none;
+  }
+}
+
 /* Phones: the tab's icon alone, with the title for screen readers in its label. */
 @media (max-width: 479px) {
   .dockTitle {
@@ -380,9 +403,10 @@
   pointer-events: none;
 }
 
-/* Phones: docked at the bottom of the hero, as wide as the screen allows; no dragging or resizing. */
+/* Phones: docked at the bottom of the screen, as wide as it allows; no dragging or resizing. */
 @media (max-width: 767px) {
-  .window {
+  .window,
+  .window[data-corner="right"] {
     left: var(--space-3);
     right: var(--space-3);
     bottom: var(--space-3);
@@ -392,6 +416,12 @@
 
   .window[style*="left"] {
     left: var(--space-3) !important;
+    right: var(--space-3) !important;
+  }
+
+  /* An inner page opened first on a phone shows the window as its tab, before the page has run any script. */
+  .window[data-start="tab"] {
+    display: none;
   }
 
   .bar {
@@ -409,7 +439,7 @@
 
   .body {
     height: auto;
-    max-height: calc(20 * var(--win-line) + 2 * var(--win-pad-y));
+    max-height: calc(var(--rows) * var(--win-line) + 2 * var(--win-pad-y));
   }
 
   .grip {

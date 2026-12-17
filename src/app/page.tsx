@@ -1,11 +1,7 @@
-import Link from "next/link";
 import { site } from "@/content/site";
 import { Footer } from "@/components/Footer";
-import { Nav } from "@/components/Nav";
 import { WorkList } from "@/components/WorkList";
 import { AsciiPortrait } from "@/components/hero/AsciiPortrait";
-import { CommandLine } from "@/components/hero/CommandLine";
-import { HeroWindow } from "@/components/hero/HeroWindow";
 import s from "./page.module.css";
 
 const jsonLd = {
@@ -26,18 +22,10 @@ const jsonLd = {
 export default function Home() {
   return (
     <>
-      <Nav current="home" />
       <main id="main" className={s.main}>
+        {/* The hero is the word-portrait; the site's Terminal window (in the layout) sits over it, holding the h1. */}
         <header className={`${s.hero} gutter`}>
           <AsciiPortrait />
-          <HeroWindow>
-            <h1>
-              Hello! I’m an <Link href="/cv/">AI-first Design Engineer</Link> and the founder of{" "}
-              <a href={site.outboxed}>Outboxed</a>. I bridge design and development with a systematic approach to
-              Form &amp; Function.
-            </h1>
-            <CommandLine />
-          </HeroWindow>
         </header>
 
         <section id="work" aria-labelledby="all-projects" className={`${s.panel} gutter on-dark`}>

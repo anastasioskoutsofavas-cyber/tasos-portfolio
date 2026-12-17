@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { tokens } from "@/tokens/tokens";
 import { contrast, textPairs } from "@/tokens/contrast";
 import { Footer } from "@/components/Footer";
-import { Nav } from "@/components/Nav";
 import { Diagram } from "@/components/drawings/Diagram";
 import { Choice } from "@/components/term/Choice";
 import { InputBox, Message, Result, Status, StatusLine } from "@/components/term/Term";
@@ -58,7 +57,6 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export default function DesignSystemPage() {
   return (
     <>
-      <Nav current="system" />
       <main id="main" className={`${s.main} gutter`}>
         <header className={s.header}>
           <h1>Design system</h1>

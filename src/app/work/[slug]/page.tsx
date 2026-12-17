@@ -5,7 +5,6 @@ import { caseStudies } from "@/content/case-studies";
 import { projects } from "@/content/projects";
 import { projectHref } from "@/content/site";
 import { Footer } from "@/components/Footer";
-import { Nav } from "@/components/Nav";
 import { AgentLoop, FigmaLoop, FixLoop } from "@/components/drawings/AgentLoop";
 import { MoneyFlow } from "@/components/drawings/MoneyFlow";
 import { PipelineStrip } from "@/components/drawings/PipelineStrip";
@@ -38,7 +37,6 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
 
   return (
     <>
-      <Nav current="work" />
       <main id="main" className={s.main}>
         <article className="gutter">
           <header className={s.header}>

@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { workList } from "@/content/work-list";
-import { imageSize } from "@/lib/image-size";
-import { PipelineStrip } from "./drawings/PipelineStrip";
 import s from "./WorkList.module.css";
 
 /**
- * All the work on the blue panel, case studies first, every item alike. A case study's name links to its page
- * here; a project's opens its site. On wide screens an item's screenshot appears while its name is hovered or
- * focused: plain CSS, no script, no animation. A study with no screens shows its drawing instead.
+ * All the work on the dark pane, case studies first, every item alike. A case study's name links to its page here;
+ * a project's opens its site. No pictures: a project's images belong on its own page.
  */
 export function WorkList() {
   return (
@@ -21,7 +18,12 @@ export function WorkList() {
                 {w.name}
               </Link>
             ) : w.href ? (
-              <a className={nameClass} href={w.href} target="_blank" rel="noopener noreferrer">
+              <a
+                className={nameClass}
+                href={w.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {w.name}
                 <span className="visually-hidden"> (opens in a new tab)</span>
               </a>
@@ -36,14 +38,6 @@ export function WorkList() {
               </span>
               {w.tags.join(", ")}
             </p>
-            <figure className={s.preview} aria-hidden="true">
-              {w.preview ? (
-                // eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp
-                <img src={w.preview} alt="" {...imageSize(w.preview)} loading="lazy" decoding="async" />
-              ) : (
-                <PipelineStrip compact />
-              )}
-            </figure>
           </li>
         );
       })}

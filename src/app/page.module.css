@@ -2,7 +2,7 @@
   padding-top: calc(var(--term-inset) + var(--term-bar));
 }
 
-/* The hero: the word-portrait fills it, and Tasos's own Terminal window sits over it (HeroWindow). */
+/* The hero: the word-portrait fills it, and the site's Terminal window sits over it (Terminal, in the layout). */
 .hero {
   position: relative;
   /* The window's height below its bar, up to the hero's max; the portrait fills it. */

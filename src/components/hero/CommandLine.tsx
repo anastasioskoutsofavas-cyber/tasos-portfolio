@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   useEffect,
   useId,
@@ -36,6 +37,7 @@ type Turn = {
 };
 
 const SPIN = tokens.claude.spinner;
+const TURNS = "terminal:turns";
 const THINK = tokens.claude.think;
 
 /** Claude Code's thinking line: the star spins (still, with reduced motion) beside a random Greek-rooted word. */
@@ -82,6 +84,32 @@ export function CommandLine() {
   const [typed, setTyped] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const lastWord = useRef<string | undefined>(undefined);
+  const router = useRouter();
+
+  // The conversation lasts the visit: kept from page to page, and through a reload. It is read once mounted:
+  // reading it while rendering would differ from the server's page.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    let saved: Turn[] = [];
+    try {
+      saved = JSON.parse(sessionStorage.getItem(TURNS) ?? "[]");
+    } catch {
+      saved = [];
+    }
+    const kept = Array.isArray(saved)
+      ? saved.map((t) => ({ ...t, ready: true }))
+      : [];
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring the visit's conversation after hydration
+    setTurns(kept);
+    setRestored(true);
+  }, []);
+  useEffect(() => {
+    if (restored)
+      sessionStorage.setItem(
+        TURNS,
+        JSON.stringify(turns.filter((t) => t.ready)),
+      );
+  }, [restored, turns]);
   const field = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   const idle = !focused && value === "";
@@ -130,7 +158,11 @@ export function CommandLine() {
     if (r.kind === "command" && GO[r.command]) {
       const go = GO[r.command]!;
       if (go.external) window.open(go.href, "_blank", "noopener,noreferrer");
-      else window.location.assign(go.href);
+      else {
+        // Inside the site, without a reload: the window stays as it is, and gives way if it fills the screen.
+        window.dispatchEvent(new Event("terminal:go"));
+        router.push(go.href);
+      }
       return;
     }
     const word = thinkingWord(lastWord.current);

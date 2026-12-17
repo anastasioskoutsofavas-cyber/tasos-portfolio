@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import cv from "@/content/cv.json";
 import { Footer } from "@/components/Footer";
-import { Nav } from "@/components/Nav";
 import s from "./page.module.css";
 
 export const metadata: Metadata = { title: "CV", description: cv.summary };
@@ -11,7 +10,6 @@ const dates = (r: { start: string; end: string }) => `${r.start} – ${r.end}`;
 export default function CvPage() {
   return (
     <>
-      <Nav current="cv" />
       <main id="main" className={`${s.main} gutter`}>
         <header className={s.header}>
           {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}

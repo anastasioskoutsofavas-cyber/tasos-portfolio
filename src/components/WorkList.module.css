@@ -81,34 +81,6 @@ a.name:focus-visible {
   color: var(--color-muted);
 }
 
-.preview {
-  display: none;
-  position: fixed;
-  top: 0;
-  right: 0;
-  z-index: -1;
-  width: 61.8%;
-  height: 100vh;
-  opacity: 0.3;
-  filter: grayscale(1);
-  pointer-events: none;
-  transition: none;
-}
-
-.preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left top;
-}
-
-@media (min-width: 992px) {
-  .item:hover .preview,
-  .item:focus-within .preview {
-    display: block;
-  }
-}
-
 @media (max-width: 767px) {
   .item {
     padding-inline-start: 4ch;

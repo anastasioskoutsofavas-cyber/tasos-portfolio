@@ -131,26 +131,19 @@ test.describe("home", () => {
         const c = getComputedStyle(e);
         return [c.fontFamily, c.fontSize, c.lineHeight].join(" | ");
       });
-    const win = await type("main > header [data-window]");
+    const win = await type("[data-window]");
     expect(await type("#work li:first-child > :first-child")).toBe(win);
     expect(await type("#work li:first-child > p:last-of-type")).toBe(win);
-    const line = await page.locator("main > header [data-window]").evaluate((e) => getComputedStyle(e).lineHeight);
+    const line = await page.locator("[data-window]").evaluate((e) => getComputedStyle(e).lineHeight);
     expect(await page.locator("#work ul").evaluate((e) => getComputedStyle(e).rowGap)).toBe(line);
   });
 
-  test("shows a project's screenshot on hover and on keyboard focus, with no animation", async ({ page }) => {
+  test("shows no pictures, on hover or ever: a project's images belong on its own page", async ({ page }) => {
     await page.goto("/");
-    const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
-    const deriv = items.filter({ hasText: "Deriv" });
-    const preview = deriv.locator("figure");
-    await expect(preview).toBeHidden();
-    await deriv.hover();
-    await expect(preview).toBeVisible();
-    expect(await preview.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
-    await page.mouse.move(0, 0);
-    const xbto = items.filter({ hasText: "XBTO" });
-    await xbto.getByRole("link").focus();
-    await expect(xbto.locator("figure")).toBeVisible();
+    const list = page.getByRole("region", { name: "All projects" });
+    await expect(list.locator("img, figure, svg")).toHaveCount(0);
+    await list.getByRole("listitem").filter({ hasText: "Deriv" }).hover();
+    await expect(list.locator("img, figure, svg")).toHaveCount(0);
   });
 });
 
@@ -222,19 +215,6 @@ test.describe("case studies", () => {
     for (const text of ["Stripe", "Airbnb", "Booking.com", "never double-booked", "a commission set per stay"]) {
       await expect(fig.getByText(text).first()).toBeVisible();
     }
-  });
-
-  test("AI Code Components, which has no screens, shows its drawing as its hover picture", async ({ page }) => {
-    await page.setViewportSize({ width: 1470, height: 900 });
-    await page.goto("/");
-    const item = page.getByRole("region", { name: "All projects" }).getByRole("listitem").first();
-    const drawing = item.locator("[data-drawing='pipeline']");
-    await expect(drawing).toBeHidden();
-    await item.getByRole("link").hover();
-    await expect(drawing).toBeVisible();
-    expect(await item.locator("svg rect[data-tone]").count()).toBe(9);
-    await expect(item.locator("img")).toHaveCount(0);
-    await expect(item.getByRole("link")).toHaveAccessibleName("AI Code Components");
   });
 
   test("samothraki.com shows its screens and links to the live site", async ({ page }) => {
@@ -390,7 +370,7 @@ test.describe("footer", () => {
 
 test.describe("hero window", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
-  const W = "main > header [data-window]";
+  const W = "[data-window]";
 
   test("holds the headline as a Claude Code message, in Terminal's type, titled with the name and the size in cells", async ({ page }) => {
     await page.goto("/");
@@ -404,10 +384,113 @@ test.describe("hero window", () => {
     expect(family).toMatch(/^ui-monospace/);
     expect(dot).toContain("●");
     await expect(win.getByText("Ask me anything about my work")).toBeVisible();
-    const hero = (await page.locator("main > header").boundingBox())!;
+    // Fixed to the screen at the hero's bottom left: the page's frame (16px) plus the window's inset (48px).
     const box = (await win.boundingBox())!;
-    expect(Math.round(box.x - hero.x)).toBe(48);
-    expect(Math.round(hero.y + hero.height - (box.y + box.height))).toBe(48);
+    expect(Math.round(box.x)).toBe(64);
+    expect(Math.round(900 - (box.y + box.height))).toBe(64);
+  });
+
+  test("drags anywhere on the screen, down off the hero, and stays there over the list as the page scrolls", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    const bar = (await win.locator("[data-bar]").boundingBox())!;
+    const before = (await win.boundingBox())!;
+    await page.mouse.move(bar.x + 120, bar.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(bar.x + 620, bar.y + 70, { steps: 6 });
+    await page.mouse.up();
+    const moved = (await win.boundingBox())!;
+    // 60px down is below the hero's edge, where the window used to stop.
+    expect(Math.round(moved.x - before.x)).toBe(500);
+    expect(Math.round(moved.y - before.y)).toBe(60);
+    await page.mouse.wheel(0, 1200);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(900);
+    const after = (await win.boundingBox())!;
+    expect([Math.round(after.x), Math.round(after.y)]).toEqual([Math.round(moved.x), Math.round(moved.y)]);
+    const list = (await page.locator("#work").boundingBox())!;
+    expect(list.y).toBeLessThan(after.y);
+    // It never goes under the title bar at the top.
+    const bar2 = (await win.locator("[data-bar]").boundingBox())!;
+    await page.mouse.move(bar2.x + 120, bar2.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(bar2.x + 120, -200, { steps: 6 });
+    await page.mouse.up();
+    const nav = (await page.locator("header[data-navbar]").boundingBox())!;
+    expect((await win.boundingBox())!.y).toBeGreaterThanOrEqual(nav.y + nav.height - 0.5);
+  });
+
+  test("sits above everything, and on a short screen shrinks to stay under the site's title bar", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 360 });
+    await page.goto("/");
+    const win = page.locator(W);
+    const nav = (await page.locator("header[data-navbar]").boundingBox())!;
+    const box = (await win.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(nav.y + nav.height);
+    const [w, n, frame] = await page.evaluate(() =>
+      [
+        getComputedStyle(document.querySelector("[data-window]")!).zIndex,
+        getComputedStyle(document.querySelector("[data-navbar]")!).zIndex,
+        getComputedStyle(document.body, "::after").zIndex,
+      ].map(Number),
+    );
+    expect(w).toBeGreaterThan(n);
+    expect(w).toBeGreaterThan(frame);
+    // Its title bar is its own to grab: nothing lies over it.
+    const bar = (await win.locator("[data-bar]").boundingBox())!;
+    const point = [bar.x + bar.width / 2, bar.y + bar.height / 2];
+    expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest("[data-window]"), point)).toBe(true);
+  });
+
+  test("follows you to other pages, where it keeps its place and its conversation, through a reload too", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("what is your process?");
+    await field.press("Enter");
+    await expect(win.getByRole("log")).toContainText("Systematically.");
+    const bar = (await win.locator("[data-bar]").boundingBox())!;
+    await page.mouse.move(bar.x + 120, bar.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(bar.x + 420, bar.y - 140, { steps: 6 });
+    await page.mouse.up();
+    const placed = (await win.boundingBox())!;
+    const at = (b: { x: number; y: number }) => [Math.round(b.x), Math.round(b.y)];
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "CV" }).click();
+    await expect(page).toHaveURL(/\/cv\/$/);
+    await expect(win.getByRole("log")).toContainText("Systematically.");
+    expect(at((await win.boundingBox())!)).toEqual(at(placed));
+    // The page's own heading is its only h1: here the window's greeting is a message.
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(win.locator("h1")).toHaveCount(0);
+    await page.reload();
+    await expect(win.getByRole("log")).toContainText("Systematically.");
+    await expect.poll(async () => at((await win.boundingBox())!)).toEqual(at(placed));
+  });
+
+  for (const path of ["/work/voy/", "/cv/", "/design-system/"]) {
+    test(`on ${path}, opened first, it waits at the bottom right, clear of the page's heading`, async ({ page }) => {
+      await page.goto(path);
+      const win = page.locator(W);
+      await expect(win).toBeVisible();
+      await expect(win.getByRole("textbox", { name: /Ask a question/ })).toBeVisible();
+      const box = (await win.boundingBox())!;
+      expect(Math.round(1440 - (box.x + box.width))).toBe(64);
+      expect(Math.round(900 - (box.y + box.height))).toBe(64);
+      const h1 = (await page.locator("main h1").boundingBox())!;
+      const overlaps = h1.x < box.x + box.width && box.x < h1.x + h1.width && h1.y < box.y + box.height && box.y < h1.y + h1.height;
+      expect(overlaps).toBe(false);
+    });
+  }
+
+  test("on a phone, inner pages start with the window in its tab, one tap from open", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/work/voy/");
+    await expect(page.locator(W)).toBeHidden();
+    const tab = page.getByRole("button", { name: /^Open the terminal/ });
+    await expect(tab).toBeVisible();
+    await tab.click();
+    await expect(page.locator(W)).toBeVisible();
+    await expect(page.locator(W).getByRole("textbox", { name: /Ask a question/ })).toBeFocused();
   });
 
   test("drags by its title bar, and resizes from a corner to whole cells, the title showing the new size", async ({ page }) => {
@@ -587,14 +670,13 @@ test.describe("hero window", () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  test("on a phone, sits docked at the bottom of the hero, inside the screen", async ({ page }) => {
+  test("on a phone, sits docked at the bottom of the screen, as wide as it allows", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    const hero = (await page.locator("main > header").boundingBox())!;
     const box = (await page.locator(W).boundingBox())!;
     expect(Math.round(box.x)).toBe(12);
     expect(Math.round(box.x + box.width)).toBe(375 - 12);
-    expect(Math.abs(hero.y + hero.height - 12 - (box.y + box.height))).toBeLessThan(2);
+    expect(Math.abs(812 - 12 - (box.y + box.height))).toBeLessThan(2);
     // The whole headline shows, from its first word, while the suggestions type.
     await page.waitForTimeout(1500);
     const body = page.locator(W).locator("[data-body]");
@@ -895,7 +977,8 @@ test.describe("ui audit", () => {
       const imgs = await page.locator("main img").evaluateAll((list) =>
         list.map((i) => ({ src: (i as HTMLImageElement).getAttribute("src"), w: Number(i.getAttribute("width")), h: Number(i.getAttribute("height")) })),
       );
-      expect(imgs.length).toBeGreaterThan(1);
+      // The home page's list has no pictures: its one picture is the portrait's still.
+      expect(imgs.length).toBeGreaterThan(path === "/" ? 0 : 1);
       for (const img of imgs) {
         expect(img.w, img.src!).toBeGreaterThan(0);
         expect(img.h, img.src!).toBeGreaterThan(0);

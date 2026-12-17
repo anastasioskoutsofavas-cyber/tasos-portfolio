@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   useEffect,
   useRef,
@@ -18,16 +19,44 @@ type Box = { left: number; top: number };
 /** open; folded up to its title bar (yellow); filling the screen (green); closed into the Dock tab (red). */
 type Mode = "open" | "folded" | "zoomed" | "closed";
 
-/** Where the window sits in the hero, and the hero's own box. */
+type Size = { cols: number; rows: number };
+type Saved = { mode: Mode; box: Box | null; size: Size };
+
+/** The window's place, size and state carry from page to page, and through a reload, for the visit. */
+const KEY = "terminal:window";
+
+/** Where a window may sit: the screen under the site's title bar (scrollbars aside). */
+function desk() {
+  const nav = document.querySelector("[data-navbar]")?.getBoundingClientRect();
+  const top = nav ? Math.max(0, nav.bottom) : 0;
+  const html = document.documentElement;
+  return {
+    left: 0,
+    top,
+    width: html.clientWidth,
+    height: html.clientHeight - top,
+  };
+}
+
+/** Where the window sits on the screen, and the desk it may move on. */
 function placeOf(el: HTMLElement) {
-  const hero = el.offsetParent!.getBoundingClientRect();
   const r = el.getBoundingClientRect();
   return {
-    left: r.left - hero.left,
-    top: r.top - hero.top,
+    left: r.left,
+    top: r.top,
     width: r.width,
     height: r.height,
-    hero,
+    hero: desk(),
+  };
+}
+
+/** A place moved the least it takes to keep the whole window on the desk; null when it can't fit. */
+function onDesk(box: Box, width: number, height: number): Box | null {
+  const d = desk();
+  if (width > d.width || height > d.height - 0.5) return null;
+  return {
+    left: Math.min(Math.max(box.left, d.left), d.left + d.width - width),
+    top: Math.min(Math.max(box.top, d.top), d.top + d.height - height),
   };
 }
 
@@ -35,15 +64,25 @@ const narrow = () =>
   window.matchMedia(`(max-width: ${tokens.terminal.wideFrom - 1}px)`).matches;
 
 /**
- * The hero's own Terminal window, over the portrait: the hero stays put, and this window drags by its title bar
- * and resizes from any edge or corner, as a real one does. Sizes snap to whole character cells and the title shows
- * columns × rows. It is the page's opposite (the tokens' `flip` class): dark on the light page, white on the dark
- * one. On phones it is docked at the bottom of the hero and stays there.
+ * The site's Terminal window, on every page: it floats over the page, fixed to the screen, and drags by its title
+ * bar anywhere under the site's title bar, and resizes from any edge or corner, as a real one does. Sizes snap to
+ * whole character cells and the title shows columns × rows. It is the page's opposite (the tokens' `flip` class):
+ * dark on the light page, white on the dark one.
+ *
+ * It lives in the root layout, so going to another page keeps it as it is: its place, size, state and conversation.
+ * A reload keeps them too, for the visit. Opened first on the home page it sits at the hero's bottom left; on any
+ * other page, at the bottom right, clear of the page's text, or on phones in its tab.
  *
  * Its three lights work as a Mac's do: green fills the screen (green again, or Esc, puts it back), yellow folds it
  * up to its title bar where it stands, and red closes it into a tab at the bottom of the screen that opens it again.
  */
-export function HeroWindow({ children }: { children: ReactNode }) {
+export function HeroWindow({
+  home,
+  children,
+}: {
+  home: boolean;
+  children: ReactNode;
+}) {
   const win = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const cell = useRef<HTMLSpanElement>(null);
@@ -62,6 +101,11 @@ export function HeroWindow({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>("open");
   const modeRef = useRef<Mode>("open");
   const [moved, setMoved] = useState(false);
+  // The corner it starts in is the first page's, and stays: moving to another page never makes it jump.
+  const [corner] = useState<"left" | "right">(home ? "left" : "right");
+  // Until it has read the visit's saved state, a phone shows an inner page's window as its tab, by CSS alone.
+  const [fresh, setFresh] = useState(true);
+  const [restored, setRestored] = useState(false);
 
   // Moves keyboard focus with the window: into its field when it opens or fills the screen, to the tab when it closes.
   function go(next: Mode) {
@@ -75,6 +119,67 @@ export function HeroWindow({ children }: { children: ReactNode }) {
     if (mode === "closed") dock.current?.focus();
     else if (mode !== "folded") win.current?.querySelector("textarea")?.focus();
   }, [mode, moved]);
+
+  // The visit's saved state, read once it's mounted (reading it while rendering would differ from the server's page).
+  useEffect(() => {
+    let saved: Saved | null = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
+    } catch {
+      saved = null;
+    }
+    let next: Mode = modeRef.current;
+    if (saved) {
+      next = saved.mode === "zoomed" ? "open" : saved.mode;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring the visit's window after hydration
+      setSize(saved.size);
+      setBox(saved.box);
+    } else if (corner === "right" && narrow()) {
+      next = "closed";
+    }
+    modeRef.current = next;
+    setMode(next);
+    setFresh(false);
+    setRestored(true);
+  }, [corner]);
+
+  useEffect(() => {
+    if (!restored) return;
+    const saved: Saved = { mode, box, size };
+    sessionStorage.setItem(KEY, JSON.stringify(saved));
+  }, [restored, mode, box, size]);
+
+  // A saved place from a bigger screen is brought back onto this one.
+  useEffect(() => {
+    if (!box || !win.current) return;
+    const r = win.current.getBoundingClientRect();
+    const fitted = onDesk(box, r.width, r.height);
+    if (!fitted || fitted.left !== box.left || fitted.top !== box.top)
+      setBox(fitted);
+  }, [box]);
+
+  // Another page: full screen gives way to it. The window itself stays as it is.
+  const path = usePathname();
+  const lastPath = useRef(path);
+  useEffect(() => {
+    if (lastPath.current === path) return;
+    lastPath.current = path;
+    if (modeRef.current === "zoomed") {
+      modeRef.current = "open";
+      setMode("open");
+    }
+  }, [path]);
+
+  // A command that goes somewhere (work, cv) does the same, even to a place on this page.
+  useEffect(() => {
+    const away = () => {
+      if (modeRef.current !== "zoomed") return;
+      modeRef.current = "open";
+      setMode("open");
+    };
+    window.addEventListener("terminal:go", away);
+    return () => window.removeEventListener("terminal:go", away);
+  }, []);
 
   // Full screen: the page behind keeps still, and Esc puts the window back.
   useEffect(() => {
@@ -136,17 +241,11 @@ export function HeroWindow({ children }: { children: ReactNode }) {
     };
     const ro = new ResizeObserver(measure);
     ro.observe(b);
-    // A browser resize that leaves the window outside the hero puts it back where it starts.
+    // A smaller browser window moves the window back onto the screen, or to where it starts if it can't fit.
     const fit = () => {
       if (!win.current) return;
-      const n = placeOf(win.current);
-      if (
-        n.left < 0 ||
-        n.top < 0 ||
-        n.left + n.width > n.hero.width ||
-        n.top + n.height > n.hero.height
-      )
-        setBox(null);
+      const r = win.current.getBoundingClientRect();
+      setBox((b) => (b ? onDesk(b, r.width, r.height) : b));
     };
     window.addEventListener("resize", fit);
     // A new answer keeps the prompt in view, as Terminal scrolls; the suggestions typing in the field do not move it.
@@ -176,21 +275,19 @@ export function HeroWindow({ children }: { children: ReactNode }) {
     )
       return;
     const start = here();
-    const [dx, dy] = [
-      e.clientX - start.hero.left - start.left,
-      e.clientY - start.hero.top - start.top,
-    ];
+    const d = start.hero;
+    const [dx, dy] = [e.clientX - start.left, e.clientY - start.top];
     const bar = e.currentTarget;
     bar.setPointerCapture(e.pointerId);
     setMoving(true);
     const move = (ev: globalThis.PointerEvent) => {
       const left = Math.min(
-        Math.max(ev.clientX - start.hero.left - dx, 0),
-        start.hero.width - start.width,
+        Math.max(ev.clientX - dx, d.left),
+        d.left + d.width - start.width,
       );
       const top = Math.min(
-        Math.max(ev.clientY - start.hero.top - dy, 0),
-        start.hero.height - start.height,
+        Math.max(ev.clientY - dy, d.top),
+        d.top + d.height - start.height,
       );
       setBox({ left, top });
     };
@@ -239,8 +336,9 @@ export function HeroWindow({ children }: { children: ReactNode }) {
       let top = edge.includes("n")
         ? start.top + start.height - height
         : start.top;
-      left = Math.min(Math.max(left, 0), start.hero.width - width);
-      top = Math.min(Math.max(top, 0), start.hero.height - height);
+      const d = start.hero;
+      left = Math.min(Math.max(left, d.left), d.left + d.width - width);
+      top = Math.min(Math.max(top, d.top), d.top + d.height - height);
       setSize({ cols, rows });
       setBox({ left, top });
     };
@@ -256,7 +354,12 @@ export function HeroWindow({ children }: { children: ReactNode }) {
     "--cols": size.cols,
     "--rows": size.rows,
     ...(box && mode !== "zoomed"
-      ? { left: `${box.left}px`, top: `${box.top}px`, bottom: "auto" }
+      ? {
+          left: `${box.left}px`,
+          top: `${box.top}px`,
+          right: "auto",
+          bottom: "auto",
+        }
       : {}),
   } as CSSProperties;
 
@@ -268,7 +371,9 @@ export function HeroWindow({ children }: { children: ReactNode }) {
         style={style}
         data-window=""
         data-mode={mode}
-      data-anim={anim ? "" : undefined}
+        data-corner={corner}
+        data-start={fresh && corner === "right" ? "tab" : undefined}
+        data-anim={anim ? "" : undefined}
         data-moving={moving ? "" : undefined}
         hidden={mode === "closed"}
       >
@@ -327,11 +432,12 @@ export function HeroWindow({ children }: { children: ReactNode }) {
           0000000000
         </span>
       </div>
-      {mode === "closed" && (
+      {(mode === "closed" || (fresh && corner === "right")) && (
         <button
           ref={dock}
           type="button"
           className={`${s.dock} flip`}
+          data-start={mode === "closed" ? undefined : "tab"}
           aria-label={`Open the terminal: ${W.title}`}
           onClick={() => go("open")}
         >

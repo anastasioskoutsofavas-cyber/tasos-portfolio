@@ -12,7 +12,7 @@ export function Nav({ current }: { current?: Section }) {
   const here = (section: Section, value: "page" | "true" = "page") => (current === section ? value : undefined);
   const path = current === "work" ? "~/work" : current === "cv" ? "~/cv" : current === "system" ? "~/system" : "~";
   return (
-    <header className={s.bar}>
+    <header className={s.bar} data-navbar="">
       <span className={s.lights} aria-hidden="true">
         <i />
         <i />
