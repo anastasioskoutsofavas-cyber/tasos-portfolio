@@ -432,6 +432,11 @@ export function CommandLine() {
       begin({}, question);
       return;
     }
+    // As a terminal's clear: the conversation goes, the greeting stays.
+    if (r.kind === "command" && r.command === "clear") {
+      setTurns([]);
+      return;
+    }
     const inside = r.kind === "command" ? GO[r.command]?.href : r.kind === "go" && !r.external ? r.href : undefined;
     if (inside) {
       // Inside the site, without a reload: the window stays as it is, and gives way if it fills the screen.

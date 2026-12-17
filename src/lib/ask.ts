@@ -1,7 +1,7 @@
 import { knowledge, TOPICS, type Entry, type Topic } from "@/content/knowledge";
 import { PLACES } from "@/content/places";
 
-export type Command = "home" | "work" | "cv" | "contact" | "ask" | "help";
+export type Command = "home" | "work" | "cv" | "contact" | "ask" | "help" | "clear";
 export type AskResult =
   | { kind: "command"; command: Command }
   | { kind: "go"; href: string; label: string; external: boolean }
@@ -11,8 +11,9 @@ export type AskResult =
 /** A whole line that is a command. Checked first, so "did you work at Trainline?" is a question, not `work`. */
 const COMMANDS: [Command, RegExp][] = [
   ["help", /^(help|commands|man|h)$/],
+  ["clear", /^(clear|cls|reset)$/],
   ["home", /^(home|home ?page|go home|go to the home ?page|cd|cd ~|~)$/],
-  ["work", /^(work|ls|projects?|view (the )?work|show (me )?(the |your )?work|cd work|open (the )?work)$/],
+  ["work", /^(work|ls( [a-z]+)?|ll|dir|projects?|view (the )?work|show (me )?(the |your )?work|cd work|open (the )?work)$/],
   ["cv", /^(cv|resume|open (the )?cv|view (the )?cv|show (me )?(the |your )?cv|cat cv|cd cv)$/],
   [
     "contact",
@@ -114,7 +115,7 @@ export function ask(line: string): AskResult {
   if (line.trim() === "?") return { kind: "command", command: "contact" };
   for (const [command, re] of COMMANDS) if (re.test(text)) return { kind: "command", command };
   // "contact" anywhere is a message, before the typo-tolerant answers can read it as "contract".
-  if (/\b(send (me |you |tasos )?a (request|message)|get in touch|contact|(message|(e ?)?mail|write to|talk to) (you|me|tasos)|reach out)\b/.test(text))
+  if (/\b(send (me |you |tasos )?a (request|message)|get in touch|contact|(message|(e ?)?mail|write to|talk to|reach) (you|me|tasos)|reach out)\b/.test(text))
     return { kind: "command", command: "contact" };
   if (!text) return { kind: "none", topics: TOPICS };
   if (!line.trim().endsWith("?")) {

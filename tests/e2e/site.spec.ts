@@ -952,6 +952,26 @@ test.describe("the terminal's questions", () => {
 });
 
 // Without JavaScript the terminal can't ask one question at a time: a plain form takes the prompt's place.
+test.describe("the terminal's own commands", () => {
+  test("clear empties the conversation, as a terminal's does, and keeps the greeting", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("whoami");
+    await field.press("Enter");
+    const log = win.getByRole("log");
+    await expect(log).toContainText("A visitor, as far as I can tell.");
+    await field.fill("clear");
+    await field.press("Enter");
+    await expect(win.getByText("A visitor, as far as I can tell.")).toHaveCount(0);
+    await expect(win.getByText("whoami", { exact: true })).toHaveCount(0);
+    await expect(win.locator("h1")).toBeVisible();
+    await page.reload();
+    await expect(win.locator("h1")).toBeVisible();
+    await expect(win.getByText("A visitor, as far as I can tell.")).toHaveCount(0);
+  });
+});
+
 test.describe("page titles", () => {
   for (const theme of ["light", "dark"]) {
     test(`a page's title is in the main colour, its prompt grey, as a project's is in its own, in ${theme} mode`, async ({ page }) => {
@@ -1493,7 +1513,7 @@ test.describe("hero window", () => {
     await expect(log).toContainText("did you work at Trainline?");
     await expect(log).toContainText("Trainline, Mar 2022");
     await expect(log.getByRole("link", { name: /Trainline/ })).toHaveAttribute("href", "/work/trainline/");
-    await field.fill("how old are you");
+    await field.fill("what is the capital of peru?");
     await field.press("Enter");
     await expect(log).toContainText("roles, skills, work, process, availability or this site");
     await field.fill("cv");
