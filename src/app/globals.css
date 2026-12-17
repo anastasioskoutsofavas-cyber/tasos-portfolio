@@ -97,6 +97,11 @@ a {
   outline-offset: var(--focus-offset);
 }
 
+/* A text field clicked with the mouse shows its caret, not the ring: the ring is for the keyboard (InputModality). */
+html[data-input="pointer"] :is(textarea, input, [contenteditable]):focus-visible {
+  outline: none;
+}
+
 .display {
   font-size: var(--type-display-size);
   line-height: var(--type-display-line);

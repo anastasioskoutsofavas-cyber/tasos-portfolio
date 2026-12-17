@@ -83,7 +83,8 @@
   inset: 0;
   color: var(--color-muted);
   white-space: pre;
-  cursor: text;
+  /* Clicks pass through to the field underneath. */
+  pointer-events: none;
 }
 
 .cursor {

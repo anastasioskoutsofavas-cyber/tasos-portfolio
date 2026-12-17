@@ -90,7 +90,17 @@ export function HeroWindow({ children }: { children: ReactNode }) {
     };
   }, [mode]);
 
+  // Folding and unfolding animate for as long as the fold takes; nothing else does.
+  const [anim, setAnim] = useState(false);
+  const animTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  function animate() {
+    setAnim(true);
+    clearTimeout(animTimer.current);
+    animTimer.current = setTimeout(() => setAnim(false), W.fold + 50);
+  }
+
   function fold() {
+    animate();
     if (mode === "folded") return go("open");
     // The title bar stays where it is, and the window rolls up under it.
     if (!box && !narrow()) {
@@ -258,6 +268,7 @@ export function HeroWindow({ children }: { children: ReactNode }) {
         style={style}
         data-window=""
         data-mode={mode}
+      data-anim={anim ? "" : undefined}
         data-moving={moving ? "" : undefined}
         hidden={mode === "closed"}
       >

@@ -152,6 +152,10 @@
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+}
+
+/* Only folding and unfolding animate; a resize follows the pointer at once. */
+.window[data-anim] .body {
   transition:
     height var(--win-fold) ease,
     padding var(--win-fold) ease;
@@ -166,6 +170,9 @@
   height: 0;
   padding-block: 0;
   visibility: hidden;
+}
+
+.window[data-anim][data-mode="folded"] .body {
   transition:
     height var(--win-fold) ease,
     padding var(--win-fold) ease,
@@ -201,9 +208,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .body,
-  .window[data-mode="folded"] .body {
-    transition: none;
+  .window[data-anim] .body {
+    transition: none !important;
   }
 }
 

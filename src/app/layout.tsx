@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { preload } from "react-dom";
 import { site } from "@/content/site";
+import { InputModality } from "@/components/InputModality";
 import { tokens, tokensToCss } from "@/tokens/tokens";
 import "./globals.css";
 
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </style>
       </head>
       <body>
+        <InputModality />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

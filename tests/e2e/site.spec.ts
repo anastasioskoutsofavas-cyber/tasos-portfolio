@@ -441,6 +441,24 @@ test.describe("hero window", () => {
     });
   }
 
+  test("its field shows the focus ring when reached by keyboard, not when clicked with the mouse", async ({ page }) => {
+    await page.goto("/");
+    const field = page.locator(W).getByRole("textbox", { name: /Ask a question/ });
+    const ring = () => field.evaluate((f) => getComputedStyle(f).outlineStyle);
+    await field.click();
+    await expect(field).toBeFocused();
+    expect(await ring()).toBe("none");
+    // Opening full screen with the mouse puts the cursor in the field, without a ring.
+    await page.locator(W).getByRole("button", { name: "Full screen", exact: true }).click();
+    await expect(field).toBeFocused();
+    expect(await ring()).toBe("none");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(field).toBeFocused();
+    expect(await ring()).not.toBe("none");
+  });
+
   test("its three lights are buttons, each at least 24px to hit, labelled close, minimise and full screen", async ({ page }) => {
     await page.goto("/");
     const bar = page.locator(W).locator("[data-bar]");
@@ -479,12 +497,12 @@ test.describe("hero window", () => {
     const win = page.locator(W);
     const before = (await win.boundingBox())!;
     await win.getByRole("button", { name: "Minimise", exact: true }).click();
+    await expect.poll(async () => (await win.boundingBox())!.height).toBeLessThan(40);
     const folded = (await win.boundingBox())!;
-    expect(folded.height).toBeLessThan(40);
     expect(Math.round(folded.y)).toBe(Math.round(before.y));
     await expect(win.getByRole("textbox", { name: /Ask a question/ })).toBeHidden();
     await win.getByRole("button", { name: "Unfold", exact: true }).click();
-    expect(Math.round((await win.boundingBox())!.height)).toBe(Math.round(before.height));
+    await expect.poll(async () => Math.round((await win.boundingBox())!.height)).toBe(Math.round(before.height));
   });
 
   test("red closes the window into a tab at the bottom of the screen; the tab opens it again where it was", async ({ page }) => {

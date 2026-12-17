@@ -142,7 +142,7 @@ export function CommandLine() {
             maxLength={500}
           />
           {idle && (
-            <span className={s.ghost} aria-hidden="true" onClick={() => field.current?.focus()}>
+            <span className={s.ghost} aria-hidden="true">
               {typed}
               <span className={s.cursor} />
             </span>
