@@ -770,6 +770,8 @@ test.describe("one colour, and the terminal's own moon", () => {
     expect(await page.evaluate(() => document.documentElement.dataset.colours)).toBe("one");
     // One colour: the pane and the footer show the page's own ground, with the page's own ink; the window too.
     for (const sel of ["#work", "footer"]) expect(await ground(page, sel), sel).toBe("rgba(0, 0, 0, 0)");
+    // The cards, the first thing a computer shows, keep their contrast on the page's own ground.
+    expect(await new AxeBuilder({ page }).include("#work").analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
     expect(await page.locator("#work li a").first().evaluate((a) => getComputedStyle(a).color)).toBe("rgb(0, 0, 0)");
     expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
     await page.reload();
@@ -800,6 +802,11 @@ test.describe("one colour, and the terminal's own moon", () => {
     const [a, b] = [await items.nth(0).boundingBox(), await items.nth(1).boundingBox()];
     expect(Math.round(b!.y - (a!.y + a!.height))).toBe(0);
     expect(Math.abs((await offset()) - twoTones)).toBeLessThanOrEqual(0.5);
+    // The rule is the ink at a quarter, light on the dark page as it is dark on the light one.
+    const rule = () => items.nth(1).evaluate((li) => getComputedStyle(li).borderTopColor);
+    expect(await rule()).toBe("rgba(0, 0, 0, 0.25)");
+    await page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" }).click();
+    expect(await rule()).toBe("rgba(228, 228, 228, 0.25)");
     expect(await new AxeBuilder({ page }).include("#work").analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
   });
 
@@ -866,6 +873,31 @@ test.describe("one colour, and the terminal's own moon", () => {
     await expect(moon).toHaveAttribute("aria-checked", "false");
     expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
     expect(await new AxeBuilder({ page }).include("[data-window]").analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
+  });
+});
+
+test.describe("the terminal on a touch screen", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("typing doesn't zoom the page: the field is set at 16px and drawn in the window's own 12/18 lines", async ({ page }) => {
+    await page.goto("/");
+    const field = page.locator("[data-window] textarea");
+    // A phone zooms the page into any field set under 16px.
+    expect(await field.evaluate((f) => parseFloat(getComputedStyle(f).fontSize))).toBeGreaterThanOrEqual(16);
+    // Drawn at the window's size: whole 18px lines, filling its place, with the prompt's rules 14px around them.
+    const drawn = () =>
+      page.locator("[data-window] form").evaluate((form) => {
+        const f = form.querySelector("textarea")!;
+        const [d, place, row] = [f.getBoundingClientRect(), f.parentElement!.getBoundingClientRect(), form.getBoundingClientRect()];
+        return { lines: d.height / 18, width: Math.abs(Math.round(d.width - place.width)), around: Math.round(row.height - d.height) };
+      });
+    expect(await drawn()).toEqual({ lines: 2, width: 0, around: 14 });
+    // It grows as it does everywhere, a window line at a time.
+    await field.fill("what did you build at voy, and how did the marketing team come to build its own pages without a developer");
+    const grown = await drawn();
+    expect(grown.lines).toBeGreaterThan(2);
+    expect(Number.isInteger(grown.lines), JSON.stringify(grown)).toBe(true);
+    expect(grown).toMatchObject({ width: 0, around: 14 });
   });
 });
 

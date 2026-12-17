@@ -114,6 +114,28 @@
   caret-color: var(--color-ink);
 }
 
+/*
+ * A phone zooms the page into any field set under 16px, and the window's type is 12px. On a touch screen the field is
+ * set at 16px, with lines to match, and drawn at the window's own size (--win-field-scale), so typing doesn't zoom and
+ * the field looks as it does everywhere else. Its place in the window is the drawn size: CommandLine gives .field the
+ * drawn height as the field grows, and the set field spills past it unseen.
+ */
+@media (pointer: coarse) {
+  .text {
+    width: calc(100% / var(--win-field-scale));
+    min-height: calc(2 * var(--win-line) / var(--win-field-scale));
+    max-height: calc(4 * var(--win-line) / var(--win-field-scale));
+    font-size: calc(var(--win-size) / var(--win-field-scale));
+    line-height: calc(var(--win-line) / var(--win-field-scale));
+    transform: scale(var(--win-field-scale));
+    transform-origin: 0 0;
+  }
+
+  .field {
+    min-height: calc(2 * var(--win-line));
+  }
+}
+
 /* The site's own focus ring (globals.css), as on every other control: the ui audit holds every page to it. */
 
 /* The suggestion being typed, over the empty field, in the grey, with Terminal's block cursor. */

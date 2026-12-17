@@ -196,7 +196,8 @@ export default function DesignSystemPage() {
           <h3>Claude Code’s colours</h3>
           <p className={s.measure}>
             The dark shade is the one Claude Code draws in a dark terminal; the light shade is the same hue, darkened to pass on
-            white. Written as <code>--ansi-*</code>; a dark surface takes the <code>on-dark</code> class and gets the dark shades.
+            white. Written as <code>--ansi-*</code>; a dark surface takes the <code>on-dark</code> class and gets the editor’s ground
+            and the dark shades. In one colour (the switch beside the moon) it takes the page’s own instead.
           </p>
           <table className={s.table}>
             <thead>

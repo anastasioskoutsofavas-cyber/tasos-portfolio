@@ -161,12 +161,16 @@ export function CommandLine() {
     return () => clearTimeout(timer);
   }, [idle]);
 
-  // The field grows with what is typed, from two lines to four, as Claude Code's input does.
+  // The field grows with what is typed, from two lines to four, as Claude Code's input does. On a touch screen it is
+  // drawn smaller than it is set, so typing doesn't zoom the page (command-line.module.css): its place is the drawn
+  // height.
   useEffect(() => {
     const f = field.current;
     if (!f) return;
     f.style.height = "auto";
     f.style.height = `${f.scrollHeight}px`;
+    const drawn = f.getBoundingClientRect().height;
+    f.parentElement!.style.height = drawn < f.offsetHeight - 0.5 ? `${drawn}px` : "";
   }, [value]);
 
   function run(e?: FormEvent) {

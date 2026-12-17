@@ -279,6 +279,9 @@ export function tokensToCss(t: Tokens): string {
   base.push(
     `--win-size:${px(w.size)};--win-line:${px(w.line)};--win-pad-x:${px(w.padX)};--win-pad-y:${px(w.padY)};`,
     `--win-bar:${px(w.bar)};--win-radius:${px(w.radius)};--win-inset:${px(w.inset)};--win-fold:${w.fold}ms;--win-font:${w.font};--win-title-font:${w.titleFont};`,
+    // A phone zooms the page into any field set under 16px: on a touch screen the window's field is set at 16px and
+    // drawn at this scale, the window's own size (command-line.module.css).
+    `--win-field-scale:${Math.min(1, w.size / 16)};`,
   );
   base.push(`--focus-width:${t.focus.width};--focus-offset:${t.focus.offset};--focus-color:${t.focus.color};--focus-color-on-blue:${t.focus.colorOnBlue};`);
 

@@ -21,6 +21,9 @@ describe("tokens", () => {
     expect(Object.keys(tokens.type).sort()).toEqual(["body", "display", "hero"]);
     // The window keeps its own, smaller type: the terminal on the desk is not the page.
     expect([tokens.terminal.window.size, tokens.terminal.window.line]).toEqual([12, 18]);
+    // A phone zooms into a field set under 16px, so on a touch screen the window's field is set at 16px and drawn at
+    // this scale, its own 12px.
+    expect(tokensToCss(tokens)).toContain("--win-field-scale:0.75;");
     expect(tokens.type.hero.map((s) => [s.minWidth, s.size, s.line])).toEqual([
       [0, 24, 34],
       [768, 32, 44],
