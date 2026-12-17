@@ -396,7 +396,7 @@ export default function DesignSystemPage() {
               Each box says its kind in words too, so meaning never sits in a fill alone.
             </li>
             <li>
-              <strong>Blue marks the focus, mint the outcome,</strong> on two things in a drawing at most.
+              <strong>Black marks the focus, the brand blue the outcome,</strong> in its letters and its line, never a fill: two things in a drawing at most.
             </li>
             <li>
               <strong>Tags name the tool.</strong> Small mono capitals with a hairline border say where a step happens: Slack,

@@ -17,9 +17,6 @@ export const tokens = {
     ink: "#000000",
     paper: "#ffffff",
     white: "#ffffff",
-    mint: "#1cf1a5",
-    /** Words on the mint, in both modes: dark mode turns the ink light, which the mint would swallow. */
-    "on-mint": "#000000",
     /**
      * The one action colour, the brand blue (8.8:1 on white). Highlighting is the colour of the letters, never a
      * block: links, hovered and focused links, the main action. Its dark shade (#8e90ff) is in `dark`.
@@ -115,7 +112,7 @@ export const tokens = {
     { minWidth: 1920, columns: 8 },
   ] satisfies CardsStep[],
   breakpoint: { sm: 479, md: 767, lg: 991, xl: 1280, xxl: 1440, xxxl: 1920 },
-  // Ink on light backgrounds (16:1 on paper); mint on the blue panel (5.9:1), where ink would not show.
+  // Ink on light backgrounds (16:1 on paper); white on a dark panel, where ink would not show.
   focus: { width: "2px", offset: "2px", color: "#000000", colorOnBlue: "#ffffff" },
   /** The site's one font, JetBrains Mono (self-hosted, see globals.css), with system monos behind it. */
   font: { mono: '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace' },

@@ -10,7 +10,7 @@ import { tokens } from "@/tokens/tokens";
 export type Kind = "person" | "agent" | "check" | "tool" | "made";
 /** A line either carries the flow, or records it somewhere (dashed). */
 export type Join = "flow" | "logged";
-/** What a box is filled with: white for a step, grey for a person, blue for the focus, mint for the outcome. */
+/** What a box looks like: white for a step, grey for a person, black lines for the focus, the brand blue for the outcome. */
 export type Tone = "step" | "person" | "focus" | "outcome";
 export type Side = "top" | "right" | "bottom" | "left";
 
@@ -25,7 +25,7 @@ export type Step = {
   detail?: string;
   /** Where it happens: tags in mono capitals. */
   tools?: string[];
-  /** Blue, or mint on what it makes: two highlights in a drawing at most. */
+  /** The focus, or the brand blue on what it makes: two highlights in a drawing at most. */
   focal?: boolean;
   lane: number;
   /** Left edge and width on the board, in px. */

@@ -120,7 +120,7 @@
 }
 
 .swatchAccent {
-  background: var(--color-mint);
+  background: var(--color-action);
 }
 
 .swatchLine {
@@ -162,14 +162,17 @@
 
 /* ---------- Skills, run from the terminal ---------- */
 
-/* A drawn macOS terminal window: lights, a centred title, a zsh prompt and a block cursor. Static, no motion. */
+/*
+ * A drawn macOS terminal window: lights, a centred title, a zsh prompt and a block cursor. Static, no motion. A dark
+ * surface in both modes (the global on-dark class): the editor's ground, its letters, and Claude Code's dark shades.
+ */
 .terminal {
   max-width: 46rem;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-ink) 75%, var(--color-white));
+  border: 1px solid var(--color-rule);
   border-radius: 10px;
-  background: var(--color-ink);
-  color: var(--color-white-80);
+  background: var(--color-editor);
+  color: var(--color-ink);
 }
 
 .terminalBar {
@@ -178,8 +181,8 @@
   align-items: center;
   height: 28px;
   padding-inline: 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 60%, transparent);
-  background: color-mix(in srgb, var(--color-ink) 86%, var(--color-white));
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-editor-bar);
 }
 
 .lights {
@@ -214,7 +217,7 @@
   place-items: center;
   font-size: 13px;
   font-weight: var(--weight-regular);
-  color: var(--color-white-80);
+  color: var(--color-muted);
 }
 
 .terminalBody {
@@ -227,16 +230,14 @@
   overflow-wrap: anywhere;
 }
 
-.dim {
-  color: color-mix(in srgb, var(--color-white) 55%, transparent);
-}
-
-.cwd {
-  color: var(--color-mint);
-}
-
+.dim,
 .branch {
-  color: color-mix(in srgb, var(--color-white) 55%, transparent);
+  color: var(--color-muted);
+}
+
+/* Claude Code's colours, in their dark shades: the folder cyan, a pass green, the next step the brand blue. */
+.cwd {
+  color: var(--ansi-cyan);
 }
 
 .cursor {
@@ -244,19 +245,19 @@
   width: 0.6em;
   height: 1.15em;
   vertical-align: text-bottom;
-  background: var(--color-white-80);
+  background: var(--color-ink);
 }
 
 .prompt {
-  color: var(--color-white);
+  color: var(--color-ink);
 }
 
 .ok {
-  color: var(--color-mint);
+  color: var(--ansi-green);
 }
 
 .next {
-  color: var(--color-mint);
+  color: var(--color-action);
 }
 
 .skills {

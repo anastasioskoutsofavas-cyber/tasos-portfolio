@@ -217,7 +217,7 @@ export const sample: DiagramSpec = {
     { name: "The memory", kind: "tool", focal: true, sub: "everything recorded", detail: "Every request and every step is recorded here", tools: ["GitHub"], lane: 1, x: 108, w: 352 },
     { name: "Build", kind: "agent", sub: "does the work", detail: "A skill does the work", lane: 2, x: 108, w: 128 },
     { name: "Check", kind: "check", sub: "until it passes", detail: "Runs again until it passes", lane: 2, x: 268, w: 132 },
-    { name: "Release", kind: "made", focal: true, sub: "the outcome", detail: "The outcome, in mint", lane: 2, x: 432, w: 128 },
+    { name: "Release", kind: "made", focal: true, sub: "the outcome", detail: "The outcome, in the brand blue", lane: 2, x: 432, w: 128 },
   ],
   lines: [
     { from: 0, to: 1, label: "HANDOFF" },

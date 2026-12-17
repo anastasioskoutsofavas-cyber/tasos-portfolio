@@ -15,7 +15,7 @@ export function SkillsTerminal() {
   return (
     <figure className={s.drawing} data-drawing="skills">
       <h3 className={s.title}>Skills, run from the terminal</h3>
-      <div className={s.terminal} data-part="terminal" aria-hidden="true">
+      <div className={`${s.terminal} on-dark`} data-part="terminal" aria-hidden="true">
         <div className={s.terminalBar} data-part="bar">
           <span className={s.lights} data-part="lights">
             <i />

@@ -2121,17 +2121,29 @@ test.describe("ui audit", () => {
 });
 
 test.describe("diagram language", () => {
-  test("what it makes keeps dark words on its mint in dark mode, as in light", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
-    await page.goto("/work/voy/");
-    const made = page.locator('[data-part="box"][data-tone="outcome"]').first();
-    await expect(made).toBeVisible();
-    // The box's own words: the labels of lines that start or end at it sit on the page, outside it.
-    const words = await made.evaluate((b) =>
-      [b, ...b.querySelectorAll("strong, span")].filter((e) => !e.closest('[data-part="label"], [data-part="note"]')).map((e) => getComputedStyle(e).color),
-    );
-    expect(new Set(words)).toEqual(new Set(["rgb(0, 0, 0)"]));
-  });
+  for (const theme of ["light", "dark"]) {
+    test(`what it makes is marked in the brand blue, its letters and its line, never a fill, in ${theme} mode`, async ({ page }) => {
+      // The owner: the mint fill was too much, and outside the style guide and the brand's colours. The guide's rule:
+      // highlighting is the colour of the letters, never a block.
+      await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
+      await page.goto("/work/voy/");
+      const made = page.locator('[data-part="box"][data-tone="outcome"]').first();
+      await expect(made).toBeVisible();
+      const look = await made.evaluate((b) => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--color-action)";
+        b.append(probe);
+        const blue = getComputedStyle(probe).color;
+        probe.remove();
+        const s = getComputedStyle(b);
+        return { blue, ground: s.backgroundColor, line: s.borderTopColor, name: getComputedStyle(b.querySelector("strong")!).color };
+      });
+      const step = await page.locator('[data-part="box"][data-tone="step"]').first().evaluate((b) => getComputedStyle(b).backgroundColor);
+      expect(look.ground).toBe(step);
+      expect(look.line).toBe(look.blue);
+      expect(look.name).toBe(look.blue);
+    });
+  }
 
   const pages = [
     ["/work/voy/", ["pipeline", "figma", "fix", "loop"]],
@@ -2338,7 +2350,7 @@ test.describe("diagram language", () => {
     await page.goto("/design-system/");
     const section = page.locator("section", { has: page.getByRole("heading", { name: "Diagrams", level: 2 }) });
     await expect(section).toBeVisible();
-    for (const rule of ["Boxes say who acts", "Blue marks the focus", "Tags name the tool", "Lanes say where", "Two kinds of line", "No shadows"]) {
+    for (const rule of ["Boxes say who acts", "Black marks the focus", "Tags name the tool", "Lanes say where", "Two kinds of line", "No shadows"]) {
       await expect(section.getByText(rule, { exact: false }).first()).toBeVisible();
     }
     const sample = section.locator("[data-drawing]");

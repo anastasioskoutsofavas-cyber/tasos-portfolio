@@ -33,11 +33,11 @@
   background: linear-gradient(var(--color-blue-5), var(--color-blue-5)), var(--color-paper);
 }
 
+/* What it makes: the brand blue, in its letters and its line, never a fill (the style guide's rule for any highlight). */
 [data-tone="outcome"]:is(.box, .chip, .swatch) {
   --bd: 1.5px;
-  border: var(--bd) solid var(--color-on-mint);
-  background: var(--color-mint);
-  color: var(--color-on-mint);
+  border: var(--bd) solid var(--color-action);
+  color: var(--color-action);
 }
 
 .box {
@@ -65,8 +65,8 @@
   color: var(--color-muted);
 }
 
-[data-tone="outcome"] :is(.sub, .detail, .kind) {
-  color: var(--color-on-mint);
+[data-tone="outcome"] .kind {
+  color: var(--color-action);
 }
 
 .top {
@@ -555,8 +555,8 @@
 }
 
 .mini rect[data-tone="outcome"] {
-  fill: var(--color-mint);
-  stroke: var(--color-mint);
+  fill: var(--color-action);
+  stroke: var(--color-action);
 }
 
 .miniName {
@@ -571,7 +571,7 @@
 }
 
 .mini [data-tone="outcome"] .miniName {
-  fill: var(--color-ink);
+  fill: var(--color-paper);
 }
 
 @container (width < 480px) {
