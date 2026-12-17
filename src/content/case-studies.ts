@@ -36,7 +36,7 @@ export type CaseStudy = {
 export const caseStudies: CaseStudy[] = [
   {
     slug: "voy",
-    tags: ["AI pipeline", "Figma to production code", "Claude", "Design tokens", "Webflow, React, Next.js & Astro", "MCP", "GitHub, Linear & Slack", "Playwright"],
+    tags: ["AI pipeline", "Figma to production code", "Claude", "Design tokens", "Webflow, React, Next.js & Astro", "MCP", "GitHub, Linear & Slack"],
     title: "AI Code Components",
     org: "Voy",
     kind: "AI pipeline",
@@ -75,7 +75,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "booking-engine",
-    tags: ["Product", "PHP", "Stripe", "Availability & pricing", "Airbnb & Booking.com calendar sync", "Host accounts", "English & Greek", "Playwright"],
+    tags: ["Product", "PHP", "Stripe", "Availability & pricing", "Airbnb & Booking.com calendar sync", "Host accounts", "English & Greek"],
     title: "Booking engine",
     org: "samothraki.com",
     kind: "Product",
@@ -261,7 +261,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "alexandroupolis",
-    tags: ["Product design", "Two languages", "Search", "Maps", "Shareable trip planner", "Vitest & Playwright", "Claude & Ship Studio"],
+    tags: ["Product design", "Two languages", "Search", "Maps", "Shareable trip planner", "Vitest", "Claude & Ship Studio"],
     title: "alexandroupolis.com",
     org: "alexandroupolis.com",
     kind: "Product",

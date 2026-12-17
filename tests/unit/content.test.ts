@@ -157,6 +157,12 @@ describe("case studies", () => {
 });
 
 describe("the home page's one list of work", () => {
+  it("tags no project with Playwright: the owner says testing tools are a small part of the work", async () => {
+    const { workList } = await import("@/content/work-list");
+    const tagged = workList().filter((w) => w.tags.some((t) => /playwright/i.test(t)));
+    expect(tagged.map((w) => w.name)).toEqual([]);
+  });
+
   it("puts the seven case studies first, linking here, then the other projects in the original order", async () => {
     const { workList } = await import("@/content/work-list");
     const { caseStudies } = await import("@/content/case-studies");
