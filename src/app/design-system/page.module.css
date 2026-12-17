@@ -160,7 +160,6 @@
 }
 
 .pane {
-  background: var(--color-editor);
   color: var(--color-ink);
   border-color: transparent;
 }

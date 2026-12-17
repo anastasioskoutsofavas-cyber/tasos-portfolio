@@ -78,7 +78,8 @@
 }
 
 /* Dark mode's switch, at the end of the bar: a moon, 24px wide to hit and as tall as the bar. */
-.theme {
+.theme,
+.colours {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -91,7 +92,8 @@
   cursor: pointer;
 }
 
-.theme svg {
+.theme svg,
+.colours svg {
   width: 15px;
   height: 15px;
   fill: none;
@@ -100,8 +102,24 @@
   stroke-linejoin: round;
 }
 
-.theme:hover {
+.theme:hover,
+.colours:hover {
   color: var(--color-ink);
+}
+
+/* The one-colour switch, beside the moon: a circle half filled while the site is two-toned, filled whole, in the
+   ink's own colour, once it is one colour. Drawn from the page's data-colours, right from the first paint. */
+.colours svg path {
+  fill: currentColor;
+  stroke: none;
+}
+
+:global(:root[data-colours="one"]) .colours {
+  color: var(--color-ink);
+}
+
+:global(:root[data-colours="one"]) .colours svg circle {
+  fill: currentColor;
 }
 
 /* On, the moon is filled, in the ink's own colour. Drawn from the page's theme, so it is right from the first paint. */
@@ -113,8 +131,13 @@
   fill: currentColor;
 }
 
-/* Phones: no title, so the sections fit beside the lights. */
+/* Phones: no title, so the sections fit beside the lights; no room for the one-colour switch either (it waits in
+   the footer). */
 @media (max-width: 767px) {
+  .colours {
+    display: none;
+  }
+
   .bar {
     gap: var(--space-3);
     padding-inline: var(--space-3);

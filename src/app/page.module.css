@@ -14,11 +14,11 @@
 .panel {
   /*
    * A dark pane under the light hero (Cursor Dark High Contrast's editor), dark in both modes. Its element also
-   * carries the tokens' `on-dark` class, which points every colour role at its dark shade.
+   * carries the tokens' `on-dark` class, which paints the editor's ground and points every colour role at its dark
+   * shade, in two tones; in one colour (src/lib/colours.ts) it takes the page's own.
    */
   position: relative;
   isolation: isolate;
   padding-block: var(--space-16);
-  background: var(--color-editor);
   color: var(--color-ink);
 }

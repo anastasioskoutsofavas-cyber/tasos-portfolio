@@ -211,7 +211,7 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
     const css = tokensToCss(tokens);
     const names = (rule: string) => [...rule.matchAll(/(--[a-z0-9-]+):/g)].map((m) => m[1]);
     const onDark = css.match(/\.on-dark\{([^}]*)\}/)?.[1] ?? "";
-    const whiteFace = css.match(/:root\[data-theme="dark"\] \.flip\{([^}]*)\}/)?.[1] ?? "";
+    const whiteFace = css.match(/\{(--flip-bg:#ffffff;[^}]*)\}/)?.[1] ?? "";
     for (const name of names(onDark)) expect(names(whiteFace), name).toContain(name);
     expect(whiteFace).toContain(`--color-blue:${tokens.color.blue};`);
     expect(whiteFace).toContain(`--color-ink-25:${tokens.color["ink-25"]};`);
@@ -224,7 +224,8 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
     expect(light).toContain("--flip-bg:#1e1e1e;");
     expect(light).toContain("--color-ink:var(--color-editor-text);");
     expect(light).toContain("--ansi-green:var(--ansi-green-on-dark);");
-    const dark = css.match(/:root\[data-theme="dark"\] \.flip\{([^}]*)\}/)?.[1] ?? "";
+    // The white face, wherever the window is light: on the dark page, among others (see look.test.ts).
+    const dark = css.match(/\{(--flip-bg:#ffffff;[^}]*)\}/)?.[1] ?? "";
     expect(dark).toContain("--flip-bg:#ffffff;");
     expect(dark).toContain(`--color-ink:${tokens.color.ink};`);
     expect(dark).toContain(`--color-muted:${tokens.color.muted};`);

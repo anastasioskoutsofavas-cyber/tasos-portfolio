@@ -754,6 +754,121 @@ test.describe("footer", () => {
   }
 });
 
+test.describe("one colour, and the terminal's own moon", () => {
+  const ground = (page: import("@playwright/test").Page, sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+
+  test("the one-colour switch beside the moon gives the dark pane, the bands and the footer the page's own colours, and keeps the choice", async ({ page }) => {
+    await page.goto("/");
+    const one = page.locator("[data-navbar]").getByRole("switch", { name: "One colour" });
+    await expect(one).toHaveAttribute("aria-checked", "false");
+    expect((await one.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+    // Two tones: the pane under the hero is the editor's dark ground.
+    expect(await ground(page, "#work")).toBe("rgb(24, 24, 24)");
+    await one.focus();
+    await page.keyboard.press("Space");
+    await expect(one).toHaveAttribute("aria-checked", "true");
+    expect(await page.evaluate(() => document.documentElement.dataset.colours)).toBe("one");
+    // One colour: the pane and the footer show the page's own ground, with the page's own ink; the window too.
+    for (const sel of ["#work", "footer"]) expect(await ground(page, sel), sel).toBe("rgba(0, 0, 0, 0)");
+    expect(await page.locator("#work li a").first().evaluate((a) => getComputedStyle(a).color)).toBe("rgb(0, 0, 0)");
+    expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
+    await page.reload();
+    await expect(one).toHaveAttribute("aria-checked", "true");
+    expect(await ground(page, "#work")).toBe("rgba(0, 0, 0, 0)");
+    await page.goto("/work/euroglass/");
+    expect(await ground(page, "[data-band]")).toBe("rgba(0, 0, 0, 0)");
+    expect(await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
+    await page.locator("[data-navbar]").getByRole("switch", { name: "One colour" }).click();
+    expect(await ground(page, "[data-band]")).toBe("rgb(24, 24, 24)");
+  });
+
+  test("in one colour, the list draws a line between its projects, keeping one blank line of air around each", async ({ page }) => {
+    await choose(page, "list");
+    await page.goto("/");
+    const items = page.locator("#work li");
+    // Where a number sits against its name, in two tones; one colour keeps it there.
+    const offset = async () => {
+      const [number, name] = [await items.nth(1).locator("[data-number]").boundingBox(), await items.nth(1).getByRole("link").boundingBox()];
+      return number!.y - name!.y;
+    };
+    const twoTones = await offset();
+    expect(await items.nth(1).evaluate((li) => getComputedStyle(li).borderTopStyle)).toBe("none");
+    await page.locator("[data-navbar]").getByRole("switch", { name: "One colour" }).click();
+    expect(await items.nth(0).evaluate((li) => getComputedStyle(li).borderTopStyle)).toBe("none");
+    expect(await items.nth(1).evaluate((li) => getComputedStyle(li).borderTopStyle)).toBe("dashed");
+    // The rule sits halfway through the blank line between two projects, and each number keeps to its name's line.
+    const [a, b] = [await items.nth(0).boundingBox(), await items.nth(1).boundingBox()];
+    expect(Math.round(b!.y - (a!.y + a!.height))).toBe(0);
+    expect(Math.abs((await offset()) - twoTones)).toBeLessThanOrEqual(0.5);
+    expect(await new AxeBuilder({ page }).include("#work").analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
+  });
+
+  test("on a phone the title bar has no room, so the one-colour switch waits in the footer", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/");
+    await expect(page.locator("[data-navbar]").getByRole("switch", { name: "One colour" })).toBeHidden();
+    const one = page.locator("footer").getByRole("switch", { name: "One colour" });
+    await expect(one).toBeVisible();
+    await one.click();
+    expect(await ground(page, "footer")).toBe("rgba(0, 0, 0, 0)");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test("the window sits above everything, so at the end of a page the footer's links can scroll clear of it", async ({ page }) => {
+    const covered = () =>
+      page.evaluate(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        const w = document.querySelector("[data-window]") as HTMLElement;
+        const r = w.getBoundingClientRect();
+        return [...document.querySelectorAll("footer a, footer button")]
+          .map((a) => [a.textContent!.trim(), a.getBoundingClientRect()] as const)
+          .filter(([, b]) => b.width > 0 && !w.hidden && b.bottom > r.top && b.top < r.bottom && b.right > r.left && b.left < r.right)
+          .map(([text]) => text);
+      });
+    for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024], [375, 800]] as const) {
+      await page.setViewportSize({ width, height });
+      for (const path of ["/", "/cv/"]) {
+        await page.goto(path);
+        await expect.poll(covered, `${width} ${path}`).toEqual([]);
+      }
+    }
+    // Closed, it needs no room: the footer ends as it always did.
+    await page.locator("[data-window]").getByRole("button", { name: "Close" }).click();
+    expect(await page.locator("footer").evaluate((f) => getComputedStyle(f).paddingBottom)).toBe("64px");
+  });
+
+  test("the terminal has its own moon in its title bar's far corner: it turns the window alone, and the site's moon still turns it", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    const moon = win.getByRole("switch", { name: "Terminal dark mode" });
+    // The window starts dark on the light page.
+    await expect(moon).toHaveAttribute("aria-checked", "true");
+    expect(await ground(page, "[data-window]")).toBe("rgb(30, 30, 30)");
+    const [bar, box] = [await win.locator("[data-bar]").boundingBox(), await moon.boundingBox()];
+    expect(bar!.x + bar!.width - (box!.x + box!.width)).toBeLessThanOrEqual(16);
+    expect(box!.height).toBeGreaterThanOrEqual(24);
+    // A click turns the window light and does not move it.
+    const before = (await win.boundingBox())!;
+    await moon.click();
+    await expect(moon).toHaveAttribute("aria-checked", "false");
+    expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
+    expect((await win.boundingBox())!.x).toBe(before.x);
+    // The page stays light; its own moon turns the window too, relative to its own turn.
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
+    await page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" }).click();
+    await expect(moon).toHaveAttribute("aria-checked", "true");
+    expect(await ground(page, "[data-window]")).toBe("rgb(30, 30, 30)");
+    // Kept through a reload, and from the keyboard.
+    await page.reload();
+    await expect(moon).toHaveAttribute("aria-checked", "true");
+    await moon.focus();
+    await page.keyboard.press("Space");
+    await expect(moon).toHaveAttribute("aria-checked", "false");
+    expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
+    expect(await new AxeBuilder({ page }).include("[data-window]").analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
+  });
+});
+
 test.describe("light and dark", () => {
   const paper = (page: import("@playwright/test").Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 

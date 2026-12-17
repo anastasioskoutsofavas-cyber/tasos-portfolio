@@ -13,6 +13,7 @@ import {
 import { londonTime, pageName } from "@/lib/window-title";
 import { tokens } from "@/tokens/tokens";
 import s from "./hero-window.module.css";
+import { WindowMoon } from "./WindowMoon";
 
 const W = tokens.terminal.window;
 const T = W.title;
@@ -220,6 +221,29 @@ export function HeroWindow({
     };
   }, [mode]);
 
+  // The window sits above everything, so the page keeps room at its end for it: while it rests in the lower half of
+  // the screen, the footer ends with as much room as the window covers (--window-room), and its links can scroll
+  // clear of it. Held still while the window is dragged, so the page doesn't change length under the pointer.
+  useEffect(() => {
+    const w = win.current;
+    if (!w || moving) return;
+    const root = document.documentElement;
+    const room = () => {
+      const r = w.getBoundingClientRect();
+      if (!w.hidden && mode !== "zoomed" && r.top > innerHeight / 2)
+        root.style.setProperty("--window-room", `${Math.ceil(innerHeight - r.top)}px`);
+      else root.style.removeProperty("--window-room");
+    };
+    room();
+    const ro = new ResizeObserver(room);
+    ro.observe(w);
+    window.addEventListener("resize", room);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", room);
+    };
+  }, [mode, box, moving]);
+
   // Folding and unfolding animate for as long as the fold takes; nothing else does.
   const [anim, setAnim] = useState(false);
   const animTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -419,6 +443,7 @@ export function HeroWindow({
               onClick={() => go(mode === "zoomed" ? "open" : "zoomed")}
             />
           </span>
+          <WindowMoon />
           <span className={s.title} aria-hidden="true" data-title="">
             <span className={s.folder} />
             {`${T.name} — ${place}`}

@@ -48,6 +48,32 @@
   user-select: none;
 }
 
+/* The window's own moon, in its title bar's far corner: the site's moon, for the window alone. Filled while the
+   window is dark and an outline while it is light, from its face (--flip-moon), right from the first paint. */
+.moon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  order: 2;
+  min-width: 24px;
+  min-height: 24px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--flip-title);
+  cursor: pointer;
+}
+
+.moon svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--flip-moon);
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
 .window[data-moving] .bar {
   cursor: grabbing;
 }

@@ -4,7 +4,8 @@ import { site } from "@/content/site";
 import { InputModality } from "@/components/InputModality";
 import { SiteNav } from "@/components/SiteNav";
 import { Terminal } from "@/components/hero/Terminal";
-import { THEME_SCRIPT } from "@/lib/theme";
+import { COLOURS_SCRIPT } from "@/lib/colours";
+import { TERMINAL_SCRIPT, THEME_SCRIPT } from "@/lib/theme";
 import { VIEW_SCRIPT } from "@/lib/work-view";
 import { tokens, tokensToCss } from "@/tokens/tokens";
 import "./globals.css";
@@ -30,6 +31,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-GB" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: COLOURS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: TERMINAL_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: VIEW_SCRIPT }} />
         {/* A hoisted style (href + precedence): React places it as a resource, not by position, so a style a tool
             injects into the head (Ship Studio's preview adds one) can't be mistaken for it while hydrating. */}

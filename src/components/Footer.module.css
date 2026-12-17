@@ -5,9 +5,10 @@
 .footer {
   display: grid;
   gap: var(--type-body-line);
-  padding-block: var(--space-8) var(--space-16);
+  /* The hero window sits above everything: at the end of the page the footer keeps room under its last line for a
+     window resting low on the screen (--window-room, from HeroWindow), so its links scroll clear of it. */
+  padding-block: var(--space-8) max(var(--space-16), calc(var(--window-room, 0px) + var(--space-4)));
   color: var(--color-ink);
-  background: var(--color-editor);
 }
 
 .prompt {
@@ -36,4 +37,46 @@
 
 .status {
   margin: 0;
+}
+
+/* The one-colour switch, on phones only (from the tablet up it sits beside the moon): its circle, then its name. */
+.colours {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .colours {
+    display: inline-flex;
+    align-items: center;
+    gap: 1ch;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .colours svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .colours svg path {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  :global(:root[data-colours="one"]) .colours {
+    color: var(--color-ink);
+  }
+
+  :global(:root[data-colours="one"]) .colours svg circle {
+    fill: currentColor;
+  }
 }

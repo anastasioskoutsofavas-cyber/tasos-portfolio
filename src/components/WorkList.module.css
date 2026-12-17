@@ -67,6 +67,22 @@ a.name:focus-visible {
   color: var(--color-muted);
 }
 
+/*
+ * In one colour (src/lib/colours.ts) the pane is the page's own ground, and the projects lose the contrast the dark
+ * pane gave them: a dashed rule between them, halfway through the blank line, which splits around it.
+ */
+:global(:root[data-colours="one"]:not([data-work-view="cards"])) .list {
+  gap: 0;
+}
+
+:global(:root[data-colours="one"]:not([data-work-view="cards"])) .item {
+  padding-block: calc(var(--type-body-line) / 2);
+}
+
+:global(:root[data-colours="one"]:not([data-work-view="cards"])) .item + .item {
+  border-top: 1px dashed var(--color-ink-25);
+}
+
 @media (max-width: 767px) {
   .item {
     padding-inline-start: 4ch;
