@@ -1,7 +1,8 @@
 /*
  * The site's Terminal window (macOS Terminal's frame, Claude Code inside), fixed to the screen over every page.
  * Every value comes from the tokens: the cells and type (--win-*), the face (--flip-*: the page's opposite) and the
- * colours the `flip` class points at. It starts inside the page's frame (--term-inset) by the window's own inset.
+ * colours the `flip` class points at. It starts at the bottom right, inside the page's frame (--term-inset) by the
+ * window's own inset: on the home page beside the portrait, on the others clear of the page's text.
  */
 .window {
   position: fixed;
@@ -11,7 +12,7 @@
   flex-direction: column;
   /* It never reaches under the site's title bar: on a short screen it shrinks, and its lines scroll. */
   max-height: calc(100dvh - 2 * var(--term-inset) - var(--term-bar) - var(--win-inset) - var(--space-3));
-  left: calc(var(--term-inset) + var(--win-inset));
+  right: calc(var(--term-inset) + var(--win-inset));
   bottom: calc(var(--term-inset) + var(--win-inset));
   width: calc(var(--cols) * 1ch + 2 * var(--win-pad-x));
   font: 400 var(--win-size) / var(--win-line) var(--win-font);
@@ -29,12 +30,6 @@
 /* Closed (red): the window's `hidden` attribute must win over its flex layout. */
 .window[hidden] {
   display: none;
-}
-
-/* Opened first on a page other than the home page, it starts at the bottom right, clear of the page's text. */
-.window[data-corner="right"] {
-  left: auto;
-  right: calc(var(--term-inset) + var(--win-inset));
 }
 
 .bar {
@@ -430,8 +425,7 @@
 /* Phones: docked at the bottom of the screen, as wide as it allows. Its title bar drags it up and down; no resizing. */
 @media (max-width: 767px) {
   /* As wide as the screen allows, wherever its title bar has dragged it: the drag sets only its top. */
-  .window,
-  .window[data-corner="right"] {
+  .window {
     left: var(--space-3) !important;
     right: var(--space-3) !important;
     bottom: var(--space-3);

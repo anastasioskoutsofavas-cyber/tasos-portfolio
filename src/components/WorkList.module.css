@@ -167,8 +167,10 @@ a.name:focus-visible {
   gap: var(--space-2);
 }
 
+/* A card's width is its column's: min-width 0 keeps a long name, such as alexandroupolis.com on a phone, from
+   widening it out of square. */
 :global(:root[data-work-view="cards"]) .item {
-  container-type: inline-size;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-self: stretch;
@@ -189,13 +191,14 @@ a.name:focus-visible {
   text-align: start;
 }
 
-/* The symbol grows with its card, as the periodic table's do: about a quarter of the card's width. */
+/* The symbol is a double-height line, as a terminal draws big letters: the window's own type at twice its size and
+   line, in the regular weight, so the card keeps to the window's grid of lines. */
 :global(:root[data-work-view="cards"]) .symbol {
   display: block;
   color: var(--kind);
-  font-size: 28cqi;
-  font-weight: var(--weight-bold);
-  line-height: 1.1;
+  font-size: calc(2 * var(--win-size));
+  font-weight: var(--weight-regular);
+  line-height: calc(2 * var(--win-line));
 }
 
 /* The whole card is the link: its name's box stretches over the card. */

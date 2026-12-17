@@ -125,8 +125,9 @@ export function HeroWindow({
   const [mode, setMode] = useState<Mode>("open");
   const modeRef = useRef<Mode>("open");
   const [moved, setMoved] = useState(false);
-  // The corner it starts in is the first page's, and stays: moving to another page never makes it jump.
-  const [corner] = useState<"left" | "right">(home ? "left" : "right");
+  // Whether the visit began on an inner page, where a phone first shows the window as its tab. It holds for the visit:
+  // moving to another page never changes how the window started.
+  const [inner] = useState(!home);
   // Until it has read the visit's saved state, a phone shows an inner page's window as its tab, by CSS alone.
   const [fresh, setFresh] = useState(true);
   const [restored, setRestored] = useState(false);
@@ -158,14 +159,14 @@ export function HeroWindow({
       // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring the visit's window after hydration
       setSize(saved.size);
       setBox(saved.box);
-    } else if (corner === "right" && narrow()) {
+    } else if (inner && narrow()) {
       next = "closed";
     }
     modeRef.current = next;
     setMode(next);
     setFresh(false);
     setRestored(true);
-  }, [corner]);
+  }, [inner]);
 
   useEffect(() => {
     if (!restored) return;
@@ -379,8 +380,7 @@ export function HeroWindow({
         style={style}
         data-window=""
         data-mode={mode}
-        data-corner={corner}
-        data-start={fresh && corner === "right" ? "tab" : undefined}
+        data-start={fresh && inner ? "tab" : undefined}
         data-anim={anim ? "" : undefined}
         data-moving={moving ? "" : undefined}
         hidden={mode === "closed"}
@@ -447,7 +447,7 @@ export function HeroWindow({
           0000000000
         </span>
       </div>
-      {(mode === "closed" || (fresh && corner === "right")) && (
+      {(mode === "closed" || (fresh && inner)) && (
         <button
           ref={dock}
           type="button"
