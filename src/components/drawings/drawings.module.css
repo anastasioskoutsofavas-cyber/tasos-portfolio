@@ -36,6 +36,7 @@
 }
 
 /* Shapes inside the SVGs take the colour of their text. */
+
 .line {
   fill: none;
   stroke: currentColor;
@@ -44,44 +45,6 @@
   stroke-linejoin: round;
 }
 
-.dashed {
-  stroke-dasharray: 3 3;
-}
-
-.solid {
-  fill: currentColor;
-}
-
-.accent {
-  fill: var(--color-mint);
-}
-
-.tick {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.icon {
-  display: block;
-  width: 4rem;
-  height: auto;
-  color: var(--color-blue);
-}
-
-/* ---------- From Figma to tested code ---------- */
-
-.pipeline {
-  display: grid;
-  gap: var(--space-6);
-  padding: 0;
-  list-style: none;
-}
-
-.step,
-.loopStep,
 .node {
   position: relative;
   display: grid;
@@ -91,217 +54,6 @@
   border: 1px solid var(--color-ink-25);
   border-radius: var(--radius-card);
   background: var(--color-white);
-}
-
-.step {
-  grid-template-columns: 4rem 1fr;
-  column-gap: var(--space-4);
-}
-
-.step .icon {
-  grid-row: span 2;
-}
-
-/* A chevron in the gap after each step: down when stacked, right when in a row. */
-.step:not(:last-child)::after,
-.loopStep:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: calc(var(--space-4) + 2rem - 6px);
-  bottom: -18px;
-  width: 10px;
-  height: 10px;
-  border-right: 2px solid var(--color-blue);
-  border-bottom: 2px solid var(--color-blue);
-  transform: rotate(45deg);
-}
-
-@media (min-width: 768px) {
-  .pipeline {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .step {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
-  }
-
-  .step .icon {
-    grid-row: auto;
-    margin-bottom: var(--space-2);
-  }
-
-  .step:not(:last-child)::after {
-    left: auto;
-    right: -18px;
-    bottom: auto;
-    top: calc(var(--space-4) + 1.5rem - 5px);
-    transform: rotate(-45deg);
-  }
-
-  /* The end of a row points at nothing: no chevron there. */
-  .step:nth-child(3n)::after {
-    display: none;
-  }
-}
-
-@media (min-width: 992px) {
-  .pipeline {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .step:nth-child(3n):not(:last-child)::after {
-    display: block;
-  }
-}
-
-/* ---------- The home card's version, on blue ---------- */
-
-.compact {
-  height: 100%;
-  margin: 0;
-  display: grid;
-  align-items: center;
-  padding: var(--space-4);
-  container-type: inline-size;
-  color: var(--color-white);
-}
-
-.compactSteps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  padding: 0;
-  list-style: none;
-}
-
-.compactStep {
-  position: relative;
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-}
-
-.compactStep .icon {
-  width: clamp(1.75rem, 8cqw, 5.5rem);
-  color: var(--color-white);
-}
-
-.compactStep .tick {
-  stroke: var(--color-blue);
-}
-
-.compactName {
-  font-size: clamp(0.75rem, 1.6cqw, 1.125rem);
-  line-height: 1.25;
-  font-weight: var(--weight-bold);
-}
-
-@container (min-width: 720px) {
-  .compactSteps {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--space-8);
-  }
-
-  .compactStep:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    right: calc(-1 * var(--space-8) / 2 - 6px);
-    top: calc(clamp(1.75rem, 8cqw, 5.5rem) * 0.75 / 2 - 5px);
-    width: 10px;
-    height: 10px;
-    border-right: 2px solid var(--color-white);
-    border-bottom: 2px solid var(--color-white);
-    transform: rotate(-45deg);
-  }
-}
-
-@container (min-width: 960px) {
-  .compact {
-    padding-inline: var(--space-16);
-  }
-}
-
-/* ---------- The agent loop ---------- */
-
-.loop {
-  position: relative;
-}
-
-.ring {
-  display: none;
-  color: var(--color-blue);
-}
-
-.loopSteps {
-  display: grid;
-  gap: var(--space-6);
-  padding: 0;
-  list-style: none;
-}
-
-.loopStep::after {
-  left: calc(var(--space-4) + 6px);
-}
-
-@media (min-width: 640px) {
-  .loop {
-    width: 100%;
-    max-width: 36rem;
-    aspect-ratio: 1;
-    margin-inline: auto;
-  }
-
-  .ring {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .ring .line {
-    stroke-width: 0.6;
-  }
-
-  .loopSteps {
-    display: block;
-    position: absolute;
-    inset: 0;
-  }
-
-  .loopStep {
-    position: absolute;
-    width: 13rem;
-  }
-
-  .loopStep:not(:last-child)::after {
-    display: none;
-  }
-
-  .loopStep:nth-child(1) {
-    top: 12%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .loopStep:nth-child(2) {
-    top: 50%;
-    right: 0;
-    transform: translateY(-50%);
-  }
-
-  .loopStep:nth-child(3) {
-    top: 88%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  .loopStep:nth-child(4) {
-    top: 50%;
-    left: 0;
-    transform: translateY(-50%);
-  }
 }
 
 /* ---------- The two Figma plugins ---------- */
@@ -330,6 +82,7 @@
 }
 
 /* A drawn panel: placeholder content, hidden from screen readers. */
+
 .mock {
   display: grid;
   gap: var(--space-3);
@@ -360,14 +113,6 @@
   height: 8px;
   border-radius: var(--radius-round);
   background: var(--color-ink-25);
-}
-
-.chip {
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-chip);
-  background: var(--color-mint);
-  color: var(--color-ink);
-  font-weight: var(--weight-bold);
 }
 
 .mockMeta,
@@ -428,6 +173,7 @@
 }
 
 /* Buttons drawn inside a mock window: small, square-cornered app buttons, never the site's own pills. */
+
 .choiceSolid,
 .choiceOutline {
   justify-self: start;
@@ -446,31 +192,6 @@
 
 .choiceOutline {
   color: var(--color-blue);
-}
-
-/* A short flow in words. The chevron leads each later step, so a wrapped line starts with it. */
-.flow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: 0;
-  list-style: none;
-  color: var(--color-blue);
-  font-weight: var(--weight-bold);
-}
-
-.flow li:not(:first-child)::before {
-  content: "";
-  display: inline-block;
-  position: relative;
-  top: -2px;
-  width: 7px;
-  height: 7px;
-  margin-right: var(--space-3);
-  border-right: 2px solid var(--color-blue);
-  border-bottom: 2px solid var(--color-blue);
-  transform: rotate(-45deg);
 }
 
 /* ---------- Where the money and the nights go ---------- */
@@ -500,19 +221,19 @@
 .moneyLane {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-areas:
-    "a a"
-    "b b"
-    "c c"
-    "d1 d2"
-    "e1 e2";
+  "a a"
+  "b b"
+  "c c"
+  "d1 d2"
+  "e1 e2";
 }
 
 .nightsLane {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-areas:
-    "a a"
-    "d1 d2"
-    "e1 e2";
+  "a a"
+  "d1 d2"
+  "e1 e2";
 }
 
 .node {
@@ -561,15 +282,15 @@
   .moneyLane {
     grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr) 2.5rem minmax(0, 1fr);
     grid-template-areas:
-      "a b c d1 e1"
-      "a b c d2 e2";
+    "a b c d1 e1"
+    "a b c d2 e2";
   }
 
   .nightsLane {
     grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr);
     grid-template-areas:
-      "a d1 e1"
-      "a d2 e2";
+    "a d1 e1"
+    "a d2 e2";
   }
 
   .moneyLane .node.a,
@@ -608,26 +329,6 @@
 .badgeIcon {
   width: 1.25rem;
   height: 1.25rem;
-}
-
-/* ---------- Words inside a loop ---------- */
-
-.loopCentre {
-  margin-top: var(--space-4);
-  color: var(--color-blue);
-  font-weight: var(--weight-bold);
-}
-
-@media (min-width: 640px) {
-  .loopCentre {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 8rem;
-    margin: 0;
-    text-align: center;
-    transform: translate(-50%, -50%);
-  }
 }
 
 /* ---------- Skills, run from the terminal ---------- */
@@ -684,6 +385,7 @@
 }
 
 /* Skill names carry the diagram language's agent square; "and more" an empty dashed one. */
+
 .skills li {
   display: inline-flex;
   align-items: center;
