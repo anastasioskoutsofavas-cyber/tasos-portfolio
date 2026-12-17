@@ -541,6 +541,28 @@ test.describe("diagram language", () => {
     }
   });
 
+  test("the terminal looks like a real terminal window", async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 900 });
+    await page.goto("/work/voy/");
+    const term = page.locator("[data-drawing='skills'] [data-part='terminal']");
+    const lights = await term.locator("[data-part='lights'] i").evaluateAll((is) => is.map((i) => getComputedStyle(i).backgroundColor));
+    expect(lights).toEqual(["rgb(255, 95, 87)", "rgb(254, 188, 46)", "rgb(40, 200, 64)"]);
+    const [bar, title] = await Promise.all([term.locator("[data-part='bar']").boundingBox(), term.locator("[data-part='title']").boundingBox()]);
+    expect(Math.abs(bar!.x + bar!.width / 2 - (title!.x + title!.width / 2))).toBeLessThanOrEqual(2);
+    await expect(term.locator("[data-part='title']")).toContainText("zsh");
+    const body = term.locator("pre");
+    const style = await body.evaluate((el) => ({ font: getComputedStyle(el).fontFamily, size: parseFloat(getComputedStyle(el).fontSize), line: parseFloat(getComputedStyle(el).lineHeight) }));
+    expect(style.font).toMatch(/^ui-monospace/);
+    expect(style.line / style.size).toBeLessThanOrEqual(1.5);
+    const text = await body.innerText();
+    expect(text).toMatch(/^Last login: /);
+    expect(text).toMatch(/library \(main\) \$ corrective /);
+    expect(text).toMatch(/library \(main\) \$ build /);
+    expect(text.trimEnd()).toMatch(/library \(main\) \$$/);
+    await expect(body.locator("[data-part='cursor']")).toBeVisible();
+    expect((await term.boundingBox())!.width).toBeLessThanOrEqual(760);
+  });
+
   test("the terminal and the plugins speak the same language", async ({ page }) => {
     await page.goto("/work/voy/");
     const skills = page.locator("[data-drawing='skills']");

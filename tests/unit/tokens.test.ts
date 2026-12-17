@@ -24,6 +24,11 @@ describe("tokens", () => {
     expect(tokens.diagram).toEqual({ width: 960, band: 112, marker: 32, line: 3, handoff: 2, hairline: 1, dash: "6 4", radius: 2 });
   });
 
+  it("keeps a drawn window's close, minimise and zoom colours apart from the brand colours", () => {
+    expect(tokens.window).toEqual({ close: "#ff5f57", minimise: "#febc2e", zoom: "#28c840" });
+    expect(Object.values(tokens.color)).not.toContain("#ff5f57");
+  });
+
   it("reserves motion for later, with nothing in it yet", () => {
     expect(tokens.motion).toEqual({});
   });
@@ -61,6 +66,10 @@ describe("tokensToCss", () => {
     for (const decl of ["--diagram-width:960px;", "--diagram-band:112px;", "--diagram-marker:32px;", "--diagram-line:3px;", "--diagram-handoff:2px;", "--diagram-hairline:1px;", "--diagram-dash:6 4;", "--diagram-radius:2px;"]) {
       expect(css).toContain(decl);
     }
+  });
+
+  it("writes the window colours", () => {
+    expect(css).toContain("--window-close:#ff5f57;--window-minimise:#febc2e;--window-zoom:#28c840;");
   });
 
   it("writes no motion properties", () => {

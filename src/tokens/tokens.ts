@@ -77,6 +77,8 @@ export const tokens = {
    * Markers are `marker` px; automated lines `line` px solid blue, handoffs `handoff` px dashed `dash`.
    */
   diagram: { width: 960, band: 112, marker: 32, line: 3, handoff: 2, hairline: 1, dash: "6 4", radius: 2 },
+  /** A drawn app window's close, minimise and zoom lights, so the terminal reads as a real one. Never the site's own UI. */
+  window: { close: "#ff5f57", minimise: "#febc2e", zoom: "#28c840" },
   /** Reserved: motion comes later. Durations and easings go here, so they can be switched off as one. */
   motion: {},
 } as const;
@@ -100,6 +102,7 @@ export function tokensToCss(t: Tokens): string {
   for (const [k, v] of Object.entries(t.diagram)) {
     base.push(`--diagram-${k}:${typeof v === "number" ? px(v) : v};`);
   }
+  base.push(`--window-close:${t.window.close};--window-minimise:${t.window.minimise};--window-zoom:${t.window.zoom};`);
   base.push(`--focus-width:${t.focus.width};--focus-offset:${t.focus.offset};--focus-color:${t.focus.color};--focus-color-on-blue:${t.focus.colorOnBlue};`);
 
   const steps = new Map<number, string[]>();
