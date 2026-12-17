@@ -38,6 +38,27 @@ type Turn = {
 
 const SPIN = tokens.claude.spinner;
 const TURNS = "terminal:turns";
+/** The thinking words this visit has seen: none comes round again until all have. */
+const THOUGHTS = "terminal:thinking";
+
+/** The next thinking word for this visit, remembered from page to page and through a reload. */
+function nextThought(): string {
+  let shown: unknown = [];
+  try {
+    shown = JSON.parse(sessionStorage.getItem(THOUGHTS) ?? "[]");
+  } catch {
+    shown = [];
+  }
+  const next = thinkingWord(
+    Array.isArray(shown) ? shown.filter((w) => typeof w === "string") : [],
+  );
+  try {
+    sessionStorage.setItem(THOUGHTS, JSON.stringify(next.shown));
+  } catch {
+    // Storage full or blocked: the word is still new to this page.
+  }
+  return next.word;
+}
 const THINK = tokens.claude.think;
 
 /** Claude Code's thinking line: the star spins (still, with reduced motion) beside a random Greek-rooted word. */
@@ -83,7 +104,6 @@ export function CommandLine() {
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
-  const lastWord = useRef<string | undefined>(undefined);
   const router = useRouter();
 
   // The conversation lasts the visit: kept from page to page, and through a reload. It is read once mounted:
@@ -165,8 +185,7 @@ export function CommandLine() {
       }
       return;
     }
-    const word = thinkingWord(lastWord.current);
-    lastWord.current = word;
+    const word = nextThought();
     const turn: Turn =
       r.kind === "answer"
         ? {

@@ -597,6 +597,24 @@ test.describe("hero window", () => {
     await expect(thinking).toHaveCount(0);
   });
 
+  test("never thinks the same word twice in a visit, from page to page and through a reload", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    const thinking = win.locator("[data-part='thinking']");
+    const words: string[] = [];
+    for (const question of ["what is your process?", "what tools do you use?", "what is your process?"]) {
+      await field.fill(question);
+      await field.press("Enter");
+      words.push((await thinking.innerText()).replace(/^\S\s*|…$/g, ""));
+      await expect(thinking).toHaveCount(0);
+      if (words.length === 2) await page.reload();
+    }
+    expect(new Set(words).size, words.join(", ")).toBe(3);
+    const kept = await page.evaluate(() => JSON.parse(sessionStorage.getItem("terminal:thinking") ?? "[]"));
+    expect(kept).toEqual(words);
+  });
+
   test("gives the field room to write: two lines to start, growing with the text, Shift+Enter for a new line", async ({ page }) => {
     await page.goto("/");
     const field = page.locator(W).getByRole("textbox", { name: /Ask a question/ });

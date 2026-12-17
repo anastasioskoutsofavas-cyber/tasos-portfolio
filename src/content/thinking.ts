@@ -1,8 +1,10 @@
 /**
  * What the hero window says while it thinks, as Claude Code does ("Metamorphosing…"). Every word has Greek roots,
- * in UK spelling; one is picked at random each time, never the same twice in a row.
+ * in UK spelling. A visit never sees the same word twice until it has seen them all.
  */
-export const THINKING = [
+
+/** The site's own words: the owner's three first. */
+const OWN = [
   "Metamorphosing",
   "Plethorising",
   "Atomising",
@@ -39,11 +41,178 @@ export const THINKING = [
   "Characterising",
   "Emphasising",
   "Paradoxing",
-] as const;
+];
 
-export function thinkingWord(previous?: string): string {
-  let word: string;
-  do word = THINKING[Math.floor(Math.random() * THINKING.length)];
-  while (word === previous);
-  return word;
+/**
+ * Every Greek word of Xenophon Zolotas's two addresses to the IMF and the World Bank, 1957 and 1959, made in English
+ * of Greek words only: each as he said it, and the thinking word made of it, a real verb where English has one.
+ */
+export const ZOLOTAS = {
+  // 1957
+  eulogize: "Eulogising",
+  archons: "Archoning",
+  panethnic: "Panethnicising",
+  numismatic: "Numismatising",
+  thesaurus: "Thesaurising",
+  oecumenical: "Oecumenising",
+  trapeza: "Trapezing",
+  orthodoxy: "Orthodoxing",
+  axioms: "Axiomatising",
+  methods: "Methodising",
+  policies: "Policing",
+  episode: "Episoding",
+  cacophony: "Cacophonising",
+  hellas: "Hellenising",
+  enthusiasm: "Enthusing",
+  dialogue: "Dialoguing",
+  synagonize: "Synagonising",
+  synods: "Synodising",
+  didymous: "Didymising",
+  organizations: "Organising",
+  polymorphous: "Polymorphising",
+  economic: "Economising",
+  ideas: "Idealising",
+  dogmas: "Dogmatising",
+  analyzed: "Analysing",
+  synthetized: "Synthesising",
+  critical: "Criticising",
+  problems: "Problematising",
+  plethora: "Plethorising",
+  agony: "Agonising",
+  melancholy: "Melancholising",
+  phenomenon: "Phenomenalising",
+  characteristic: "Characterising",
+  epoch: "Epoching",
+  thesis: "Thesising",
+  dynamism: "Dynamising",
+  program: "Programming",
+  therapeutic: "Therapising",
+  practices: "Practising",
+  prophylaxis: "Prophylaxing",
+  chaos: "Chaosing",
+  catastrophe: "Catastrophising",
+  parallel: "Parallelising",
+  unhypocritical: "Unhypocritising",
+  synergy: "Synergising",
+  harmonization: "Harmonising",
+  democratic: "Democratising",
+  climate: "Climatising",
+  basic: "Basing",
+  apologize: "Apologising",
+  eccentric: "Eccentricising",
+  monologue: "Monologuing",
+  emphasize: "Emphasising",
+  eucharistia: "Eucharisting",
+  ethnos: "Ethnologising",
+  organizers: "Organising",
+  protagonists: "Protagonising",
+  amphictyony: "Amphictyonising",
+  gastronomic: "Gastronomising",
+  symposia: "Symposiumising",
+  // 1959
+  zeus: "Zeusing",
+  anathema: "Anathematising",
+  economies: "Economising",
+  heresy: "Hereticising",
+  agonize: "Agonising",
+  scylla: "Scyllising",
+  charybdis: "Charybdising",
+  anaemia: "Anaemising",
+  idiosyncracy: "Idiosyncratising",
+  ironic: "Ironising",
+  sarcastic: "Sarcasming",
+  diagnosis: "Diagnosing",
+  politicians: "Politicking",
+  cryptoplethorists: "Cryptoplethorising",
+  emphatically: "Emphasising",
+  energize: "Energising",
+  tactics: "Tacticising",
+  based: "Basing",
+  political: "Politicising",
+  criteria: "Critiquing",
+  gnomon: "Gnomonising",
+  metron: "Metronoming",
+  strategic: "Strategising",
+  philanthropic: "Philanthropising",
+  scopes: "Scoping",
+  magic: "Magicking",
+  antieconomic: "Antieconomising",
+  characterized: "Characterising",
+  monopolies: "Monopolising",
+  oligopolies: "Oligopolising",
+  monopsonies: "Monopsonising",
+  monopolistic: "Monopolising",
+  antagonism: "Antagonising",
+  inelasticities: "Elasticising",
+  orthological: "Orthologising",
+  metamorphosed: "Metamorphosing",
+  plethorophobia: "Plethorophobing",
+  endemic: "Endemising",
+  academic: "Academising",
+  economists: "Economising",
+  symmetry: "Symmetrising",
+  antagonize: "Antagonising",
+  acme: "Acmeising",
+  synchronize: "Synchronising",
+  harmonize: "Harmonising",
+  panethnically: "Panethnicising",
+  practicable: "Practising",
+  prognostics: "Prognosticating",
+  barometer: "Barometering",
+  halcyonic: "Halcyoning",
+  history: "Historicising",
+  sphere: "Sphering",
+  didactic: "Didacticising",
+  gnostic: "Gnosticising",
+  tonic: "Toning",
+  "poly-onymous": "Polyonymising",
+  idiomorphous: "Idiomorphising",
+  ethnical: "Ethnologising",
+  genesis: "Genesising",
+  programmed: "Programming",
+  organization: "Organising",
+  dynamize: "Dynamising",
+  sympathize: "Sympathising",
+  criticism: "Criticising",
+  themes: "Theming",
+  apostles: "Apostolising",
+  hierarchy: "Hierarchising",
+  zeal: "Zealing",
+  orthodox: "Orthodoxing",
+  tyrannized: "Tyrannising",
+  hellenic: "Hellenising",
+  phraseology: "Phrasing",
+  epilogue: "Epiloguing",
+  eulogy: "Eulogising",
+  philoxenous: "Philoxenising",
+  autochthons: "Autochthonising",
+  cosmopolitan: "Cosmopolitanising",
+  metropolis: "Metropolising",
+  encomium: "Encomiumising",
+  stenographers: "Stenographing",
+} as const;
+
+/** His words that make no thinking word, and why. */
+export const LEFT_OUT: Record<string, string> = {
+  kyrie: "his “Sir,”: a greeting, not a deed",
+  eugenic: "today it reads as eugenics",
+  stigmatize: "a thinking word shouldn't stigmatise anyone",
+  generate: "Latin, not Greek",
+  generous: "Latin, not Greek",
+  american: "not Greek",
+  greater: "English, one of his auxiliaries",
+};
+
+export const THINKING: readonly string[] = [...new Set([...OWN, ...Object.values(ZOLOTAS)])];
+
+/**
+ * A word this visit hasn't seen, at random, and the visit's words with it. Once every word has been shown, a new
+ * round starts, never with the word just shown.
+ */
+export function thinkingWord(shown: readonly string[]): { word: string; shown: string[] } {
+  const seen = new Set(shown);
+  const fresh = THINKING.filter((w) => !seen.has(w));
+  const pool = fresh.length ? fresh : THINKING.filter((w) => w !== shown.at(-1));
+  const word = pool[Math.floor(Math.random() * pool.length)];
+  return { word, shown: fresh.length ? [...shown, word] : [word] };
 }
