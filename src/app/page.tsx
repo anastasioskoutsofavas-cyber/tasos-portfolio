@@ -5,6 +5,7 @@ import { Nav } from "@/components/Nav";
 import { WorkList } from "@/components/WorkList";
 import { AsciiPortrait } from "@/components/hero/AsciiPortrait";
 import { CommandLine } from "@/components/hero/CommandLine";
+import { HeroWindow } from "@/components/hero/HeroWindow";
 import s from "./page.module.css";
 
 const jsonLd = {
@@ -28,13 +29,15 @@ export default function Home() {
       <Nav current="home" />
       <main id="main" className={s.main}>
         <header className={`${s.hero} gutter`}>
-          <h1 className={`${s.statement} display`}>
-            Hello! I’m an <Link href="/cv/">AI-first Design Engineer</Link> and the founder of{" "}
-            <a href={site.outboxed}>Outboxed</a>. I bridge design and development with a systematic approach to
-            Form &amp; Function.
-          </h1>
-          <CommandLine />
           <AsciiPortrait />
+          <HeroWindow>
+            <h1>
+              Hello! I’m an <Link href="/cv/">AI-first Design Engineer</Link> and the founder of{" "}
+              <a href={site.outboxed}>Outboxed</a>. I bridge design and development with a systematic approach to
+              Form &amp; Function.
+            </h1>
+            <CommandLine />
+          </HeroWindow>
         </header>
 
         <section id="work" aria-labelledby="all-projects" className={`${s.panel} gutter on-dark`}>

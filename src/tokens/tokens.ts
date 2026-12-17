@@ -128,6 +128,31 @@ export const tokens = {
     /** The command line types its suggestions at `type` ms a letter, waits `hold` ms, then clears them. */
     typing: { type: 70, hold: 1600 },
     prompt: "~ %",
+    /**
+     * The hero's own Terminal window, over the portrait: `cols` × `rows` cells of `size`/`line` px in Terminal's
+     * own font (SF Mono in Safari, JetBrains Mono elsewhere), padded `padX`/`padY`. It drags by its title bar
+     * and resizes to whole cells, never below `min`. It is the page's opposite: `dark` on the light page, `light`
+     * (Terminal's Basic white) on the dark one.
+     */
+    window: {
+      title: "Tasos — AI-first Design Engineer",
+      cols: 64,
+      rows: 12,
+      min: { cols: 30, rows: 8 },
+      size: 12,
+      line: 18,
+      padX: 14,
+      padY: 10,
+      bar: 32,
+      radius: 16,
+      inset: 48,
+      // Terminal's font is SF Mono: only Safari can reach it (ui-monospace), so the rest get the site's JetBrains Mono.
+      font: 'ui-monospace, "SF Mono", "JetBrains Mono", monospace',
+      // macOS sets a window's title in SF Pro bold 13/16 (the "Headline" style), at 85% of black or white.
+      titleFont: '700 13px/16px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+      dark: { bg: "#1e1e1e", rule: "rgb(255 255 255 / 0.14)", title: "rgb(255 255 255 / 0.85)" },
+      light: { bg: "#ffffff", rule: "rgb(0 0 0 / 0.1)", title: "rgb(0 0 0 / 0.85)" },
+    },
   },
   /**
    * Claude Code's colours: `dark` as it draws them in a dark terminal (on the dark pane and in dark mode), `light`
@@ -218,6 +243,11 @@ export function tokensToCss(t: Tokens): string {
   base.push(`--term-title-size:${px(tm.title.size)};--term-title-line:${px(tm.title.line)};`);
   base.push(`--term-cursor-width:${tm.cursor.width};--term-cursor-height:${tm.cursor.height};--term-blink:${tm.cursor.blink};`);
   base.push(`--term-prompt:"${tm.prompt}";--hero-max:${px(t.hero.max)};`);
+  const w = tm.window;
+  base.push(
+    `--win-size:${px(w.size)};--win-line:${px(w.line)};--win-pad-x:${px(w.padX)};--win-pad-y:${px(w.padY)};`,
+    `--win-bar:${px(w.bar)};--win-radius:${px(w.radius)};--win-inset:${px(w.inset)};--win-font:${w.font};--win-title-font:${w.titleFont};`,
+  );
   base.push(`--focus-width:${t.focus.width};--focus-offset:${t.focus.offset};--focus-color:${t.focus.color};--focus-color-on-blue:${t.focus.colorOnBlue};`);
 
   const steps = new Map<number, string[]>();
@@ -256,5 +286,14 @@ export function tokensToCss(t: Tokens): string {
     ...Object.keys(t.ansi).map((k) => `--ansi-${k}:var(--ansi-${k}-on-dark);`),
     ...Object.keys(t.kind).map((k) => `--kind-${k}:var(--kind-${k}-on-dark);`),
   ].join("");
-  return `:root{color-scheme:light dark;${base.join("")}}${media.join("")}@media (prefers-color-scheme:dark){:root{${dark}}}.on-dark{${onDark}}`;
+  // The hero window is the page's opposite: the dark face (and the dark shades) on the light page, Terminal's white
+  // face (and the light shades) on the dark page.
+  const win = t.terminal.window;
+  const face = (f: { bg: string; rule: string; title: string }) => `--flip-bg:${f.bg};--flip-rule:${f.rule};--flip-title:${f.title};`;
+  const onLight = [
+    `--color-ink:${t.color.ink};--color-muted:${t.color.muted};--color-action:${t.color.action};--focus-color:${t.focus.color};`,
+    ...Object.entries(t.ansi).map(([k, c]) => `--ansi-${k}:${c.light};`),
+  ].join("");
+  const flip = `.flip{${face(win.dark)}${onDark}}@media (prefers-color-scheme:dark){.flip{${face(win.light)}${onLight}}}`;
+  return `:root{color-scheme:light dark;${base.join("")}}${media.join("")}@media (prefers-color-scheme:dark){:root{${dark}}}.on-dark{${onDark}}${flip}`;
 }

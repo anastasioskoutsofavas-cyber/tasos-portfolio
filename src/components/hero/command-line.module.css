@@ -1,59 +1,97 @@
-/* The hero's command line, at the hero's zoomed size. Every value comes from the tokens. */
-.cli {
-  position: relative;
-  z-index: 1;
-  font-size: var(--type-hero-size);
-  line-height: var(--type-hero-line);
-  /* Medium, as the headline: the words sit on the portrait, and the weight keeps them clear of it. */
-  font-weight: var(--weight-medium);
+/* The hero window's session, as Claude Code draws one. Every value comes from the tokens. */
+.session {
+  display: grid;
+  gap: var(--win-line);
 }
 
-.line {
-  /* The window's fill behind the line, as behind the headline. */
-  width: fit-content;
-  background: var(--color-paper);
+.log {
+  display: grid;
+  gap: var(--win-line);
+}
+
+.log:empty {
+  display: none;
+}
+
+.turn {
+  display: grid;
+}
+
+/* The tip under the headline, in the grey, as Claude Code's tips. */
+.tip {
+  margin: 0;
+  padding-inline-start: 2ch;
+  color: var(--color-muted);
+}
+
+/* What you asked, as Claude Code echoes your prompt: "> " and the words, in the grey. */
+.asked {
+  margin: 0 0 calc(var(--win-line) / 2);
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.asked::before {
+  content: "> " / "";
+}
+
+.turn p {
+  margin: 0;
+}
+
+/* The input: a grey rule above and below, ❯ at the start, a field two lines tall that grows to four. */
+.input {
   display: flex;
   gap: 1ch;
-  align-items: baseline;
+  padding-block: calc(var(--win-line) / 3);
+  border-block: 1px solid var(--color-muted);
 }
 
-.prompt {
+.input::before {
+  content: var(--glyph-prompt) / "";
   flex: none;
 }
 
 .field {
   position: relative;
-  width: 20ch;
+  flex: 1;
+  min-width: 0;
 }
 
-.input {
+.text {
+  display: block;
+  box-sizing: border-box;
   width: 100%;
+  min-height: calc(2 * var(--win-line));
+  max-height: calc(4 * var(--win-line));
+  margin: 0;
   padding: 0;
   border: 0;
+  resize: none;
+  overflow-y: auto;
   background: transparent;
   font: inherit;
   color: var(--color-ink);
   caret-color: var(--color-ink);
 }
 
-/* The site's own focus ring (globals.css), as on every other control. */
+/* The site's own focus ring (globals.css), as on every other control: the ui audit holds every page to it. */
 
-/* The suggestion being typed, drawn over the empty field with a thin bar cursor. */
+/* The suggestion being typed, over the empty field, in the grey, with Terminal's block cursor. */
 .ghost {
   position: absolute;
   inset: 0;
   color: var(--color-muted);
-  white-space: nowrap;
+  white-space: pre;
   cursor: text;
 }
 
 .cursor {
   display: inline-block;
-  width: var(--term-cursor-width);
-  height: var(--term-cursor-height);
-  margin-inline-start: 1px;
-  vertical-align: -0.2em;
-  background: var(--color-ink);
+  width: 1ch;
+  height: var(--win-line);
+  vertical-align: top;
+  background: var(--color-muted);
   animation: term-blink var(--term-blink) step-end infinite;
 }
 
@@ -61,31 +99,4 @@
   .cursor {
     animation: none;
   }
-}
-
-.reply:empty {
-  display: none;
-}
-
-.reply {
-  width: fit-content;
-  background: var(--color-paper);
-  margin: var(--space-2) 0 0;
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
-}
-
-.commands {
-  width: fit-content;
-  background: var(--color-paper);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2ch;
-  margin: var(--space-4) 0 0;
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
-}
-
-.try {
-  color: var(--color-muted);
 }

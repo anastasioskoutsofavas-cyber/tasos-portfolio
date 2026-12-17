@@ -157,6 +157,44 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
     for (const type of Object.keys(tokens.kind)) expect(rule).toContain(`--kind-${type}:var(--kind-${type}-on-dark);`);
   });
 
+  it("describes the hero's own Terminal window: its size in cells, its type and its two faces", () => {
+    const w = tokens.terminal.window;
+    expect([w.cols, w.rows, w.size, w.line]).toEqual([64, 12, 12, 18]);
+    // Safari draws Terminal's SF Mono; other browsers can't reach it, so they get the site's own JetBrains Mono.
+    expect(w.font).toBe('ui-monospace, "SF Mono", "JetBrains Mono", monospace');
+    // macOS's title: SF Pro bold 13/16 ("Headline"), at 85% of black or white; a title-bar-only window's 16pt corners.
+    expect(w.titleFont).toMatch(/^700 13px\/16px -apple-system/);
+    expect([w.dark.title, w.light.title]).toEqual(["rgb(255 255 255 / 0.85)", "rgb(0 0 0 / 0.85)"]);
+    expect(w.title).toBe("Tasos — AI-first Design Engineer");
+    expect([w.dark.bg, w.light.bg]).toEqual(["#1e1e1e", "#ffffff"]);
+    const css = tokensToCss(tokens);
+    for (const v of ["--win-size:12px;", "--win-line:18px;", "--win-pad-x:14px;", "--win-pad-y:10px;", "--win-bar:32px;", "--win-radius:16px;", "--win-inset:48px;"]) {
+      expect(css).toContain(v);
+    }
+    expect(css).toContain(`--win-font:${w.font};`);
+  });
+
+  it("keeps the window readable in its dark face: text, grey, action and Claude Code's colours", () => {
+    const bg = tokens.terminal.window.dark.bg;
+    for (const fg of [tokens.color["editor-text"], tokens.color["editor-gutter"], tokens.dark.action, ...Object.values(tokens.ansi).map((c) => c.dark)]) {
+      expect(contrast(fg, bg), fg).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("writes a .flip rule: the window is the page's opposite, dark on the light page and white on the dark one", () => {
+    const css = tokensToCss(tokens);
+    const light = css.match(/\}\.flip\{([^}]*)\}/)?.[1] ?? "";
+    expect(light).toContain("--flip-bg:#1e1e1e;");
+    expect(light).toContain("--color-ink:var(--color-editor-text);");
+    expect(light).toContain("--ansi-green:var(--ansi-green-on-dark);");
+    const dark = css.match(/@media \(prefers-color-scheme:dark\)\{\.flip\{([^}]*)\}\}/)?.[1] ?? "";
+    expect(dark).toContain("--flip-bg:#ffffff;");
+    expect(dark).toContain(`--color-ink:${tokens.color.ink};`);
+    expect(dark).toContain(`--color-muted:${tokens.color.muted};`);
+    expect(dark).toContain(`--color-action:${tokens.color.action};`);
+    expect(dark).toContain(`--ansi-green:${tokens.ansi.green.light};`);
+  });
+
   it("writes the dark colours in a prefers-color-scheme block, and says the page has both schemes", () => {
     const css = tokensToCss(tokens);
     expect(css).toContain(":root{color-scheme:light dark;");

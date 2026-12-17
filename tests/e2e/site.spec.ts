@@ -328,15 +328,115 @@ test.describe("CV", () => {
   }
 });
 
-test("the hero is set in medium: the headline, its prompt, the command line and what is typed in it", async ({ page }) => {
-  await page.goto("/");
-  const hero = page.locator("main > header");
-  const weights = await hero.evaluate((h) => {
-    const els = [h.querySelector("h1")!, ...h.querySelectorAll("form *")].filter((e) => e.getClientRects().length && (e.textContent || (e as HTMLInputElement).placeholder !== undefined));
-    return [getComputedStyle(h.querySelector("h1")!, "::before").fontWeight, ...els.map((e) => getComputedStyle(e).fontWeight)];
+test.describe("hero window", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  const W = "main > header [data-window]";
+
+  test("holds the headline as a Claude Code message, in Terminal's type, titled with the name and the size in cells", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    await expect(win.locator("h1")).toContainText("AI-first Design Engineer");
+    await expect(win.locator("[data-title]")).toHaveText("Tasos — AI-first Design Engineer — 64×12");
+    const [size, line, family, dot] = await win
+      .locator("h1")
+      .evaluate((h) => [getComputedStyle(h).fontSize, getComputedStyle(h).lineHeight, getComputedStyle(h).fontFamily, getComputedStyle(h, "::before").content]);
+    expect([size, line]).toEqual(["12px", "18px"]);
+    expect(family).toMatch(/^ui-monospace/);
+    expect(dot).toContain("●");
+    await expect(win.getByText("Ask me anything about my work")).toBeVisible();
+    const hero = (await page.locator("main > header").boundingBox())!;
+    const box = (await win.boundingBox())!;
+    expect(Math.round(box.x - hero.x)).toBe(48);
+    expect(Math.round(hero.y + hero.height - (box.y + box.height))).toBe(48);
   });
-  expect(weights.length).toBeGreaterThan(3);
-  expect([...new Set(weights)]).toEqual(["500"]);
+
+  test("drags by its title bar, and resizes from a corner to whole cells, the title showing the new size", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    const bar = (await win.locator("[data-bar]").boundingBox())!;
+    const before = (await win.boundingBox())!;
+    await page.mouse.move(bar.x + 120, bar.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(bar.x + 320, bar.y - 90, { steps: 5 });
+    await page.mouse.up();
+    const moved = (await win.boundingBox())!;
+    expect(Math.round(moved.x - before.x)).toBe(200);
+    expect(Math.round(moved.y - before.y)).toBe(-100);
+    const grip = (await win.locator("[data-grip='se']").boundingBox())!;
+    await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(grip.x - 200, grip.y - 90, { steps: 5 });
+    await page.mouse.up();
+    const [, cols, rows] = (await win.locator("[data-title]").innerText()).match(/(\d+)×(\d+)$/)!.map(Number);
+    expect(cols).toBeLessThan(64);
+    expect(rows).toBeLessThan(12);
+    expect(rows).toBeGreaterThanOrEqual(8);
+    const body = await win.locator("[data-body]").evaluate((b) => b.clientHeight);
+    expect((body - 20) % 18).toBe(0);
+  });
+
+  test("answers a typed question in writing, says what it can answer, and runs a command", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("did you work at Trainline?");
+    await field.press("Enter");
+    const log = win.getByRole("log");
+    await expect(log).toContainText("did you work at Trainline?");
+    await expect(log).toContainText("Trainline, Mar 2022");
+    await expect(log.getByRole("link", { name: /Trainline/ })).toHaveAttribute("href", "/work/trainline/");
+    await field.fill("how old are you");
+    await field.press("Enter");
+    await expect(log).toContainText("roles, skills, work, process, availability or this site");
+    await field.fill("cv");
+    await field.press("Enter");
+    await expect(page).toHaveURL(/\/cv\/$/);
+  });
+
+  test("gives the field room to write: two lines to start, growing with the text, Shift+Enter for a new line", async ({ page }) => {
+    await page.goto("/");
+    const field = page.locator(W).getByRole("textbox", { name: /Ask a question/ });
+    const start = (await field.boundingBox())!.height;
+    expect(start).toBeGreaterThanOrEqual(36);
+    await field.fill("design ".repeat(60));
+    const grown = (await field.boundingBox())!.height;
+    expect(grown).toBeGreaterThan(start);
+    expect(grown).toBeLessThanOrEqual(4 * 18 + 1);
+    await field.fill("one");
+    await field.press("Shift+Enter");
+    await field.type("two");
+    await expect(field).toHaveValue("one\ntwo");
+  });
+
+  for (const scheme of ["light", "dark"] as const) {
+    test(`is the page's opposite in ${scheme} mode, and everything in it passes`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto("/");
+      const win = page.locator(W);
+      expect(await win.evaluate((w) => getComputedStyle(w).backgroundColor)).toBe(scheme === "light" ? "rgb(30, 30, 30)" : "rgb(255, 255, 255)");
+      const field = win.getByRole("textbox", { name: /Ask a question/ });
+      await field.fill("tell me about the booking engine");
+      await field.press("Enter");
+      await expect(win.getByRole("log")).toContainText("booking engine");
+      const results = await new AxeBuilder({ page }).include(W).withTags(["wcag2a", "wcag2aa"]).analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
+  }
+
+  test("on a phone, sits docked at the bottom of the hero, inside the screen", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    const hero = (await page.locator("main > header").boundingBox())!;
+    const box = (await page.locator(W).boundingBox())!;
+    expect(Math.round(box.x)).toBe(12);
+    expect(Math.round(box.x + box.width)).toBe(375 - 12);
+    expect(Math.abs(hero.y + hero.height - 12 - (box.y + box.height))).toBeLessThan(2);
+    // The whole headline shows, from its first word, while the suggestions type.
+    await page.waitForTimeout(1500);
+    const body = page.locator(W).locator("[data-body]");
+    expect(await body.evaluate((b) => b.scrollTop)).toBe(0);
+    await expect(page.locator(W).locator("h1")).toBeInViewport({ ratio: 1 });
+  });
 });
 
 test.describe("hero word-portrait", () => {
@@ -374,25 +474,18 @@ test.describe("hero word-portrait", () => {
   }
 
   for (const width of [375, 1470]) {
-    test(`the words span the hero, with a light portrait behind them, to the right on wide screens and centred on phones, with no key (${width}px)`, async ({ page }) => {
+    test(`the portrait fills the hero, light, to the right on wide screens and centred on phones, with no key (${width}px)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
       const hero = page.locator("main > header");
-      const h1 = (await hero.locator("h1").boundingBox())!;
-      const inner = await hero.evaluate((h) => {
-        const cs = getComputedStyle(h);
-        return h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      });
-      expect(h1.width).toBeGreaterThan(inner * 0.9);
       await expect(hero.locator("figure ul, figure [data-cat]")).toHaveCount(0);
       await expect(hero.locator("figure")).toHaveAttribute("data-drawn", "");
       const c = (await hero.locator("canvas").boundingBox())!;
       // Wide: set to the right. Phones: centred, so the face is not cut by the screen's edge.
       if (width >= 992) expect(c.x + c.width / 2).toBeGreaterThan(width / 2);
       else expect(Math.abs(c.x + c.width / 2 - width / 2)).toBeLessThan(2);
-      // Behind the words: where they overlap, the page hits the words, not the portrait.
-      const [x, y] = [Math.max(h1.x, c.x) + 20, Math.max(h1.y, c.y) + 20];
-      expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px, py)?.closest("h1"), [x, y])).toBe(true);
+      const h = (await hero.boundingBox())!;
+      expect(c.height).toBeGreaterThanOrEqual(h.height - 1);
       // Light at rest: no letter darker than about half ink.
       await page.waitForTimeout(1800);
       await page.mouse.move(0, 0);
@@ -432,11 +525,11 @@ test.describe("hero word-portrait", () => {
     expect(await pixels(page)).toBe(a);
   });
 
+  // The home page sets the hero window in Terminal's own regular weight, so medium is shown on the style guide.
   test("draws in self-hosted JetBrains Mono, in all four weights", async ({ page }) => {
     const fonts: string[] = [];
     page.on("response", (r) => r.url().includes("/fonts/") && r.ok() && fonts.push(r.url().split("/").pop()!));
-    await page.goto("/");
-    await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    await page.goto("/design-system/");
     await expect
       .poll(() => page.evaluate(() => ["400", "500", "700", "800"].map((w) => document.fonts.check(`${w} 16px "JetBrains Mono"`))))
       .toEqual([true, true, true, true]);

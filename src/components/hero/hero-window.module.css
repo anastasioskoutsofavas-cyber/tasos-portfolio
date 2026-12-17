@@ -1,0 +1,228 @@
+/*
+ * The hero's own Terminal window (macOS Terminal's frame, Claude Code inside). Every value comes from the tokens:
+ * the cells and type (--win-*), the face (--flip-*: the page's opposite) and the colours the `flip` class points at.
+ */
+.window {
+  position: absolute;
+  z-index: 2;
+  left: var(--win-inset);
+  bottom: var(--win-inset);
+  width: calc(var(--cols) * 1ch + 2 * var(--win-pad-x));
+  font: 400 var(--win-size) / var(--win-line) var(--win-font);
+  color: var(--color-ink);
+  background: var(--flip-bg);
+  border-radius: var(--win-radius);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.5),
+    inset 0 0 0 1px var(--flip-rule),
+    0 16px 48px rgb(0 0 0 / 0.32),
+    0 2px 8px rgb(0 0 0 / 0.14);
+  touch-action: none;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--win-bar);
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid var(--flip-rule);
+  cursor: grab;
+  user-select: none;
+}
+
+.window[data-moving] .bar {
+  cursor: grabbing;
+}
+
+.lights {
+  display: flex;
+  gap: var(--term-light-gap);
+}
+
+.lights i {
+  width: var(--term-light);
+  height: var(--term-light);
+  border-radius: 50%;
+  background: var(--window-close);
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2);
+}
+
+.lights i:nth-child(2) {
+  background: var(--window-minimise);
+}
+
+.lights i:nth-child(3) {
+  background: var(--window-zoom);
+}
+
+/* The title, as macOS sets it: centred, cut with an ellipsis when the window is narrow. */
+.title {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 9rem);
+  transform: translateX(-50%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--win-title-font);
+  color: var(--flip-title);
+}
+
+/* The folder icon before the title, drawn in CSS. */
+.folder {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 12px;
+  margin-inline-end: 6px;
+  vertical-align: -1px;
+  border-radius: 2px;
+  background: linear-gradient(#86c9fb, #4fa8ef);
+}
+
+.folder::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 7px;
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  background: #74bdf7;
+}
+
+/* Whole cells: `rows` lines tall, scrolled so the prompt stays in view. */
+.body {
+  box-sizing: border-box;
+  height: calc(var(--rows) * var(--win-line) + 2 * var(--win-pad-y));
+  padding: var(--win-pad-y) var(--win-pad-x);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+/* The headline is a ● message: the dot, the words hanging after it. */
+.body h1 {
+  position: relative;
+  margin: 0 0 var(--win-line);
+  padding-inline-start: 2ch;
+  font: inherit;
+}
+
+.body h1::before {
+  content: var(--glyph-message) / "";
+  position: absolute;
+  inset-inline-start: 0;
+}
+
+.body a {
+  color: var(--color-action);
+  text-underline-offset: 2px;
+}
+
+/* Resize from any edge or corner. */
+.grip {
+  position: absolute;
+  z-index: 3;
+}
+
+.grip[data-grip="n"],
+.grip[data-grip="s"] {
+  left: var(--space-2);
+  right: var(--space-2);
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.grip[data-grip="e"],
+.grip[data-grip="w"] {
+  top: var(--space-2);
+  bottom: var(--space-2);
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.grip[data-grip="n"] {
+  top: -4px;
+}
+
+.grip[data-grip="s"] {
+  bottom: -4px;
+}
+
+.grip[data-grip="e"] {
+  right: -4px;
+}
+
+.grip[data-grip="w"] {
+  left: -4px;
+}
+
+.grip[data-grip="ne"],
+.grip[data-grip="nw"],
+.grip[data-grip="se"],
+.grip[data-grip="sw"] {
+  width: 16px;
+  height: 16px;
+}
+
+.grip[data-grip="ne"] {
+  top: -4px;
+  right: -4px;
+  cursor: nesw-resize;
+}
+
+.grip[data-grip="sw"] {
+  bottom: -4px;
+  left: -4px;
+  cursor: nesw-resize;
+}
+
+.grip[data-grip="nw"] {
+  top: -4px;
+  left: -4px;
+  cursor: nwse-resize;
+}
+
+.grip[data-grip="se"] {
+  bottom: -4px;
+  right: -4px;
+  cursor: nwse-resize;
+}
+
+/* Ten cells, measured for snapping. */
+.cell {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+
+/* Phones: docked at the bottom of the hero, as wide as the screen allows; no dragging or resizing. */
+@media (max-width: 767px) {
+  .window {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    top: auto !important;
+    width: auto;
+  }
+
+  .window[style*="left"] {
+    left: var(--space-3) !important;
+  }
+
+  .bar {
+    cursor: default;
+  }
+
+  .body {
+    height: auto;
+    max-height: calc(20 * var(--win-line) + 2 * var(--win-pad-y));
+  }
+
+  .grip {
+    display: none;
+  }
+}
