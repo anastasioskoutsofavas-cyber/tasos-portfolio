@@ -139,7 +139,7 @@ test.describe("case studies", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/work/voy/");
     const steps = page.locator("figure", { has: page.getByRole("heading", { name: "From a Slack request to a library release" }) }).locator("ol > li");
-    await expect(steps).toHaveCount(6);
+    await expect(steps).toHaveCount(7);
     const xs = await steps.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
     expect(new Set(xs).size).toBe(1);
   });
@@ -463,3 +463,90 @@ test.describe("ui audit", () => {
     expect(lookalikes).toEqual([]);
   });
 });
+
+test.describe("diagram language", () => {
+  const diagrams = ["pipeline", "fix", "loop"];
+
+  for (const width of [375, 768, 1024, 1470]) {
+    test(`words and labels keep apart and inside their figure at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/work/voy/");
+      for (const name of diagrams) {
+        const fig = page.locator(`[data-drawing='${name}']`);
+        await expect(fig.locator("[data-part='words']").first()).toBeVisible();
+        const problems = await fig.evaluate((f) => {
+          const out: string[] = [];
+          const box = f.getBoundingClientRect();
+          const parts = [...f.querySelectorAll("[data-part='words'], [data-part='label']")]
+            .map((el) => ({ text: (el.textContent || "").slice(0, 24), r: el.getBoundingClientRect() }))
+            .filter((p) => p.r.width > 2 && p.r.height > 2);
+          for (const p of parts) {
+            if (p.r.right > box.right + 0.5 || p.r.left < box.left - 0.5) out.push(`${p.text} leaves the figure`);
+          }
+          for (let i = 0; i < parts.length; i++) {
+            for (let j = i + 1; j < parts.length; j++) {
+              const [a, b] = [parts[i].r, parts[j].r];
+              const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+              const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              if (x > 1 && y > 1) out.push(`${parts[i].text} overlaps ${parts[j].text}`);
+            }
+          }
+          return out;
+        });
+        expect(problems, name).toEqual([]);
+      }
+    });
+  }
+
+  for (const width of [1024, 1470]) {
+    test(`every line meets its markers on a wide screen (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/work/voy/");
+      for (const name of diagrams) {
+        const misses = await page.locator(`[data-drawing='${name}']`).evaluate((f) => {
+          const out: string[] = [];
+          const markers = [...f.querySelectorAll("ol > li > [data-part='marker']")].map((m) => m.getBoundingClientRect());
+          const wires = [...f.querySelectorAll<SVGGElement>("svg g[data-from]")];
+          if (wires.length === 0) out.push("no lines");
+          const gap = (pt: DOMPoint, r: DOMRect) => Math.hypot(Math.max(r.left - pt.x, 0, pt.x - r.right), Math.max(r.top - pt.y, 0, pt.y - r.bottom));
+          for (const w of wires) {
+            const svg = w.ownerSVGElement!;
+            const ctm = svg.getScreenCTM()!;
+            const [line, head] = w.querySelectorAll("path");
+            const at = (d: string) => {
+              const [x, y] = d.match(/^M\s*([\d.-]+)[ ,]([\d.-]+)/)!.slice(1).map(Number);
+              return new DOMPoint(x, y).matrixTransform(ctm);
+            };
+            const from = markers[Number(w.getAttribute("data-from"))];
+            const to = markers[Number(w.getAttribute("data-to"))];
+            const start = gap(at(line.getAttribute("d")!), from);
+            const tip = gap(at(head.getAttribute("d")!), to);
+            if (start > 1.5) out.push(`line ${w.getAttribute("data-from")}→${w.getAttribute("data-to")} starts ${start.toFixed(1)}px from its marker`);
+            if (tip > 3) out.push(`line ${w.getAttribute("data-from")}→${w.getAttribute("data-to")} ends ${tip.toFixed(1)}px from its marker`);
+          }
+          return out;
+        });
+        expect(misses, name).toEqual([]);
+      }
+    });
+  }
+
+  test("every step says its kind in words, for screen readers too", async ({ page }) => {
+    await page.goto("/work/voy/");
+    for (const name of diagrams) {
+      const steps = page.locator(`[data-drawing='${name}'] ol > li`);
+      expect(await steps.count(), name).toBeGreaterThan(2);
+      const kinds = await steps.evaluateAll((lis) => lis.map((li) => li.querySelector("[data-part='kind']")?.textContent?.trim() ?? ""));
+      expect(kinds.filter((k) => !k), name).toEqual([]);
+    }
+  });
+
+  test("each diagram has a key of the shapes and lines it uses", async ({ page }) => {
+    await page.goto("/work/voy/");
+    const key = page.locator("[data-drawing='pipeline']").getByRole("list", { name: "Key" });
+    for (const text of ["A person", "A skill or agent", "A check", "What it makes", "Where it happens", "Runs on its own", "A handoff", "Repeats until it passes"]) {
+      await expect(key.getByText(text)).toBeVisible();
+    }
+  });
+});
+

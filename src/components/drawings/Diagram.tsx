@@ -52,7 +52,7 @@ function Repeat() {
 export function Marker({ kind, focal, n, size = D.marker, repeats }: { kind: Kind; focal?: boolean; n?: string; size?: number; repeats?: boolean }) {
   return (
     <span className={d.marker} data-kind={kind} data-part="marker" style={vars({ "--size": `${size}px` })} aria-hidden="true">
-      <svg viewBox="0 0 32 32" focusable="false">
+      <svg viewBox="0 0 32 32" className={d.shape} focusable="false">
         <Shape kind={kind} focal={focal} />
       </svg>
       {n && <b>{n}</b>}

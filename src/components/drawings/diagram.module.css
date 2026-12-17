@@ -21,7 +21,7 @@
   height: var(--size, var(--diagram-marker));
 }
 
-.marker > svg {
+.marker > .shape {
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
@@ -146,6 +146,12 @@
   margin-top: var(--space-1);
 }
 
+/* A label masks whatever rule runs behind it. */
+.label > span,
+.label .tags li {
+  background: var(--color-paper);
+}
+
 .label {
   display: flex;
   flex-wrap: wrap;
@@ -222,12 +228,24 @@
     display: grid;
     grid-template-columns: var(--diagram-marker) minmax(0, 1fr);
     column-gap: var(--space-4);
-    padding-bottom: var(--space-8);
+    padding-block: var(--space-3) var(--space-6);
     overflow: clip;
+  }
+
+  .step:first-child {
+    padding-top: 0;
   }
 
   .step:last-child {
     padding-bottom: 0;
+  }
+
+  /* Beside the marker's top corner, clear of the words. */
+  .repeat {
+    left: calc(100% + 1px);
+    top: -8px;
+    width: 14px;
+    height: 14px;
   }
 
   .step > .label {
