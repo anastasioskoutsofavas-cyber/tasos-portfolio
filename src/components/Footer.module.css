@@ -1,74 +1,39 @@
+/*
+ * The footer is the window's last lines, dark in both modes as the pane above it is: a prompt between grey rules,
+ * as the hero window's input is, then a status line. Set in the window's type.
+ */
 .footer {
-  /* The photo's width; the footer is at least as tall as the photo, so it is never cut. */
-  --photo-width: 60vw;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-8);
-  min-height: calc(var(--photo-width) * 9 / 16);
-  padding-block: var(--space-24) var(--space-16);
-  background: var(--color-paper);
-  overflow: hidden;
-}
-
-.footer::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: var(--photo-width);
-  aspect-ratio: 16 / 9;
-  background: url("/footer-img.webp") right bottom / contain no-repeat;
-  opacity: 0.75;
-  filter: contrast(200%);
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-
-.lead,
-.pills {
-  position: relative;
-  z-index: 1;
-}
-
-.lead {
-  max-width: 22ch;
-}
-
-@media (min-width: 992px) {
-  /* Keep the call to action in the left 45%, clear of the photo. */
-  .lead {
-    max-width: min(22ch, calc(45vw - var(--gutter-start) - var(--space-4)));
-  }
-}
-
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  list-style: none;
-  padding: 0;
-}
-
-.small {
-  position: relative;
-  z-index: 1;
-  font-size: var(--type-small-size);
+  display: grid;
+  gap: var(--win-line);
+  padding-block: var(--space-8) var(--space-16);
+  font: 400 var(--win-size) / var(--win-line) var(--win-font);
   color: var(--color-ink);
+  background: var(--color-editor);
 }
 
-@media (max-width: 991px) {
-  /* Too narrow to sit side by side: the photo goes under the words, never behind them. */
-  .footer {
-    --photo-width: 70vw;
-    justify-content: flex-start;
-    padding-bottom: calc(var(--photo-width) * 9 / 16 + var(--space-8));
-  }
+.prompt {
+  margin: 0;
+  padding-block: var(--win-pad-y);
+  border-block: 1px solid var(--color-muted);
+  overflow-wrap: anywhere;
 }
 
-@media (max-width: 767px) {
-  .footer {
-    --photo-width: 100vw;
-  }
+/* Claude Code's prompt glyph, drawn as the window's is: not part of the text. */
+.prompt::before {
+  content: "❯" / "";
+  margin-inline-end: 1ch;
+  color: var(--color-muted);
+}
+
+.prompt a {
+  color: var(--color-action);
+}
+
+.comment,
+.status {
+  color: var(--color-muted);
+}
+
+.status {
+  margin: 0;
 }

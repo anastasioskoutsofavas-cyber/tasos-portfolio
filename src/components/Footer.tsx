@@ -1,39 +1,26 @@
 import { site } from "@/content/site";
-import { PillLink } from "./PillLink";
 import s from "./Footer.module.css";
 
-/** Closing call to action, in the original site's footer style. */
+/**
+ * The page's last lines, drawn as Claude Code's input and status line: between grey rules, a prompt holding the
+ * command that clones this site's code, then the status line. It is set as the hero window is. The footer's
+ * questions (the contact flow) will take the prompt's place.
+ */
 export function Footer() {
+  const repo = site.repoUrl;
   return (
-    <footer className={`${s.footer} gutter`}>
-      <p className={`${s.lead} display`}>Hiring a Design Engineer? Let’s talk.</p>
-      <ul role="list" className={s.pills}>
-        <li>
-          <PillLink href={site.linkedin} variant="outline" external>
-            LinkedIn
-          </PillLink>
-        </li>
-        <li>
-          <PillLink href="/cv/" variant="outline">
-            CV
-          </PillLink>
-        </li>
-        <li>
-          <PillLink href="/design-system/" variant="outline">
-            Design system
-          </PillLink>
-        </li>
-        {site.repoUrl && (
-          <li>
-            <PillLink href={site.repoUrl} variant="outline" external>
-              This site’s code
-            </PillLink>
-          </li>
-        )}
-      </ul>
-      <p className={s.small}>
-        © 2026 {site.name} · {site.location}
-      </p>
+    <footer className={`${s.footer} gutter on-dark`}>
+      {repo && (
+        <p className={s.prompt}>
+          git clone{" "}
+          <a href={repo} target="_blank" rel="noopener noreferrer">
+            {repo.replace(/^https:\/\//, "")}
+            <span className="visually-hidden"> (opens in a new tab)</span>
+          </a>
+          <span className={s.comment}> # this site’s code</span>
+        </p>
+      )}
+      <p className={s.status}>© 2026 {site.name}</p>
     </footer>
   );
 }

@@ -124,6 +124,20 @@ test.describe("home", () => {
     await expect(items.nth(0).locator("p").last()).toContainText("Figma to production code");
   });
 
+  test("sets the list in the hero window's type: its font, size and line height, one blank line between projects", async ({ page }) => {
+    await page.goto("/");
+    const type = (sel: string) =>
+      page.locator(sel).first().evaluate((e) => {
+        const c = getComputedStyle(e);
+        return [c.fontFamily, c.fontSize, c.lineHeight].join(" | ");
+      });
+    const win = await type("main > header [data-window]");
+    expect(await type("#work li:first-child > :first-child")).toBe(win);
+    expect(await type("#work li:first-child > p:last-of-type")).toBe(win);
+    const line = await page.locator("main > header [data-window]").evaluate((e) => getComputedStyle(e).lineHeight);
+    expect(await page.locator("#work ul").evaluate((e) => getComputedStyle(e).rowGap)).toBe(line);
+  });
+
   test("shows a project's screenshot on hover and on keyboard focus, with no animation", async ({ page }) => {
     await page.goto("/");
     const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
@@ -344,6 +358,34 @@ test("the tab shows the site's own icon, a prompt and a block cursor, not Next.j
   // Not the default icon Next.js starts every project with.
   const { createHash } = await import("node:crypto");
   expect(createHash("sha1").update(await ico.body()).digest("hex")).not.toBe("9bd95591db1b6ee579ed9485a4d4a957e7a90354");
+});
+
+test.describe("footer", () => {
+  for (const path of ["/", "/work/voy/", "/cv/"]) {
+    test(`on ${path} it is the window's last lines: a prompt that clones this site's code, then the status line`, async ({ page }) => {
+      await page.goto(path);
+      const footer = page.locator("body > footer, footer").last();
+      // Only the GitHub link: no pills, no photo, no place name.
+      const links = footer.getByRole("link");
+      await expect(links).toHaveCount(1);
+      await expect(links).toHaveAttribute("href", "https://github.com/anastasioskoutsofavas-cyber/tasos-portfolio");
+      await expect(footer).toContainText("git clone github.com/anastasioskoutsofavas-cyber/tasos-portfolio");
+      await expect(footer).toContainText("© 2026 Anastasios (Tasos) Koutsofavas");
+      await expect(footer).not.toContainText("London");
+      expect(await footer.evaluate((f) => getComputedStyle(f, "::after").backgroundImage)).toBe("none");
+      // Room under the status line, and the prompt on one line on a wide screen.
+      expect(await footer.evaluate((f) => parseFloat(getComputedStyle(f).paddingBottom))).toBeGreaterThanOrEqual(48);
+      expect((await footer.locator("p").first().boundingBox())!.height).toBeLessThanOrEqual(18 + 2 * 10 + 2 + 1);
+      // The prompt sits between grey rules and is set as the window is.
+      const prompt = footer.locator("p").first();
+      const style = await prompt.evaluate((p) => {
+        const c = getComputedStyle(p);
+        return { top: c.borderTopStyle, bottom: c.borderBottomStyle, size: c.fontSize, line: c.lineHeight };
+      });
+      expect(style).toEqual({ top: "solid", bottom: "solid", size: "12px", line: "18px" });
+      expect(await new AxeBuilder({ page }).include("footer").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
+    });
+  }
 });
 
 test.describe("hero window", () => {
@@ -759,43 +801,9 @@ test.describe("layout", () => {
   test("the next link sits close to the footer", async ({ page }) => {
     await page.goto("/work/voy/");
     const next = await page.getByRole("navigation", { name: "Case studies" }).getByRole("link").boundingBox();
-    const heading = await page.locator("footer").getByText("Hiring a Design Engineer?").boundingBox();
-    expect(heading!.y - (next!.y + next!.height)).toBeLessThanOrEqual(200);
+    const footer = await page.locator("footer").last().boundingBox();
+    expect(footer!.y - (next!.y + next!.height)).toBeLessThanOrEqual(200);
   });
-
-  test("the footer heading clears the photo", async ({ page }) => {
-    await page.goto("/work/voy/");
-    const footer = (await page.locator("footer").last().boundingBox())!;
-    const heading = (await page.locator("footer").getByText("Hiring a Design Engineer?").boundingBox())!;
-    expect(heading.x + heading.width).toBeLessThanOrEqual(footer.x + 0.45 * footer.width);
-  });
-
-  for (const width of [375, 768, 900]) {
-    test(`nothing in the footer sits on the photo at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto("/work/voy/");
-      const overlaps = await page.locator("footer").last().evaluate((footer) => {
-        // The photo is drawn by ::after: a 16:9 box at the bottom right, with the 16:10 picture
-        // contained in it, so the picture fills the box's height and sits at its right edge.
-        const f = footer.getBoundingClientRect();
-        const boxWidth = parseFloat(getComputedStyle(footer, "::after").width);
-        const height = (boxWidth * 9) / 16;
-        const photo = { left: f.right - height * 1.6, top: f.bottom - height, right: f.right, bottom: f.bottom };
-        // What is actually drawn: each pill, and each line of text (a block box is full width).
-        const parts = [...footer.children].flatMap((el) => {
-          if (el.tagName === "UL") return [...el.children].map((li) => [li.textContent!, li.getBoundingClientRect()] as const);
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          return [...range.getClientRects()].map((r) => [el.textContent!, r] as const);
-        });
-        return parts.flatMap(([text, r]) => {
-          const hit = r.left < photo.right && r.right > photo.left && r.top < photo.bottom && r.bottom > photo.top;
-          return hit ? [text.slice(0, 30)] : [];
-        });
-      });
-      expect(overlaps).toEqual([]);
-    });
-  }
 
   for (const width of [320, 360, 375]) {
     test(`the title bar's links fit a ${width}px phone in one row, apart, with full-size tap areas`, async ({ page }) => {
