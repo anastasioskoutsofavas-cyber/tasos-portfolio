@@ -1,3 +1,5 @@
+import { caseStudies } from "./case-studies";
+import cvData from "./cv.json";
 import { site } from "./site";
 
 /**
@@ -16,9 +18,50 @@ const study = (slug: string, label: string): Link => ({ label, href: `/work/${sl
 const cv: Link = { label: "The CV", href: "/cv/" };
 const linkedin: Link = { label: "LinkedIn", href: site.linkedin };
 
+/**
+ * "What's your latest job?" is answered from the CV's newest role, so the answer moves when the CV does (the CV is
+ * exported from the master CV, which is kept in step with LinkedIn). Its first bullet becomes a sentence in the first
+ * person.
+ */
+const newest = cvData.experience[0];
+const newestStudy = caseStudies.find((c) => c.slug === newest.id);
+const when = /present/i.test(newest.end) ? `since ${newest.start}` : `${newest.start} to ${newest.end}`;
+const firstBullet = newest.bullets[0];
+const latest: Entry = {
+  id: "latest",
+  topic: "roles",
+  match: [
+    "latest job",
+    "latest role",
+    "latest position",
+    "latest project",
+    "latest work",
+    "current job",
+    "current role",
+    "current position",
+    "current project",
+    "last job",
+    "last role",
+    "last project",
+    "recent job",
+    "recent role",
+    "recent project",
+    "newest project",
+    "most recent",
+    "most recently",
+    "working on",
+    "these days",
+    "right now",
+    "lately",
+  ],
+  answer: `My latest role: ${newest.title} at ${newest.org}, ${when}. I ${firstBullet[0].toLowerCase()}${firstBullet.slice(1)}`,
+  links: [...(newestStudy ? [study(newestStudy.slug, `The case study: ${newestStudy.title}`)] : []), cv],
+};
+
 export const knowledge: Entry[] = [
   // Specific answers first, general ones last: on a tie the one listed first wins, so a question naming a project,
   // a company or a skill finds it before the general answers.
+  latest,
   {
     id: "work-voy",
     topic: "work",

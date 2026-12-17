@@ -84,4 +84,20 @@ describe("the ask-me line's answers", () => {
       for (const l of e.links ?? []) expect(l.href, e.id).toMatch(/^(\/|https:\/\/(www\.)?linkedin\.com\/|https:\/\/[\w.-]+\.\w+)/);
     }
   });
+
+  it("answers the latest job or project from the CV's newest role, so the answer moves with the CV", async () => {
+    const cv = (await import("@/content/cv.json")).default;
+    const newest = cv.experience[0];
+    for (const q of ["what's your latest job?", "latest role", "current position", "what are you working on these days?", "what is your latest project", "what did you do most recently"]) {
+      const r = ask(q);
+      expect(r.kind, q).toBe("answer");
+      if (r.kind !== "answer") continue;
+      expect(r.entry.id, q).toBe("latest");
+      expect(r.entry.answer).toContain(newest.org);
+      expect(r.entry.answer).toContain(newest.title);
+    }
+    // A plain question about jobs is still about availability.
+    const job = ask("are you looking for a job?");
+    expect(job.kind === "answer" && job.entry.id).toBe("availability");
+  });
 });

@@ -37,10 +37,13 @@ function distance(a: string, b: string): number {
   return d[a.length][b.length];
 }
 
-/** Two words are the same word: exactly, or with one slip from five letters, two from eight. */
+/**
+ * Two words are the same word: exactly, or with one slip from five letters, two from eight. A slip never changes
+ * the first letter: typos rarely do, and other words often differ only there ("looking" is not "booking").
+ */
 function same(word: string, term: string): boolean {
   if (word === term) return true;
-  if (term.length < 5 || word.length < 4) return false;
+  if (term.length < 5 || word.length < 4 || word[0] !== term[0]) return false;
   return distance(word, term) <= (term.length >= 8 ? 2 : 1);
 }
 
