@@ -24,6 +24,10 @@ export type CaseStudy = {
   links: { label: string; href: string }[];
   /** A project in the work list whose site (live or re-hosted) this links to. */
   project?: string;
+  /** The project in the home page's work list that this study stands for; the list links it here. */
+  listedAs?: string;
+  /** For a study with no project in the list: its tags there, in the list's style. */
+  tags?: string[];
   cover?: Img;
   images: Img[];
   diagram?: "voy" | "booking";
@@ -32,6 +36,7 @@ export type CaseStudy = {
 export const caseStudies: CaseStudy[] = [
   {
     slug: "voy",
+    tags: ["AI pipeline", "Figma to production code", "Claude", "Design tokens", "Webflow, React, Next.js & Astro", "MCP", "GitHub, Linear & Slack", "Playwright"],
     title: "AI Code Components",
     org: "Voy",
     kind: "AI pipeline",
@@ -70,6 +75,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "booking-engine",
+    tags: ["Product", "PHP", "Stripe", "Availability & pricing", "Airbnb & Booking.com calendar sync", "Host accounts", "English & Greek", "Playwright"],
     title: "Booking engine",
     org: "samothraki.com",
     kind: "Product",
@@ -144,6 +150,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "samothraki",
+    listedAs: "samothraki",
     title: "samothraki.com",
     org: "samothraki.com",
     kind: "Product",
@@ -177,6 +184,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "eucalyptus",
+    listedAs: "eucalyptus-design-system",
     title: "One design system, three brands",
     org: "Eucalyptus",
     kind: "Design system",
@@ -208,6 +216,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "trainline",
+    listedAs: "trainline-design-system",
     title: "Trainline's design system",
     org: "Trainline",
     kind: "Design system",
@@ -229,6 +238,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "zebra",
+    listedAs: "zebra-design-system",
     title: "Zebra Technologies' design system",
     org: "Zebra Technologies",
     kind: "Design system",
@@ -251,6 +261,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "alexandroupolis",
+    tags: ["Product design", "Two languages", "Search", "Maps", "Shareable trip planner", "Vitest & Playwright", "Claude & Ship Studio"],
     title: "alexandroupolis.com",
     org: "alexandroupolis.com",
     kind: "Product",

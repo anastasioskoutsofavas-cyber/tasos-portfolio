@@ -155,3 +155,29 @@ describe("case studies", () => {
     }
   });
 });
+
+describe("the home page's one list of work", () => {
+  it("puts the seven case studies first, linking here, then the other projects in the original order", async () => {
+    const { workList } = await import("@/content/work-list");
+    const { caseStudies } = await import("@/content/case-studies");
+    const list = workList();
+    expect(list).toHaveLength(38);
+    expect(list.slice(0, 7).map((w) => w.href)).toEqual(caseStudies.map((c) => `/work/${c.slug}/`));
+    expect(list.slice(0, 7).map((w) => w.name)).toEqual([
+      "AI Code Components",
+      "Booking engine",
+      "samothraki.com",
+      "Eucalyptus Design System",
+      "Design System for Trainline",
+      "Design System for Zebra Technologies",
+      "alexandroupolis.com",
+    ]);
+    expect(list.slice(7).every((w) => !w.caseStudy)).toBe(true);
+    const keys = list.map((w) => w.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    const names = list.map((w) => w.name);
+    expect(new Set(names).size).toBe(names.length); // a project with a case study appears once, as the study
+    expect(list[0].preview).toBeNull();
+    expect(list.every((w) => w.tags.length > 0)).toBe(true);
+  });
+});

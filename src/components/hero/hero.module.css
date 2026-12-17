@@ -1,0 +1,57 @@
+/*
+ * The hero's word-portrait, behind the words and toward the right. Light at rest (the engine
+ * draws it at 40%; the still image matches), full strength under the pointer. Colours come from the site's tokens.
+ */
+
+.portrait {
+  --size: min(calc(100vh - 64px), 760px);
+  position: absolute;
+  z-index: 0;
+  /* At the top of the hero, with the head touching the nav: the grid's first 2 of 72 rows are empty. */
+  top: calc(var(--size) * -2 / 72);
+  right: 2vw;
+  width: var(--size);
+  margin: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 991px) {
+  .portrait {
+    --size: min(110vw, 560px);
+    right: -16vw;
+  }
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.still,
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.still {
+  height: 100%;
+  opacity: 0.4;
+}
+
+.canvas {
+  --ink: var(--color-ink);
+  --ink-3: var(--color-muted);
+  --blue: var(--color-blue);
+  --green: var(--color-lime);
+  --mint: var(--color-mint);
+  --paper: var(--color-paper);
+  /* The page still scrolls under a finger. */
+  touch-action: pan-y;
+}
+
+.portrait[data-drawn] .still {
+  visibility: hidden;
+}
+

@@ -43,29 +43,37 @@ test.describe("home", () => {
     await expect(page.locator("h1")).toContainText("AI-first Design Engineer");
   });
 
-  test("leads the case studies with AI Code Components, then the booking engine", async ({ page }) => {
+  test("has one list of work, with no Selected work section: the seven case studies first, each linking to its page", async ({ page }) => {
     await page.goto("/");
-    const cards = page.getByRole("region", { name: "Selected work" }).getByRole("listitem");
-    await expect(cards).toHaveCount(7);
-    await expect(cards.nth(0)).toContainText("Voy");
-    await expect(cards.nth(1)).toContainText("Booking engine");
-    await expect(cards.nth(2)).toContainText("samothraki.com");
-    await cards.nth(0).getByRole("link").click();
+    await expect(page.getByRole("region", { name: "Selected work" })).toHaveCount(0);
+    const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
+    const studies = ["voy", "booking-engine", "samothraki", "eucalyptus", "trainline", "zebra", "alexandroupolis"];
+    for (const [i, slug] of studies.entries()) {
+      await expect(items.nth(i).getByRole("link")).toHaveAttribute("href", `/work/${slug}/`);
+      await expect(items.nth(i).getByRole("link")).not.toHaveAttribute("target", "_blank");
+    }
+    await expect(items.nth(0)).toContainText("AI Code Components");
+    await expect(items.nth(1)).toContainText("Booking engine");
+    await expect(items.nth(2)).toContainText("samothraki.com");
+    await expect(items.nth(7).getByRole("link")).toHaveAttribute("target", "_blank");
+    await items.nth(0).getByRole("link").click();
     await expect(page).toHaveURL(/\/work\/voy\/$/);
   });
 
-  test("lists all 35 projects, links archived ones to outboxed.net, and none that is offline", async ({ page }) => {
+  test("lists all 35 projects plus the 3 case studies that have no project of their own, with every item alike", async ({ page }) => {
     await page.goto("/");
     const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
-    await expect(items).toHaveCount(35);
-    const trainline = items.filter({ hasText: "Design System for Trainline" });
-    await expect(trainline.getByRole("link")).toHaveAttribute("href", "https://outboxed.net/work/trainline-design-system/");
-    await expect(trainline).not.toContainText("Offline");
+    await expect(items).toHaveCount(38);
+    const digitas = items.filter({ hasText: "The Digitas 2021 review" });
+    await expect(digitas.getByRole("link")).toHaveAttribute("href", "https://outboxed.net/work/digitas-2021/");
+    await expect(digitas).not.toContainText("Offline");
     const fundmap = items.filter({ hasText: "Fundmap" });
     await expect(fundmap.getByRole("link")).toHaveCount(0);
     await expect(fundmap).toContainText("Offline");
-    const zebra = items.filter({ hasText: "Design System for Zebra Technologies" });
-    await expect(zebra.getByRole("link")).toHaveAttribute("href", "https://zeta-ds.webflow.io/");
+    // A case study looks like any other project: its name in the same type, its tags under it.
+    const name = (i: number) => items.nth(i).locator("a, p").first().evaluate((el) => { const cs = getComputedStyle(el); return [cs.fontSize, cs.fontWeight, cs.color].join(" "); });
+    expect(await name(0)).toBe(await name(8));
+    await expect(items.nth(0).locator("p").last()).toContainText("Figma to production code");
   });
 
   test("shows a project's screenshot on hover and on keyboard focus, with no animation", async ({ page }) => {
@@ -154,14 +162,17 @@ test.describe("case studies", () => {
     }
   });
 
-  test("the AI Code Components card shows the drawing", async ({ page }) => {
+  test("AI Code Components, which has no screens, shows its drawing as its hover picture", async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 900 });
     await page.goto("/");
-    const card = page.getByRole("region", { name: "Selected work" }).getByRole("listitem").first();
-    await expect(card.locator("[data-drawing='pipeline']")).toBeVisible();
-    await expect(card.locator("svg").first()).toBeVisible();
-    expect(await card.locator("svg rect[data-tone]").count()).toBe(9);
-    await expect(card.locator("img")).toHaveCount(0);
-    await expect(card.getByRole("link")).toHaveAccessibleName(/AI Code Components/);
+    const item = page.getByRole("region", { name: "All projects" }).getByRole("listitem").first();
+    const drawing = item.locator("[data-drawing='pipeline']");
+    await expect(drawing).toBeHidden();
+    await item.getByRole("link").hover();
+    await expect(drawing).toBeVisible();
+    expect(await item.locator("svg rect[data-tone]").count()).toBe(9);
+    await expect(item.locator("img")).toHaveCount(0);
+    await expect(item.getByRole("link")).toHaveAccessibleName("AI Code Components");
   });
 
   test("samothraki.com shows its screens and links to the live site", async ({ page }) => {
@@ -236,6 +247,134 @@ test.describe("CV", () => {
       expect(a.x + a.width <= h.x || h.x + h.width <= a.x || a.y + a.height <= h.y || h.y + h.height <= a.y).toBe(true);
     });
   }
+});
+
+test.describe("hero word-portrait", () => {
+  const pixels = (page: import("@playwright/test").Page) =>
+    page.locator("main header canvas").evaluate((c: HTMLCanvasElement) => {
+      const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 97) sum = (sum + d[i] * (i % 251)) % 1e9;
+      return sum;
+    });
+
+  test("says who Tasos is in the new words, beside the portrait", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("h1")).toHaveText(
+      "Hello! I’m an AI-first Design Engineer and the founder of Outboxed, in London. I bridge design and development with a systematic approach to Form & Function.",
+    );
+    await expect(page.getByRole("img", { name: /Portrait of Tasos Koutsofavas drawn in the words/ })).toBeVisible();
+  });
+
+  for (const width of [375, 1024, 1470]) {
+    test(`draws on the canvas and hides the still after the first frame, with no errors (${width}px)`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const fig = page.locator("main header figure");
+      await expect(fig).toHaveAttribute("data-drawn", "");
+      await expect(fig.locator("img")).toBeHidden();
+      const box = (await fig.locator("canvas").boundingBox())!;
+      expect(box.width).toBeGreaterThan(width < 992 ? width * 0.7 : 380);
+      expect(Math.abs(box.height - box.width)).toBeLessThan(4);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const width of [375, 1470]) {
+    test(`the words span the hero, with a light portrait behind them, set to the right and with no key (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const hero = page.locator("main > header");
+      const h1 = (await hero.locator("h1").boundingBox())!;
+      const inner = await hero.evaluate((h) => {
+        const cs = getComputedStyle(h);
+        return h.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      });
+      expect(h1.width).toBeGreaterThan(inner * 0.9);
+      await expect(hero.locator("figure ul, figure [data-cat]")).toHaveCount(0);
+      await expect(hero.locator("figure")).toHaveAttribute("data-drawn", "");
+      const c = (await hero.locator("canvas").boundingBox())!;
+      expect(c.x + c.width / 2).toBeGreaterThan(width / 2);
+      // Behind the words: where they overlap, the page hits the words, not the portrait.
+      const [x, y] = [Math.max(h1.x, c.x) + 20, Math.max(h1.y, c.y) + 20];
+      expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px, py)?.closest("h1"), [x, y])).toBe(true);
+      // Light at rest: no letter darker than about half ink.
+      await page.waitForTimeout(1800);
+      await page.mouse.move(0, 0);
+      const darkest = await hero.locator("canvas").evaluate((cv: HTMLCanvasElement) => {
+        const d = cv.getContext("2d")!.getImageData(0, 0, cv.width, cv.height).data;
+        let min = 255;
+        for (let i = 0; i < d.length; i += 4) min = Math.min(min, (d[i] + d[i + 1] + d[i + 2]) / 3);
+        return min;
+      });
+      expect(darkest).toBeGreaterThan(110);
+    });
+  }
+
+  test("without JavaScript shows the still portrait at its full size", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1470, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const still = page.locator("main header figure img");
+    await expect(still).toBeVisible();
+    await expect(still).toHaveJSProperty("complete", true);
+    const box = (await still.boundingBox())!;
+    expect(box.width).toBeGreaterThan(500);
+    expect(Math.abs(box.height - box.width)).toBeLessThan(2);
+    await ctx.close();
+  });
+
+  test("under reduced motion draws one still frame that stays the same", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1470, height: 900 });
+    await page.goto("/");
+    await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    // The engine redraws once JetBrains Mono has loaded; let that happen before the still frame is compared.
+    await page.evaluate(() => Promise.all(["400", "700", "800"].map((w) => document.fonts.load(`${w} 16px "JetBrains Mono"`))));
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const a = await pixels(page);
+    await page.waitForTimeout(1000);
+    expect(await pixels(page)).toBe(a);
+  });
+
+  test("draws in self-hosted JetBrains Mono, preloading only the 700", async ({ page }) => {
+    const fonts: string[] = [];
+    page.on("response", (r) => r.url().includes("/fonts/") && r.ok() && fonts.push(r.url().split("/").pop()!));
+    await page.goto("/");
+    await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll((ls) => ls.map((l) => l.getAttribute("href")));
+    expect(preloads.filter((h) => h!.startsWith("/fonts/"))).toEqual(["/fonts/jetbrains-mono-latin-700.woff2"]);
+    await expect
+      .poll(() => page.evaluate(() => ["400", "700", "800"].map((w) => document.fonts.check(`${w} 16px "JetBrains Mono"`))))
+      .toEqual([true, true, true]);
+    await expect.poll(() => [...new Set(fonts)].sort()).toEqual(["jetbrains-mono-latin-400.woff2", "jetbrains-mono-latin-700.woff2", "jetbrains-mono-latin-800.woff2"]);
+  });
+
+  test("Reveal: the pointer over the face changes the letters and puts a mint block behind a word", async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 900 });
+    await page.goto("/");
+    const canvas = page.locator("main header canvas");
+    await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    await page.waitForTimeout(1600); // past the intro
+    const box = (await canvas.boundingBox())!;
+    const [x, y] = [box.x + box.width * 0.5, box.y + box.height * 0.6];
+    await page.mouse.move(x, y);
+    await page.mouse.move(x + 4, y + 2);
+    await page.waitForTimeout(400);
+    const mint = await canvas.evaluate((c: HTMLCanvasElement) => {
+      const want = getComputedStyle(c).getPropertyValue("--mint").trim();
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(want.slice(i, i + 2), 16));
+      const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) < 6 && Math.abs(d[i + 1] - g) < 6 && Math.abs(d[i + 2] - b) < 6) n++;
+      return n;
+    });
+    expect(mint).toBeGreaterThan(50);
+    await expect(canvas).toHaveCSS("touch-action", "pan-y");
+  });
 });
 
 test("an unknown address shows the site's own 404 page", async ({ page }) => {
@@ -321,26 +460,6 @@ test.describe("layout", () => {
       expect(overlaps).toEqual([]);
     });
   }
-
-  test("the first case card spans the row and the rest pair up", async ({ page }) => {
-    await page.goto("/");
-    const grid = page.getByRole("region", { name: "Selected work" }).getByRole("list").first();
-    const g = (await grid.boundingBox())!;
-    const cards = grid.getByRole("listitem");
-    const c = await Promise.all([0, 1, 2, 3, 4, 5, 6].map(async (i) => (await cards.nth(i).boundingBox())!));
-    expect(c[0].width).toBeGreaterThanOrEqual(0.95 * g.width);
-    for (const [a, b] of [[1, 2], [3, 4], [5, 6]]) {
-      expect(Math.abs(c[a].y - c[b].y)).toBeLessThanOrEqual(1);
-      expect(c[b].x).toBeGreaterThan(c[a].x);
-    }
-  });
-
-  test("cards side by side line up their titles", async ({ page }) => {
-    await page.goto("/");
-    const titles = page.getByRole("region", { name: "Selected work" }).getByRole("heading", { level: 3 });
-    const y = await Promise.all([1, 2, 3, 4, 5, 6].map(async (i) => (await titles.nth(i).boundingBox())!.y));
-    for (const [a, b] of [[0, 1], [2, 3], [4, 5]]) expect(Math.abs(y[a] - y[b])).toBeLessThanOrEqual(1);
-  });
 
   for (const width of [320, 360, 375]) {
     test(`the top bar fits a ${width}px phone`, async ({ page }) => {

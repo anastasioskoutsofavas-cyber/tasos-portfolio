@@ -20,7 +20,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GB" className={inter.variable}>
       <head>
-        <style dangerouslySetInnerHTML={{ __html: tokensToCss(tokens) }} />
+        {/* A hoisted style (href + precedence): React places it as a resource, not by position, so a style a tool
+            injects into the head (Ship Studio's preview adds one) can't be mistaken for it while hydrating. */}
+        <style href="tokens" precedence="default">
+          {tokensToCss(tokens)}
+        </style>
       </head>
       <body>
         <a className="skip-link" href="#main">

@@ -2,15 +2,21 @@
   padding-top: 64px;
 }
 
+/* The words span the hero; the word-portrait sits behind them, to the right. */
 .hero {
+  position: relative;
   display: flex;
   align-items: center;
-  min-height: calc(90vh - 64px);
+  min-height: calc(100vh - 64px);
   padding-block: var(--space-16);
+  overflow: hidden;
+  overflow: clip;
 }
 
 .statement {
-  max-width: 32ch;
+  position: relative;
+  z-index: 1;
+  width: 100%;
 }
 
 .statement a {
@@ -20,29 +26,6 @@
 
 .statement a:hover {
   text-decoration: none;
-}
-
-.cases {
-  padding-block: var(--space-16) var(--space-32);
-}
-
-.heading {
-  margin-bottom: var(--space-8);
-  color: var(--color-blue);
-  font-size: var(--type-ui-size);
-  line-height: var(--type-ui-line);
-  font-weight: var(--weight-heavy);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  gap: var(--space-16) var(--space-8);
-}
-
-/* Seven cards: the first takes the whole row, so the other six pair up. */
-.grid > li:first-child {
-  grid-column: 1 / -1;
 }
 
 .panel {
