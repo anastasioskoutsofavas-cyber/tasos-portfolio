@@ -1,32 +1,25 @@
 import { caseStudies } from "./case-studies";
-import { projects } from "./projects";
-import { projectHref } from "./site";
+import { projects, type ProjectType } from "./projects";
 
-/** What kind of work an item is: its colour and label in the list, from Cursor's syntax palette. */
-export type ProjectType = "ai-pipeline" | "product" | "design-system" | "website";
+export type { ProjectType };
 
 const KIND_TYPES = { "AI pipeline": "ai-pipeline", Product: "product", "Design system": "design-system" } as const;
-
-/** A project without a case study is a design system when its name or tags say so; otherwise a website. */
-function projectType(name: string, tags: string[]): ProjectType {
-  return /design system/i.test([name, ...tags].join(" ")) ? "design-system" : "website";
-}
 
 export type WorkItem = {
   key: string;
   name: string;
   tags: string[];
-  /** Where the name links: a case study on this site, a live or re-hosted site, or nowhere when offline. */
-  href: string | null;
+  /** Its page here: the case study, or the project's own page. */
+  href: string;
   caseStudy: boolean;
-  /** The picture shown behind the list on hover; null for a study with no screens, which shows its drawing. */
-  preview: string | null;
-  type: ProjectType;
+  /** One or more types, each in its colour and always written out. */
+  types: ProjectType[];
 };
 
 /**
- * One list of all the work on the home page. The case studies come first, in their order, each one like any other
- * project but linking to its page here; then the rest of the original site's projects, in its order.
+ * One list of all the work on the home page, every item linking to its own page here. The case studies come first,
+ * in their order, each one like any other project; then Voy Webflow, the rest of the original site's projects in its
+ * order, and outboxed.net's projects that it left out.
  */
 export function workList(): WorkItem[] {
   const listed = new Set(caseStudies.flatMap((c) => (c.listedAs ? [c.listedAs] : [])));
@@ -40,12 +33,11 @@ export function workList(): WorkItem[] {
       tags: p?.tags ?? c.tags!,
       href: `/work/${c.slug}/`,
       caseStudy: true,
-      preview: p ? `/previews/${p.slug}.webp` : (c.cover?.src ?? null),
-      type: KIND_TYPES[c.kind],
+      types: [KIND_TYPES[c.kind]],
     };
   });
   const rest = projects
     .filter((p) => !listed.has(p.slug))
-    .map((p): WorkItem => ({ key: p.slug, name: p.name, tags: p.tags, href: projectHref(p), caseStudy: false, preview: `/previews/${p.slug}.webp`, type: projectType(p.name, p.tags) }));
+    .map((p): WorkItem => ({ key: p.slug, name: p.name, tags: p.tags, href: `/work/${p.slug}/`, caseStudy: false, types: p.types }));
   return [...studies, ...rest];
 }

@@ -155,6 +155,10 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
     expect(rule).toContain("--color-action:var(--action-on-dark);");
     for (const name of Object.keys(tokens.ansi)) expect(rule).toContain(`--ansi-${name}:var(--ansi-${name}-on-dark);`);
     for (const type of Object.keys(tokens.kind)) expect(rule).toContain(`--kind-${type}:var(--kind-${type}-on-dark);`);
+    // Headings and the faint rules and panels drawn in the ink's tints take their dark shades too.
+    for (const role of ["blue", "blue-5", "ink-5", "ink-25", "ink-60"] as const) {
+      expect(rule).toContain(`--color-${role}:${tokens.dark[role]};`);
+    }
   });
 
   it("describes the hero's own Terminal window: its size in cells, its type and its two faces", () => {

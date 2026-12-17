@@ -2,20 +2,116 @@ import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { projects } from "@/content/projects";
 import { caseStudies } from "@/content/case-studies";
-import { site, projectHref } from "@/content/site";
+import { readFileSync } from "node:fs";
+import { site, projectHref, projectLinks } from "@/content/site";
 import cv from "@/content/cv.json";
 
 const publicFile = (p: string) => new URL(`../../public${p}`, import.meta.url);
 
+/** The projects on outboxed.net that the original portfolio left out, in outboxed.net's order. */
+const FROM_OUTBOXED = [
+  "global-m2m-communications",
+  "sapon-soaps",
+  "elite-resort",
+  "honda-mobile",
+  "w-bac",
+  "my-drupal",
+  "tatarna-font",
+  "blackstock",
+  "metaltech",
+  "t-caine",
+  "alcatel-lucent",
+  "fotografia-en-curs",
+  "callisto",
+  "figure-eat-out",
+  "pitsos",
+  "messinia",
+];
+
+/** Pictures left out as near-empty (a logo guide in pale lines, a blank page) or as a repeat of another. */
+const DROPPED = [
+  "aegean-ionian-properties/03",
+  "blackstock/02",
+  "blackstock/03",
+  "elite-resort/03",
+  "euroglass/03",
+  "euroglass/06",
+  "fotografia-en-curs/03",
+  "metaltech/03",
+  "my-drupal/03",
+  "noodio/05",
+  "t-caine/02",
+  "w-bac/02",
+  "w-bac/03",
+  "hedge-fund-magazine/03",
+  "rist/07",
+  "one-dealer/05",
+  "one-dealer/06",
+  "one-dealer/07",
+  "pitsos/04",
+];
+
+/** Sites never to link: ones the owner ruled out, ones that are gone, and ones nobody could check. */
+const NEVER_LINKED = /mydrupal\.gr|honda-motorcycles\.gr|elite\.com\.gr|withintelligence\.com|hfm\.global|playfields\.co|t-caine\.com|fotografiaencurs\.org|facebook\.com\/pitsos/i;
+
+/** The projects told by a case study, whose page that is. */
+const TOLD_BY_A_STUDY = new Set(caseStudies.flatMap((c) => (c.listedAs ? [c.listedAs] : [])));
+
 describe("projects", () => {
-  it("lists the 35 projects of the original portfolio with unique slugs", () => {
-    expect(projects).toHaveLength(35);
-    expect(new Set(projects.map((p) => p.slug)).size).toBe(35);
-    expect(projects[0].name).toBe("Eucalyptus Design System");
+  it("lists Voy Webflow, then the original portfolio's 35 projects, then the 16 more from outboxed.net, with unique slugs", () => {
+    expect(projects).toHaveLength(52);
+    expect(new Set(projects.map((p) => p.slug)).size).toBe(52);
+    expect(projects[0].slug).toBe("voy-webflow");
+    expect(projects[1].name).toBe("Eucalyptus Design System");
+    expect(projects.slice(36).map((p) => p.slug)).toEqual(FROM_OUTBOXED);
   });
 
-  it("has a preview image for every project", () => {
-    for (const p of projects) expect(existsSync(publicFile(`/previews/${p.slug}.webp`)), p.slug).toBe(true);
+  it("gives every project with a page of its own pictures for it, each one on disk and with alt text", () => {
+    expect(TOLD_BY_A_STUDY.size).toBe(4);
+    for (const p of projects.filter((q) => !TOLD_BY_A_STUDY.has(q.slug))) {
+      expect(p.images.length, p.slug).toBeGreaterThan(0);
+      for (const img of p.images) {
+        expect(existsSync(publicFile(img.src)), img.src).toBe(true);
+        expect(img.alt.trim().length, img.src).toBeGreaterThan(10);
+      }
+      expect(new Set(p.images.map((i) => i.src)).size, p.slug).toBe(p.images.length);
+    }
+  });
+
+  it("shows none of the pictures left out as near-empty or as repeats", () => {
+    const shown = new Set(projects.flatMap((p) => p.images.map((i) => i.src)));
+    for (const d of DROPPED) {
+      expect(shown.has(`/work/${d}.webp`), d).toBe(false);
+      expect(existsSync(publicFile(`/work/${d}.webp`)), d).toBe(false);
+    }
+  });
+
+  it("shows Voy's screens on the Voy Webflow page only", () => {
+    for (const p of projects) {
+      const voy = p.images.filter((i) => /voy/i.test(i.src));
+      expect(voy.length > 0, p.slug).toBe(p.slug === "voy-webflow");
+    }
+  });
+
+  it("says what each project is: outboxed.net's own words, the CV's, or at least what was done", () => {
+    for (const p of projects) expect(Boolean(p.summary) || p.tags.length > 0, p.slug).toBe(true);
+    const euroglass = projects.find((p) => p.slug === "euroglass")!;
+    expect(euroglass.summary).toMatch(/Greek glass packaging market/);
+    expect(euroglass.outboxed).toBe("https://www.outboxed.net/projects/euroglass.html");
+    const deriv = projects.find((p) => p.slug === "deriv")!;
+    expect(deriv.did).toEqual(cv.experience.find((e) => e.id === "deriv")!.bullets);
+    expect(projects.find((p) => p.slug === "nevris-furs")!.awards).toEqual(["Awwwards"]);
+  });
+
+  it("keeps every word and picture description in the site font's letters", () => {
+    const range = /unicode-range:([^;]+);/.exec(readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8"))![1];
+    const spans = range.split(",").map((r) => r.trim().replace(/^U\+/, "").split("-").map((h) => parseInt(h, 16)));
+    const covered = (c: number) => spans.some(([a, b = a]) => c >= a && c <= b);
+    for (const p of projects) {
+      const words = JSON.stringify(p);
+      const missing = [...new Set([...words].filter((ch) => !covered(ch.codePointAt(0)!)))];
+      expect(missing, p.slug).toEqual([]);
+    }
   });
 
   it("links live projects, and never links an archived one to its dead address", () => {
@@ -35,12 +131,36 @@ describe("projects", () => {
     expect(projectHref(fundmap, { ...site, archiveBase: "https://outboxed.net/work/" })).toBeNull();
   });
 
+  it("never links the sites the owner ruled out, nor ones that are gone or could not be checked", () => {
+    for (const p of projects) {
+      for (const l of projectLinks(p)) expect(l.href, p.slug).not.toMatch(NEVER_LINKED);
+    }
+    expect(projects.find((p) => p.slug === "process-hub")!.status).toBe("archived");
+  });
+
+  it("links each project's own site, its re-hosted copy and its page on outboxed.net, each said in words", () => {
+    const links = (slug: string) => projectLinks(projects.find((p) => p.slug === slug)!);
+    expect(links("euroglass")).toEqual([
+      { label: "Visit euro-glass.com.gr", href: "http://www.euro-glass.com.gr" },
+      { label: "See it on outboxed.net", href: "https://www.outboxed.net/projects/euroglass.html" },
+    ]);
+    expect(links("digitas-2021")).toEqual([{ label: "See the re-hosted copy", href: "https://outboxed.net/work/digitas-2021/" }]);
+    expect(links("elite-resort")).toEqual([{ label: "See it on outboxed.net", href: "https://www.outboxed.net/projects/elite-resort.html" }]);
+    expect(links("fundmap")).toEqual([]);
+    expect(links("voy-webflow").map((l) => l.href)).toEqual([
+      "https://www.joinvoy.com/",
+      "https://voy-assessment.webflow.io/",
+      "https://pagespeed.web.dev/analysis/https-voy-assessment-webflow-io/ix9drmt39izj8p9k7886hq?form_factor=mobile",
+      "/work/voy/",
+    ]);
+  });
+
   it("links the studio's work on outboxed.net, now that it is hosted there", () => {
     expect(site.outboxed).toBe("https://outboxed.net/");
     expect(site.archiveBase).toBe("https://outboxed.net/work/");
     for (const p of projects) expect(p.href ?? "", p.slug).not.toContain("outboxed.webflow.io");
     const hfm = projects.find((p) => p.slug === "hedge-fund-magazine")!;
-    expect(projectHref(hfm)).toBe("https://outboxed.net/projects/hfm");
+    expect(projectHref(hfm)).toBe("https://www.outboxed.net/projects/hfm.html");
   });
 });
 
@@ -157,16 +277,29 @@ describe("case studies", () => {
 });
 
 describe("the home page's one list of work", () => {
-  it("gives every item one of four types, from the case study's kind or the project's own words", async () => {
+  it("gives every item one or more of five types: a case study's kind, or outboxed.net's sections and the project's own words", async () => {
     const { workList } = await import("@/content/work-list");
     const list = workList();
-    const typeOf = (name: string) => list.find((w) => w.name === name)?.type;
-    expect(new Set(list.map((w) => w.type))).toEqual(new Set(["ai-pipeline", "product", "design-system", "website"]));
-    expect(typeOf("AI Code Components")).toBe("ai-pipeline");
-    expect(typeOf("samothraki.com")).toBe("product");
-    expect(typeOf("Eucalyptus Design System")).toBe("design-system");
-    expect(typeOf("Deriv")).toBe("design-system");
-    expect(typeOf("Euroglass")).toBe("website");
+    const typesOf = (name: string) => list.find((w) => w.name === name)?.types;
+    expect(new Set(list.flatMap((w) => w.types))).toEqual(new Set(["ai-pipeline", "product", "design-system", "website", "branding"]));
+    for (const w of list) {
+      expect(w.types.length, w.name).toBeGreaterThan(0);
+      expect(new Set(w.types).size, w.name).toBe(w.types.length);
+    }
+    expect(typesOf("AI Code Components")).toEqual(["ai-pipeline"]);
+    expect(typesOf("samothraki.com")).toEqual(["product"]);
+    expect(typesOf("Eucalyptus Design System")).toEqual(["design-system"]);
+    expect(typesOf("Deriv")).toEqual(["design-system", "website"]);
+    expect(typesOf("Euroglass")).toEqual(["website", "branding"]);
+    expect(typesOf("Noodio.fm")).toEqual(["product", "website", "branding"]);
+    expect(typesOf("Elite Resort")).toEqual(["branding"]);
+    expect(typesOf("One Dealer")).toEqual(["website"]);
+    expect(typesOf("Voy Webflow")).toEqual(["design-system", "website"]);
+  });
+
+  it("links every item to its own page here, never straight to another site", async () => {
+    const { workList } = await import("@/content/work-list");
+    for (const w of workList()) expect(w.href, w.name).toBe(`/work/${w.key}/`);
   });
 
   it("names Playwright in no case study and no CV line: the owner says it is a small part of the work", async () => {
@@ -182,11 +315,13 @@ describe("the home page's one list of work", () => {
     expect(tagged.map((w) => w.name)).toEqual([]);
   });
 
-  it("puts the seven case studies first, linking here, then the other projects in the original order", async () => {
+  it("puts the seven case studies first, then Voy Webflow, the other projects in the original order and outboxed.net's", async () => {
     const { workList } = await import("@/content/work-list");
     const { caseStudies } = await import("@/content/case-studies");
     const list = workList();
-    expect(list).toHaveLength(38);
+    expect(list).toHaveLength(55);
+    expect(list[7].name).toBe("Voy Webflow");
+    expect(list.slice(-16).map((w) => w.key)).toEqual(FROM_OUTBOXED);
     expect(list.slice(0, 7).map((w) => w.href)).toEqual(caseStudies.map((c) => `/work/${c.slug}/`));
     expect(list.slice(0, 7).map((w) => w.name)).toEqual([
       "AI Code Components",
@@ -202,7 +337,6 @@ describe("the home page's one list of work", () => {
     expect(new Set(keys).size).toBe(keys.length);
     const names = list.map((w) => w.name);
     expect(new Set(names).size).toBe(names.length); // a project with a case study appears once, as the study
-    expect(list[0].preview).toBeNull();
     expect(list.every((w) => w.tags.length > 0)).toBe(true);
   });
 });

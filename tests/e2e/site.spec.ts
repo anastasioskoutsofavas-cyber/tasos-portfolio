@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const pages = ["/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/", "/word-ascii/"];
+const pages = ["/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/", "/word-ascii/", "/work/voy-webflow/", "/work/euroglass/", "/work/fundmap/"];
 
 test.describe("every page", () => {
   for (const path of pages) {
@@ -92,7 +92,8 @@ test.describe("home", () => {
     await expect(items.nth(0)).toContainText("AI Code Components");
     await expect(items.nth(1)).toContainText("Booking engine");
     await expect(items.nth(2)).toContainText("samothraki.com");
-    await expect(items.nth(7).getByRole("link")).toHaveAttribute("target", "_blank");
+    await expect(items.nth(7).getByRole("link")).toHaveAttribute("href", "/work/voy-webflow/");
+    await expect(items.nth(7).getByRole("link")).not.toHaveAttribute("target", "_blank");
     await items.nth(0).getByRole("link").click();
     await expect(page).toHaveURL(/\/work\/voy\/$/);
   });
@@ -117,16 +118,19 @@ test.describe("home", () => {
     expect(await family(items.filter({ hasText: "Euroglass" }))).toBe(await family(items.first()));
   });
 
-  test("lists all 35 projects plus the 3 case studies that have no project of their own, with every item alike", async ({ page }) => {
+  test("lists all 52 projects plus the 3 case studies that have no project of their own, every one opening its page here", async ({ page }) => {
     await page.goto("/");
     const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
-    await expect(items).toHaveCount(38);
-    const digitas = items.filter({ hasText: "The Digitas 2021 review" });
-    await expect(digitas.getByRole("link")).toHaveAttribute("href", "https://outboxed.net/work/digitas-2021/");
-    await expect(digitas).not.toContainText("Offline");
-    const fundmap = items.filter({ hasText: "Fundmap" });
-    await expect(fundmap.getByRole("link")).toHaveCount(0);
-    await expect(fundmap).toContainText("Offline");
+    await expect(items).toHaveCount(55);
+    const links = items.getByRole("link");
+    await expect(links).toHaveCount(55);
+    for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""))) expect(href).toMatch(/^\/work\/[a-z0-9-]+\/$/);
+    expect(await links.evaluateAll((as) => as.filter((a) => a.hasAttribute("target")).length)).toBe(0);
+    await expect(items.filter({ hasText: "The Digitas 2021 review" }).getByRole("link")).toHaveAttribute("href", "/work/digitas-2021/");
+    await expect(items.filter({ hasText: "Fundmap" }).getByRole("link")).toHaveAttribute("href", "/work/fundmap/");
+    await expect(page.getByRole("region", { name: "All projects" })).not.toContainText("Offline");
+    // A project can be more than one type: each is written out in its own colour.
+    await expect(items.filter({ hasText: "Noodio.fm" }).locator("[data-type]")).toHaveText(["product", "website", "branding"]);
     // A case study looks like any other project: its name in the same type, its tags under it.
     const name = (i: number) => items.nth(i).locator("a, p").first().evaluate((el) => { const cs = getComputedStyle(el); return [cs.fontSize, cs.fontWeight, cs.color].join(" "); });
     expect(await name(0)).toBe(await name(8));
@@ -256,6 +260,107 @@ test.describe("case studies", () => {
     await page.goto("/work/voy/");
     await page.getByRole("link", { name: /Next: Booking engine/ }).click();
     await expect(page).toHaveURL(/\/work\/booking-engine\/$/);
+  });
+});
+
+test.describe("project pages", () => {
+  const NEVER = /mydrupal\.gr|honda-motorcycles\.gr|elite\.com\.gr|withintelligence\.com|hfm\.global|playfields\.co|t-caine\.com|fotografiaencurs\.org|facebook\.com\/pitsos/i;
+  const luminance = (rgb: string) => {
+    const [r, g, b] = rgb.match(/[\d.]+/g)!.map(Number);
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  };
+
+  test("every project in the list has its own page: one heading, every picture loads, nothing scrolls sideways on a phone", async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/");
+    const links = page.getByRole("region", { name: "All projects" }).getByRole("link");
+    const projects = (await links.evaluateAll((as) => as.map((a) => ({ href: a.getAttribute("href") ?? "", name: (a.textContent ?? "").trim() })))).slice(7);
+    expect(projects).toHaveLength(48);
+    for (const { href, name } of projects) {
+      await page.goto(href);
+      await expect(page.locator("h1"), href).toHaveCount(1);
+      await expect(page.locator("h1"), href).toContainText(name);
+      const pictures = await page.locator("main img").evaluateAll(async (imgs) => {
+        const all = imgs as HTMLImageElement[];
+        for (const i of all) i.loading = "eager";
+        await Promise.all(all.map((i) => i.decode().catch(() => undefined)));
+        return all.map((i) => ({ src: i.getAttribute("src"), width: i.naturalWidth, alt: i.alt }));
+      });
+      expect(pictures.length, href).toBeGreaterThan(0);
+      for (const p of pictures) {
+        expect(p.width, `${href} ${p.src}`).toBeGreaterThan(0);
+        expect(p.alt.length, `${href} ${p.src}`).toBeGreaterThan(10);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), href).toBe(true);
+      const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
+      expect(hrefs.filter((h) => NEVER.test(h)), href).toEqual([]);
+    }
+  });
+
+  for (const [path, pictures] of [["/work/euroglass/", 1], ["/work/voy/", 0]] as const) {
+    test(`${path} opens on a dark band, in light mode too: its type, its name, its words and its first picture if it has one`, async ({ page }) => {
+      await page.goto(path);
+      const band = page.locator("[data-band]");
+      await expect(band).toHaveCount(1);
+      expect(luminance(await band.evaluate((e) => getComputedStyle(e).backgroundColor))).toBeLessThan(0.15);
+      expect(luminance(await page.evaluate(() => getComputedStyle(document.body).backgroundColor))).toBeGreaterThan(0.9);
+      await expect(band.locator("h1")).toHaveCount(1);
+      expect(luminance(await band.locator("h1").evaluate((e) => getComputedStyle(e).color))).toBeGreaterThan(0.6);
+      expect(luminance(await band.locator("p").first().evaluate((e) => getComputedStyle(e).color))).toBeGreaterThan(0.6);
+      await expect(band.locator("img")).toHaveCount(pictures);
+      // The band starts right under the title bar: no light strip above it.
+      const bar = (await page.locator("[data-navbar]").boundingBox())!;
+      expect((await band.boundingBox())!.y).toBeLessThanOrEqual(bar.y + bar.height + 1);
+    });
+  }
+
+  test("Euroglass's page says what it is, what kind of work, and where to see it", async ({ page }) => {
+    await page.goto("/work/euroglass/");
+    const band = page.locator("[data-band]");
+    await expect(band.locator("[data-type]")).toHaveText(["website", "branding"]);
+    await expect(band).toContainText("a leading player in the Greek glass packaging market");
+    await expect(band).toContainText("Corporate Identity & Website");
+    await expect(band).toContainText("Pointblank");
+    const site = page.getByRole("link", { name: /Visit euro-glass\.com\.gr/ });
+    await expect(site).toHaveAttribute("href", "http://www.euro-glass.com.gr");
+    await expect(site).toHaveAttribute("target", "_blank");
+    await expect(page.getByRole("link", { name: /See it on outboxed\.net/ })).toHaveAttribute("href", "https://www.outboxed.net/projects/euroglass.html");
+  });
+
+  test("Voy Webflow's page tells the owner's account, its scores and where to see it all", async ({ page }) => {
+    await page.goto("/work/voy-webflow/");
+    const main = page.locator("main");
+    await expect(main).toContainText("more than 140 components");
+    await expect(main).toContainText("100% self-serve");
+    const results = page.getByRole("region", { name: "Results" });
+    await expect(results).toContainText("PageSpeed Insights on mobile, for the assessment build, 17 December 2026");
+    const pairs = await results.locator("dl > div").evaluateAll((ds) => ds.map((d) => [d.querySelector("dt")?.textContent, d.querySelector("dd")?.textContent]));
+    expect(pairs).toEqual([
+      ["Performance", "99"],
+      ["Accessibility", "100"],
+      ["Best Practices", "100"],
+      ["SEO", "100"],
+      ["First Contentful Paint", "1.7 s"],
+      ["Largest Contentful Paint", "1.7 s"],
+      ["Total Blocking Time", "80 ms"],
+      ["Cumulative Layout Shift", "0.002"],
+      ["Speed Index", "1.9 s"],
+    ]);
+    await expect(page.getByRole("link", { name: /Visit joinvoy\.com/ })).toHaveAttribute("href", "https://www.joinvoy.com/");
+    await expect(page.getByRole("link", { name: /See the assessment build/ })).toHaveAttribute("href", "https://voy-assessment.webflow.io/");
+    await expect(page.getByRole("link", { name: /Read the PageSpeed Insights report/ })).toHaveAttribute("href", /^https:\/\/pagespeed\.web\.dev\/analysis\/https-voy-assessment-webflow-io\//);
+    const study = page.getByRole("link", { name: "Read the AI Code Components case study" });
+    await expect(study).toHaveAttribute("href", "/work/voy/");
+    await expect(study).not.toHaveAttribute("target", "_blank");
+    await expect(main.locator("img")).toHaveCount(4);
+  });
+
+  test("a project page leads on to the next project in the list, and the last back to the first", async ({ page }) => {
+    await page.goto("/work/voy-webflow/");
+    await expect(page.getByRole("navigation", { name: "Projects" }).getByRole("link")).toHaveAttribute("href", "/work/deriv/");
+    await page.goto("/work/messinia/");
+    await expect(page.getByRole("navigation", { name: "Projects" }).getByRole("link")).toHaveAttribute("href", "/work/voy-webflow/");
   });
 });
 
@@ -1073,17 +1178,17 @@ test("an unknown address shows the site's own 404 page", async ({ page }) => {
 test.describe("layout", () => {
   test.use({ viewport: { width: 1470, height: 900 } });
 
-  for (const path of ["/work/voy/", "/work/booking-engine/"]) {
-    test(`case study blocks share one measure on ${path}`, async ({ page }) => {
+  for (const path of ["/work/voy/", "/work/booking-engine/", "/work/euroglass/", "/work/voy-webflow/"]) {
+    test(`a work page's blocks share one measure on ${path}, on the dark band and under it`, async ({ page }) => {
       await page.goto(path);
       const boxes = await page.evaluate(() => {
         const rect = (el: Element) => el.getBoundingClientRect();
         const blocks = Array.from(
           document.querySelectorAll(
-            "main article > header, main article > figure, main article > div > section, main article > div > figure",
+            "main article [data-band] > header, main article [data-band] > figure, main article [data-band] ~ div > div > section, main article [data-band] ~ div > div > figure",
           ),
         ).map((el) => ({ tag: el.tagName, left: rect(el).left, right: rect(el).right }));
-        const text = Array.from(document.querySelectorAll("main article > div > section > p, main article > div > section > ul > li")).map((el) => {
+        const text = Array.from(document.querySelectorAll("main article section > p, main article section > ul > li")).map((el) => {
           const probe = document.createElement("span");
           probe.style.cssText = "display:block;width:65ch;position:absolute;visibility:hidden";
           el.appendChild(probe);

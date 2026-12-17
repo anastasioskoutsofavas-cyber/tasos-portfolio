@@ -296,6 +296,8 @@ export function tokensToCss(t: Tokens): string {
   const onDark = [
     "--color-ink:var(--color-editor-text);--color-muted:var(--color-editor-gutter);",
     "--color-action:var(--action-on-dark);--focus-color:var(--focus-color-on-blue);",
+    // Headings, and the faint rules and panels drawn in the ink's tints, take their dark-mode shades.
+    ...(["blue", "blue-5", "ink-5", "ink-25", "ink-60"] as const).map((k) => `--color-${k}:${t.dark[k]};`),
     ...Object.keys(t.ansi).map((k) => `--ansi-${k}:var(--ansi-${k}-on-dark);`),
     ...Object.keys(t.kind).map((k) => `--kind-${k}:var(--kind-${k}-on-dark);`),
   ].join("");

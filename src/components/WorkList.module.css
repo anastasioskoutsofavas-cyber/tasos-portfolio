@@ -47,8 +47,12 @@ a.name:focus-visible {
   text-decoration-color: currentColor;
 }
 
-/* The project's type, coloured as its kind of word, and always written out. */
+/* The project's types, each coloured as its kind of word and always written out, a space apart, then two before the tags. */
 .type {
+  margin-inline-end: 1ch;
+}
+
+.type:last-of-type {
   margin-inline-end: 2ch;
 }
 
@@ -68,12 +72,8 @@ a.name:focus-visible {
   color: var(--kind-website);
 }
 
-.offline {
-  color: var(--color-muted);
-}
-
-.offline::before {
-  content: "# ";
+.type[data-type="branding"] {
+  color: var(--kind-branding);
 }
 
 .tags {
