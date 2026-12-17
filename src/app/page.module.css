@@ -31,3 +31,9 @@
   padding-block: var(--space-16);
   color: var(--color-ink);
 }
+
+/* In one colour the pane has the page's own ground, so a rule in the ink marks where the hero ends, edge to edge, as
+   the title bar's own rule marks where the page begins. */
+:global(:root[data-colours="one"]) .panel {
+  border-top: 1px solid var(--color-ink);
+}

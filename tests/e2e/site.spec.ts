@@ -1148,6 +1148,21 @@ test.describe("the terminal's questions without JavaScript", () => {
 test.describe("one colour, from the circle in the terminal", () => {
   const ground = (page: import("@playwright/test").Page, sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
 
+  test("in one colour a rule in the ink marks where the hero ends, as the dark band's edge does in two", async ({ page }) => {
+    await page.goto("/");
+    const edge = () =>
+      page.locator("#work").evaluate((w) => {
+        const c = getComputedStyle(w);
+        return { style: c.borderTopStyle, width: c.borderTopWidth, colour: c.borderTopColor, across: Math.round(w.getBoundingClientRect().width) };
+      });
+    expect((await edge()).style).toBe("none");
+    await page.locator("[data-window]").getByRole("switch", { name: "One colour" }).click();
+    const ink = await page.evaluate(() => getComputedStyle(document.body).color);
+    // Edge to edge of the window's pane, as the title bar's own rule is.
+    const pane = await page.locator("main").evaluate((m) => Math.round(m.getBoundingClientRect().width));
+    expect(await edge()).toEqual({ style: "solid", width: "1px", colour: ink, across: pane });
+  });
+
   test("the circle in the terminal gives the dark pane, the bands and the footer the page's own colours, and keeps the choice", async ({ page }) => {
     await page.goto("/");
     const one = page.locator("[data-window]").getByRole("switch", { name: "One colour" });
