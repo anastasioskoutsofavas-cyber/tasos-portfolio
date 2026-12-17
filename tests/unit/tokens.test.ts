@@ -185,6 +185,17 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
     }
   });
 
+  it("gives the window's white face, on the dark page, the light shade of every colour the dark pane remaps", () => {
+    const css = tokensToCss(tokens);
+    const names = (rule: string) => [...rule.matchAll(/(--[a-z0-9-]+):/g)].map((m) => m[1]);
+    const onDark = css.match(/\.on-dark\{([^}]*)\}/)?.[1] ?? "";
+    const whiteFace = css.match(/:root\[data-theme="dark"\] \.flip\{([^}]*)\}/)?.[1] ?? "";
+    for (const name of names(onDark)) expect(names(whiteFace), name).toContain(name);
+    expect(whiteFace).toContain(`--color-blue:${tokens.color.blue};`);
+    expect(whiteFace).toContain(`--color-ink-25:${tokens.color["ink-25"]};`);
+    for (const [type, name] of Object.entries(tokens.kind)) expect(whiteFace).toContain(`--kind-${type}:${tokens.ansi[name].light};`);
+  });
+
   it("writes a .flip rule: the window is the page's opposite, dark on the light page and white on the dark one", () => {
     const css = tokensToCss(tokens);
     const light = css.match(/\}\.flip\{([^}]*)\}/)?.[1] ?? "";

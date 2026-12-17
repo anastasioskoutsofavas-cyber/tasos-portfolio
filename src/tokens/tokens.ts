@@ -292,12 +292,13 @@ export function tokensToCss(t: Tokens): string {
     ...Object.entries(t.kind).map(([k, name]) => `--kind-${k}:${t.ansi[name].dark};`),
     `--focus-color:${t.dark.ink};`,
   ].join("");
+  // Headings, and the faint rules and panels drawn in the ink's tints: each face takes its own shade of them.
+  const tints = ["blue", "blue-5", "ink-5", "ink-25", "ink-60"] as const;
   // Any dark surface (the pane under the hero) takes this class: light letters, and the dark shade of every colour.
   const onDark = [
     "--color-ink:var(--color-editor-text);--color-muted:var(--color-editor-gutter);",
     "--color-action:var(--action-on-dark);--focus-color:var(--focus-color-on-blue);",
-    // Headings, and the faint rules and panels drawn in the ink's tints, take their dark-mode shades.
-    ...(["blue", "blue-5", "ink-5", "ink-25", "ink-60"] as const).map((k) => `--color-${k}:${t.dark[k]};`),
+    ...tints.map((k) => `--color-${k}:${t.dark[k]};`),
     ...Object.keys(t.ansi).map((k) => `--ansi-${k}:var(--ansi-${k}-on-dark);`),
     ...Object.keys(t.kind).map((k) => `--kind-${k}:var(--kind-${k}-on-dark);`),
   ].join("");
@@ -307,7 +308,9 @@ export function tokensToCss(t: Tokens): string {
   const face = (f: { bg: string; rule: string; title: string }) => `--flip-bg:${f.bg};--flip-rule:${f.rule};--flip-title:${f.title};`;
   const onLight = [
     `--color-ink:${t.color.ink};--color-muted:${t.color.muted};--color-action:${t.color.action};--focus-color:${t.focus.color};`,
+    ...tints.map((k) => `--color-${k}:${t.color[k]};`),
     ...Object.entries(t.ansi).map(([k, c]) => `--ansi-${k}:${c.light};`),
+    ...Object.entries(t.kind).map(([k, name]) => `--kind-${k}:${t.ansi[name].light};`),
   ].join("");
   const flip = `.flip{${face(win.dark)}${onDark}}:root[data-theme="dark"] .flip{${face(win.light)}${onLight}}`;
   // Light until the visitor switches dark mode on (src/lib/theme.ts): the site never follows the system's setting.
