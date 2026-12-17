@@ -2631,6 +2631,34 @@ test.describe("ui audit", () => {
 });
 
 test.describe("diagram language", () => {
+  test("every drawing is a terminal window: its lights and title in the bar, each box a small window lit only in focus", async ({ page }) => {
+    // The owner liked the style guide's drawing of the terminal window, and asked for the diagrams after it.
+    for (const path of ["/work/voy/", "/work/booking-engine/"]) {
+      await page.goto(path);
+      // The diagrams drawn by the engine (src/lib/diagram.ts), whose lines join their boxes.
+      const looks = await page.locator("figure[data-drawing]:has(svg g[data-from])").evaluateAll((figs) =>
+        figs.map((f) => {
+          const title = f.querySelector("h3");
+          const lights = title?.parentElement?.querySelectorAll(":scope > span[aria-hidden='true'] > i").length ?? 0;
+          const boxes = [...f.querySelectorAll("ol [data-part='box']")].map((b) => ({
+            tone: b.getAttribute("data-tone"),
+            lights: getComputedStyle(b.querySelector(":scope > span")!, "::before").backgroundColor,
+          }));
+          return { title: title?.textContent?.trim() ?? "", lights, boxes };
+        }),
+      );
+      expect(looks.length, path).toBeGreaterThan(0);
+      for (const look of looks) {
+        expect(look.title, path).not.toBe("");
+        expect(look.lights, look.title).toBe(3);
+        for (const b of look.boxes) {
+          if (b.tone === "focus") expect(b.lights, look.title).not.toBe("rgba(0, 0, 0, 0.25)");
+          else expect(b.lights, look.title).toBe("rgba(0, 0, 0, 0.25)");
+        }
+      }
+    }
+  });
+
   for (const theme of ["light", "dark"]) {
     test(`what it makes is marked in the brand blue, its letters and its line, never a fill, in ${theme} mode`, async ({ page }) => {
       // The owner: the mint fill was too much, and outside the style guide and the brand's colours. The guide's rule:

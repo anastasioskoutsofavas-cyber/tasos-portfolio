@@ -35,9 +35,24 @@ export function Tags({ tools }: { tools: string[] }) {
 }
 
 /** A small box with a name only: a step in a plugin's flow, or a skill in the terminal's list. */
-export function Chip({ name, kind, as, focal }: { name: string; kind: Kind; as?: string; focal?: boolean }) {
+export function Chip({
+  name,
+  kind,
+  as,
+  focal,
+}: {
+  name: string;
+  kind: Kind;
+  as?: string;
+  focal?: boolean;
+}) {
   return (
-    <span className={d.chip} data-part="box" data-kind={kind} data-tone={tone({ name, kind, focal, lane: 0, x: 0, w: 0 })}>
+    <span
+      className={d.chip}
+      data-part="box"
+      data-kind={kind}
+      data-tone={tone({ name, kind, focal, lane: 0, x: 0, w: 0 })}
+    >
       <span className={d.kind} data-part="kind">
         {as ?? KIND_WORDS[kind]}
       </span>{" "}
@@ -52,7 +67,12 @@ function Swatch({ tone: t }: { tone: Tone }) {
 
 function KeyLine({ kind, both }: { kind: Join; both?: boolean }) {
   return (
-    <svg viewBox="0 0 28 8" className={d.keyLine} aria-hidden="true" focusable="false">
+    <svg
+      viewBox="0 0 28 8"
+      className={d.keyLine}
+      aria-hidden="true"
+      focusable="false"
+    >
       <g className={kind === "logged" ? d.logged : d.flow}>
         <path d={both ? "M8 4H20" : "M0 4H20"} />
         <path d="M28 4L20 0.5L20 7.5Z" className={d.head} />
@@ -63,7 +83,11 @@ function KeyLine({ kind, both }: { kind: Join; both?: boolean }) {
 }
 
 /** The key under a drawing: only the boxes and lines that drawing uses. */
-export function Legend({ spec }: { spec: Pick<DiagramSpec, "steps" | "lines" | "logged"> }) {
+export function Legend({
+  spec,
+}: {
+  spec: Pick<DiagramSpec, "steps" | "lines" | "logged">;
+}) {
   const tones = new Set(spec.steps.map(tone));
   const focus = spec.steps.find((st) => tone(st) === "focus");
   const words: [Tone, string][] = [
@@ -112,20 +136,39 @@ export function Legend({ spec }: { spec: Pick<DiagramSpec, "steps" | "lines" | "
 }
 
 /** A line's words: beside its line on a wide board; above or below its step when the drawing stacks. */
-function NoteText({ spec, note, owner, L }: { spec: DiagramSpec; note: Note; owner: number; L: Layout }) {
+function NoteText({
+  spec,
+  note,
+  owner,
+  L,
+}: {
+  spec: DiagramSpec;
+  note: Note;
+  owner: number;
+  L: Layout;
+}) {
   const { line, place } = note;
   const box = L.boxes[owner];
   const r = labelBox(spec, line, L);
-  const other = place === "out" ? spec.steps[line.to].name : spec.steps[line.from].name;
+  const other =
+    place === "out" ? spec.steps[line.to].name : spec.steps[line.from].name;
   let style: CSSProperties | undefined;
   if (r) {
     const at = { "--ly": px(r.y - box.y), "--lh": px(r.h) };
-    if (r.side === "left") style = vars({ ...at, "--lr": px(box.x + box.w - (r.x + r.w)) });
-    else if (r.side === "above") style = vars({ ...at, "--lx": px(r.x + r.w / 2 - box.x) });
+    if (r.side === "left")
+      style = vars({ ...at, "--lr": px(box.x + box.w - (r.x + r.w)) });
+    else if (r.side === "above")
+      style = vars({ ...at, "--lx": px(r.x + r.w / 2 - box.x) });
     else style = vars({ ...at, "--lx": px(r.x - box.x) });
   }
   return (
-    <div className={d.label} data-part={line.label ? "label" : "note"} data-side={r?.side} data-place={place} style={style}>
+    <div
+      className={d.label}
+      data-part={line.label ? "label" : "note"}
+      data-side={r?.side}
+      data-place={place}
+      style={style}
+    >
       {line.label && <span className={d.word}>{line.label}</span>}
       {place !== "join" && (
         <span className={d.from} data-part="from">
@@ -139,9 +182,22 @@ function NoteText({ spec, note, owner, L }: { spec: DiagramSpec; note: Note; own
 }
 
 /** A step's box. `children` are the words of lines that start or end here without joining the next step. */
-function Box({ st, tags, children }: { st: Step; tags: boolean; children?: ReactNode }) {
+function Box({
+  st,
+  tags,
+  children,
+}: {
+  st: Step;
+  tags: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <div className={d.box} data-part="box" data-kind={st.kind} data-tone={tone(st)}>
+    <div
+      className={d.box}
+      data-part="box"
+      data-kind={st.kind}
+      data-tone={tone(st)}
+    >
       <i className={d.tip} aria-hidden="true" />
       <span className={d.top} data-tags={tags ? "" : undefined}>
         <span className={d.kind} data-part="kind">
@@ -151,7 +207,11 @@ function Box({ st, tags, children }: { st: Step; tags: boolean; children?: React
       </span>
       <strong className={d.name}>{st.name}</strong>
       {subLines(st).map((line) => (
-        <span key={line} className={d.sub} aria-hidden={st.detail ? "true" : undefined}>
+        <span
+          key={line}
+          className={d.sub}
+          aria-hidden={st.detail ? "true" : undefined}
+        >
           {line}
         </span>
       ))}
@@ -165,7 +225,13 @@ function Box({ st, tags, children }: { st: Step; tags: boolean; children?: React
  * A diagram in the language. A wide container (960px and up) gets the board: boxes placed in lanes, with
  * the lines in a hidden SVG behind them. Narrower ones get the same list stacked into one column.
  */
-export function Diagram({ spec, children }: { spec: DiagramSpec; children?: ReactNode }) {
+export function Diagram({
+  spec,
+  children,
+}: {
+  spec: DiagramSpec;
+  children?: ReactNode;
+}) {
   const L = layout(spec);
   const join = joins(spec);
   const owned = notes(spec);
@@ -174,72 +240,129 @@ export function Diagram({ spec, children }: { spec: DiagramSpec; children?: Reac
   const rules = spec.lanes ? [0, ...L.lanes.map((l) => l.y + l.h)] : [];
   return (
     <figure className={s.drawing} data-drawing={spec.name}>
-      <h3 className={s.title}>{spec.title}</h3>
-      {children}
-      <div className={d.diagram}>
-        {spec.frame && <p className={d.frameLabel}>{spec.frame}</p>}
-        <div
-          className={d.board}
-          data-framed={spec.frame ? "" : undefined}
-          data-lanes={spec.lanes ? "" : undefined}
-          style={vars({ "--w": px(L.width), "--h": px(L.height) })}
-        >
-          <svg className={d.wires} viewBox={`0 0 ${L.width} ${L.height}`} aria-hidden="true" focusable="false">
-            {rules.map((y, i) => (
-              <path key={y} d={`M0 ${y}H${L.width}`} className={d.rule} data-outer={i === 0 || i === rules.length - 1 ? "" : undefined} />
+      <div className={d.window}>
+        <div className={d.windowBar}>
+          <span className={d.lights} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <h3 className={`${s.title} ${d.windowTitle}`}>{spec.title}</h3>
+        </div>
+        {children}
+        <div className={d.diagram}>
+          {spec.frame && <p className={d.frameLabel}>{spec.frame}</p>}
+          <div
+            className={d.board}
+            data-framed={spec.frame ? "" : undefined}
+            data-lanes={spec.lanes ? "" : undefined}
+            style={vars({ "--w": px(L.width), "--h": px(L.height) })}
+          >
+            <svg
+              className={d.wires}
+              viewBox={`0 0 ${L.width} ${L.height}`}
+              aria-hidden="true"
+              focusable="false"
+            >
+              {rules.map((y, i) => (
+                <path
+                  key={y}
+                  d={`M0 ${y}H${L.width}`}
+                  className={d.rule}
+                  data-outer={
+                    i === 0 || i === rules.length - 1 ? "" : undefined
+                  }
+                />
+              ))}
+              {spec.lanes && (
+                <path
+                  d={`M${L.label} 0V${L.height}`}
+                  className={d.rule}
+                  data-outer=""
+                />
+              )}
+              {lines.map((l) => {
+                const r = route(spec, l, L);
+                return (
+                  <g
+                    key={`${l.from}-${l.to}`}
+                    className={l.kind === "logged" ? d.logged : d.flow}
+                    data-from={l.from}
+                    data-to={l.to}
+                    data-both={l.both ? "" : undefined}
+                  >
+                    <path d={r.d} />
+                    {r.heads.map((h) => (
+                      <path key={h} d={h} className={d.head} />
+                    ))}
+                  </g>
+                );
+              })}
+            </svg>
+            {spec.lanes?.map((lane, i) => (
+              <span
+                key={lane}
+                className={d.lane}
+                aria-hidden="true"
+                style={vars({
+                  "--y": px(L.lanes[i].y),
+                  "--lh": px(L.lanes[i].h),
+                })}
+              >
+                {lane}
+              </span>
             ))}
-            {spec.lanes && <path d={`M${L.label} 0V${L.height}`} className={d.rule} data-outer="" />}
-            {lines.map((l) => {
-              const r = route(spec, l, L);
-              return (
-                <g
-                  key={`${l.from}-${l.to}`}
-                  className={l.kind === "logged" ? d.logged : d.flow}
-                  data-from={l.from}
-                  data-to={l.to}
-                  data-both={l.both ? "" : undefined}
-                >
-                  <path d={r.d} />
-                  {r.heads.map((h) => (
-                    <path key={h} d={h} className={d.head} />
-                  ))}
-                </g>
-              );
-            })}
-          </svg>
-          {spec.lanes?.map((lane, i) => (
-            <span key={lane} className={d.lane} aria-hidden="true" style={vars({ "--y": px(L.lanes[i].y), "--lh": px(L.lanes[i].h) })}>
-              {lane}
-            </span>
-          ))}
-          <ol className={d.steps}>
-            {steps.map((st, i) => {
-              const b = L.boxes[i];
-              const both = lines.some((l) => l.from === i - 1 && l.to === i && l.both);
-              return (
-                <li
-                  key={st.name}
-                  className={d.step}
-                  data-join={join[i]}
-                  data-out={join[i + 1]}
-                  data-both={both ? "" : undefined}
-                  style={vars({ "--x": px(b.x), "--y": px(b.y), "--bw": px(b.w), "--bh": px(b.h) })}
-                >
-                  {owned[i]
-                    .filter((n) => n.place === "join")
-                    .map((n) => (
-                      <NoteText key={`${n.line.from}-${n.line.to}`} spec={spec} note={n} owner={i} L={L} />
-                    ))}
-                  {both && <i className={d.tipBack} aria-hidden="true" />}
-                  <Box st={st} tags={tags}>
-                    {[...owned[i].filter((n) => n.place === "into"), ...owned[i].filter((n) => n.place === "out")].map((n) => (
-                      <NoteText key={`${n.line.from}-${n.line.to}`} spec={spec} note={n} owner={i} L={L} />
-                    ))}
-                  </Box>
-                </li>
-              );
-            })}
-          </ol>
+            <ol className={d.steps}>
+              {steps.map((st, i) => {
+                const b = L.boxes[i];
+                const both = lines.some(
+                  (l) => l.from === i - 1 && l.to === i && l.both,
+                );
+                return (
+                  <li
+                    key={st.name}
+                    className={d.step}
+                    data-join={join[i]}
+                    data-out={join[i + 1]}
+                    data-both={both ? "" : undefined}
+                    style={vars({
+                      "--x": px(b.x),
+                      "--y": px(b.y),
+                      "--bw": px(b.w),
+                      "--bh": px(b.h),
+                    })}
+                  >
+                    {owned[i]
+                      .filter((n) => n.place === "join")
+                      .map((n) => (
+                        <NoteText
+                          key={`${n.line.from}-${n.line.to}`}
+                          spec={spec}
+                          note={n}
+                          owner={i}
+                          L={L}
+                        />
+                      ))}
+                    {both && <i className={d.tipBack} aria-hidden="true" />}
+                    <Box st={st} tags={tags}>
+                      {[
+                        ...owned[i].filter((n) => n.place === "into"),
+                        ...owned[i].filter((n) => n.place === "out"),
+                      ].map((n) => (
+                        <NoteText
+                          key={`${n.line.from}-${n.line.to}`}
+                          spec={spec}
+                          note={n}
+                          owner={i}
+                          L={L}
+                        />
+                      ))}
+                    </Box>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
       </div>
       <Legend spec={spec} />
@@ -249,7 +372,13 @@ export function Diagram({ spec, children }: { spec: DiagramSpec; children?: Reac
 }
 
 /** A short flow in a plugin's drawing: small boxes joined by one kind of line. */
-export function Flow({ steps, join = "flow" }: { steps: { name: string; kind: Kind; as?: string }[]; join?: Join }) {
+export function Flow({
+  steps,
+  join = "flow",
+}: {
+  steps: { name: string; kind: Kind; as?: string }[];
+  join?: Join;
+}) {
   return (
     <ol className={d.flow} data-join={join}>
       {steps.map((st) => (
@@ -267,11 +396,19 @@ export function DiagramMini({ spec }: { spec: DiagramSpec }) {
   const pad = 8;
   const left = L.label - pad;
   return (
-    <svg viewBox={`${left} ${-pad} ${L.width - left + pad} ${L.height + 2 * pad}`} className={d.mini} aria-hidden="true" focusable="false">
+    <svg
+      viewBox={`${left} ${-pad} ${L.width - left + pad} ${L.height + 2 * pad}`}
+      className={d.mini}
+      aria-hidden="true"
+      focusable="false"
+    >
       {spec.lines.map((l) => {
         const r = route(spec, l, L);
         return (
-          <g key={`${l.from}-${l.to}`} className={l.kind === "logged" ? d.logged : d.flow}>
+          <g
+            key={`${l.from}-${l.to}`}
+            className={l.kind === "logged" ? d.logged : d.flow}
+          >
             <path d={r.d} />
             {r.heads.map((h) => (
               <path key={h} d={h} className={d.head} />
@@ -283,8 +420,19 @@ export function DiagramMini({ spec }: { spec: DiagramSpec }) {
         const b = L.boxes[i];
         return (
           <g key={st.name} data-tone={tone(st)}>
-            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={6} data-tone={tone(st)} />
-            <text x={b.x + b.w / 2} y={b.y + b.h / 2 + 5} className={d.miniName}>
+            <rect
+              x={b.x}
+              y={b.y}
+              width={b.w}
+              height={b.h}
+              rx={6}
+              data-tone={tone(st)}
+            />
+            <text
+              x={b.x + b.w / 2}
+              y={b.y + b.h / 2 + 5}
+              className={d.miniName}
+            >
               {st.name}
             </text>
           </g>

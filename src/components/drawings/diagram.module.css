@@ -579,3 +579,174 @@
     display: none;
   }
 }
+
+/* ---------- The drawing as a terminal window, each box a small window in it ---------- */
+
+/* The owner liked the style guide's drawing of the terminal window, and asked for the diagrams after it. Its outline
+   is a shadow, so it takes no width from the board, which needs 960px. */
+.window {
+  container: window / inline-size;
+  border-radius: var(--term-radius, 10px);
+  background: var(--color-white);
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+
+.windowBar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--term-bar);
+  padding-inline: var(--space-4);
+  border-bottom: 1px solid var(--color-ink);
+}
+
+.lights {
+  display: flex;
+  gap: var(--term-light-gap);
+}
+
+.lights i {
+  width: var(--term-light);
+  height: var(--term-light);
+  border-radius: 50%;
+  background: var(--window-close);
+}
+
+.lights i:nth-child(2) {
+  background: var(--window-minimise);
+}
+
+.lights i:nth-child(3) {
+  background: var(--window-zoom);
+}
+
+.windowBar > .windowTitle {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 10rem);
+  overflow: hidden;
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: var(--term-title-size);
+  font-weight: var(--weight-regular);
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window > .diagram {
+  padding: var(--space-6) var(--space-4);
+}
+
+/* Just wide enough for the board (a 1024px screen's column is 960px): the sides give up their room, not the board. */
+@container window (960px <= width < 992px) {
+  .window > .diagram {
+    padding-inline: calc((100cqw - 960px) / 2);
+  }
+}
+
+.window .board {
+  margin-inline: auto;
+}
+
+/* The lane names keep off the window's edge, even when the board fills it. */
+.window .lane {
+  padding-inline-start: var(--space-2);
+}
+
+@container (min-width: 960px) {
+  .box {
+    padding: 20px 12px 0;
+  }
+
+  .box > .top .tags {
+    flex-wrap: nowrap;
+    gap: 0 0.6ch;
+  }
+
+  /* The box's title bar: the three lights, grey as an inactive window's, and its tools as the title. */
+  .box > .top,
+  .box > .top[data-tags] {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 20px;
+    margin: 0;
+    padding-inline: 32px 8px;
+    justify-content: center;
+    border-bottom: var(--diagram-hairline) solid var(--color-ink);
+  }
+
+  .box > .top::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-ink-25);
+    box-shadow:
+      9px 0 0 var(--color-ink-25),
+      18px 0 0 var(--color-ink-25);
+  }
+
+  [data-tone="person"] > .top {
+    border-bottom-color: var(--color-ink-60);
+  }
+
+  /* The box in focus is the window in use: its lights are lit. */
+  [data-tone="focus"] > .top {
+    border-bottom-color: var(--color-blue);
+  }
+
+  [data-tone="focus"] > .top::before {
+    background: var(--window-close);
+    box-shadow:
+      9px 0 0 var(--window-minimise),
+      18px 0 0 var(--window-zoom);
+  }
+
+  .box > .top .tags li {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 10px;
+    line-height: 14px;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--color-muted);
+  }
+
+  [data-tone="outcome"] > .top .tags li {
+    color: var(--color-ink);
+  }
+
+  .box > .top .tags li + li::before {
+    content: "· " / "";
+  }
+}
+
+/* The key's "where it happens": a title bar's grey lights, then the word, as the boxes show their tools. */
+.legend .tag {
+  position: relative;
+  padding: 0 0 0 30px;
+  border: 0;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--color-muted);
+}
+
+.legend .tag::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--color-ink-25);
+  box-shadow:
+    9px 0 0 var(--color-ink-25),
+    18px 0 0 var(--color-ink-25);
+}

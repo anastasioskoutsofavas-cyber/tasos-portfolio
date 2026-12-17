@@ -25,24 +25,28 @@ describe("tone", () => {
 
 describe("layout", () => {
   it("makes a lane its tallest box plus 24px above and below, and centres each box in its lane", () => {
+    // A box is 60px, its 20px title bar and 20px for each line of words past the first.
     const L = layout(spec([box(0, 108), box(1, 108, 300, { sub: ["one", "two"] }), box(2, 108)]));
     expect(L.lanes).toEqual([
-      { y: 0, h: 108 },
-      { y: 108, h: 128 },
-      { y: 236, h: 108 },
+      { y: 0, h: 128 },
+      { y: 128, h: 148 },
+      { y: 276, h: 128 },
     ]);
     expect(L.boxes.map((b) => [b.y, b.h])).toEqual([
-      [24, 60],
-      [132, 80],
-      [260, 60],
+      [24, 80],
+      [152, 100],
+      [300, 80],
     ]);
-    expect(L.height).toBe(344);
+    expect(L.height).toBe(404);
   });
 
-  it("adds a 20px tag row to every box when any box has tags", () => {
-    const L = layout(spec([box(0, 108, 120, { tools: ["Slack"] }), box(1, 108)]));
-    expect(L.boxes.map((b) => b.h)).toEqual([80, 80]);
-    expect(L.lanes[0].h).toBe(128);
+  it("gives every box its 20px title bar, holding its tools or none", () => {
+    // Every box is a small window: its title bar takes the place the tag row had only when a box had tags.
+    for (const steps of [[box(0, 108, 120, { tools: ["Slack"] }), box(1, 108)], [box(0, 108), box(1, 108)]]) {
+      const L = layout(spec(steps));
+      expect(L.boxes.map((b) => b.h)).toEqual([80, 80]);
+      expect(L.lanes[0].h).toBe(128);
+    }
   });
 
   it("is 960px wide with lanes, its lane names in a 96px column; without lanes it is as wide as its boxes", () => {
@@ -61,24 +65,24 @@ describe("route", () => {
   it("runs straight down where two boxes share width, from one edge to 2px short of the other", () => {
     const r = route(s, { from: 0, to: 1 });
     expect(r.points).toEqual([
-      [168, 84],
-      [168, 130],
+      [168, 104],
+      [168, 150],
     ]);
     expect(r.ends.map((e) => e.side)).toEqual(["bottom", "top"]);
   });
 
   it("meets the boxes where `x` pins it", () => {
     expect(route(s, { from: 1, to: 2, x: 148 }).points).toEqual([
-      [148, 192],
-      [148, 238],
+      [148, 232],
+      [148, 278],
     ]);
   });
 
   it("runs straight along a lane from side to side", () => {
     const r = route(s, { from: 2, to: 3 });
     expect(r.points).toEqual([
-      [228, 270],
-      [286, 270],
+      [228, 320],
+      [286, 320],
     ]);
     expect(r.ends.map((e) => e.side)).toEqual(["right", "left"]);
   });
@@ -86,9 +90,9 @@ describe("route", () => {
   it("turns once, across first by default, into the target's top", () => {
     const r = route(s, { from: 4, to: 5 });
     expect(r.points).toEqual([
-      [796, 54],
-      [874, 54],
-      [874, 238],
+      [796, 64],
+      [874, 64],
+      [874, 278],
     ]);
     expect(orthogonal(r.points)).toBe(true);
   });
@@ -96,9 +100,9 @@ describe("route", () => {
   it("turns down first when asked, into the target's side", () => {
     const r = route(s, { from: 3, to: 4, turn: "down" });
     expect(r.points).toEqual([
-      [348, 240],
-      [348, 54],
-      [654, 54],
+      [348, 280],
+      [348, 64],
+      [654, 64],
     ]);
     expect(r.ends.map((e) => e.side)).toEqual(["top", "left"]);
     expect(L.boxes[4].x).toBe(656);
@@ -120,13 +124,13 @@ describe("labelBox", () => {
   it("sits 8px beside a vertical line, centred on the gap it crosses", () => {
     const r = labelBox(s, { from: 0, to: 1, label: "EVERY HOUR" })!;
     expect(r.x).toBe(176);
-    expect(r.y + r.h / 2).toBe(108);
+    expect(r.y + r.h / 2).toBe(128);
     expect(labelBox(s, { from: 0, to: 1, label: "EVERY HOUR", side: "left" })!.x + labelBox(s, { from: 0, to: 1, label: "EVERY HOUR", side: "left" })!.w).toBe(160);
   });
 
   it("sits 8px above a line along a lane, centred on it", () => {
     const r = labelBox(s, { from: 2, to: 3, label: "READY" })!;
-    expect(r.y + r.h).toBe(262);
+    expect(r.y + r.h).toBe(312);
     expect(r.x + r.w / 2).toBe(258);
   });
 

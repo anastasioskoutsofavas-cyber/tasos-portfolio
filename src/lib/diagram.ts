@@ -121,7 +121,8 @@ export type Layout = { width: number; height: number; label: number; lanes: { y:
 export function layout(spec: DiagramSpec): Layout {
   const label = spec.lanes ? D.lane : 0;
   const count = spec.lanes?.length ?? Math.max(0, ...spec.steps.map((s) => s.lane + 1));
-  const base = D.box + (hasTags(spec) ? D.tags : 0);
+  // Every box is a small window: its title bar, holding its tools if it has any, takes the tag row's place.
+  const base = D.box + D.tags;
   const heights = spec.steps.map((s) => base + Math.max(0, subLines(s).length - 1) * SUB_LINE);
   const lanes: Layout["lanes"] = [];
   let y = 0;
