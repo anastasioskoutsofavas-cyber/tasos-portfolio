@@ -1805,6 +1805,81 @@ test.describe("hero window", () => {
   });
 });
 
+test.describe("the question log", () => {
+  const NOTICE = "Questions are kept to improve the answers, never who asked.";
+
+  test("the terminal says what it keeps before anyone types, and its prompt is described by it", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    await expect(win.getByText(NOTICE)).toBeVisible();
+    await expect(win.getByRole("textbox", { name: /Ask a question/ })).toHaveAccessibleDescription(NOTICE);
+    // On one line, as the tip above it, and with the status line still in view: nothing in the window scrolls yet.
+    const lines = await win.getByText(NOTICE).evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+    expect(lines).toBe(1);
+    // Inside the window, that is: its frame's resize grips reach a few pixels past its edge by design.
+    const body = await win.locator("textarea").evaluate((el) => {
+      let b: Element | null = el;
+      while (b && !b.hasAttribute("data-window") && b.scrollHeight <= b.clientHeight + 1) b = b.parentElement;
+      return !b || b.hasAttribute("data-window") ? 0 : b.scrollHeight - b.clientHeight;
+    });
+    expect(body).toBe(0);
+  });
+
+  test("nothing is sent from anywhere but the live site", async ({ page }) => {
+    const sent: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/api/asked")) sent.push(r.url());
+    });
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("what is your process?");
+    await field.press("Enter");
+    await expect(win.getByRole("log")).toContainText("what is your process?");
+    await page.waitForTimeout(300);
+    expect(sent).toEqual([]);
+  });
+
+  test("on the live site each question goes with the answer it got, without the asker's details, and the message form's never", async ({ page }) => {
+    // The built site, served under the live address: nothing reaches the real server.
+    const posted: { q: string | null; a: string | null; type?: string }[] = [];
+    await page.route("https://tasos.outboxed.net/**", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/api/asked.php") {
+        const body = new URLSearchParams(route.request().postData() ?? "");
+        posted.push({ q: body.get("q"), a: body.get("a"), type: route.request().headers()["content-type"] });
+        return route.fulfill({ status: 204 });
+      }
+      if (url.pathname.startsWith("/api/")) return route.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+      await route.fulfill({ response: await route.fetch({ url: `http://localhost:4321${url.pathname}${url.search}` }) });
+    });
+    await page.goto("https://tasos.outboxed.net/");
+    const win = page.locator("[data-window]");
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("what is your process? write to ada@lovelace.invalid");
+    await field.press("Enter");
+    await expect.poll(() => posted.length).toBe(1);
+    expect(posted[0]).toMatchObject({ q: "what is your process? write to [email]", a: "process" });
+    expect(posted[0].type).toMatch(/^application\/x-www-form-urlencoded/);
+    // The message form's answers are never sent to the log: only the word that opened it.
+    await field.fill("message");
+    await field.press("Enter");
+    await expect.poll(() => posted.length).toBe(2);
+    expect(posted[1]).toMatchObject({ q: "message", a: "cmd:contact" });
+    await expect(win.getByRole("group", { name: /What’s it about\?/ })).toBeVisible();
+    await page.keyboard.press("a");
+    const message = win.getByRole("textbox", { name: "What would you like to say?" });
+    await message.fill("We're hiring a design engineer");
+    await message.press("Enter");
+    const name = win.getByRole("textbox", { name: "What’s your name?" });
+    await name.fill("Grace");
+    await name.press("Enter");
+    await expect(win.getByRole("textbox", { name: "And your email, so I can reply?" })).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(posted).toHaveLength(2);
+  });
+});
+
 test.describe("the home page as you scroll", () => {
   for (const [width, height] of [
     [1440, 900],

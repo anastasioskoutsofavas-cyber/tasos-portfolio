@@ -13,6 +13,7 @@ import type { Link as AnswerLink } from "@/content/knowledge";
 import { site } from "@/content/site";
 import { thinkingWord } from "@/content/thinking";
 import { ask, type Command } from "@/lib/ask";
+import { asked, sendAsked } from "@/lib/asked";
 import {
   ASK,
   LIMITS,
@@ -428,6 +429,10 @@ export function CommandLine() {
     if (!question) return;
     const r = ask(question);
     setValue("");
+    // The question log: on the live site only, without the asker's details (src/lib/asked.ts). Only what is typed
+    // here: never the message form's answers.
+    const line = asked(question, r, window.location.hostname);
+    if (line) sendAsked(line);
     if (r.kind === "command" && r.command === "contact") {
       begin({}, question);
       return;
@@ -508,6 +513,7 @@ export function CommandLine() {
   const errorId = `${id}-error`;
   const keysId = `${id}-keys`;
   const answerId = `${id}-answer`;
+  const keptId = `${id}-kept`;
   const said = flow?.step === "message" || flow?.step === "name" || flow?.step === "email" ? flow.step : null;
   const described = [flow?.error ? errorId : "", keysId].filter(Boolean).join(" ");
   const invalid = flow?.error ? ({ "aria-invalid": true } as const) : {};
@@ -516,6 +522,9 @@ export function CommandLine() {
     <div className={s.session}>
       <p className={s.tip}>
         Ask me anything about my work, or type work, cv or message.
+        <span className={s.kept} id={keptId}>
+          Questions are kept to improve the answers, never who asked.
+        </span>
       </p>
       <div className={s.log} role="log" aria-live="polite" aria-label="Answers">
         {turns.map((t) => (
@@ -735,6 +744,7 @@ export function CommandLine() {
               spellCheck={false}
               enterKeyHint="send"
               maxLength={500}
+              aria-describedby={keptId}
             />
             {idle && (
               <span className={s.ghost} aria-hidden="true">

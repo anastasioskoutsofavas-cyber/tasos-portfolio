@@ -24,6 +24,11 @@
   color: var(--color-muted);
 }
 
+/* What the question log keeps, on a line of its own under the tip: said before anyone types (src/lib/asked.ts). */
+.kept {
+  display: block;
+}
+
 /* What you asked, as Claude Code echoes your prompt: "> " and the words, in the grey. */
 .asked {
   margin: 0 0 calc(var(--win-line) / 2);

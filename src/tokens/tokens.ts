@@ -154,7 +154,8 @@ export const tokens = {
        */
       title: { name: "Tasos", home: "AI-first Design Engineer", city: "London", timeZone: "Europe/London" },
       cols: 64,
-      rows: 12,
+      // The greeting, the tip and what the question log keeps (a line each), the prompt and the status line.
+      rows: 13,
       min: { cols: 30, rows: 8 },
       size: 12,
       line: 18,

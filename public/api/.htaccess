@@ -1,4 +1,9 @@
-# The contact handler's own files are not pages: only contact.php answers the web.
-<FilesMatch "^contact-.+\.php$">
+# The contact handler's and the question log's own files are not pages: only contact.php and asked.php answer the web.
+<FilesMatch "^(contact|asked)-.+\.php$">
+  Require all denied
+</FilesMatch>
+
+# The question log itself (asked/, a .jsonl file a month), kept on the server from deploy to deploy: never served.
+<FilesMatch "\.jsonl$">
   Require all denied
 </FilesMatch>

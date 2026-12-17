@@ -190,7 +190,8 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
 
   it("describes the hero's own Terminal window: its size in cells, its type and its two faces", () => {
     const w = tokens.terminal.window;
-    expect([w.cols, w.rows, w.size, w.line]).toEqual([64, 12, 12, 18]);
+    // 13 rows: the greeting, the tip and what the question log keeps, the prompt and the status line, all in view.
+    expect([w.cols, w.rows, w.size, w.line]).toEqual([64, 13, 12, 18]);
     // Safari draws Terminal's SF Mono; other browsers can't reach it, so they get the site's own JetBrains Mono.
     expect(w.font).toBe('ui-monospace, "SF Mono", "JetBrains Mono", monospace');
     // macOS's title: SF Pro bold 13/16 ("Headline"), at 85% of black or white; a title-bar-only window's 16pt corners.

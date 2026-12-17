@@ -8,7 +8,8 @@
 # DEPLOY_FTP_PASS. The FTP account's home must be the subdomain's document root and nothing above it:
 # the mirror deletes server files that are not in out/. Before uploading, the script checks that the
 # account cannot see other sites' folders, and stops if it can.
-# Kept on the server: .well-known (Let's Encrypt renewals), .cagefs and .cl.selector (CloudLinux).
+# Kept on the server: .well-known (Let's Encrypt renewals), .cagefs and .cl.selector (CloudLinux), and api/asked
+# (the terminal's question log, which asked.php writes there).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -64,6 +65,7 @@ set xfer:use-temp-file true
 set mirror:overwrite true
 mirror --reverse --delete --no-perms --verbose=1 $DRY \
   --exclude-glob .well-known/ --exclude-glob .cagefs/ --exclude-glob .cl.selector/ \
+  --exclude-glob api/asked/ \
   out /
 LFTP
 [ -n "$DRY" ] && echo "Dry run done. To upload: scripts/deploy.sh --live" || echo "Uploaded: https://tasos.outboxed.net/"
