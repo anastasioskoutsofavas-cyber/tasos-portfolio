@@ -277,7 +277,7 @@ describe("case studies", () => {
 });
 
 describe("the home page's one list of work", () => {
-  it("gives every item one or more of five types: a case study's kind, or outboxed.net's sections and the project's own words", async () => {
+  it("gives every item one or more of five types: a case study's kind and any it also is, or outboxed.net's sections and the project's own words", async () => {
     const { workList } = await import("@/content/work-list");
     const list = workList();
     const typesOf = (name: string) => list.find((w) => w.name === name)?.types;
@@ -286,7 +286,9 @@ describe("the home page's one list of work", () => {
       expect(w.types.length, w.name).toBeGreaterThan(0);
       expect(new Set(w.types).size, w.name).toBe(w.types.length);
     }
-    expect(typesOf("AI Code Components")).toEqual(["ai-pipeline"]);
+    // The owner: AI Code Components is more of a product too; the booking engine is one.
+    expect(typesOf("AI Code Components")).toEqual(["ai-pipeline", "product"]);
+    expect(typesOf("Booking engine")).toEqual(["product"]);
     expect(typesOf("samothraki.com")).toEqual(["product"]);
     expect(typesOf("Eucalyptus Design System")).toEqual(["design-system"]);
     expect(typesOf("Deriv")).toEqual(["design-system", "website"]);

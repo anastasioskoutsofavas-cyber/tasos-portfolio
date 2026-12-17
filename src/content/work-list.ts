@@ -60,7 +60,7 @@ export function workList(): WorkItem[] {
       tags: p?.tags ?? c.tags!,
       href: `/work/${c.slug}/`,
       caseStudy: true,
-      types: [KIND_TYPES[c.kind]],
+      types: [KIND_TYPES[c.kind], ...(c.also ?? [])],
     };
   });
   const rest = projects

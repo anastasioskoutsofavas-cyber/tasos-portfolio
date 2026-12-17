@@ -1,3 +1,4 @@
+import type { ProjectType } from "./projects";
 /**
  * The seven case studies. Every claim here is in the CV's evidence files
  * (jobhunter/cv/content/sources), and the main ones are CV bullets (src/content/cv.json,
@@ -11,6 +12,8 @@ export type CaseStudy = {
   title: string;
   org: string;
   kind: "AI pipeline" | "Product" | "Design system";
+  /** Types it also is, after its kind's, which stays its colour. */
+  also?: ProjectType[];
   /** The CV role this work belongs to. */
   cvRole: string;
   role: string;
@@ -40,6 +43,8 @@ export const caseStudies: CaseStudy[] = [
     title: "AI Code Components",
     org: "Voy",
     kind: "AI pipeline",
+    // The owner: it's more of a product.
+    also: ["product"],
     cvRole: "voy",
     role: "AI-first Design Engineer",
     dates: "Apr 2026 – Dec 2026",

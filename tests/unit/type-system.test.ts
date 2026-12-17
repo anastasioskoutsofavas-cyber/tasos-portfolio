@@ -50,7 +50,7 @@ describe("the CV's colour code", () => {
       for (const key of roleWork[role.id]) expect(keys.has(key), `${role.id}: ${key}`).toBe(true);
       expect(roleTypes(role.id).length, role.id).toBeGreaterThan(0);
     }
-    expect(roleTypes("voy")).toEqual(["ai-pipeline", "design-system", "website"]);
+    expect(roleTypes("voy")).toEqual(["ai-pipeline", "product", "design-system", "website"]);
     expect(roleTypes("samothraki")).toEqual(["product"]);
     expect(roleTypes("heliosx")).toEqual(["website"]);
     expect(roleTypes("playfields")).toEqual(["website", "branding"]);

@@ -689,9 +689,9 @@ test.describe("CV", () => {
     await page.goto("/cv/");
     const roles = page.locator("section[aria-labelledby='experience'] > ol > li");
     const voy = roles.first();
-    await expect(voy.locator("[data-type]")).toHaveText(["ai-pipeline", "design-system", "website"]);
-    // The types' light shades on the light page: purple, yellow, cyan.
-    expect(await voy.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(135, 0, 255)", "rgb(139, 114, 5)", "rgb(35, 129, 130)"]);
+    await expect(voy.locator("[data-type]")).toHaveText(["ai-pipeline", "product", "design-system", "website"]);
+    // The types' light shades on the light page: purple, green, yellow, cyan.
+    expect(await voy.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(135, 0, 255)", "rgb(61, 131, 49)", "rgb(139, 114, 5)", "rgb(35, 129, 130)"]);
     expect(await voy.locator("ul > li").first().evaluate((e) => getComputedStyle(e, "::marker").color)).toBe("rgb(135, 0, 255)");
     // A role by its own company line: other roles' bullets name some of the same companies.
     const role = (company: string) => roles.filter({ has: page.locator("p", { hasText: new RegExp(`^${company} ·`) }) });
