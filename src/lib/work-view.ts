@@ -1,16 +1,22 @@
 /**
- * The home page's work as a list or as cards: the visitor's own choice, the list until they pick the cards. The
- * choice is kept in localStorage under VIEW_KEY and shown as `data-work-view` on <html>, which the list's styles follow.
+ * The home page's work as cards or as a list. A visitor who never chose sees the cards from the tablet breakpoint up and
+ * the list on a phone, and the view follows the window across that width; once they choose, their choice holds on any
+ * screen. The choice is kept in localStorage under VIEW_KEY; the view is shown as `data-work-view` on <html>, which the
+ * list's styles follow.
  */
-export const VIEW_KEY = "work-view";
+export const VIEW_KEY = "work-view-choice";
 
 export type WorkView = "list" | "cards";
 
+/** The narrowest window the cards open on: the tablet breakpoint, one past the tokens' phone width (breakpoint.md). */
+export const CARDS_FROM = 768;
+
 /**
- * Inlined in the root layout's head, as the theme's script is: it runs as the page is read, so a visitor who chose
- * the cards never sees the list first.
+ * Inlined in the root layout's head, as the theme's script is: it runs as the page is read, so the work is laid out
+ * the right way from the first paint. A stored value other than a view, or storage the browser refuses, counts as no
+ * choice; a browser without matchMedia gets the list.
  */
-export const VIEW_SCRIPT = `(function(){try{if(localStorage.getItem("${VIEW_KEY}")==="cards")document.documentElement.setAttribute("data-work-view","cards")}catch(e){}})()`;
+export const VIEW_SCRIPT = `(function(){var d=document.documentElement,m;function chosen(){try{var v=localStorage.getItem("${VIEW_KEY}");return v==="cards"||v==="list"?v:null}catch(e){return null}}function show(){d.setAttribute("data-work-view",chosen()||(m&&m.matches?"cards":"list"))}try{m=matchMedia("(min-width:${CARDS_FROM}px)");m.addEventListener("change",show)}catch(e){}show()})()`;
 
 export const workView = (): WorkView => (document.documentElement.dataset.workView === "cards" ? "cards" : "list");
 

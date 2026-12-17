@@ -10,8 +10,9 @@ const VIEWS: [WorkView, string][] = [
 ];
 
 /**
- * Above the work: the list, or the same work as cards. Which one looks chosen follows the page's `data-work-view` in
+ * Above the work: the cards, or the same work as a list. Which one looks chosen follows the page's `data-work-view` in
  * CSS, so it is right from the first paint; its state for assistive tech (aria-pressed) follows once the page has run.
+ * The server can't know the screen, so its HTML says the list, the layout a page without scripts keeps.
  */
 export function WorkViewSwitch() {
   const view = useSyncExternalStore(onWorkView, workView, (): WorkView => "list");

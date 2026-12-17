@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { VIEW_KEY, type WorkView } from "../../src/lib/work-view";
+
+/** Opens the home page's work as a visitor who chose this view, whatever the window's width. */
+const choose = (page: import("@playwright/test").Page, view: WorkView) =>
+  page.addInitScript(([key, v]) => localStorage.setItem(key, v), [VIEW_KEY, view]);
 
 const pages = ["/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/", "/word-ascii/", "/work/voy-webflow/", "/work/euroglass/", "/work/fundmap/"];
 
@@ -138,6 +143,7 @@ test.describe("home", () => {
   });
 
   test("sets the list in the hero window's type: its font, size and line height, one blank line between projects", async ({ page }) => {
+    await choose(page, "list");
     await page.goto("/");
     const type = (sel: string) =>
       page.locator(sel).first().evaluate((e) => {
@@ -277,20 +283,41 @@ test.describe("the work as cards", () => {
       };
     });
 
-  test("the list comes first; the switch above it lays the work out as a periodic table of projects, and back", async ({ page }) => {
-    await page.goto("/");
+  test("on a computer the work opens as cards, a periodic table of projects; the switch above turns it into the list and back", async ({ page }) => {
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    // Cards from the first paint, before any of the page's own scripts have run.
+    expect(await page.evaluate(() => document.documentElement.dataset.workView)).toBe("cards");
     const list = view(page).getByRole("button", { name: "List" });
     const cards = view(page).getByRole("button", { name: "Cards" });
-    await expect(list).toHaveAttribute("aria-pressed", "true");
-    await expect(cards).toHaveAttribute("aria-pressed", "false");
-    expect((await boxes(page)).columns).toBe(1);
-    await cards.click();
     await expect(cards).toHaveAttribute("aria-pressed", "true");
     await expect(list).toHaveAttribute("aria-pressed", "false");
-    await expect.poll(async () => (await boxes(page)).columns).toBe(7);
+    expect((await boxes(page)).columns).toBe(7);
     await list.click();
     await expect(list).toHaveAttribute("aria-pressed", "true");
+    await expect(cards).toHaveAttribute("aria-pressed", "false");
     await expect.poll(async () => (await boxes(page)).columns).toBe(1);
+    await cards.click();
+    await expect(cards).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(async () => (await boxes(page)).columns).toBe(7);
+  });
+
+  test("on a phone the work opens as the list, and the cards are a tap away", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/");
+    await expect(view(page).getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+    expect((await boxes(page)).columns).toBe(1);
+    await view(page).getByRole("button", { name: "Cards" }).click();
+    await expect.poll(async () => (await boxes(page)).columns).toBe(2);
+  });
+
+  test("until the visitor chooses, the work follows the window across the tablet breakpoint", async ({ page }) => {
+    await page.goto("/");
+    expect((await boxes(page)).columns).toBe(7);
+    await page.setViewportSize({ width: 600, height: 800 });
+    await expect.poll(async () => (await boxes(page)).columns).toBe(1);
+    await expect(view(page).getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(async () => (await boxes(page)).columns).toBe(7);
   });
 
   test("a card is one project: its number, its symbol, its name and its types, and the whole card opens its page", async ({ page }) => {
@@ -335,33 +362,36 @@ test.describe("the work as cards", () => {
     });
   }
 
-  test("the choice is kept: through a reload, from the first paint, and back from a project's page", async ({ page }) => {
+  test("the visitor's choice is kept: through a reload, from the first paint, back from a project's page, on any screen", async ({ page }) => {
     await page.goto("/");
-    await view(page).getByRole("button", { name: "Cards" }).click();
+    await view(page).getByRole("button", { name: "List" }).click();
     await page.reload({ waitUntil: "domcontentloaded" });
-    expect(await page.evaluate(() => document.documentElement.dataset.workView)).toBe("cards");
-    await expect(view(page).getByRole("button", { name: "Cards" })).toHaveAttribute("aria-pressed", "true");
+    expect(await page.evaluate(() => document.documentElement.dataset.workView)).toBe("list");
+    await expect(view(page).getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
     await page.locator("#work li").filter({ hasText: "Fundmap" }).getByRole("link").click();
     await expect(page).toHaveURL(/\/work\/fundmap\/$/);
     await page.goBack();
-    expect((await boxes(page)).columns).toBe(7);
-    await view(page).getByRole("button", { name: "List" }).click();
-    await page.reload();
     expect((await boxes(page)).columns).toBe(1);
+    // The choice is the visitor's, not the screen's: it holds on a phone too.
+    await view(page).getByRole("button", { name: "Cards" }).click();
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.reload();
+    expect((await boxes(page)).columns).toBe(2);
   });
 
-  test("the switch works from the keyboard, and the cards pass an accessibility check", async ({ page }) => {
+  test("the switch works from the keyboard, and both views pass an accessibility check", async ({ page }) => {
     await page.goto("/");
+    const list = view(page).getByRole("button", { name: "List" });
     const cards = view(page).getByRole("button", { name: "Cards" });
-    await cards.focus();
+    for (const b of [list, cards]) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+    expect((await new AxeBuilder({ page }).include("#work").analyze()).violations.map((v) => v.id)).toEqual([]);
+    await list.focus();
     await page.keyboard.press("Enter");
+    await expect(list).toHaveAttribute("aria-pressed", "true");
+    expect((await new AxeBuilder({ page }).include("#work").analyze()).violations.map((v) => v.id)).toEqual([]);
+    await cards.focus();
+    await page.keyboard.press("Space");
     await expect(cards).toHaveAttribute("aria-pressed", "true");
-    for (const b of await view(page).getByRole("button").all()) {
-      const r = (await b.boundingBox())!;
-      expect(r.height).toBeGreaterThanOrEqual(24);
-    }
-    const { violations } = await new AxeBuilder({ page }).include("#work").analyze();
-    expect(violations.map((v) => v.id)).toEqual([]);
   });
 });
 
@@ -1356,8 +1386,9 @@ const contrast = (a: string, b: string) => {
 };
 
 test.describe("ui audit", () => {
-  for (const path of ["/", "/work/voy/", "/cv/"]) {
-    test(`every keyboard focus ring on ${path} stands out from what is around it`, async ({ page }) => {
+  for (const [path, view] of [["/", "cards"], ["/", "list"], ["/work/voy/"], ["/cv/"]] as [string, WorkView?][]) {
+    test(`every keyboard focus ring on ${path}${view ? ` (the work as ${view})` : ""} stands out from what is around it`, async ({ page }) => {
+      if (view) await choose(page, view);
       await page.goto(path);
       const seen = new Set<string>();
       for (let i = 0; i < 80; i++) {
@@ -1365,7 +1396,9 @@ test.describe("ui audit", () => {
         const f = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement;
           if (!el || el === document.body) return null;
-          const s = getComputedStyle(el);
+          const own = getComputedStyle(el);
+          // A card draws its ring with its link's ::after, around the whole card.
+          const s = own.outlineStyle === "none" ? getComputedStyle(el, "::after") : own;
           // The ring is drawn outside the element, so it sits on the nearest painted background around it.
           // Blend see-through tints over what is behind them, as the browser paints them.
           const layers: number[][] = [];
