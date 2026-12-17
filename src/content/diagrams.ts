@@ -12,7 +12,16 @@ export const pipeline: DiagramSpec = {
   lanes: ["People", "GitHub\nthe memory", "Skills and agents"],
   logged: "Logged to the memory",
   steps: [
-    { name: "Request", kind: "person", sub: "one Figma link", detail: "Designers and marketers ask in Slack, with a Figma link", tools: ["Slack"], lane: 0, x: 108, w: 120 },
+    {
+      name: "Request",
+      kind: "person",
+      sub: "one Figma link",
+      detail: "Designers and marketers ask in Slack, with a Figma link. Every hour, each ask becomes a Linear ticket",
+      tools: ["Slack", "Linear"],
+      lane: 0,
+      x: 108,
+      w: 148,
+    },
     {
       name: "The memory",
       kind: "tool",
@@ -229,7 +238,7 @@ export const booking: DiagramSpec = {
     { name: "Stripe", kind: "tool", sub: "takes the payment", detail: "Takes the payment", lane: 0, x: 288, w: 320 },
     { name: "The host", kind: "person", sub: "the host’s share", detail: "Gets the host’s share, in the host’s own Stripe account", lane: 1, x: 304, w: 128 },
     { name: "samothraki.com", kind: "tool", sub: "a commission set per stay", detail: "Keeps a commission set per stay", lane: 1, x: 464, w: 192 },
-    { name: "Airbnb and Booking.com", kind: "tool", sub: "kept in step", detail: "Their calendars are kept in step with the stay’s", lane: 2, x: 108, w: 196 },
+    { name: "Airbnb and Booking.com", kind: "tool", sub: "kept in step", detail: "Their calendars and the stay’s are kept in step, both ways", lane: 2, x: 108, w: 196 },
     { name: "The stay’s calendar", kind: "tool", sub: "the nights the host closed", detail: "On samothraki.com, with the nights the host closed", lane: 2, x: 344, w: 196 },
     { name: "Never double-booked", kind: "made", focal: true, sub: "on every site", detail: "The same nights close on every site", lane: 2, x: 580, w: 180 },
   ],

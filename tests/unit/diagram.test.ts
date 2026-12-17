@@ -219,6 +219,18 @@ describe("the site's diagrams", () => {
     expect(pipeline.steps[4].detail).toMatch(/token corrective.*build.*probe.*extraction/i);
   });
 
+  it("send each Slack request to Linear every hour, so Linear is named in the main flow", () => {
+    const request = pipeline.steps[0];
+    expect(request.tools).toEqual(["Slack", "Linear"]);
+    expect(request.detail).toMatch(/Linear/);
+  });
+
+  it("end every full sentence a phone reads on a whole word, never on a possessive", () => {
+    for (const d of [pipeline, figmaLoop, fixLoop, agentLoop, sample, booking]) {
+      for (const s of d.steps) expect(s.detail ?? "", `${d.name}: ${s.name}`).not.toMatch(/[’']s\s*$/);
+    }
+  });
+
   it("keep the wait for Figma as its own loop: an issue in GitHub, the designers fix it, then the right prompt", () => {
     expect(figmaLoop.title).toBe("When Figma isn't ready");
     expect(figmaLoop.steps.map((s) => [s.name, s.kind])).toEqual([
