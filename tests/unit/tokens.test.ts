@@ -19,6 +19,11 @@ describe("tokens", () => {
     ]);
   });
 
+  it("has a mono font for technical labels only, and the diagram geometry", () => {
+    expect(tokens.font.mono).toMatch(/^ui-monospace,/);
+    expect(tokens.diagram).toEqual({ width: 960, band: 112, marker: 32, line: 3, handoff: 2, hairline: 1, dash: "6 4", radius: 2 });
+  });
+
   it("reserves motion for later, with nothing in it yet", () => {
     expect(tokens.motion).toEqual({});
   });
@@ -49,6 +54,13 @@ describe("tokensToCss", () => {
   it("puts the wider page gutters in the matching media queries", () => {
     const at1440 = css.match(/@media \(min-width:1440px\)\{:root\{([^}]*)\}\}/)?.[1] ?? "";
     expect(at1440).toContain("--gutter-start:120px;");
+  });
+
+  it("writes the mono font and the diagram values, lengths in px", () => {
+    expect(css).toContain(`--font-mono:${tokens.font.mono};`);
+    for (const decl of ["--diagram-band:112px;", "--diagram-marker:32px;", "--diagram-line:3px;", "--diagram-handoff:2px;", "--diagram-hairline:1px;", "--diagram-dash:6 4;", "--diagram-radius:2px;"]) {
+      expect(css).toContain(decl);
+    }
   });
 
   it("writes no motion properties", () => {
