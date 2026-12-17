@@ -1,7 +1,7 @@
 /*
  * The diagram language (see /design-system/#diagrams). Brand colours only, through the colour tokens. No motion.
- * Wide containers (960px and up) get the board: text above, a band of lines, text below, on a subgrid.
- * Narrower ones get the same list stacked into one line, drawn here in CSS.
+ * Wide containers (960px and up) get the board: boxes placed in lanes, lines in an SVG behind them.
+ * Narrower ones get the same list stacked into one column of boxes, its lines drawn here in CSS.
  */
 
 .diagram {
@@ -9,83 +9,78 @@
   container-type: inline-size;
 }
 
-/* ---------- Markers: the shape says who acts ---------- */
+/* ---------- Boxes: the fill says who acts ---------- */
 
-.marker {
-  position: relative;
-  z-index: 0;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: var(--size, var(--diagram-marker));
-  height: var(--size, var(--diagram-marker));
-}
-
-.marker > .shape {
-  grid-area: 1 / 1;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.marker > b {
-  grid-area: 1 / 1;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: var(--weight-bold);
-  line-height: 1;
+.box,
+.chip,
+.swatch {
+  --bd: var(--diagram-hairline);
+  box-sizing: border-box;
+  border: var(--bd) solid var(--color-ink);
+  border-radius: var(--diagram-radius);
+  background: var(--color-white);
   color: var(--color-ink);
 }
 
-.marker[data-kind="person"] > b,
-.marker[data-kind="agent"] > b {
-  color: var(--color-white);
+[data-tone="person"]:is(.box, .chip, .swatch) {
+  border-color: var(--color-ink-60);
+  background: linear-gradient(var(--color-ink-5), var(--color-ink-5)), var(--color-paper);
 }
 
-.fillInk {
-  fill: var(--color-ink);
+[data-tone="focus"]:is(.box, .chip, .swatch) {
+  --bd: 1.5px;
+  border: var(--bd) solid var(--color-blue);
+  background: linear-gradient(var(--color-blue-5), var(--color-blue-5)), var(--color-paper);
 }
 
-.fillBlue {
-  fill: var(--color-blue);
+[data-tone="outcome"]:is(.box, .chip, .swatch) {
+  --bd: 1.5px;
+  border: var(--bd) solid var(--color-ink);
+  background: var(--color-mint);
 }
 
-.outline,
-.focal {
-  fill: var(--color-paper);
-  stroke: var(--color-ink);
-  stroke-width: 2px;
-  stroke-linejoin: round;
+.box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
-.focal {
-  fill: var(--color-mint);
+.name {
+  font-size: var(--type-small-size);
+  line-height: 20px;
+  font-weight: var(--weight-semibold);
 }
 
-.fold {
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 2px;
-  stroke-linejoin: round;
+.sub {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-muted);
 }
 
-/* Beside the marker's top corner: clear of the words, and of any line, which meets a marker mid-side. */
-.repeat {
-  position: absolute;
-  left: calc(100% + 1px);
-  top: -8px;
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: var(--color-blue);
-  stroke-width: 2px;
+.detail {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
+  color: var(--color-muted);
 }
 
-.tip {
+[data-tone="outcome"] .sub,
+[data-tone="outcome"] .detail {
+  color: var(--color-ink);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.tip,
+.tipBack {
   display: none;
 }
 
-/* ---------- Words, tags and labels ---------- */
+/* ---------- Tags, labels and lane names: mono capitals ---------- */
 
 .tags {
   display: flex;
@@ -103,7 +98,7 @@
 .frameLabel,
 .kind {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 16px;
   font-weight: var(--weight-medium);
   letter-spacing: 0.06em;
@@ -113,88 +108,60 @@
 
 .tags li,
 .tag {
-  padding: 1px 5px;
+  padding: 0 5px;
   border: var(--diagram-hairline) solid var(--color-ink-25);
-  border-radius: var(--diagram-radius);
-  font-size: 11px;
+  border-radius: 2px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 .kind,
-.lane {
-  font-size: 11px;
-  color: var(--color-ink-60);
-}
-
-.words {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-1);
-}
-
-.name {
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
-  font-weight: var(--weight-semibold);
-}
-
-.detail {
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
-  color: var(--color-ink-60);
-}
-
-.words .tags {
-  margin-top: var(--space-1);
+.lane,
+.label {
+  color: var(--color-muted);
 }
 
 /* A label masks whatever rule runs behind it. */
-.label > span,
-.label .tags li {
+.step > .label > span,
+.step > .label .tags li {
   background: var(--color-paper);
 }
 
-.label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
+.label .tags {
+  display: inline-flex;
+  margin-left: var(--space-1);
+  vertical-align: top;
 }
 
-/* ---------- Lines ---------- */
+/* ---------- Lines: muted ink, solid for the flow, dashed for a record ---------- */
 
-.auto path,
-.handoff path {
+.flow path,
+.logged path {
   fill: none;
+  stroke: var(--color-muted);
+  stroke-width: var(--diagram-line);
   stroke-linecap: butt;
 }
 
-.auto path {
-  stroke: var(--color-blue);
-  stroke-width: var(--diagram-line);
-}
-
-.handoff path {
-  stroke: var(--color-ink);
-  stroke-width: var(--diagram-handoff);
+.logged path:first-child {
   stroke-dasharray: var(--diagram-dash);
 }
 
-.auto .head,
-.handoff .head {
+.flow .head,
+.logged .head {
+  fill: var(--color-muted);
   stroke: none;
 }
 
-.auto .head {
-  fill: var(--color-blue);
-}
-
-.handoff .head {
-  fill: var(--color-ink);
-}
-
-.laneRule {
+.rule {
   stroke: var(--color-ink-25);
   stroke-width: var(--diagram-hairline);
+  stroke-opacity: 0.5;
+  shape-rendering: crispEdges;
+}
+
+.rule[data-outer] {
+  stroke-opacity: 1;
 }
 
 /* ---------- The board, shared ---------- */
@@ -215,21 +182,21 @@
 }
 
 .steps {
-  display: block;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* ---------- Narrow: one line going down ---------- */
+/* ---------- Narrow: one column of boxes going down ---------- */
 
 @container (width < 960px) {
   .step {
     position: relative;
     display: grid;
-    grid-template-columns: var(--diagram-marker) minmax(0, 1fr);
-    column-gap: var(--space-4);
-    padding-block: var(--space-3) var(--space-6);
+    justify-items: start;
+    gap: var(--space-2);
+    padding-top: var(--space-6);
+    overflow: hidden;
     overflow: clip;
   }
 
@@ -237,85 +204,77 @@
     padding-top: 0;
   }
 
-  .step:last-child {
-    padding-bottom: 0;
+  .step[data-join="flow"],
+  .step[data-join="logged"] {
+    padding-top: var(--space-8);
   }
 
+  .box {
+    width: 100%;
+    max-width: 36rem;
+    gap: 2px;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .sub {
+    display: none;
+  }
+
+  /* The words of the line that joins two boxes sit right of it; any other line's words are the box's last row. */
   .step > .label {
-    grid-row: 1;
-    grid-column: 2;
-    margin-bottom: var(--space-3);
+    margin-left: 40px;
   }
 
-  .step > .marker {
-    grid-row: 2;
-    grid-column: 1;
+  .box > .label {
+    margin-top: var(--space-1);
   }
 
-  .step > .words {
-    grid-row: 2;
-    grid-column: 2;
-  }
-
-  .step > .label[data-part="note"],
-  .step > .label[data-beside] {
-    grid-row: 3;
-    margin: var(--space-3) 0 0;
-  }
-
-  .step > .label[data-part="note"]::before,
-  .step > .label[data-beside]::before {
-    content: "↻";
-    color: var(--color-blue);
-    font-weight: var(--weight-bold);
-  }
-
-  /* The line in, from the step above, and the line out, to the step below: clipped to the step's box. */
-  .step[data-join] > .marker::before,
-  .step[data-out] > .marker::after {
+  /* The line in, from the step above, and the line out, to the step below: clipped to the step's own box. */
+  .step:is([data-join="flow"], [data-join="logged"]) > .box::before,
+  .step:is([data-out="flow"], [data-out="logged"]) > .box::after {
     content: "";
     position: absolute;
     z-index: -1;
-    left: calc(50% - var(--diagram-line) / 2);
+    left: 23px;
     width: var(--diagram-line);
     height: 100vh;
-    background: var(--color-blue);
+    background: var(--color-muted);
   }
 
-  .step > .marker::before {
+  .step > .box::before {
     bottom: calc(100% + 2px);
   }
 
-  .step > .marker::after {
+  .step > .box::after {
     top: 100%;
   }
 
-  .step[data-join="handoff"] > .marker::before,
-  .step[data-out="handoff"] > .marker::after {
-    left: calc(50% - var(--diagram-handoff) / 2);
-    width: var(--diagram-handoff);
-    background: repeating-linear-gradient(to bottom, var(--color-ink) 0 6px, transparent 6px 10px);
+  .step[data-join="logged"] > .box::before,
+  .step[data-out="logged"] > .box::after {
+    background: repeating-linear-gradient(to bottom, var(--color-muted) 0 5px, transparent 5px 9px);
   }
 
-  .step[data-join="none"] > .marker::before,
-  .step[data-out="none"] > .marker::after {
-    content: none;
-  }
-
-  .step[data-join="auto"] .tip,
-  .step[data-join="handoff"] .tip {
+  /* A two-way line also points back up, just under the box above. */
+  .step[data-both] > .tipBack {
     display: block;
     position: absolute;
-    bottom: calc(100% + 2px);
-    left: calc(50% - 5px);
-    width: 10px;
+    top: 2px;
+    left: 20px;
+    width: 9px;
     height: 8px;
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
-    background: var(--color-blue);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    background: var(--color-muted);
   }
 
-  .step[data-join="handoff"] .tip {
-    background: var(--color-ink);
+  .step:is([data-join="flow"], [data-join="logged"]) .tip {
+    display: block;
+    position: absolute;
+    top: -10px;
+    left: 19px;
+    width: 9px;
+    height: 8px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    background: var(--color-muted);
   }
 }
 
@@ -323,16 +282,25 @@
 
 @container (width >= 960px) {
   .board {
-    display: grid;
-    box-sizing: border-box;
-    width: var(--diagram-width);
-    grid-template-columns: var(--lane) repeat(var(--cols), minmax(0, 1fr));
-    grid-template-rows: auto var(--diagram-band) auto;
+    position: relative;
+    box-sizing: content-box;
+    width: var(--w);
+    height: var(--h);
   }
 
-  .board[data-lanes] {
-    padding-block: var(--space-3);
-    border-block: var(--diagram-hairline) solid var(--color-ink-25);
+  .wires {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w);
+    height: var(--h);
+    overflow: visible;
+  }
+
+  .board[data-framed] .wires {
+    top: 15px;
+    left: 15px;
   }
 
   .frameLabel {
@@ -345,101 +313,112 @@
     background: var(--color-paper);
   }
 
-  .wires {
-    display: block;
-    grid-row: 2;
-    grid-column: 1 / -1;
-    width: 100%;
-    height: var(--diagram-band);
-    overflow: visible;
-  }
-
   .lane {
-    display: block;
-    grid-column: 1;
-    padding-right: var(--space-3);
-  }
-
-  .lane[data-row="top"] {
-    grid-row: 1;
-  }
-
-  .lane[data-row="bottom"] {
-    grid-row: 3;
-    padding-top: var(--space-3);
+    display: flex;
+    align-items: center;
+    position: absolute;
+    left: 0;
+    top: var(--y);
+    width: calc(var(--diagram-lane) - 12px);
+    height: var(--lh);
+    white-space: pre-line;
   }
 
   .steps {
-    display: grid;
-    grid-column: 2 / -1;
-    grid-row: 1 / -1;
-    grid-template-columns: subgrid;
-    grid-template-rows: subgrid;
+    position: absolute;
+    inset: 0;
+  }
+
+  .board[data-framed] .steps {
+    inset: 15px;
   }
 
   .step {
-    display: grid;
-    grid-row: 1 / -1;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: subgrid;
-  }
-
-  .step > .marker,
-  .step > .label {
-    grid-row: 2;
-    grid-column: 1;
-    justify-self: start;
-  }
-
-  .step > .marker {
-    align-self: start;
-  }
-
-  .step[data-row="bottom"] > .marker {
-    align-self: end;
-  }
-
-  .step > .label {
-    align-self: center;
-    margin-left: var(--offset);
-    max-width: calc(var(--cw) - 36px);
-  }
-
-  .step > .label[data-part="note"] {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    left: var(--x);
+    top: var(--y);
+    width: var(--bw);
+    height: var(--bh);
+  }
+
+  .box {
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    text-align: center;
     white-space: nowrap;
   }
 
-  .step > .words {
-    grid-column: 1;
-    padding-right: var(--space-3);
+  /* Every box in a drawing with tags keeps a tag row, so names line up across a lane. */
+  .top {
+    align-self: stretch;
+    flex-wrap: nowrap;
+    gap: var(--space-1);
   }
 
-  .step[data-row="top"] > .words {
-    grid-row: 1;
-    align-self: end;
-    padding-bottom: var(--space-3);
+  .top[data-tags] {
+    height: 18px;
+    margin-bottom: 4px;
   }
 
-  .step[data-row="bottom"] > .words {
-    grid-row: 3;
-    align-self: start;
-    padding-top: var(--space-3);
-  }
-
-  /* The lane, or the legend, already says who acts, and the line shows where it comes from: the words stay for screen readers. */
+  .box > .detail,
   .kind,
-  .label > .from {
+  .label > .from,
+  .label[data-part="note"] {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    position: absolute;
+    z-index: 1;
+    top: var(--ly);
+    left: var(--lx);
+    height: var(--lh);
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .label > .word {
+    padding-inline: 4px;
+  }
+
+  .label .tags {
+    margin-left: 0;
+  }
+
+  .label[data-side="left"] {
+    left: auto;
+    right: var(--lr);
+  }
+
+  /* Placed from the box's outer edge, not inside its border. */
+  .box > .label {
+    top: calc(var(--ly) - var(--bd));
+    left: calc(var(--lx) - var(--bd));
+  }
+
+  .box > .label[data-side="left"] {
+    left: auto;
+    right: calc(var(--lr) - var(--bd));
+  }
+
+  .box > .label > span,
+  .box > .label .tags li {
+    background: var(--color-paper);
+  }
+
+  .label[data-side="above"] {
+    transform: translateX(-50%);
   }
 }
 
@@ -450,11 +429,11 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-6);
   margin: 0;
-  padding: var(--space-3) 0 0;
+  padding: var(--space-4) 0 0;
   list-style: none;
   font-size: var(--type-small-size);
   line-height: var(--type-small-line);
-  color: var(--color-ink-60);
+  color: var(--color-muted);
 }
 
 .legend li {
@@ -463,26 +442,39 @@
   gap: var(--space-2);
 }
 
+.swatch {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  border-radius: 3px;
+}
+
 .keyLine {
-  width: 24px;
+  width: 28px;
   height: 8px;
   overflow: visible;
 }
 
-.keyRepeat {
-  position: relative;
-  width: 16px;
-  height: 16px;
+/* ---------- Small boxes: a plugin's flow, the terminal's skills ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px var(--space-3);
+  font-size: var(--type-small-size);
+  line-height: 20px;
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
 }
 
-.keyRepeat .repeat {
-  left: 0;
-  top: 0;
-  width: 16px;
-  height: 16px;
+.chip > .kind {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-
-/* ---------- A short flow, inside a plugin drawing ---------- */
 
 .flow {
   display: flex;
@@ -492,9 +484,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line);
-  font-weight: var(--weight-semibold);
 }
 
 .flow li {
@@ -504,31 +493,20 @@
   gap: var(--space-2);
 }
 
-/* The shape says the kind; the words are for screen readers. */
-.flow [data-part="kind"] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* A short line with an arrowhead leads each later step, so a wrapped row starts with it. */
 .flow li + li::before {
   content: "";
   flex: none;
   width: 28px;
-  height: 10px;
-  background: var(--color-blue);
-  clip-path: polygon(0 3.5px, 20px 3.5px, 20px 0, 28px 5px, 20px 10px, 20px 6.5px, 0 6.5px);
+  height: 8px;
+  background: var(--color-muted);
+  clip-path: polygon(0 3.25px, 20px 3.25px, 20px 0.5px, 28px 4px, 20px 7.5px, 20px 4.75px, 0 4.75px);
 }
 
-.flow[data-join="handoff"] li + li::before {
+.flow[data-join="logged"] li + li::before {
   background:
-    repeating-linear-gradient(to right, var(--color-ink) 0 6px, transparent 6px 10px) left / 20px 100% no-repeat,
-    linear-gradient(var(--color-ink), var(--color-ink)) right / 8px 100% no-repeat;
-  clip-path: polygon(0 4px, 20px 4px, 20px 0, 28px 5px, 20px 10px, 20px 6px, 0 6px);
+    repeating-linear-gradient(to right, var(--color-muted) 0 5px, transparent 5px 9px) left / 20px 100% no-repeat,
+    linear-gradient(var(--color-muted), var(--color-muted)) right / 8px 100% no-repeat;
 }
 
 /* ---------- The home card's version, on the blue panel ---------- */
@@ -549,56 +527,50 @@
   overflow: visible;
 }
 
-.mini .auto path,
-.mini .handoff path {
+.mini .flow path,
+.mini .logged path {
   stroke: var(--color-white);
 }
 
-.mini .auto .head,
-.mini .handoff .head {
+.mini .flow .head,
+.mini .logged .head {
   fill: var(--color-white);
   stroke: none;
 }
 
-.mini .fillInk,
-.mini .fillBlue {
+.mini rect {
+  fill: var(--color-blue);
+  stroke: var(--color-white);
+  stroke-width: 1.5px;
+}
+
+.mini rect[data-tone="person"] {
+  stroke: var(--color-white-80);
+  stroke-dasharray: none;
+}
+
+.mini rect[data-tone="focus"] {
   fill: var(--color-white);
 }
 
-.mini .outline {
-  fill: var(--color-blue);
-  stroke: var(--color-white);
-}
-
-.mini .focal {
+.mini rect[data-tone="outcome"] {
+  fill: var(--color-mint);
   stroke: var(--color-mint);
 }
 
-.mini .fold {
-  stroke: var(--color-ink);
+.miniName {
+  font-size: 14px;
+  font-weight: var(--weight-semibold);
+  text-anchor: middle;
+  fill: var(--color-white);
 }
 
-.miniNum {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: var(--weight-bold);
-  text-anchor: middle;
+.mini [data-tone="focus"] .miniName {
   fill: var(--color-blue);
 }
 
-.mini [data-kind="check"] .miniNum,
-.mini [data-kind="tool"] .miniNum {
-  fill: var(--color-white);
-}
-
-.mini [data-kind="made"] .miniNum {
+.mini [data-tone="outcome"] .miniName {
   fill: var(--color-ink);
-}
-
-.miniName {
-  font-size: 18px;
-  font-weight: var(--weight-semibold);
-  fill: var(--color-white);
 }
 
 @container (width < 480px) {

@@ -21,7 +21,6 @@ export function IssueCard() {
         </div>
       </div>
       <Flow
-        join="handoff"
         steps={[
           { name: "Page changed", kind: "person" },
           { name: "AI decides: build or skip", kind: "check" },

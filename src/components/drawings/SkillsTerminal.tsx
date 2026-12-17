@@ -1,4 +1,4 @@
-import { Marker } from "./Diagram";
+import { Chip } from "./Diagram";
 import s from "./drawings.module.css";
 
 const skills = ["Corrective", "Token corrective", "Build", "Probe", "Extraction", "Token sync"];
@@ -47,8 +47,7 @@ export function SkillsTerminal() {
       <ul className={s.skills}>
         {skills.map((skill) => (
           <li key={skill}>
-            <Marker kind="agent" size={16} />
-            {skill}
+            <Chip name={skill} kind="agent" as="Skill" />
           </li>
         ))}
         <li className={s.more}>and more</li>
