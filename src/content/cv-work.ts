@@ -1,4 +1,5 @@
 import cv from "./cv.json";
+import { projects } from "./projects";
 import { workList, type ProjectType } from "./work-list";
 
 /**
@@ -20,7 +21,9 @@ export const roleWork: Record<(typeof cv.experience)[number]["id"], string[]> = 
   builder: ["builder-ai", "builder-design-system"],
   // Playfields' own Process Hub, and the work it commissioned.
   playfields: ["process-hub", "hedge-fund-magazine", "material-cultures-of-energy", "blackstock", "alcatel-lucent"],
-  outboxed: ["outboxed"],
+  // The studio's own site, then its work on outboxed.net, the studio's site: all of it but what Playfields
+  // commissioned, which is the Playfields role's.
+  outboxed: ["outboxed", ...projects.filter((p) => p.outboxed && p.commissionedBy !== "Playfields").map((p) => p.slug)],
 };
 
 /** A role's types, in the order its projects first give them: the first is its colour. */

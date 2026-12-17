@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import cv from "@/content/cv.json";
 import { roleTypes, roleWork } from "@/content/cv-work";
+import { projects } from "@/content/projects";
 import { workList } from "@/content/work-list";
 
 /** Every stylesheet under a folder. */
@@ -54,5 +55,14 @@ describe("the CV's colour code", () => {
     expect(roleTypes("samothraki")).toEqual(["product"]);
     expect(roleTypes("heliosx")).toEqual(["website"]);
     expect(roleTypes("playfields")).toEqual(["website", "branding"]);
+  });
+
+  it("gives the studio its work on outboxed.net, all but what Playfields commissioned, which is the Playfields role's", () => {
+    // Checked at the owner's ask: Outboxed wore only its own site's colour, though outboxed.net is the studio's work.
+    const studio = projects.filter((p) => p.outboxed && p.commissionedBy !== "Playfields").map((p) => p.slug);
+    expect(studio.length).toBeGreaterThan(20);
+    expect(roleWork.outboxed).toEqual(["outboxed", ...studio]);
+    for (const p of projects.filter((q) => q.commissionedBy === "Playfields")) expect(roleWork.playfields).toContain(p.slug);
+    expect(roleTypes("outboxed")).toEqual(["website", "product", "branding"]);
   });
 });
