@@ -2,9 +2,14 @@
   padding-top: calc(var(--term-inset) + var(--term-bar));
 }
 
-/* The hero: the word-portrait fills it, and the site's Terminal window sits over it (Terminal, in the layout). */
+/*
+ * The hero: the word-portrait fills it, and the site's Terminal window sits over it (Terminal, in the layout). It keeps
+ * still under the title bar as the page scrolls, and the work comes up over it (the owner's call). It is never taller
+ * than the screen under the bar, so none of it is out of reach.
+ */
 .hero {
-  position: relative;
+  position: sticky;
+  top: calc(var(--term-inset) + var(--term-bar));
   /* The window's height below its bar, up to the hero's max; the portrait fills it. */
   min-height: min(calc(100svh - 2 * var(--term-inset) - var(--term-bar)), var(--hero-max));
   overflow: hidden;
@@ -18,6 +23,10 @@
    * shade, in two tones; in one colour (src/lib/colours.ts) it takes the page's own.
    */
   position: relative;
+  /* In front of the hero, which it covers as it comes up: on a ground of its own even in one colour, where the
+     page's own is its ground (two tones paint it the editor's, through `on-dark`). */
+  z-index: 1;
+  background-color: var(--color-paper);
   isolation: isolate;
   padding-block: var(--space-16);
   color: var(--color-ink);

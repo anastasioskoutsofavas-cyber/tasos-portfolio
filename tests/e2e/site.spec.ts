@@ -1076,15 +1076,19 @@ test.describe("one colour, from the circle in the terminal", () => {
     await page.keyboard.press("Space");
     await expect(one).toHaveAttribute("aria-checked", "true");
     expect(await page.evaluate(() => document.documentElement.dataset.colours)).toBe("one");
-    // One colour: the pane and the footer show the page's own ground, with the page's own ink; the window too.
-    for (const sel of ["#work", "footer"]) expect(await ground(page, sel), sel).toBe("rgba(0, 0, 0, 0)");
+    // One colour: the pane and the footer show the page's own ground, with the page's own ink; the window too. The
+    // pane paints it, as it comes up over the hero when the page scrolls; the footer shows the page's through.
+    const page0 = await ground(page, "body");
+    expect(page0).toBe("rgb(255, 255, 255)");
+    expect(await ground(page, "#work")).toBe(page0);
+    expect(await ground(page, "footer")).toBe("rgba(0, 0, 0, 0)");
     // The cards, the first thing a computer shows, keep their contrast on the page's own ground.
     expect(await new AxeBuilder({ page }).include("#work").analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
     expect(await page.locator("#work li a").first().evaluate((a) => getComputedStyle(a).color)).toBe("rgb(0, 0, 0)");
     expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
     await page.reload();
     await expect(one).toHaveAttribute("aria-checked", "true");
-    expect(await ground(page, "#work")).toBe("rgba(0, 0, 0, 0)");
+    expect(await ground(page, "#work")).toBe(page0);
     await page.goto("/work/euroglass/");
     expect(await ground(page, "[data-band]")).toBe("rgba(0, 0, 0, 0)");
     expect(await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
@@ -1799,6 +1803,53 @@ test.describe("hero window", () => {
       await expect.poll(() => body.evaluate((b) => b.scrollTop)).toBeLessThan(end - 50);
     });
   });
+});
+
+test.describe("the home page as you scroll", () => {
+  for (const [width, height] of [
+    [1440, 900],
+    [375, 812],
+  ] as const)
+    test(`the work comes up over the hero, which keeps still under it, and never shows below it (${width}px)`, async ({ page }) => {
+      // The owner: "on the home page when i scroll i would like the main to come up covering the hero."
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const hero = page.locator("main > header");
+      const work = page.locator("#work");
+      const hero0 = (await hero.boundingBox())!;
+      const work0 = (await work.boundingBox())!;
+      await page.evaluate(() => window.scrollTo(0, 240));
+      await expect.poll(async () => Math.round((await work.boundingBox())!.y)).toBe(Math.round(work0.y - 240));
+      expect(Math.round((await hero.boundingBox())!.y)).toBe(Math.round(hero0.y));
+      // In front: where the work now lies over the hero, a point is the work's, not the portrait's.
+      const front = await page.evaluate(
+        ([x, y]) => {
+          document.querySelector<HTMLElement>("[data-window]")?.style.setProperty("visibility", "hidden");
+          return !!document.elementFromPoint(x, y)?.closest("#work");
+        },
+        [width - 24, work0.y - 240 + 8] as const,
+      );
+      expect(front).toBe(true);
+      // And it hides what it covers: its ground is solid in two tones and in one colour, light and dark.
+      for (const [theme, colours] of [["light", "two"], ["light", "one"], ["dark", "two"], ["dark", "one"]] as const) {
+        const ground = await page.evaluate(
+          ([theme, colours]) => {
+            const html = document.documentElement;
+            html.dataset.theme = theme;
+            if (colours === "one") html.dataset.colours = "one";
+            else delete html.dataset.colours;
+            return getComputedStyle(document.querySelector("#work")!).backgroundColor;
+          },
+          [theme, colours] as const,
+        );
+        expect(ground, `${theme}, ${colours === "one" ? "one colour" : "two tones"}`).toMatch(/^rgb\(/);
+      }
+      // At the end of the page the hero is behind the work, never below it.
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const heroEnd = (await hero.boundingBox())!;
+      const workEnd = (await work.boundingBox())!;
+      expect(heroEnd.y + heroEnd.height).toBeLessThanOrEqual(workEnd.y + workEnd.height + 1);
+    });
 });
 
 test.describe("hero word-portrait", () => {
