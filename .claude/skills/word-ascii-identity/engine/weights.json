@@ -1,8 +1,73 @@
 {
- "light":   {"family":"jetbrains","gamma":1.5,
-             "ladder":[[0,"Regular",0],[0.35,"Bold",0],[0.55,"ExtraBold",0],[0.75,"ExtraBold",1]],
-             "note":"IDENTITY DEFAULT. JetBrains Mono, same thresholds as the approved avatar, measured 80% of its ink."},
- "lighter": {"family":"jetbrains","gamma":1.0,
-             "ladder":[[0,"Regular",0],[0.35,"Bold",0],[0.6,"ExtraBold",0]],
-             "note":"~69% of the approved avatar's ink. Flatter; use for large backgrounds behind text."}
+ "light": {
+  "family": "jetbrains",
+  "gamma": 1.5,
+  "ladder": [
+   [
+    0,
+    "Regular",
+    0
+   ],
+   [
+    0.35,
+    "Bold",
+    0
+   ],
+   [
+    0.55,
+    "ExtraBold",
+    0
+   ],
+   [
+    0.75,
+    "ExtraBold",
+    1
+   ]
+  ],
+  "note": "IDENTITY DEFAULT. JetBrains Mono, same thresholds as the approved avatar, measured 80% of its ink."
+ },
+ "lighter": {
+  "family": "jetbrains",
+  "gamma": 1.0,
+  "ladder": [
+   [
+    0,
+    "Regular",
+    0
+   ],
+   [
+    0.35,
+    "Bold",
+    0
+   ],
+   [
+    0.6,
+    "ExtraBold",
+    0
+   ]
+  ],
+  "note": "~69% of the approved avatar's ink. Flatter; use for large backgrounds behind text."
+ },
+ "crisp": {
+  "family": "jetbrains",
+  "gamma": 1.5,
+  "ladder": [
+   [
+    0,
+    "Regular",
+    0
+   ],
+   [
+    0.5,
+    "Medium",
+    0
+   ],
+   [
+    0.75,
+    "SemiBold",
+    0
+   ]
+  ],
+  "note": "For text that must read at small display sizes (covers): no Bold/ExtraBold, no strokes; darkness comes from colour."
+ }
 }
