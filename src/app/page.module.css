@@ -52,29 +52,12 @@
 
 .panel {
   /*
-   * A dark pane under the light hero (Cursor Dark High Contrast's editor). It is a dark surface in both modes, so it
-   * points the colour roles at their dark shades: light letters, the dark action colour and project types.
+   * A dark pane under the light hero (Cursor Dark High Contrast's editor), dark in both modes. Its element also
+   * carries the tokens' `on-dark` class, which points every colour role at its dark shade.
    */
-  --focus-color: var(--focus-color-on-blue);
-  --color-ink: var(--color-editor-text);
-  --color-muted: var(--color-editor-gutter);
-  --color-action: var(--action-on-dark);
-  --kind-ai-pipeline: var(--kind-ai-pipeline-on-dark);
-  --kind-product: var(--kind-product-on-dark);
-  --kind-design-system: var(--kind-design-system-on-dark);
-  --kind-website: var(--kind-website-on-dark);
   position: relative;
   isolation: isolate;
   padding-block: var(--space-16);
   background: var(--color-editor);
   color: var(--color-ink);
-}
-
-@media (max-width: 767px) {
-  .main {
-  }
-
-  .panel {
-    padding-block: 60px var(--space-16);
-  }
 }

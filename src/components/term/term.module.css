@@ -1,0 +1,171 @@
+/*
+ * Claude Code's parts, drawn the way it draws itself in a terminal. Every value comes from the tokens: the glyphs
+ * (--glyph-*), the hanging indent (--claude-indent), the colours and the one size. Glyphs are decoration: the words
+ * beside them say the same thing, so screen readers skip them (the empty alt after the slash).
+ */
+
+/* ● A message: the dot, then its words, wrapped lines hanging under the first word. */
+.message {
+  position: relative;
+  padding-inline-start: var(--claude-indent);
+}
+
+.message::before {
+  content: var(--glyph-message) / "";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--tone, var(--color-ink));
+}
+
+.message > :first-child {
+  margin-block-start: 0;
+}
+
+.message > :last-child {
+  margin-block-end: 0;
+}
+
+/* ⎿ A result under a message: the hook, then the words, in the grey. */
+.result {
+  position: relative;
+  padding-inline-start: calc(var(--claude-indent) * 2);
+  color: var(--color-muted);
+}
+
+.result::before {
+  content: var(--glyph-result) / "";
+  position: absolute;
+  inset-inline-start: var(--claude-indent);
+}
+
+/* ✶ A status: the star and its word in a colour, a note after it in the grey. */
+.status {
+  color: var(--tone, var(--color-action));
+}
+
+.status::before {
+  content: var(--glyph-status) " " / "";
+}
+
+.note {
+  color: var(--color-muted);
+}
+
+/* The input: a grey rule above and below, ❯ at the start of the line. */
+.input {
+  display: flex;
+  gap: 1ch;
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--color-muted);
+}
+
+.input::before {
+  content: var(--glyph-prompt) / "";
+  flex: none;
+  color: var(--color-ink);
+}
+
+.inputBody {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The status line under the input: items in their colours, apart by a grey dot. */
+.statusLine {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+}
+
+.statusLine li + li::before {
+  content: " · " / "";
+  white-space: pre;
+  color: var(--color-muted);
+}
+
+.statusLine li > span,
+.statusLine li > a {
+  color: var(--tone, inherit);
+}
+
+/* A question, as Claude Code asks one: the question, then options A, B, C with ❯ at the one in hand. */
+.choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question {
+  padding: 0;
+  margin-block-end: var(--space-2);
+}
+
+.options {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  gap: 1ch;
+  align-items: baseline;
+  min-height: 44px;
+  padding-inline-start: var(--claude-indent);
+  cursor: pointer;
+}
+
+/* The radio is the real control, kept for keyboards, forms and screen readers, and drawn as ❯ instead. */
+.option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.option:has(input:checked)::before,
+.option:has(input:focus-visible)::before {
+  content: var(--glyph-prompt) / "";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--color-action);
+}
+
+.option:has(input:checked) {
+  color: var(--color-action);
+}
+
+.option:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}
+
+.key {
+  color: var(--color-muted);
+}
+
+.option:has(input:checked) .key {
+  color: inherit;
+}
+
+.other {
+  flex: 1;
+  min-width: 12ch;
+  border: 0;
+  border-block-end: 1px solid var(--color-muted);
+  background: transparent;
+  font: inherit;
+  color: var(--color-ink);
+  caret-color: var(--color-ink);
+}
+
+.hint {
+  margin-block-start: var(--space-2);
+  color: var(--color-muted);
+}

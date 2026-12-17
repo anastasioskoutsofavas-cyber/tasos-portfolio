@@ -130,14 +130,34 @@ export const tokens = {
     prompt: "~ %",
   },
   /**
-   * Project types, in Claude Code's colours: `dark` as the terminal shows them (on the dark pane and in dark
-   * mode), `light` the same hue darkened to pass on white. Always shown with the type's name, never by colour alone.
+   * Claude Code's colours: `dark` as it draws them in a dark terminal (on the dark pane and in dark mode), `light`
+   * the same hue darkened to pass 4.5:1 on white. Highlighting is the colour of the letters, never a block, and a
+   * colour always comes with words that say the same thing.
    */
+  ansi: {
+    purple: { light: "#8700ff", dark: "#af87ff" },
+    green: { light: "#3d8331", dark: "#99d58f" },
+    yellow: { light: "#8b7205", dark: "#f9d949" },
+    cyan: { light: "#238182", dark: "#61d4d5" },
+    pink: { light: "#e20378", dark: "#fd5db1" },
+    red: { light: "#ea0021", dark: "#ff6b80" },
+  },
+  /** Project types, each in one of Claude Code's colours, and always shown with the type's name. */
   kind: {
-    "ai-pipeline": { light: "#8700ff", dark: "#af87ff" },
-    product: { light: "#3d8331", dark: "#99d58f" },
-    "design-system": { light: "#8b7205", dark: "#f9d949" },
-    website: { light: "#238182", dark: "#61d4d5" },
+    "ai-pipeline": "purple",
+    product: "green",
+    "design-system": "yellow",
+    website: "cyan",
+    branding: "pink",
+  },
+  /**
+   * The way Claude Code draws itself: ● before a message, ✶ before a status word, ❯ at the prompt, └ before a
+   * result (Claude Code's ⎿, which JetBrains Mono lacks), ✓ and ✗ for done and failed. All six are in the font's
+   * subset. `indent` is the hanging indent under a glyph.
+   */
+  claude: {
+    glyph: { message: "●", status: "✶", prompt: "❯", result: "└", done: "✓", fail: "✗" },
+    indent: "2ch",
   },
   /**
    * Dark mode (the system's setting): the window is Cursor Dark High Contrast's #181818, its bar and the pane under
@@ -185,7 +205,12 @@ export function tokensToCss(t: Tokens): string {
     base.push(`--diagram-${k}:${typeof v === "number" ? px(v) : v};`);
   }
   base.push(`--window-close:${t.window.close};--window-minimise:${t.window.minimise};--window-zoom:${t.window.zoom};`);
-  for (const [k, c] of Object.entries(t.kind)) base.push(`--kind-${k}:${c.light};--kind-${k}-on-dark:${c.dark};`);
+  for (const [k, c] of Object.entries(t.ansi)) base.push(`--ansi-${k}:${c.light};--ansi-${k}-on-dark:${c.dark};`);
+  for (const [k, name] of Object.entries(t.kind)) {
+    base.push(`--kind-${k}:${t.ansi[name].light};--kind-${k}-on-dark:${t.ansi[name].dark};`);
+  }
+  for (const [k, g] of Object.entries(t.claude.glyph)) base.push(`--glyph-${k}:"${g}";`);
+  base.push(`--claude-indent:${t.claude.indent};`);
   base.push(`--action-on-dark:${t.dark.action};`);
   const tm = t.terminal;
   base.push(`--term-inset:${px(tm.phone.inset)};--term-radius:${px(tm.phone.radius)};--term-border:${px(tm.phone.border)};`);
@@ -220,8 +245,16 @@ export function tokensToCss(t: Tokens): string {
   // Dark mode: the same names, darker surfaces and lighter letters; the project types take their dark shades.
   const dark = [
     ...Object.entries(t.dark).map(([k, v]) => `--color-${k}:${v};`),
-    ...Object.entries(t.kind).map(([k, c]) => `--kind-${k}:${c.dark};`),
+    ...Object.entries(t.ansi).map(([k, c]) => `--ansi-${k}:${c.dark};`),
+    ...Object.entries(t.kind).map(([k, name]) => `--kind-${k}:${t.ansi[name].dark};`),
     `--focus-color:${t.dark.ink};`,
   ].join("");
-  return `:root{color-scheme:light dark;${base.join("")}}${media.join("")}@media (prefers-color-scheme:dark){:root{${dark}}}`;
+  // Any dark surface (the pane under the hero) takes this class: light letters, and the dark shade of every colour.
+  const onDark = [
+    "--color-ink:var(--color-editor-text);--color-muted:var(--color-editor-gutter);",
+    "--color-action:var(--action-on-dark);--focus-color:var(--focus-color-on-blue);",
+    ...Object.keys(t.ansi).map((k) => `--ansi-${k}:var(--ansi-${k}-on-dark);`),
+    ...Object.keys(t.kind).map((k) => `--kind-${k}:var(--kind-${k}-on-dark);`),
+  ].join("");
+  return `:root{color-scheme:light dark;${base.join("")}}${media.join("")}@media (prefers-color-scheme:dark){:root{${dark}}}.on-dark{${onDark}}`;
 }

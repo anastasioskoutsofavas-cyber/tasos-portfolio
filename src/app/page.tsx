@@ -37,7 +37,7 @@ export default function Home() {
           <AsciiPortrait />
         </header>
 
-        <section id="work" aria-labelledby="all-projects" className={`${s.panel} gutter`}>
+        <section id="work" aria-labelledby="all-projects" className={`${s.panel} gutter on-dark`}>
           {/* No visible title: the panel goes straight to the list. Screen readers still hear the section's name. */}
           <h2 id="all-projects" className="visually-hidden">
             All projects

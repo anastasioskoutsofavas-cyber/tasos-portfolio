@@ -103,14 +103,29 @@ describe("tokensToCss", () => {
   });
 });
 
-describe("dark mode and the project types' colours, from Claude Code", () => {
-  it("read at 4.5:1 or more: the light shade on white, the dark shade on the window and the pane in both modes", () => {
-    for (const [type, c] of Object.entries(tokens.kind)) {
-      expect(contrast(c.light, tokens.color.paper), `${type} on white`).toBeGreaterThanOrEqual(4.5);
+describe("dark mode, and Claude Code's colours and glyphs", () => {
+  it("has Claude Code's colours, each readable: the light shade on white, the dark one on the window and the pane in both modes", () => {
+    expect(Object.keys(tokens.ansi)).toEqual(["purple", "green", "yellow", "cyan", "pink", "red"]);
+    for (const [name, c] of Object.entries(tokens.ansi)) {
+      expect(contrast(c.light, tokens.color.paper), `${name} on white`).toBeGreaterThanOrEqual(4.5);
       for (const bg of [tokens.color.editor, tokens.dark.paper, tokens.dark.editor]) {
-        expect(contrast(c.dark, bg), `${type} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(c.dark, bg), `${name} on ${bg}`).toBeGreaterThanOrEqual(4.5);
       }
     }
+  });
+
+  it("gives each project type one of those colours, branding included", () => {
+    expect(tokens.kind).toEqual({
+      "ai-pipeline": "purple",
+      product: "green",
+      "design-system": "yellow",
+      website: "cyan",
+      branding: "pink",
+    });
+  });
+
+  it("has Claude Code's glyphs: the message dot, the status star, the prompt, the result hook, done and failed", () => {
+    expect(tokens.claude.glyph).toEqual({ message: "●", status: "✶", prompt: "❯", result: "└", done: "✓", fail: "✗" });
   });
 
   it("keeps text and grey readable in dark mode, on the window and the pane", () => {
@@ -120,20 +135,35 @@ describe("dark mode and the project types' colours, from Claude Code", () => {
     }
   });
 
+  it("writes the colours, the types and the glyphs as custom properties, with the dark shades for the dark pane", () => {
+    const css = tokensToCss(tokens);
+    for (const [name, c] of Object.entries(tokens.ansi)) {
+      expect(css).toContain(`--ansi-${name}:${c.light};`);
+      expect(css).toContain(`--ansi-${name}-on-dark:${c.dark};`);
+    }
+    for (const [type, name] of Object.entries(tokens.kind)) {
+      expect(css).toContain(`--kind-${type}:${tokens.ansi[name].light};`);
+      expect(css).toContain(`--kind-${type}-on-dark:${tokens.ansi[name].dark};`);
+    }
+    for (const [k, g] of Object.entries(tokens.claude.glyph)) expect(css).toContain(`--glyph-${k}:"${g}";`);
+  });
+
+  it("writes one .on-dark rule that points every colour role at its dark shade, for any dark surface", () => {
+    const rule = tokensToCss(tokens).match(/\.on-dark\{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toContain("--color-ink:var(--color-editor-text);");
+    expect(rule).toContain("--color-muted:var(--color-editor-gutter);");
+    expect(rule).toContain("--color-action:var(--action-on-dark);");
+    for (const name of Object.keys(tokens.ansi)) expect(rule).toContain(`--ansi-${name}:var(--ansi-${name}-on-dark);`);
+    for (const type of Object.keys(tokens.kind)) expect(rule).toContain(`--kind-${type}:var(--kind-${type}-on-dark);`);
+  });
+
   it("writes the dark colours in a prefers-color-scheme block, and says the page has both schemes", () => {
     const css = tokensToCss(tokens);
     expect(css).toContain(":root{color-scheme:light dark;");
     const dark = css.match(/@media \(prefers-color-scheme:dark\)\{:root\{([^}]*)\}\}/)?.[1] ?? "";
     expect(dark).toContain("--color-paper:#181818;");
     expect(dark).toContain("--color-action:#8e90ff;");
-    expect(dark).toContain(`--kind-product:${tokens.kind.product.dark};`);
-  });
-
-  it("are written as --kind-<type> and --kind-<type>-on-dark", () => {
-    const css = tokensToCss(tokens);
-    for (const [type, c] of Object.entries(tokens.kind)) {
-      expect(css).toContain(`--kind-${type}:${c.light};`);
-      expect(css).toContain(`--kind-${type}-on-dark:${c.dark};`);
-    }
+    expect(dark).toContain(`--ansi-green:${tokens.ansi.green.dark};`);
+    expect(dark).toContain(`--kind-product:${tokens.ansi.green.dark};`);
   });
 });

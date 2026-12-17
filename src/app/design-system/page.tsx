@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { tokens } from "@/tokens/tokens";
 import { contrast, textPairs } from "@/tokens/contrast";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
-import { PillLink } from "@/components/PillLink";
-import { Diagram, DiagramMini } from "@/components/drawings/Diagram";
+import { Diagram } from "@/components/drawings/Diagram";
+import { Choice } from "@/components/term/Choice";
+import { InputBox, Message, Result, Status, StatusLine } from "@/components/term/Term";
 import { sample } from "@/content/diagrams";
 import s from "./page.module.css";
 
@@ -13,8 +15,45 @@ export const metadata: Metadata = {
   description: "The tokens and components this site is built from, rendered from the same source the code uses.",
 };
 
-const hexColours = Object.entries(tokens.color).filter(([, v]) => v.startsWith("#"));
-const tints = Object.entries(tokens.color).filter(([, v]) => !v.startsWith("#"));
+const c = tokens.color;
+const d = tokens.dark;
+const tm = tokens.terminal;
+
+/** The colour roles, as each mode sets them. */
+const roles: [string, string, string, string][] = [
+  ["paper", "The window", c.paper, d.paper],
+  ["ink", "Text", c.ink, d.ink],
+  ["muted", "Second lines, the grey", c.muted, d.muted],
+  ["action", "Links and the one action", c.action, d.action],
+  ["desk", "The desk around the window", c.desk, d.desk],
+  ["editor", "The pane under the hero", c.editor, d.editor],
+  ["editor-text", "Text on the pane", c["editor-text"], c["editor-text"]],
+];
+
+/** A contrast ratio, written out and kept on the element for checking. */
+function Ratio({ fg, bg }: { fg: string; bg: string }) {
+  const r = contrast(fg, bg);
+  return <span data-ratio={r.toFixed(2)}>{r.toFixed(2)}:1</span>;
+}
+
+/** A colour's value beside a small chip of it. */
+function Swatch({ value }: { value: string }) {
+  return (
+    <span className={s.swatch}>
+      <span className={s.chip} style={{ background: value }} aria-hidden="true" />
+      <code>{value}</code>
+    </span>
+  );
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className={s.section}>
+      <h2 id={id}>{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export default function DesignSystemPage() {
   return (
@@ -22,102 +61,222 @@ export default function DesignSystemPage() {
       <Nav current="system" />
       <main id="main" className={`${s.main} gutter`}>
         <header className={s.header}>
-          <h1 className="display">Design system</h1>
+          <h1>Design system</h1>
           <p className={s.lead}>
-            The tokens and components this site is built from. This page is rendered from <code>src/tokens/tokens.ts</code>, the
-            same source that writes the site’s CSS custom properties, so the documentation can’t drift from the code.
+            The site is one Terminal window, drawn the way Claude Code draws itself, in light and dark. Every value on this page
+            is rendered from <code>src/tokens/tokens.ts</code>, the same source that writes the site’s CSS custom properties, so
+            the documentation can’t drift from the code, and other frameworks can be fed from the same file.
           </p>
         </header>
 
-        <section aria-labelledby="colour" className={s.section}>
-          <h2 id="colour">Colour</h2>
-          <ul role="list" className={s.swatches}>
-            {hexColours.map(([name, value]) => (
-              <li key={name}>
-                <span className={s.chip} style={{ background: value }} />
-                <strong>{name}</strong>
-                <code>{value}</code>
-                <code>--color-{name}</code>
-              </li>
-            ))}
-          </ul>
-          <h3>Tints</h3>
-          <ul role="list" className={s.swatches}>
-            {tints.map(([name, value]) => (
-              <li key={name}>
-                <span className={s.chip} style={{ background: value }} />
-                <strong>{name}</strong>
-                <code>{value}</code>
-              </li>
-            ))}
-          </ul>
-          <h3>Text contrast</h3>
+        <Section id="window" title="The window">
+          <p className={s.measure}>
+            On phones the window is the screen. From {tm.wideFrom}px it sits {tm.wide.inset}px in from the browser’s edges on a
+            grey desk, with {tm.wide.radius}px corners and a {tm.wide.border}px outline. Its title bar is {tm.bar}px tall: the
+            close, minimise and zoom lights, the page’s path as the title, and the sections.
+          </p>
+          <div className={s.window} aria-hidden="true">
+            <div className={s.windowBar}>
+              <span className={s.windowLights}>
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className={s.windowTitle}>~/system — zsh</span>
+            </div>
+            <p className={s.windowBody}>
+              <span>{tm.prompt}</span> npm run build
+            </p>
+          </div>
           <table className={s.table}>
             <thead>
               <tr>
-                <th scope="col">Pair</th>
-                <th scope="col">Sample</th>
-                <th scope="col">Ratio</th>
-                <th scope="col">WCAG</th>
+                <th scope="col">Token</th>
+                <th scope="col">Phone</th>
+                <th scope="col">From {tm.wideFrom}px</th>
               </tr>
             </thead>
             <tbody>
-              {textPairs.map((p) => {
-                const ratio = contrast(p.fg, p.bg);
-                return (
-                  <tr key={p.name}>
-                    <td>{p.name}</td>
-                    <td>
-                      <span className={s.sample} style={{ color: p.fg, background: p.bg }}>
-                        Form &amp; Function
-                      </span>
-                    </td>
-                    <td>{ratio.toFixed(2)}:1</td>
-                    <td>{ratio >= 7 ? "AAA" : "AA"}</td>
-                  </tr>
-                );
-              })}
+              <tr>
+                <td><code>--term-inset</code></td>
+                <td>{tm.phone.inset}px</td>
+                <td>{tm.wide.inset}px</td>
+              </tr>
+              <tr>
+                <td><code>--term-radius</code></td>
+                <td>{tm.phone.radius}px</td>
+                <td>{tm.wide.radius}px</td>
+              </tr>
+              <tr>
+                <td><code>--term-border</code></td>
+                <td>{tm.phone.border}px</td>
+                <td>{tm.wide.border}px</td>
+              </tr>
+              <tr>
+                <td><code>--term-bar</code></td>
+                <td colSpan={2}>{tm.bar}px, also the sections’ tap height</td>
+              </tr>
+              <tr>
+                <td><code>--term-light</code></td>
+                <td colSpan={2}>
+                  {tm.light}px lights, {tm.lightGap}px apart: <code>{tokens.window.close}</code> <code>{tokens.window.minimise}</code>{" "}
+                  <code>{tokens.window.zoom}</code>
+                </td>
+              </tr>
+              <tr>
+                <td><code>--term-prompt</code></td>
+                <td colSpan={2}>
+                  <code>{tm.prompt}</code>, before every heading
+                </td>
+              </tr>
             </tbody>
           </table>
-        </section>
+        </Section>
 
-        <section aria-labelledby="type" className={s.section}>
-          <h2 id="type">Typography</h2>
-          <p>Inter, self-hosted at build time. One display style that steps up with the screen width:</p>
+        <Section id="colour" title="Colour">
+          <p className={s.measure}>
+            Black and white, and one action colour, the brand blue. Highlighting is the colour of the letters, never a block.
+            Dark mode follows the system’s setting and keeps every name: only the values change.
+          </p>
+          <h3>Roles, in light and dark</h3>
           <table className={s.table}>
             <thead>
               <tr>
-                <th scope="col">From</th>
-                <th scope="col">Size / line height</th>
+                <th scope="col">Token</th>
+                <th scope="col">Light</th>
+                <th scope="col">Dark</th>
               </tr>
             </thead>
             <tbody>
-              {tokens.type.display.map((d) => (
-                <tr key={d.minWidth}>
-                  <td>{d.minWidth === 0 ? "Any width" : `${d.minWidth}px`}</td>
+              {roles.map(([name, use, light, dark]) => (
+                <tr key={name}>
                   <td>
-                    {d.size} / {d.line}px
+                    <code>--color-{name}</code>
+                    <br />
+                    {use}
+                  </td>
+                  <td>
+                    <Swatch value={light} />
+                  </td>
+                  <td>
+                    <Swatch value={dark} />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="display">Display: Interested by a systematic approach.</p>
-          <p className={s.ui}>UI, 20 / 20, heavy: Work · CV · System</p>
-          <p>Body, 16 / 24, medium: Design Engineer who designs and writes the code.</p>
-          <p className={s.tag}>Tag, 16 / 24, light, tracked: Design System, Components, Variables</p>
+          <h3>Text contrast</h3>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th scope="col">Mode</th>
+                <th scope="col">Pair</th>
+                <th scope="col">Sample</th>
+                <th scope="col">Ratio</th>
+              </tr>
+            </thead>
+            <tbody>
+              {textPairs.map((p) => (
+                <tr key={p.mode + p.name}>
+                  <td>{p.mode}</td>
+                  <td>{p.name}</td>
+                  <td>
+                    <span className={s.sample} style={{ color: p.fg, background: p.bg }}>
+                      Form &amp; Function
+                    </span>
+                  </td>
+                  <td>
+                    <Ratio fg={p.fg} bg={p.bg} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h3>Claude Code’s colours</h3>
+          <p className={s.measure}>
+            The dark shade is the one Claude Code draws in a dark terminal; the light shade is the same hue, darkened to pass on
+            white. Written as <code>--ansi-*</code>; a dark surface takes the <code>on-dark</code> class and gets the dark shades.
+          </p>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th scope="col">Colour</th>
+                <th scope="col">Light, on white</th>
+                <th scope="col">Dark, on the window and the pane</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(tokens.ansi).map(([name, v]) => (
+                <tr key={name}>
+                  <td>
+                    <code>--ansi-{name}</code>
+                  </td>
+                  <td>
+                    <Swatch value={v.light} /> <Ratio fg={v.light} bg={c.paper} />
+                  </td>
+                  <td>
+                    <Swatch value={v.dark} /> <Ratio fg={v.dark} bg={d.paper} /> <Ratio fg={v.dark} bg={d.editor} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h3>Project types</h3>
+          <p className={s.measure}>Each type in one of Claude Code’s colours, always written out, so colour is never the only sign.</p>
+          <div className={s.typesPair}>
+            {(["light", "pane"] as const).map((where) => (
+              <ul key={where} className={`${s.types} ${where === "pane" ? `${s.pane} on-dark` : ""}`} aria-label={`Project types ${where === "pane" ? "on the dark pane" : "on the window"}`}>
+                {Object.entries(tokens.kind).map(([type, name]) => (
+                  <li key={type}>
+                    <span style={{ color: `var(--kind-${type})` }}>{type}</span> <span className={s.note}>{name}</span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="type" title="Type">
+          <p className={s.measure}>
+            JetBrains Mono, self-hosted, for every word. A terminal has one size: {tokens.type.body.size}/{tokens.type.body.line}px.
+            The hero is the terminal zoomed in, as Terminal’s Bigger does, in medium so its words stay clear of the portrait:
+          </p>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th scope="col">From</th>
+                <th scope="col">Hero size / line height</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tokens.type.hero.map((h) => (
+                <tr key={h.minWidth}>
+                  <td>{h.minWidth === 0 ? "Any width" : `${h.minWidth}px`}</td>
+                  <td>
+                    {h.size} / {h.line}px
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
           <h3>Weights</h3>
           <ul role="list" className={s.weights}>
-            {Object.entries(tokens.weight).map(([name, w]) => (
-              <li key={name} style={{ fontWeight: w }}>
-                {name} {w}
+            {(
+              [
+                ["regular", "Every word"],
+                ["medium", "The hero"],
+                ["bold", "The portrait’s letters"],
+                ["heavy", "The portrait’s strongest letters"],
+              ] as const
+            ).map(([name, use]) => (
+              <li key={name} style={{ fontWeight: tokens.weight[name] }}>
+                {name} {tokens.weight[name]}: {use}
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
 
-        <section aria-labelledby="space" className={s.section}>
-          <h2 id="space">Space</h2>
+        <Section id="space" title="Space">
           <ul role="list" className={s.space}>
             {Object.entries(tokens.space).map(([name, v]) => (
               <li key={name}>
@@ -128,44 +287,90 @@ export default function DesignSystemPage() {
             ))}
           </ul>
           <p>
-            Page gutters:{" "}
+            Gutters inside the window:{" "}
             {tokens.gutter.map((g) => `${g.start}px from ${g.minWidth === 0 ? "any width" : `${g.minWidth}px`}`).join(", ")}.
           </p>
-        </section>
+        </Section>
 
-        <section aria-labelledby="shape" className={s.section}>
-          <h2 id="shape">Shape and focus</h2>
-          <ul role="list" className={s.radii}>
-            {Object.entries(tokens.radius).map(([name, v]) => (
-              <li key={name}>
-                <span style={{ borderRadius: v }} />
-                <code>--radius-{name}</code> {v}
-              </li>
-            ))}
-          </ul>
-          <p>
-            Focus ring: {tokens.focus.width} solid <code>{tokens.focus.color}</code>, {tokens.focus.offset} clear of every link
-            and control; on the blue panel it is <code>{tokens.focus.colorOnBlue}</code>. Press Tab to see it.
+        <Section id="focus" title="Focus">
+          <p className={s.measure}>
+            Every link and control shows a {tokens.focus.width} ring, {tokens.focus.offset} clear of it: <code>{tokens.focus.color}</code>{" "}
+            on the window, <code>{tokens.focus.colorOnBlue}</code> on the dark pane, <code>{d.ink}</code> in dark mode. Tap
+            areas are 44px. Press Tab to see it.
           </p>
-        </section>
+        </Section>
 
-        <section aria-labelledby="components" className={s.section}>
-          <h2 id="components">Components</h2>
-          <h3>Pill link</h3>
-          <div className={s.row}>
-            <PillLink href="/design-system/">Solid</PillLink>
-            <PillLink href="/design-system/" variant="outline">
-              Outline
-            </PillLink>
+        <Section id="parts" title="Claude Code’s parts">
+          <p className={s.measure}>
+            The pieces Claude Code draws itself from, as components in <code>src/components/term/</code>. Their glyphs come from{" "}
+            <code>tokens.claude.glyph</code>; they are decoration, so screen readers skip them and the words carry the meaning.
+          </p>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th scope="col">Glyph</th>
+                <th scope="col">Token</th>
+                <th scope="col">Means</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(
+                [
+                  ["message", "A message: an answer, or what was done"],
+                  ["status", "A status word, while something runs"],
+                  ["prompt", "The input, and the option in hand"],
+                  ["result", "A result, under its message"],
+                  ["done", "Done"],
+                  ["fail", "Failed"],
+                ] as const
+              ).map(([k, means]) => (
+                <tr key={k}>
+                  <td aria-hidden="true">{tokens.claude.glyph[k]}</td>
+                  <td>
+                    <code>--glyph-{k}</code>
+                  </td>
+                  <td>{means}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className={s.parts}>
+            <h3>Message and result</h3>
+            <Message>
+              <p>Designed and built samothraki.com, its booking engine included.</p>
+            </Message>
+            <Result>Read the case study: Booking engine</Result>
+            <Message tone="green">
+              <p>Build passed: 140 tests.</p>
+            </Message>
+            <h3>Status</h3>
+            <Status word="Building…" note="esc to stop" />
+            <h3>Input and status line</h3>
+            <InputBox>
+              <span className={s.note}>Type a question or a command</span>
+            </InputBox>
+            <StatusLine
+              label="Status line"
+              items={[
+                { text: "written answers", tone: "yellow" },
+                { text: "~/system", tone: "cyan" },
+                { text: "light and dark", tone: "green" },
+                { text: "? for help" },
+              ]}
+            />
+            <h3>A question</h3>
+            <Choice
+              name="sample-topic"
+              question="What’s it about?"
+              options={[
+                { value: "role", label: "A role" },
+                { value: "project", label: "Project or contract work" },
+                { value: "question", label: "A question" },
+              ]}
+              other={{ label: "Other", name: "sample-topic-other" }}
+            />
           </div>
-          <h3>Project list item</h3>
-          <p>
-            On the blue panel, the home page’s one list of work: the case studies first, then the rest, every item alike. A case
-            study links to its page here; a project opens its site. Hover or focus shows the screenshot (a study with no screens
-            shows its drawing); a visited item is struck through, as on the original site. Offline projects keep their
-            screenshot and lose their link.
-          </p>
-        </section>
+        </Section>
 
         <section aria-labelledby="diagrams" className={s.section}>
           <h2 id="diagrams">Diagrams</h2>
@@ -196,8 +401,8 @@ export default function DesignSystemPage() {
               right angles and meet a box on its edge; a label sits beside its line on a paper mask, never on it.
             </li>
             <li>
-              <strong>No shadows, no big rounded corners,</strong> nine boxes and twelve lines at most. Names are Inter; mono is
-              for tags, line labels and lane names only.
+              <strong>No shadows, no big rounded corners,</strong> nine boxes and twelve lines at most. Every word is JetBrains Mono,
+              as on the rest of the site.
             </li>
           </ol>
           <Diagram spec={sample} />
@@ -221,7 +426,7 @@ export default function DesignSystemPage() {
                   ["--diagram-radius", `${tokens.diagram.radius}px`, "A box’s corners"],
                   ["--diagram-width", `${tokens.diagram.width}px`, "The board’s width, and where a drawing switches from stacked to lanes"],
                   ["--color-muted", tokens.color.muted, "Second lines, lines and lane names"],
-                  ["--font-mono", tokens.font.mono, "Tags, line labels and lane names only; names stay in Inter"],
+                  ["--font-mono", tokens.font.mono, "Every word in a drawing, as everywhere on the site"],
                 ] as const
               ).map(([name, value, use]) => (
                 <tr key={name}>
@@ -235,23 +440,15 @@ export default function DesignSystemPage() {
               ))}
             </tbody>
           </table>
-          <h3>On the blue panel</h3>
-          <p className={s.measure}>
-            On the blue panel, as on the home page’s first card, the same boxes and lines turn white, the focus fills white and
-            the outcome stays mint. Names only, no details: the card says the rest.
-          </p>
-          <div className={s.onBlue}>
-            <DiagramMini spec={sample} />
-          </div>
         </section>
 
-        <section aria-labelledby="motion" className={s.section}>
-          <h2 id="motion">Motion</h2>
-          <p>
-            Reserved. The site has no motion yet; when it comes, its durations and easings go into <code>tokens.motion</code>{" "}
-            so they can be tuned, or switched off for people who ask, in one place.
+        <Section id="motion" title="Motion">
+          <p className={s.measure}>
+            The command line types its suggestions at {tm.typing.type}ms a letter and holds each for {tm.typing.hold}ms; its cursor
+            is a {tm.cursor.width} bar that blinks every {tm.cursor.blink}. The portrait decodes in, glitches quietly and lights the
+            word under the pointer. Reduced motion stops all of it: one still frame, one still suggestion.
           </p>
-        </section>
+        </Section>
       </main>
       <Footer />
     </>

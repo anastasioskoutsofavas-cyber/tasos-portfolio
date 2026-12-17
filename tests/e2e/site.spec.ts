@@ -257,11 +257,42 @@ test.describe("case studies", () => {
 });
 
 test.describe("design system", () => {
-  test("documents the colour tokens with their values and contrast", async ({ page }) => {
+  const section = (page: import("@playwright/test").Page, name: string) =>
+    page.locator("section", { has: page.getByRole("heading", { name, level: 2, exact: true }) });
+
+  test("shows the window, both modes' colours with their contrast, Claude Code's colours and the project types", async ({ page }) => {
     await page.goto("/design-system/");
-    await expect(page.getByText("#2529d8")).toBeVisible();
-    await expect(page.getByText(/paper on blue/i)).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Motion" })).toBeVisible();
+    for (const h of ["The window", "Colour", "Type", "Space", "Focus", "Claude Code’s parts", "Diagrams", "Motion"]) {
+      await expect(page.getByRole("heading", { name: h, level: 2, exact: true })).toBeVisible();
+    }
+    const colour = section(page, "Colour");
+    for (const v of ["#2529d8", "#8e90ff", "#181818", "#e4e4e4", "#a8a8a8", "#8700ff", "#af87ff", "#e20378", "#fd5db1"]) {
+      await expect(colour.getByText(v, { exact: true }).first()).toBeVisible();
+    }
+    for (const type of ["ai-pipeline", "product", "design-system", "website", "branding"]) {
+      await expect(colour.getByText(type, { exact: true }).first()).toBeVisible();
+    }
+    const ratios = await colour.locator("[data-ratio]").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-ratio"))));
+    expect(ratios.length).toBeGreaterThan(15);
+    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
+    await expect(page.locator("main").getByText(/\bInter\b/)).toHaveCount(0);
+  });
+
+  test("shows Claude Code's parts live; a question takes a letter, the arrows and its own words", async ({ page }) => {
+    await page.goto("/design-system/");
+    const parts = section(page, "Claude Code’s parts");
+    const q = parts.getByRole("group", { name: "What’s it about?" });
+    const radios = q.getByRole("radio");
+    await radios.first().focus();
+    await page.keyboard.press("c");
+    await expect(radios.nth(2)).toBeChecked();
+    await page.keyboard.press("ArrowUp");
+    await expect(radios.nth(1)).toBeChecked();
+    await q.getByRole("textbox", { name: "Other" }).fill("A talk");
+    await expect(radios.last()).toBeChecked();
+    const dot = await parts.locator("[data-part='message']").first().evaluate((e) => getComputedStyle(e, "::before").content);
+    expect(dot).toContain("●");
+    await expect(parts.getByRole("list", { name: "Status line" }).getByRole("listitem")).toHaveCount(4);
   });
 });
 
@@ -895,8 +926,6 @@ test.describe("diagram language", () => {
     for (const value of ["--diagram-line", "--diagram-dash", "--diagram-box", "--diagram-lane", "--color-muted", "--font-mono"]) {
       await expect(section.getByText(value, { exact: true })).toBeVisible();
     }
-    await expect(section.getByText("On the blue panel", { exact: false }).first()).toBeVisible();
-    await expect(section.locator("svg[aria-hidden='true'] text").first()).toBeAttached();
     const ids = await page.locator("[id]").evaluateAll((els) => els.map((el) => el.id));
     expect(ids.length).toBe(new Set(ids).size);
   });
