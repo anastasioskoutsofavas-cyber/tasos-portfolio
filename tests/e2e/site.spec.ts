@@ -345,8 +345,14 @@ test.describe("the work as cards", () => {
     await expect(page).toHaveURL(/\/work\/euroglass\/$/);
   });
 
-  for (const [width, columns] of [[375, 2], [768, 4], [1280, 6], [1440, 7], [1920, 8]] as const) {
-    test(`at ${width}px the cards run ${columns} to a row, square, from gutter to gutter, every row level`, async ({ page }) => {
+  // Safari's engine too: the owner's preview, Ship Studio, is a Mac app and draws with it, as Safari does.
+  for (const engine of ["chromium", "webkit"] as const)
+  for (const [width, columns] of [[375, 2], [768, 4], [1024, 4], [1280, 6], [1440, 7], [1920, 8]] as const) {
+    const where = engine === "webkit" ? "in Safari's engine, " : "";
+    test(`${where}at ${width}px the cards run ${columns} to a row, square, from gutter to gutter, every row level`, async ({ page: chrome, playwright }, info) => {
+      const safari = engine === "webkit" ? await playwright.webkit.launch() : undefined;
+      const page = safari ? await safari.newPage({ baseURL: info.project.use.baseURL }) : chrome;
+      try {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");
       await view(page).getByRole("button", { name: "Cards" }).click();
@@ -356,9 +362,14 @@ test.describe("the work as cards", () => {
       expect(Math.abs(b.tiles[columns - 1].right - b.list.right)).toBeLessThanOrEqual(1);
       for (let i = 0; i < b.tiles.length; i += columns) {
         const row = b.tiles.slice(i, i + columns);
-        for (const t of row) {
+        for (const [j, t] of row.entries()) {
           expect(Math.abs(t.top - row[0].top)).toBeLessThanOrEqual(1);
           expect(Math.abs(t.height - row[0].height)).toBeLessThanOrEqual(1);
+          // Every card is its column's width, in every row: a row of short names doesn't shrink.
+          expect(Math.abs(t.width - b.tiles[0].width), `card ${i + j + 1}'s width`).toBeLessThanOrEqual(1);
+        }
+        if (row.length === columns) {
+          expect(Math.abs(row[columns - 1].right - b.list.right), `row ${i / columns + 1} reaches the gutter`).toBeLessThanOrEqual(1);
         }
       }
       for (const t of b.tiles) expect(Math.abs(t.height - t.width)).toBeLessThanOrEqual(1);
@@ -382,6 +393,9 @@ test.describe("the work as cards", () => {
       // A type is one word, never broken across lines: when a card's types need two lines, they wrap between words.
       const broken = await page.locator("#work [data-type]").evaluateAll((ts) => ts.filter((t) => t.getClientRects().length > 1).map((t) => t.textContent));
       expect(broken).toEqual([]);
+      } finally {
+        await safari?.close();
+      }
     });
   }
 
