@@ -155,7 +155,7 @@ export function HeroWindow({
     }
     let next: Mode = modeRef.current;
     if (saved) {
-      next = saved.mode === "zoomed" ? "open" : saved.mode;
+      next = saved.mode;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring the visit's window after hydration
       setSize(saved.size);
       setBox(saved.box);
@@ -183,29 +183,10 @@ export function HeroWindow({
       setBox(fitted);
   }, [box]);
 
-  // Another page: full screen gives way to it. The window itself stays as it is.
+  // Another page keeps the window as it is, full screen included (the owner: every mode carries from page to
+  // page); its title names the new page.
   const path = usePathname();
   const place = pageName(path);
-  const lastPath = useRef(path);
-  useEffect(() => {
-    if (lastPath.current === path) return;
-    lastPath.current = path;
-    if (modeRef.current === "zoomed") {
-      modeRef.current = "open";
-      setMode("open");
-    }
-  }, [path]);
-
-  // A command that goes somewhere (work, cv) does the same, even to a place on this page.
-  useEffect(() => {
-    const away = () => {
-      if (modeRef.current !== "zoomed") return;
-      modeRef.current = "open";
-      setMode("open");
-    };
-    window.addEventListener("terminal:go", away);
-    return () => window.removeEventListener("terminal:go", away);
-  }, []);
 
   // Full screen: the page behind keeps still, and Esc puts the window back.
   useEffect(() => {

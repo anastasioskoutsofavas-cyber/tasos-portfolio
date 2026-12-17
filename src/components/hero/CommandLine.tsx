@@ -123,10 +123,10 @@ function fit(f: HTMLTextAreaElement | null) {
 }
 
 /** Where a command goes. A message stays here: the terminal asks its questions itself. */
-const GO: Partial<Record<Command, { href: string }>> = {
-  home: { href: "/" },
-  work: { href: "/#work" },
-  cv: { href: "/cv/" },
+const GO: Partial<Record<Command, { href: string; name: string }>> = {
+  home: { href: "/", name: "the home page" },
+  work: { href: "/#work", name: "the work" },
+  cv: { href: "/cv/", name: "the CV" },
 };
 
 const REPLY: Partial<Record<Command, string>> = {
@@ -437,11 +437,16 @@ export function CommandLine() {
       setTurns([]);
       return;
     }
-    const inside = r.kind === "command" ? GO[r.command]?.href : r.kind === "go" && !r.external ? r.href : undefined;
-    if (inside) {
-      // Inside the site, without a reload: the window stays as it is, and gives way if it fills the screen.
-      window.dispatchEvent(new Event("terminal:go"));
-      router.push(inside);
+    const place = r.kind === "command" ? GO[r.command] : r.kind === "go" && !r.external ? { href: r.href, name: r.label } : undefined;
+    if (place) {
+      // Inside the site, without a reload: the window stays as it is, full screen included (the owner: every mode
+      // carries from page to page). Full screen hides the page it opened, so it says where that is.
+      if (document.querySelector("[data-window]")?.getAttribute("data-mode") === "zoomed")
+        setTurns((t) => [
+          ...t,
+          { id: stamp(), question, answer: `Opened ${place.name} behind this window: Esc or the green light shows it.`, ready: true },
+        ]);
+      router.push(place.href);
       return;
     }
     // A link out opens now, while the key press still counts as the visitor's (later, browsers block the tab);

@@ -1636,6 +1636,40 @@ test.describe("hero window", () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden");
   });
 
+  test("every state it is in carries from page to page and through a reload: full screen, folded and closed", async ({ page }) => {
+    // The owner: "the mode of the terminal should be persistent when navigating from page to page. Also all modes
+    // should be persistent." Full screen used to give way to the next page and to a reload.
+    await page.goto("/");
+    const win = page.locator(W);
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await win.getByRole("button", { name: "Full screen", exact: true }).click();
+    await field.fill("cv");
+    await field.press("Enter");
+    await expect(page).toHaveURL(/\/cv\/$/);
+    await expect(win).toHaveAttribute("data-mode", "zoomed");
+    await expect(win.locator("[data-title]")).toContainText("CV");
+    // Full screen hides the page it opened, so the terminal says where it is.
+    await expect(win.getByRole("log")).toContainText("Opened the CV behind this window: Esc or the green light shows it.");
+    await page.reload();
+    await expect(win).toHaveAttribute("data-mode", "zoomed");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
+    await win.getByRole("button", { name: "Exit full screen", exact: true }).click();
+    await win.getByRole("button", { name: "Minimise", exact: true }).click();
+    await expect(win).toHaveAttribute("data-mode", "folded");
+    await page.locator("[data-navbar]").getByRole("link", { name: "System" }).click();
+    await expect(page).toHaveURL(/\/design-system\/$/);
+    await expect(win).toHaveAttribute("data-mode", "folded");
+    await page.reload();
+    await expect(win).toHaveAttribute("data-mode", "folded");
+    await win.getByRole("button", { name: "Close", exact: true }).click();
+    await page.locator("[data-navbar]").getByRole("link", { name: "CV" }).click();
+    await expect(page).toHaveURL(/\/cv\/$/);
+    await expect(win).toBeHidden();
+    await expect(page.getByRole("button", { name: /^Open the terminal/ })).toBeVisible();
+    await page.reload();
+    await expect(win).toBeHidden();
+  });
+
   test("yellow folds the window up to its title bar, where it stands; yellow again unfolds it", async ({ page }) => {
     await page.goto("/");
     const win = page.locator(W);
