@@ -86,3 +86,38 @@ page reads in that language, and every value comes from tokens, so the same syst
 - How the answers are matched: keywords and synonyms over a typed knowledge file, with a fallback that lists what
   it can answer and points to contact.
 - Exact spacing values, taken from the Claude Code screenshots.
+
+## The footer: ask the questions Claude asks (owner, 2026-12-17)
+
+- **The footer replaces its buttons and photo** with a contact flow in the look of Claude Code asking the owner
+  questions:
+  - one question at a time;
+  - options marked A, B, C, which the visitor picks by click, arrow keys and Enter, or the letter;
+  - an "Other" option that takes their own words;
+  - free text for the message, their name and their email;
+  - a review step, then Send.
+- **What it collects** is what the contact-form design asked for: name, email, what it's about, and the message.
+- **Sending is unchanged from `contact-form-design.md`:**
+  - `/api/contact.php` on the site's own host, using PHP's `mail()`;
+  - the recipient comes from a git-ignored config that the deploy writes;
+  - quiet spam checks: a trap field, a time check and a rate limit.
+
+  The address never appears in the repo or the pages.
+- **Without JavaScript,** the same questions are a plain form that posts to the same handler.
+- **The footer's links** (LinkedIn, CV, style guide, this site's code) become a status line in Claude Code's manner.
+
+## Knowledge for the ask-me line
+
+- **Sources:** the CV (`cv.json`, exported from the master CV), the case studies and the owner's LinkedIn.
+- **Conflicts:** where LinkedIn and the CV disagree, the CV wins. It carries the owner's corrections (no
+  Playwright, no unchecked Lighthouse score for samothraki.com).
+- **Topics:**
+  - roles and companies;
+  - skills and tools;
+  - case studies and process;
+  - availability: open to Staff Design Engineer roles and to project or contract work, in the UK, on-site, hybrid
+    or remote.
+
+  No rates, nothing personal, no contact details.
+- **Without a match:** a question that matches nothing gets the list of what it can answer, and the way to get in
+  touch.
