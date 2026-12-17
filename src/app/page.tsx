@@ -5,6 +5,7 @@ import { CaseCard } from "@/components/CaseCard";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { WorkList } from "@/components/WorkList";
+import { AsciiPortrait } from "@/components/hero/AsciiPortrait";
 import s from "./page.module.css";
 
 const jsonLd = {
@@ -29,9 +30,11 @@ export default function Home() {
       <main id="main" className={s.main}>
         <header className={`${s.hero} gutter`}>
           <h1 className={`${s.statement} display`}>
-            Hello! I am an <Link href="/cv/">AI-first Design Engineer</Link> and founder of{" "}
-            <a href={site.outboxed}>Outboxed</a>, London UK. Interested by a systematic approach to Form &amp; Function.
+            Hello! I’m an <Link href="/cv/">AI-first Design Engineer</Link> and the founder of{" "}
+            <a href={site.outboxed}>Outboxed</a>, in London. I bridge design and development with a systematic approach to
+            Form &amp; Function.
           </h1>
+          <AsciiPortrait />
         </header>
 
         <section aria-labelledby="selected-work" className={`${s.cases} gutter`}>

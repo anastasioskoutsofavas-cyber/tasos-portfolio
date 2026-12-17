@@ -238,6 +238,87 @@ test.describe("CV", () => {
   }
 });
 
+test.describe("hero word-portrait", () => {
+  const pixels = (page: import("@playwright/test").Page) =>
+    page.locator("main header canvas").evaluate((c: HTMLCanvasElement) => {
+      const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 97) sum = (sum + d[i] * (i % 251)) % 1e9;
+      return sum;
+    });
+
+  test("says who Tasos is in the new words, beside the portrait", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("h1")).toHaveText(
+      "Hello! I’m an AI-first Design Engineer and the founder of Outboxed, in London. I bridge design and development with a systematic approach to Form & Function.",
+    );
+    await expect(page.getByRole("img", { name: /Portrait of Tasos Koutsofavas drawn in the words/ })).toBeVisible();
+  });
+
+  for (const width of [375, 1024, 1470]) {
+    test(`draws on the canvas and hides the still after the first frame, with no errors (${width}px)`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const fig = page.locator("main header figure");
+      await expect(fig).toHaveAttribute("data-drawn", "");
+      await expect(fig.locator("img")).toBeHidden();
+      const box = (await fig.locator("canvas").boundingBox())!;
+      expect(box.width).toBeGreaterThan(width < 992 ? width * 0.7 : 380);
+      expect(Math.abs(box.height - box.width)).toBeLessThan(4);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("without JavaScript shows the still portrait at its full size", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1470, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const still = page.locator("main header figure img");
+    await expect(still).toBeVisible();
+    await expect(still).toHaveJSProperty("complete", true);
+    const box = (await still.boundingBox())!;
+    expect(box.width).toBeGreaterThan(500);
+    expect(Math.abs(box.height - box.width)).toBeLessThan(2);
+    await ctx.close();
+  });
+
+  test("under reduced motion draws one still frame that stays the same", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 1470, height: 900 });
+    await page.goto("/");
+    await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    const a = await pixels(page);
+    await page.waitForTimeout(1000);
+    expect(await pixels(page)).toBe(a);
+  });
+
+  test("Reveal: the pointer over the face changes the letters and puts a mint block behind a word", async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 900 });
+    await page.goto("/");
+    const canvas = page.locator("main header canvas");
+    await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    await page.waitForTimeout(1600); // past the intro
+    const box = (await canvas.boundingBox())!;
+    const [x, y] = [box.x + box.width * 0.5, box.y + box.height * 0.6];
+    await page.mouse.move(x, y);
+    await page.mouse.move(x + 4, y + 2);
+    await page.waitForTimeout(400);
+    const mint = await canvas.evaluate((c: HTMLCanvasElement) => {
+      const want = getComputedStyle(c).getPropertyValue("--mint").trim();
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(want.slice(i, i + 2), 16));
+      const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - r) < 6 && Math.abs(d[i + 1] - g) < 6 && Math.abs(d[i + 2] - b) < 6) n++;
+      return n;
+    });
+    expect(mint).toBeGreaterThan(50);
+    await expect(canvas).toHaveCSS("touch-action", "pan-y");
+  });
+});
+
 test("an unknown address shows the site's own 404 page", async ({ page }) => {
   const res = await page.goto("/no-such-page/");
   expect(res?.status()).toBe(404);

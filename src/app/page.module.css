@@ -3,10 +3,20 @@
 }
 
 .hero {
-  display: flex;
+  display: grid;
+  gap: var(--space-8);
+  align-content: center;
   align-items: center;
   min-height: calc(90vh - 64px);
   padding-block: var(--space-16);
+}
+
+/* Words on the left, the word-portrait on the right; below 992px the portrait stacks under the words. */
+@media (min-width: 992px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(42vw, 600px));
+    column-gap: var(--space-16);
+  }
 }
 
 .statement {
