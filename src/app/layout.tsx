@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { preload } from "react-dom";
 import { site } from "@/content/site";
 import { tokens, tokensToCss } from "@/tokens/tokens";
 import "./globals.css";
-
-// Inter is downloaded at build time and served from this site: no requests go to Google.
-const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -16,9 +13,14 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
+/** The site's font (see globals.css). Only the 700 is preloaded: names, headings and the portrait's bulk use it. */
+const FONT_PRELOAD = "/fonts/jetbrains-mono-latin-700.woff2";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // crossOrigin is required: font fetches are CORS, and a preload without it is thrown away and fetched again.
+  preload(FONT_PRELOAD, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
-    <html lang="en-GB" className={inter.variable}>
+    <html lang="en-GB">
       <head>
         {/* A hoisted style (href + precedence): React places it as a resource, not by position, so a style a tool
             injects into the head (Ship Studio's preview adds one) can't be mistaken for it while hydrating. */}

@@ -49,7 +49,7 @@
   /* 13px names and 12px sub-lines: the sizes minBoxWidth in src/lib/diagram.ts measures boxes by. */
   font-size: 13px;
   line-height: 20px;
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
 }
 
 .sub {
@@ -101,7 +101,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 16px;
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-regular);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-ink);
@@ -464,7 +464,7 @@
   padding: 3px var(--space-3);
   font-size: var(--type-small-size);
   line-height: 20px;
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   white-space: nowrap;
 }
 
@@ -561,7 +561,7 @@
 
 .miniName {
   font-size: 14px;
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   text-anchor: middle;
   fill: var(--color-white);
 }

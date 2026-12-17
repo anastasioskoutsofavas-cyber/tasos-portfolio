@@ -19,13 +19,41 @@ test.describe("every page", () => {
       expect(overflow).toBeLessThanOrEqual(0);
     });
 
-    test(`${path} has one h1, a title and loads Inter`, async ({ page }) => {
+    test(`${path} has one h1, a title and is set in JetBrains Mono`, async ({ page }) => {
+      const media: string[] = [];
+      page.on("response", (r) => /_next\/static\/media\/.*\.woff2/.test(r.url()) && media.push(r.url()));
       await page.goto(path);
       await expect(page.locator("h1")).toHaveCount(1);
       await expect(page).toHaveTitle(/Koutsofavas/);
       const family = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
-      expect(family).toMatch(/Inter/);
-      expect(await page.evaluate(() => document.fonts.check("16px Inter") || [...document.fonts].some((f) => /Inter/.test(f.family) && f.status === "loaded"))).toBe(true);
+      expect(family).toMatch(/^"JetBrains Mono"/);
+      await expect.poll(() => page.evaluate(() => document.fonts.check('400 16px "JetBrains Mono"'))).toBe(true);
+      expect(media, "no other web font (Inter was served from /_next/static/media)").toEqual([]);
+    });
+
+    test(`${path}'s text is all in the JetBrains Mono subset`, async ({ page }) => {
+      await page.goto(path);
+      const missing = await page.evaluate(() => {
+        const ranges: [number, number][] = [];
+        for (const sheet of [...document.styleSheets]) {
+          for (const rule of [...sheet.cssRules]) {
+            if (!(rule instanceof CSSFontFaceRule) || !/JetBrains Mono/.test(rule.style.getPropertyValue("font-family"))) continue;
+            for (const part of rule.style.getPropertyValue("unicode-range").split(",")) {
+              const [a, b] = part.trim().replace(/^U\+/i, "").split("-");
+              ranges.push([parseInt(a, 16), parseInt(b ?? a, 16)]);
+            }
+          }
+        }
+        const chars = new Set([...document.body.innerText].filter((c) => !/\s/.test(c)));
+        return [...chars].filter((c) => !ranges.some(([lo, hi]) => c.codePointAt(0)! >= lo && c.codePointAt(0)! <= hi));
+      });
+      expect(missing).toEqual([]);
+    });
+
+    test(`${path} preloads only the 700 of JetBrains Mono`, async ({ page }) => {
+      await page.goto(path);
+      const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll((ls) => ls.map((l) => l.getAttribute("href")));
+      expect(preloads).toEqual(["/fonts/jetbrains-mono-latin-700.woff2"]);
     });
 
     test(`${path} shows no phone number or email address`, async ({ page }) => {
@@ -71,6 +99,13 @@ test.describe("home", () => {
     const top = (await panel.boundingBox())!.y;
     const first = (await panel.getByRole("listitem").first().boundingBox())!.y;
     expect(first - top).toBeLessThanOrEqual(128);
+  });
+
+  test("Euroglass is set like every other project", async ({ page }) => {
+    await page.goto("/");
+    const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
+    const family = (item: ReturnType<typeof items.first>) => item.locator("a, p").first().evaluate((e) => getComputedStyle(e).fontFamily);
+    expect(await family(items.filter({ hasText: "Euroglass" }))).toBe(await family(items.first()));
   });
 
   test("lists all 35 projects plus the 3 case studies that have no project of their own, with every item alike", async ({ page }) => {
@@ -353,13 +388,11 @@ test.describe("hero word-portrait", () => {
     expect(await pixels(page)).toBe(a);
   });
 
-  test("draws in self-hosted JetBrains Mono, preloading only the 700", async ({ page }) => {
+  test("draws in self-hosted JetBrains Mono, in all three weights", async ({ page }) => {
     const fonts: string[] = [];
     page.on("response", (r) => r.url().includes("/fonts/") && r.ok() && fonts.push(r.url().split("/").pop()!));
     await page.goto("/");
     await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
-    const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll((ls) => ls.map((l) => l.getAttribute("href")));
-    expect(preloads.filter((h) => h!.startsWith("/fonts/"))).toEqual(["/fonts/jetbrains-mono-latin-700.woff2"]);
     await expect
       .poll(() => page.evaluate(() => ["400", "700", "800"].map((w) => document.fonts.check(`${w} 16px "JetBrains Mono"`))))
       .toEqual([true, true, true]);
@@ -779,7 +812,7 @@ test.describe("diagram language", () => {
     await expect(term.locator("[data-part='title']")).toContainText("zsh");
     const body = term.locator("pre");
     const style = await body.evaluate((el) => ({ font: getComputedStyle(el).fontFamily, size: parseFloat(getComputedStyle(el).fontSize), line: parseFloat(getComputedStyle(el).lineHeight) }));
-    expect(style.font).toMatch(/^ui-monospace/);
+    expect(style.font).toMatch(/^"JetBrains Mono"/);
     expect(style.line / style.size).toBeLessThanOrEqual(1.5);
     const text = await body.innerText();
     expect(text).toMatch(/^Last login: /);
@@ -794,7 +827,7 @@ test.describe("diagram language", () => {
     await page.goto("/work/voy/");
     const skills = page.locator("[data-drawing='skills']");
     await expect(skills.locator("ul > li [data-part='box'][data-kind='agent']")).toHaveCount(6);
-    expect(await skills.locator("pre").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^ui-monospace/);
+    expect(await skills.locator("pre").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"JetBrains Mono"/);
     const flows = page.locator("[data-drawing='plugins'] ol");
     await expect(flows).toHaveCount(2);
     expect(await flows.nth(0).locator("[data-part='box']").evaluateAll((ms) => ms.map((m) => m.getAttribute("data-kind")))).toEqual(["agent", "agent", "agent"]);

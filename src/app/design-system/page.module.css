@@ -81,7 +81,7 @@
 }
 
 .tag {
-  font-weight: var(--weight-light);
+  font-weight: var(--weight-regular);
   letter-spacing: var(--type-tag-tracking);
 }
 
@@ -135,7 +135,7 @@
 }
 
 .main code {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 0.875em;
 }
 

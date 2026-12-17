@@ -11,7 +11,6 @@ export type WorkItem = {
   caseStudy: boolean;
   /** The picture shown behind the list on hover; null for a study with no screens, which shows its drawing. */
   preview: string | null;
-  font?: "trebuchet";
 };
 
 /**
@@ -31,11 +30,10 @@ export function workList(): WorkItem[] {
       href: `/work/${c.slug}/`,
       caseStudy: true,
       preview: p ? `/previews/${p.slug}.webp` : (c.cover?.src ?? null),
-      font: p?.font,
     };
   });
   const rest = projects
     .filter((p) => !listed.has(p.slug))
-    .map((p): WorkItem => ({ key: p.slug, name: p.name, tags: p.tags, href: projectHref(p), caseStudy: false, preview: `/previews/${p.slug}.webp`, font: p.font }));
+    .map((p): WorkItem => ({ key: p.slug, name: p.name, tags: p.tags, href: projectHref(p), caseStudy: false, preview: `/previews/${p.slug}.webp` }));
   return [...studies, ...rest];
 }

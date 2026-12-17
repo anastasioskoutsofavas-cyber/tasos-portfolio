@@ -45,7 +45,7 @@ describe("the hero's word-portrait", () => {
     ]);
   });
 
-  it("self-hosts JetBrains Mono in 400, 700 and 800 with font-display swap, and preloads only the 700", () => {
+  it("self-hosts JetBrains Mono in 400, 700 and 800 with font-display swap, and the layout preloads only the 700", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
     const jb = faces.filter((f) => f.includes('font-family: "JetBrains Mono"'));
@@ -56,8 +56,9 @@ describe("the hero's word-portrait", () => {
       expect(existsSync("public" + url), url).toBe(true);
     }
     expect(existsSync("public/fonts/OFL-JetBrainsMono.txt")).toBe(true);
-    const page = readFileSync("src/app/page.tsx", "utf8");
-    expect(page.match(/\/fonts\/[\w-]+\.woff2/g)).toEqual(["/fonts/jetbrains-mono-latin-700.woff2"]);
+    const layout = readFileSync("src/app/layout.tsx", "utf8");
+    expect(layout.match(/\/fonts\/[\w-]+\.woff2/g)).toEqual(["/fonts/jetbrains-mono-latin-700.woff2"]);
+    expect(readFileSync("src/app/page.tsx", "utf8")).not.toMatch(/\.woff2/);
   });
 
   it("takes every colour from the site's tokens, never a colour literal", () => {

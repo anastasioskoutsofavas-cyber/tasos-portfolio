@@ -28,10 +28,6 @@ a.name:hover {
   text-decoration-color: currentColor;
 }
 
-.trebuchet {
-  font-family: "Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", sans-serif;
-}
-
 .offline {
   display: inline-block;
   vertical-align: middle;
@@ -41,7 +37,7 @@ a.name:hover {
   color: var(--color-blue);
   font-size: var(--type-small-size);
   line-height: 1;
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   letter-spacing: 0.04em;
 }
 
@@ -51,7 +47,7 @@ a.name:hover {
   color: var(--color-paper);
   font-size: var(--type-tag-size);
   line-height: var(--type-tag-line);
-  font-weight: var(--weight-light);
+  font-weight: var(--weight-regular);
   letter-spacing: var(--type-tag-tracking);
 }
 

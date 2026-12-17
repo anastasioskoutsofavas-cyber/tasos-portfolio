@@ -8,14 +8,15 @@
  * only while on screen and the tab is visible. No dependencies.
  */
 import type { PortraitCategory } from "@/content/portrait";
+import { tokens } from "@/tokens/tokens";
 
 export const SEP = " · ";
 const SCRAMBLE = "01#*+=-:/<>{}[]%$&ABCDEFGHKMNOPRSTUVXZ";
 const D36 = "0123456789abcdefghijklmnopqrstuvwxyz";
 const CELL_ASPECT = 0.62; // glyph width / line height
 export const CUT = 0.03; // the identity standard (v3): faint "ghost" letters stay, as in the approved avatar
-// The brand typeface of the word-ASCII identity, self-hosted in 400, 700 and 800 (@font-face in globals.css).
-export const FONT = '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+// The brand typeface of the word-ASCII identity and the site's font, self-hosted in 400, 700 and 800 (globals.css).
+export const FONT = tokens.font.mono;
 // Weight ladder (the identity's "light"): Regular, Bold above 0.35, ExtraBold above 0.55, and ExtraBold with a
 // hairline stroke of 0.035 × the font size above 0.75.
 export const WEIGHT = ["400 ", "700 ", "800 ", "800 "];

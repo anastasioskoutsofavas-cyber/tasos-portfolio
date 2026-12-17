@@ -11,7 +11,7 @@ describe("tokens", () => {
 
   it("has the display scale from the Webflow site, smallest first", () => {
     expect(tokens.type.display.map((s) => [s.minWidth, s.size, s.line])).toEqual([
-      [0, 32, 40],
+      [0, 28, 36],
       [768, 40, 48],
       [1280, 48, 56],
       [1440, 56, 64],
@@ -19,8 +19,9 @@ describe("tokens", () => {
     ]);
   });
 
-  it("has a mono font for technical labels only, and the diagram geometry", () => {
-    expect(tokens.font.mono).toMatch(/^ui-monospace,/);
+  it("has one font, JetBrains Mono, in three weights, and the diagram geometry", () => {
+    expect(tokens.font.mono).toBe('"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace');
+    expect(tokens.weight).toEqual({ regular: 400, bold: 700, heavy: 800 });
     expect(tokens.diagram).toEqual({ width: 960, lane: 96, pad: 24, box: 60, tags: 20, line: 1.5, hairline: 1, dash: "5 4", radius: 6, arrow: 8 });
   });
 
@@ -50,11 +51,13 @@ describe("tokensToCss", () => {
   it("writes space, radius and weight tokens", () => {
     expect(css).toContain("--space-4:1rem;");
     expect(css).toContain("--radius-pill:24px;");
+    expect(css).toContain("--weight-regular:400;");
     expect(css).toContain("--weight-heavy:800;");
+    expect(css).not.toContain("--weight-medium");
   });
 
   it("puts the first display step on :root and the rest in min-width media queries, in order", () => {
-    expect(css).toContain("--type-display-size:32px;--type-display-line:40px;");
+    expect(css).toContain("--type-display-size:28px;--type-display-line:36px;");
     const queries = [...css.matchAll(/@media \(min-width:(\d+)px\)\{:root\{([^}]*)\}\}/g)];
     expect(queries.map((q) => Number(q[1]))).toEqual([768, 1280, 1440, 1920]);
     expect(queries[3][2]).toContain("--type-display-size:72px;--type-display-line:80px;");

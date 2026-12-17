@@ -13,7 +13,7 @@ export function WorkList() {
   return (
     <ul role="list" className={s.list}>
       {workList().map((w) => {
-        const nameClass = `${s.name} display ${w.font === "trebuchet" ? s.trebuchet : ""}`;
+        const nameClass = `${s.name} display`;
         return (
           <li key={w.key} className={s.item}>
             {w.caseStudy && w.href ? (

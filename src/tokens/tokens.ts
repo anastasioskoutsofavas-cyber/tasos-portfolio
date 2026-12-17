@@ -25,11 +25,9 @@ export const tokens = {
     "ink-5": "rgb(24 20 40 / 0.05)",
     "blue-5": "rgb(37 41 216 / 0.05)",
   },
+  /** JetBrains Mono's three served weights: body text, names and headings, the display headline and nav. */
   weight: {
-    light: 300,
     regular: 400,
-    medium: 500,
-    semibold: 600,
     bold: 700,
     heavy: 800,
   },
@@ -52,7 +50,8 @@ export const tokens = {
   type: {
     /** Hero, project names, footer call to action. */
     display: [
-      { minWidth: 0, size: 32, line: 40 },
+      // 28 on phones, not the Webflow site's 32: in mono, "alexandroupolis.com" at 32px is wider than a 375px phone's line.
+      { minWidth: 0, size: 28, line: 36 },
       { minWidth: 768, size: 40, line: 48 },
       { minWidth: 1280, size: 48, line: 56 },
       { minWidth: 1440, size: 56, line: 64 },
@@ -72,8 +71,8 @@ export const tokens = {
   breakpoint: { sm: 479, md: 767, lg: 991, xl: 1280, xxl: 1440, xxxl: 1920 },
   // Ink on light backgrounds (16:1 on paper); mint on the blue panel (5.9:1), where ink would not show.
   focus: { width: "3px", offset: "2px", color: "#181428", colorOnBlue: "#1cf1a5" },
-  /** Mono is for technical labels only: tool tags, step numbers, line labels, the terminal. Names stay in Inter. */
-  font: { mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
+  /** The site's one font, JetBrains Mono (self-hosted, see globals.css), with system monos behind it. */
+  font: { mono: '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace' },
   /**
    * The diagram language. A wide diagram is a `width` px board of lanes, their names in a `lane` px column.
    * A box is `box` px tall, `tags` more with a tag row; a lane is its tallest box with `pad` px above and below.

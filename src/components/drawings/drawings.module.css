@@ -74,7 +74,7 @@
   gap: var(--space-3);
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--color-ink-25);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
 }
 
 .dots {
@@ -155,7 +155,7 @@
   border: 1px solid var(--color-blue);
   border-radius: var(--radius-chip);
   font-size: var(--type-small-size);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   cursor: default;
 }
 
@@ -223,7 +223,7 @@
   display: grid;
   place-items: center;
   font-size: 13px;
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-regular);
   color: var(--color-white-80);
 }
 
