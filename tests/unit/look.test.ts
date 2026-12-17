@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { COLOURS_KEY, COLOURS_SCRIPT } from "@/lib/colours";
-import { TERMINAL_KEY, TERMINAL_SCRIPT } from "@/lib/theme";
 import { tokens, tokensToCss, windowIsDark } from "@/tokens/tokens";
 
 /** Runs a head script with what the visitor stored ("blocked" when the browser refuses storage); returns the
@@ -27,33 +26,22 @@ describe("one colour, before the first paint", () => {
   });
 });
 
-describe("the terminal window's own light or dark", () => {
-  it("turns the window, before the first paint, only for a visitor who turned it", () => {
-    expect(run(TERMINAL_SCRIPT, { [TERMINAL_KEY]: "turned" })).toEqual({ "data-terminal": "turned" });
-    expect(run(TERMINAL_SCRIPT, {})).toEqual({});
-    expect(run(TERMINAL_SCRIPT, { [TERMINAL_KEY]: "usual" })).toEqual({});
-    expect(run(TERMINAL_SCRIPT, "blocked")).toEqual({});
-  });
-
-  it("is the page's opposite in two tones and the page's own in one colour, and its own moon turns it either way", () => {
-    // [the page dark, one colour, the window turned by its moon, the window dark]
-    const table: [boolean, boolean, boolean, boolean][] = [
-      [false, false, false, true],
-      [true, false, false, false],
-      [false, true, false, false],
-      [true, true, false, true],
-      [false, false, true, false],
-      [true, false, true, true],
-      [false, true, true, true],
-      [true, true, true, false],
+describe("the terminal window's light or dark", () => {
+  it("is the page's opposite in two tones and the page's own in one colour", () => {
+    // [the page dark, one colour, the window dark]
+    const table: [boolean, boolean, boolean][] = [
+      [false, false, true],
+      [true, false, false],
+      [false, true, false],
+      [true, true, true],
     ];
-    for (const [dark, one, turned, windowDark] of table) {
-      expect(windowIsDark({ dark, one, turned }), JSON.stringify({ dark, one, turned })).toBe(windowDark);
+    for (const [dark, one, windowDark] of table) {
+      expect(windowIsDark({ dark, one }), JSON.stringify({ dark, one })).toBe(windowDark);
     }
   });
 });
 
-describe("the CSS for one colour and the window's own moon", () => {
+describe("the CSS for one colour and the window", () => {
   const css = tokensToCss(tokens);
 
   it("keeps the dark surfaces to two tones: in one colour they take the page's own colours and ground", () => {
@@ -64,7 +52,7 @@ describe("the CSS for one colour and the window's own moon", () => {
     expect(css).not.toMatch(/(^|\})\.on-dark\{/);
   });
 
-  it("gives the window its white face exactly where it should be light, for every mix of the three switches", () => {
+  it("gives the window its white face exactly where it should be light, for every mix of the two switches", () => {
     const white = [...css.matchAll(/([^{}]+)\{--flip-bg:#ffffff;/g)].map((m) => m[1]);
     expect(white).toHaveLength(1);
     const selectors = white[0].split(",").map((s) => s.trim());
@@ -73,14 +61,15 @@ describe("the CSS for one colour and the window's own moon", () => {
       sel.includes(`:not([data-${attr}="${value}"])`) ? false : sel.includes(`[data-${attr}="${value}"]`) ? true : null;
     const light = selectors.map((sel) => {
       expect(sel.endsWith(" .flip"), sel).toBe(true);
-      return { dark: holds(sel, "theme", "dark"), one: holds(sel, "colours", "one"), turned: holds(sel, "terminal", "turned") };
+      return { dark: holds(sel, "theme", "dark"), one: holds(sel, "colours", "one") };
     });
     for (const dark of [false, true])
-      for (const one of [false, true])
-        for (const turned of [false, true]) {
-          const listed = light.some((l) => l.dark === dark && l.one === one && l.turned === turned);
-          expect(listed, JSON.stringify({ dark, one, turned })).toBe(!windowIsDark({ dark, one, turned }));
-        }
+      for (const one of [false, true]) {
+        const listed = light.some((l) => l.dark === dark && l.one === one);
+        expect(listed, JSON.stringify({ dark, one })).toBe(!windowIsDark({ dark, one }));
+      }
+    // The window answers to no switch of its own.
+    expect(css).not.toContain("data-terminal");
     // Everywhere else the window keeps its dark face, the default.
     expect(css).toMatch(/\}\.flip\{--flip-bg:#1e1e1e;/);
   });

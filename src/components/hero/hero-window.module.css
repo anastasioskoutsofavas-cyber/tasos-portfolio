@@ -48,9 +48,9 @@
   user-select: none;
 }
 
-/* The window's own moon, in its title bar's far corner: the site's moon, for the window alone. Filled while the
-   window is dark and an outline while it is light, from its face (--flip-moon), right from the first paint. */
-.moon {
+/* The one-colour switch, in the title bar's far corner (the nav keeps the moon): a circle half filled while the site
+   is two-toned, filled whole once it is one colour, drawn from the page's data-colours from the first paint. */
+.circle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -65,13 +65,26 @@
   cursor: pointer;
 }
 
-.moon svg {
+.circle svg {
   width: 14px;
   height: 14px;
-  fill: var(--flip-moon);
+  fill: none;
   stroke: currentColor;
   stroke-width: 2;
-  stroke-linejoin: round;
+}
+
+.circle svg path {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* Filled whole in one colour; the half goes, or the title's translucent colour would draw that half twice. */
+:global(:root[data-colours="one"]) .circle svg circle {
+  fill: currentColor;
+}
+
+:global(:root[data-colours="one"]) .circle svg path {
+  display: none;
 }
 
 .window[data-moving] .bar {

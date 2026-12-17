@@ -241,10 +241,10 @@ export type Tokens = typeof tokens;
 
 /**
  * Whether the hero window wears its dark face. It is the page's opposite in two tones (dark on the light page) and the
- * page's own in one colour, and its own moon turns it the other way: so each of the three switches flips it.
+ * page's own in one colour: so the site's moon and the one-colour circle each flip it.
  */
-export function windowIsDark({ dark, one, turned }: { dark: boolean; one: boolean; turned: boolean }): boolean {
-  return !dark !== one !== turned;
+export function windowIsDark({ dark, one }: { dark: boolean; one: boolean }): boolean {
+  return !dark !== one;
 }
 
 const px = (n: number) => `${n}px`;
@@ -329,9 +329,7 @@ export function tokensToCss(t: Tokens): string {
   // The hero window is the page's opposite: the dark face (and the dark shades) on the light page, Terminal's white
   // face (and the light shades) on the dark page.
   const win = t.terminal.window;
-  // A face's moon (the window's own switch) is filled on the dark face and an outline on the white one.
-  const face = (f: { bg: string; rule: string; title: string }) =>
-    `--flip-bg:${f.bg};--flip-rule:${f.rule};--flip-title:${f.title};--flip-moon:${f === win.dark ? "currentColor" : "none"};`;
+  const face = (f: { bg: string; rule: string; title: string }) => `--flip-bg:${f.bg};--flip-rule:${f.rule};--flip-title:${f.title};`;
   const onLight = [
     `--color-ink:${t.color.ink};--color-muted:${t.color.muted};--color-action:${t.color.action};--focus-color:${t.focus.color};`,
     ...tints.map((k) => `--color-${k}:${t.color[k]};`),
@@ -339,15 +337,14 @@ export function tokensToCss(t: Tokens): string {
     ...Object.entries(t.kind).map(([k, name]) => `--kind-${k}:${t.ansi[name].light};`),
   ].join("");
   // The window's white face, wherever windowIsDark says it is light: one selector for each such mix of the page's
-  // light or dark, its tones and the window's own turn. Everywhere else it keeps its dark face.
+  // light or dark and its tones. Everywhere else it keeps its dark face.
   const mixes: string[] = [];
+  const is = (attr: string, value: string, on: boolean) => (on ? `[data-${attr}="${value}"]` : `:not([data-${attr}="${value}"])`);
   for (const dark of [false, true])
-    for (const one of [false, true])
-      for (const turned of [false, true]) {
-        if (windowIsDark({ dark, one, turned })) continue;
-        const is = (attr: string, value: string, on: boolean) => (on ? `[data-${attr}="${value}"]` : `:not([data-${attr}="${value}"])`);
-        mixes.push(`:root${is("theme", "dark", dark)}${is("colours", "one", one)}${is("terminal", "turned", turned)} .flip`);
-      }
+    for (const one of [false, true]) {
+      if (windowIsDark({ dark, one })) continue;
+      mixes.push(`:root${is("theme", "dark", dark)}${is("colours", "one", one)} .flip`);
+    }
   const flip = `.flip{${face(win.dark)}${onDark}}${mixes.join(",")}{${face(win.light)}${onLight}}`;
   // The colour code, the same on every page: a type's word in its colour, and --kind, the colour of whatever carries
   // a project or a role (its first type). A custom property is worked out where it is set, so a dark surface inside

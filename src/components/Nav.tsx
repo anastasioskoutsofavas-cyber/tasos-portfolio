@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { site } from "@/content/site";
-import { ColoursSwitch } from "./ColoursSwitch";
 import { ThemeSwitch } from "./ThemeSwitch";
 import s from "./Nav.module.css";
 
@@ -40,7 +39,6 @@ export function Nav({ current }: { current?: Section }) {
           Contact
         </a>
       </nav>
-      <ColoursSwitch className={s.colours} />
       <ThemeSwitch />
     </header>
   );

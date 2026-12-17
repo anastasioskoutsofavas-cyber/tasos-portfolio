@@ -754,12 +754,12 @@ test.describe("footer", () => {
   }
 });
 
-test.describe("one colour, and the terminal's own moon", () => {
+test.describe("one colour, from the circle in the terminal", () => {
   const ground = (page: import("@playwright/test").Page, sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
 
-  test("the one-colour switch beside the moon gives the dark pane, the bands and the footer the page's own colours, and keeps the choice", async ({ page }) => {
+  test("the circle in the terminal gives the dark pane, the bands and the footer the page's own colours, and keeps the choice", async ({ page }) => {
     await page.goto("/");
-    const one = page.locator("[data-navbar]").getByRole("switch", { name: "One colour" });
+    const one = page.locator("[data-window]").getByRole("switch", { name: "One colour" });
     await expect(one).toHaveAttribute("aria-checked", "false");
     expect((await one.boundingBox())!.height).toBeGreaterThanOrEqual(24);
     // Two tones: the pane under the hero is the editor's dark ground.
@@ -780,7 +780,7 @@ test.describe("one colour, and the terminal's own moon", () => {
     await page.goto("/work/euroglass/");
     expect(await ground(page, "[data-band]")).toBe("rgba(0, 0, 0, 0)");
     expect(await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
-    await page.locator("[data-navbar]").getByRole("switch", { name: "One colour" }).click();
+    await page.locator("[data-window]").getByRole("switch", { name: "One colour" }).click();
     expect(await ground(page, "[data-band]")).toBe("rgb(24, 24, 24)");
   });
 
@@ -795,7 +795,7 @@ test.describe("one colour, and the terminal's own moon", () => {
     };
     const twoTones = await offset();
     expect(await items.nth(1).evaluate((li) => getComputedStyle(li).borderTopStyle)).toBe("none");
-    await page.locator("[data-navbar]").getByRole("switch", { name: "One colour" }).click();
+    await page.locator("[data-window]").getByRole("switch", { name: "One colour" }).click();
     expect(await items.nth(0).evaluate((li) => getComputedStyle(li).borderTopStyle)).toBe("none");
     expect(await items.nth(1).evaluate((li) => getComputedStyle(li).borderTopStyle)).toBe("dashed");
     // The rule sits halfway through the blank line between two projects, and each number keeps to its name's line.
@@ -810,11 +810,11 @@ test.describe("one colour, and the terminal's own moon", () => {
     expect(await new AxeBuilder({ page }).include("#work").analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
   });
 
-  test("on a phone the title bar has no room, so the one-colour switch waits in the footer", async ({ page }) => {
+  test("on a phone the circle is in the terminal's title bar too, and the footer holds no switch", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto("/");
-    await expect(page.locator("[data-navbar]").getByRole("switch", { name: "One colour" })).toBeHidden();
-    const one = page.locator("footer").getByRole("switch", { name: "One colour" });
+    await expect(page.locator("footer").getByRole("switch")).toHaveCount(0);
+    const one = page.locator("[data-window]").getByRole("switch", { name: "One colour" });
     await expect(one).toBeVisible();
     await one.click();
     expect(await ground(page, "footer")).toBe("rgba(0, 0, 0, 0)");
@@ -844,34 +844,32 @@ test.describe("one colour, and the terminal's own moon", () => {
     expect(await page.locator("footer").evaluate((f) => getComputedStyle(f).paddingBottom)).toBe("64px");
   });
 
-  test("the terminal has its own moon in its title bar's far corner: it turns the window alone, and the site's moon still turns it", async ({ page }) => {
+  test("the nav holds the moon and the terminal the circle, in its title bar's far corner; the window turns with the page", async ({ page }) => {
+    // A visitor who turned the window with its old moon gets the window the page gives it.
+    await page.addInitScript(() => localStorage.setItem("terminal", "turned"));
     await page.goto("/");
+    const nav = page.locator("[data-navbar]");
     const win = page.locator("[data-window]");
-    const moon = win.getByRole("switch", { name: "Terminal dark mode" });
-    // The window starts dark on the light page.
-    await expect(moon).toHaveAttribute("aria-checked", "true");
-    expect(await ground(page, "[data-window]")).toBe("rgb(30, 30, 30)");
-    const [bar, box] = [await win.locator("[data-bar]").boundingBox(), await moon.boundingBox()];
+    await expect(nav.getByRole("switch")).toHaveCount(1);
+    await expect(nav.getByRole("switch", { name: "Dark mode" })).toBeVisible();
+    await expect(win.getByRole("switch")).toHaveCount(1);
+    const one = win.getByRole("switch", { name: "One colour" });
+    const [bar, box] = [await win.locator("[data-bar]").boundingBox(), await one.boundingBox()];
     expect(bar!.x + bar!.width - (box!.x + box!.width)).toBeLessThanOrEqual(16);
     expect(box!.height).toBeGreaterThanOrEqual(24);
-    // A click turns the window light and does not move it.
-    const before = (await win.boundingBox())!;
-    await moon.click();
-    await expect(moon).toHaveAttribute("aria-checked", "false");
-    expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
-    expect((await win.boundingBox())!.x).toBe(before.x);
-    // The page stays light; its own moon turns the window too, relative to its own turn.
-    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
-    await page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" }).click();
-    await expect(moon).toHaveAttribute("aria-checked", "true");
+    // Dark on the light page; the site's moon turns it white.
     expect(await ground(page, "[data-window]")).toBe("rgb(30, 30, 30)");
-    // Kept through a reload, and from the keyboard.
-    await page.reload();
-    await expect(moon).toHaveAttribute("aria-checked", "true");
-    await moon.focus();
-    await page.keyboard.press("Space");
-    await expect(moon).toHaveAttribute("aria-checked", "false");
+    await nav.getByRole("switch", { name: "Dark mode" }).click();
     expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
+    // The circle, from the keyboard: one colour gives it the dark page's own face, and it doesn't move.
+    const before = (await win.boundingBox())!;
+    await one.focus();
+    await page.keyboard.press("Space");
+    await expect(one).toHaveAttribute("aria-checked", "true");
+    expect(await ground(page, "[data-window]")).toBe("rgb(30, 30, 30)");
+    expect((await win.boundingBox())!.x).toBe(before.x);
+    // Filled whole, in one even colour: the half isn't drawn over it.
+    expect(await one.locator("svg").evaluate((svg) => [getComputedStyle(svg.querySelector("circle")!).fill === "none", getComputedStyle(svg.querySelector("path")!).display])).toEqual([false, "none"]);
     expect(await new AxeBuilder({ page }).include("[data-window]").analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
   });
 });

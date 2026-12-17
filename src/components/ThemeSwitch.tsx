@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import { isDark, onTheme, setDark } from "@/lib/theme";
-import { MoonIcon } from "./MoonIcon";
 import s from "./Nav.module.css";
 
 /**
@@ -21,7 +20,9 @@ export function ThemeSwitch() {
       className={s.theme}
       onClick={() => setDark(!dark)}
     >
-      <MoonIcon />
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.5 14.1A8.5 8.5 0 1 1 9.9 3.5a6.6 6.6 0 0 0 10.6 10.6Z" />
+      </svg>
     </button>
   );
 }

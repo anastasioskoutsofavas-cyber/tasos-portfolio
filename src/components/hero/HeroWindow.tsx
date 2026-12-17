@@ -13,7 +13,7 @@ import {
 import { londonTime, pageName } from "@/lib/window-title";
 import { tokens } from "@/tokens/tokens";
 import s from "./hero-window.module.css";
-import { WindowMoon } from "./WindowMoon";
+import { ColoursSwitch } from "@/components/ColoursSwitch";
 
 const W = tokens.terminal.window;
 const T = W.title;
@@ -443,7 +443,7 @@ export function HeroWindow({
               onClick={() => go(mode === "zoomed" ? "open" : "zoomed")}
             />
           </span>
-          <WindowMoon />
+          <ColoursSwitch className={s.circle} />
           <span className={s.title} aria-hidden="true" data-title="">
             <span className={s.folder} />
             {`${T.name} — ${place}`}
