@@ -61,6 +61,10 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
    hovers go unchecked. Pinned by Task 4's hover-contrast test.
 5. **Dark mode without JavaScript.** The still image is all there is. It must be the dark still,
    not a light square on an ink page. Pinned by Task 7's no-JS dark test.
+6. **Pictures with a light background baked in.**
+   - The CV avatar is ink letters on a paper square.
+   - The footer photo is blended with `multiply`, which vanishes on ink.
+   - Both need a dark treatment. Pinned by Task 7's avatar and footer tests.
 
 ---
 
@@ -143,6 +147,9 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
   - Keep the diagram geometry assertion.
   - In the CSS test, assert `--weight-regular:400;` and `--weight-heavy:800;`, and assert the CSS
     does not contain `--weight-medium`.
+  - Change the display-scale test's first step to `[0, 28, 36]`. In mono at 32px,
+    "alexandroupolis.com" is 365px, wider than a 375px phone's 327px inside the gutters. At 28px
+    it is 319px.
 
   E2E, in the `every page` loop:
   - Replace `loads Inter` with `${path} has one h1, a title and is set in JetBrains Mono`.
@@ -177,6 +184,8 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
   - It runs `uvx --from 'fonttools[woff]' pyftsubset` with `--layout-features='*' --flavor=woff2`,
     into `public/fonts/jetbrains-mono-latin-{400,700,800}.woff2`.
   - Unicodes: the current range plus `U+2190-2193` and `U+2713`.
+  - The script fails unless every output file's character map holds `0x2192` and `0x2713`. Check
+    with fontTools through `uvx`, because pyftsubset silently drops code points a font lacks.
   - Put the same range in all three `unicode-range` descriptors in `globals.css`.
   - Rewrite the `@font-face` comment: the site's one font, 700 preloaded on every page.
 
@@ -192,7 +201,10 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
     - Remove the preload from `page.tsx`.
   - **`globals.css`.**
     - Body is `font-family: var(--font-mono)` and `font-weight: var(--weight-regular)`.
-    - `.display` drops its `letter-spacing` and uses `var(--weight-heavy)`.
+    - `.display` drops its `letter-spacing`, uses `var(--weight-heavy)`, and gets
+      `overflow-wrap: break-word`. That way a word too long for a 320px phone breaks instead of
+      scrolling sideways.
+  - **Display scale.** The first display step becomes 28/36. Tell the owner.
   - **Weight uses across all CSS.**
     - `--weight-light` and `--weight-medium` become `--weight-regular`.
     - `--weight-semibold` becomes `--weight-bold`.
@@ -304,7 +316,8 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
 | body text (`ink`) | `--color-text` |
 | `ink-60` text | `--color-text-soft` |
 | `muted` text | `--color-text-muted` |
-| blue as text, link, underline, border or outline | `--color-accent` |
+| blue as text, link, underline, border or outline, on the page surface or a raised fill | `--color-accent` |
+| blue text on a fixed paper or white fill (the Offline chip on the panel, the solid pill's hover) | unchanged: brand blue |
 | `ink-25` | `--color-rule` |
 | `ink-5` | `--color-tint` |
 | `blue-5` | `--color-tint-accent` |
@@ -327,10 +340,10 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
     - The nav's Contact pill background is `rgb(37, 41, 216)`.
   - "every keyboard focus ring stands out in dark mode": reuse the light focus-ring test's helper
     for `/` and `/cv/` under dark.
-  - "an outline pill keeps its contrast when hovered, in dark mode":
-    - Hover the footer's CV pill.
-    - Its computed `color` against its `background-color` is at least 4.5:1. Compute the ratio in
-      the page with the WCAG formula.
+  - "pills keep their contrast when hovered, in dark mode":
+    - Hover the footer's CV pill (outline) and the nav's Contact pill (solid).
+    - Each pill's computed `color` against its `background-color` is at least 4.5:1. Compute the
+      ratio in the page with the WCAG formula.
   - "the light scheme looks exactly as before": light `body` background is
     `rgb(244, 243, 241)` and the `h1 a` colour is `rgb(37, 41, 216)`.
 
@@ -421,7 +434,12 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
   ```
   Then diff it against `portraitGrid`.
 
-  Expected: identical. If it isn't, fix the port before going on.
+  First run the brief's own `make_grid.py`, unchanged, in the same venv. If its output already
+  differs from `portraitGrid`, the difference comes from the OpenCV build, not the port.
+  - Then the port must match the brief's script's output exactly.
+  - It must also match `portraitGrid` to within one base-36 step on at least 98% of the cells.
+
+  Otherwise expected: identical. If neither holds, fix the port before going on.
 
 - [ ] **Step 3: Write the failing unit tests**
 
@@ -487,12 +505,13 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
 
 - [ ] **Step 10: Commit** (script, grid, engine, component, CSS and tests)
 
-### Task 7: Dark stills
+### Task 7: Dark stills, the CV avatar and the footer photo
 
 **Files:**
-- Create: `scripts/render-portrait-stills.mjs`,
-  `public/hero/portrait-dark-{600,800,1200}.webp`
-- Modify: `src/components/hero/AsciiPortrait.tsx`, `src/components/hero/hero.module.css`
+- Create: `scripts/render-portrait-stills.mjs`, `scripts/identity-dark.json`,
+  `public/hero/portrait-dark-{600,800,1200}.webp`, `public/avatar-dark-{320,640}.webp`
+- Modify: `src/components/hero/AsciiPortrait.tsx`, `src/components/hero/hero.module.css`,
+  `src/app/cv/page.tsx`, `src/app/cv/page.module.css`, `src/components/Footer.module.css`
 - Test: `tests/e2e/site.spec.ts`
 
 - [ ] **Step 1: Write the failing tests**
@@ -502,6 +521,11 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
     `currentSrc` matches `/portrait-dark-(600|800|1200)\.webp$/`, and its computed opacity is
     `"1"`.
   - The light no-JS test still passes, with `currentSrc` not matching `-dark`.
+  - "in dark mode the CV avatar is the dark one": on `/cv/` under dark, the avatar's
+    `currentSrc` matches `/avatar-dark-(320|640)\.webp$/`.
+  - "in dark mode the footer photo is a negative that drops its sky into the ink": the footer
+    photo element's computed `mix-blend-mode` is `screen` and its `filter` contains
+    `invert(1)`.
 
 - [ ] **Step 2: Run them and see them fail.** Expected: FAIL, because `currentSrc` is the light
   still.
@@ -530,11 +554,31 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
   - Give the picture `display: contents`.
   - In `hero.module.css`, add `@media (prefers-color-scheme: dark) { .still { opacity: 1 } }`.
 
-- [ ] **Step 5: Rebuild and run every gate**
+- [ ] **Step 5: Make the CV avatar's dark version**
+
+  - `scripts/identity-dark.json` is a copy of the skill's `identity.json` with a dark palette.
+    The skill's files are not edited.
+    - paper `#181428`, ink `#f4f3f1`, ink3 `#a9a6b3`
+    - blue `#8e90ff`, green `#34bf49`, mint `#1cf1a5`
+    - Its stream is the light avatar's words: the name and Outboxed.
+  - Render it with
+    `~/.venvs/word-ascii-identity/bin/python .claude/skills/word-ascii-identity/engine/wordascii.py <cutout> <out> --mask alpha --invert --identity scripts/identity-dark.json`.
+  - Crop it square to the light avatar's framing and save it as 320 and 640 webp.
+  - Use it in `/cv/` through `<picture>` with a dark `<source>`.
+  - Put the light and dark avatars side by side in the scratchpad and check them before
+    committing.
+
+- [ ] **Step 6: Give the footer photo a dark treatment**
+
+  In `Footer.module.css`, add
+  `@media (prefers-color-scheme: dark) { .photo { filter: invert(1) contrast(200%); mix-blend-mode: screen; } }`.
+  Use the real class name. This is a builder call: show it to the owner in the screenshots.
+
+- [ ] **Step 7: Rebuild and run every gate**
 
   Expected: all pass, including "every picture declares its size".
 
-- [ ] **Step 6: Commit** (script, three webps, component, CSS, test)
+- [ ] **Step 8: Commit** (scripts, webps, components, CSS, tests)
 
 ### Task 8: Prompt lines before section headings
 
@@ -709,10 +753,18 @@ axe. Python 3.12 venv at `~/.venvs/word-ascii-identity` for the grid script.
 
 - [ ] **Step 3: Check the preview**
 
-  - Look at the Ship Studio preview in both schemes.
-  - Check `preview_console` for errors.
+  - The preview tools cannot switch the colour scheme, so use the Playwright dark screenshots
+    for dark mode.
+  - Check the light preview and `preview_console` for errors.
+  - Tell the owner to switch macOS to Dark to see the dark scheme in the preview.
 
 - [ ] **Step 4: Hand over without merging**
 
-  Tell the owner what changed and show the screenshots. Leave merging, deploying and pushing to
-  their go-ahead.
+  - Tell the owner what changed and show the screenshots.
+  - Name the calls they can change:
+    - the 28px first display step
+    - the negative footer photo in dark
+    - the dark CV avatar
+  - Add one note: only the 700 is preloaded. Now that the whole site is mono, the first paint
+    also uses the 800 (headline and nav) and the 400 (body), so preloading those may help.
+  - Leave merging, deploying and pushing to their go-ahead.
