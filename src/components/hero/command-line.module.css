@@ -39,6 +39,45 @@
   margin: 0;
 }
 
+/* The thinking line: the spinning star and the word in the action colour, a light sweeping across the word. */
+.thinking {
+  display: flex;
+  gap: 1ch;
+  margin: 0;
+  color: var(--color-action);
+}
+
+.glyph {
+  flex: none;
+  width: 1ch;
+  text-align: center;
+}
+
+.word {
+  background: linear-gradient(90deg, var(--color-action) 40%, var(--color-ink) 50%, var(--color-action) 60%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: think-sweep 1.6s linear infinite;
+}
+
+@keyframes think-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    animation: none;
+    color: var(--color-action);
+    background: none;
+  }
+}
+
 /* The input: a grey rule above and below, ❯ at the start, a field two lines tall that grows to four. */
 .input {
   display: flex;

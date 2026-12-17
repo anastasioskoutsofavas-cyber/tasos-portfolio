@@ -185,6 +185,13 @@ export const tokens = {
   claude: {
     glyph: { message: "●", status: "✶", prompt: "❯", result: "└", done: "✓", fail: "✗" },
     indent: "2ch",
+    /**
+     * While the window thinks, its star spins as Claude Code's does, one frame every `interval` ms. Claude Code's own
+     * stars (✢ ✳ ✻ ✽) aren't in JetBrains Mono, so it grows from a dot into the ✶ and back with glyphs that are.
+     */
+    spinner: { frames: ["·", "+", "*", "✶", "*", "+"], interval: 120 },
+    /** How long it thinks before answering, in ms: a random time between the two. */
+    think: { min: 700, max: 1400 },
   },
   /**
    * Dark mode (the system's setting): the window is Cursor Dark High Contrast's #181818, its bar and the pane under

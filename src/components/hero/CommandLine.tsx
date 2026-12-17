@@ -1,18 +1,63 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { site } from "@/content/site";
 import type { Link as AnswerLink } from "@/content/knowledge";
+import { thinkingWord } from "@/content/thinking";
 import { ask, type Command } from "@/lib/ask";
 import { tokens } from "@/tokens/tokens";
 import { Message, Result, StatusLine } from "@/components/term/Term";
 import s from "./command-line.module.css";
 
 /** What the prompt types by itself, in turn, while nobody is typing. */
-const SUGGESTIONS = ["view the work", "open the cv", "send me a request", "ask a question"];
+const SUGGESTIONS = [
+  "view the work",
+  "open the cv",
+  "send me a request",
+  "ask a question",
+];
 const TOPICS_LINE = "roles, skills, work, process, availability or this site";
 
-type Turn = { id: number; question: string; answer: string; links?: AnswerLink[] };
+/** One question and its answer. Until the answer comes, the turn shows the thinking line with its `word`. */
+type Turn = {
+  id: number;
+  question: string;
+  answer: string;
+  links?: AnswerLink[];
+  word?: string;
+  ready: boolean;
+};
+
+const SPIN = tokens.claude.spinner;
+const THINK = tokens.claude.think;
+
+/** Claude Code's thinking line: the star spins (still, with reduced motion) beside a random Greek-rooted word. */
+function Thinking({ word }: { word: string }) {
+  const [frame, setFrame] = useState(SPIN.frames.indexOf("✶"));
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(
+      () => setFrame((f) => (f + 1) % SPIN.frames.length),
+      SPIN.interval,
+    );
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <p className={s.thinking} data-part="thinking">
+      <span className={s.glyph} data-glyph="" aria-hidden="true">
+        {SPIN.frames[frame]}
+      </span>
+      <span className={s.word}>{word}…</span>
+    </p>
+  );
+}
 
 /** Where a command goes. Contact opens LinkedIn until the footer's questions exist. */
 const GO: Partial<Record<Command, { href: string; external?: boolean }>> = {
@@ -36,6 +81,7 @@ export function CommandLine() {
   const [focused, setFocused] = useState(false);
   const [typed, setTyped] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
+  const lastWord = useRef<string | undefined>(undefined);
   const field = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   const idle = !focused && value === "";
@@ -87,13 +133,43 @@ export function CommandLine() {
       else window.location.assign(go.href);
       return;
     }
+    const word = thinkingWord(lastWord.current);
+    lastWord.current = word;
     const turn: Turn =
       r.kind === "answer"
-        ? { id: Date.now(), question, answer: r.entry.answer, links: r.entry.links }
+        ? {
+            id: Date.now(),
+            question,
+            answer: r.entry.answer,
+            links: r.entry.links,
+            word,
+            ready: false,
+          }
         : r.kind === "command"
-          ? { id: Date.now(), question, answer: REPLY[r.command] ?? "" }
-          : { id: Date.now(), question, answer: `I don’t have a written answer for that yet. Ask me about ${TOPICS_LINE}, or type contact.` };
+          ? {
+              id: Date.now(),
+              question,
+              answer: REPLY[r.command] ?? "",
+              word,
+              ready: false,
+            }
+          : {
+              id: Date.now(),
+              question,
+              answer: `I don’t have a written answer for that yet. Ask me about ${TOPICS_LINE}, or type contact.`,
+              word,
+              ready: false,
+            };
     setTurns((t) => [...t, turn]);
+    // It thinks for a moment, as Claude Code does, then the answer takes the thinking line's place.
+    const wait = THINK.min + Math.random() * (THINK.max - THINK.min);
+    setTimeout(
+      () =>
+        setTurns((ts) =>
+          ts.map((x) => (x.id === turn.id ? { ...x, ready: true } : x)),
+        ),
+      wait,
+    );
   }
 
   function keys(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -102,25 +178,41 @@ export function CommandLine() {
 
   return (
     <div className={s.session}>
-      <p className={s.tip}>Ask me anything about my work, or type work, cv or contact.</p>
+      <p className={s.tip}>
+        Ask me anything about my work, or type work, cv or contact.
+      </p>
       <div className={s.log} role="log" aria-live="polite" aria-label="Answers">
         {turns.map((t) => (
           <div key={t.id} className={s.turn}>
             <p className={s.asked}>{t.question}</p>
-            <Message>
-              <p>{t.answer}</p>
-            </Message>
-            {t.links?.map((l) => (
-              <Result key={l.href}>
-                <a href={l.href} {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                  {l.label}
-                </a>
-              </Result>
-            ))}
+            {!t.ready && t.word && <Thinking word={t.word} />}
+            {t.ready && (
+              <Message>
+                <p>{t.answer}</p>
+              </Message>
+            )}
+            {t.ready &&
+              t.links?.map((l) => (
+                <Result key={l.href}>
+                  <a
+                    href={l.href}
+                    {...(l.href.startsWith("http")
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                  >
+                    {l.label}
+                  </a>
+                </Result>
+              ))}
           </div>
         ))}
       </div>
-      <form className={s.input} onSubmit={run} role="search" aria-label="Command line">
+      <form
+        className={s.input}
+        onSubmit={run}
+        role="search"
+        aria-label="Command line"
+      >
         <label className="visually-hidden" htmlFor={id}>
           Ask a question, or type a command: work, cv, contact or help
         </label>

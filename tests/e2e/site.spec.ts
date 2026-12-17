@@ -411,6 +411,22 @@ test.describe("hero window", () => {
     await expect(page).toHaveURL(/\/cv\/$/);
   });
 
+  test("thinks before it answers, as Claude Code does: a spinning star and a random Greek-rooted word", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("what is your process?");
+    await field.press("Enter");
+    const thinking = win.locator("[data-part='thinking']");
+    await expect(thinking).toBeVisible();
+    await expect(thinking).toHaveText(/^\S\s*[A-Z][a-z]+ing…$/);
+    const glyph = () => thinking.locator("[data-glyph]").innerText();
+    const first = await glyph();
+    await expect.poll(glyph).not.toBe(first);
+    await expect(win.getByRole("log")).toContainText("Systematically.");
+    await expect(thinking).toHaveCount(0);
+  });
+
   test("gives the field room to write: two lines to start, growing with the text, Shift+Enter for a new line", async ({ page }) => {
     await page.goto("/");
     const field = page.locator(W).getByRole("textbox", { name: /Ask a question/ });
