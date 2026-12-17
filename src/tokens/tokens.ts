@@ -18,6 +18,8 @@ export const tokens = {
     paper: "#ffffff",
     white: "#ffffff",
     mint: "#1cf1a5",
+    /** Words on the mint, in both modes: dark mode turns the ink light, which the mint would swallow. */
+    "on-mint": "#000000",
     /**
      * The one action colour, the brand blue (8.8:1 on white). Highlighting is the colour of the letters, never a
      * block: links, hovered and focused links, the main action. Its dark shade (#8e90ff) is in `dark`.

@@ -1758,6 +1758,18 @@ test.describe("ui audit", () => {
 });
 
 test.describe("diagram language", () => {
+  test("what it makes keeps dark words on its mint in dark mode, as in light", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+    await page.goto("/work/voy/");
+    const made = page.locator('[data-part="box"][data-tone="outcome"]').first();
+    await expect(made).toBeVisible();
+    // The box's own words: the labels of lines that start or end at it sit on the page, outside it.
+    const words = await made.evaluate((b) =>
+      [b, ...b.querySelectorAll("strong, span")].filter((e) => !e.closest('[data-part="label"], [data-part="note"]')).map((e) => getComputedStyle(e).color),
+    );
+    expect(new Set(words)).toEqual(new Set(["rgb(0, 0, 0)"]));
+  });
+
   const pages = [
     ["/work/voy/", ["pipeline", "figma", "fix", "loop"]],
     ["/work/booking-engine/", ["money"]],

@@ -35,8 +35,9 @@
 
 [data-tone="outcome"]:is(.box, .chip, .swatch) {
   --bd: 1.5px;
-  border: var(--bd) solid var(--color-ink);
+  border: var(--bd) solid var(--color-on-mint);
   background: var(--color-mint);
+  color: var(--color-on-mint);
 }
 
 .box {
@@ -64,9 +65,8 @@
   color: var(--color-muted);
 }
 
-[data-tone="outcome"] .sub,
-[data-tone="outcome"] .detail {
-  color: var(--color-ink);
+[data-tone="outcome"] :is(.sub, .detail, .kind) {
+  color: var(--color-on-mint);
 }
 
 .top {
