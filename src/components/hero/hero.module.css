@@ -1,23 +1,24 @@
 /*
- * The hero's word-portrait, behind the words and set a little past the right edge. Light at rest (the engine
+ * The hero's word-portrait, behind the words and toward the right. Light at rest (the engine
  * draws it at 40%; the still image matches), full strength under the pointer. Colours come from the site's tokens.
  */
 
 .portrait {
+  --size: min(calc(100vh - 64px), 760px);
   position: absolute;
   z-index: 0;
-  top: 50%;
-  right: -4vw;
-  width: min(calc(100vh - 64px), 760px);
+  /* At the top of the hero, with the head touching the nav: the grid's first 2 of 72 rows are empty. */
+  top: calc(var(--size) * -2 / 72);
+  right: 2vw;
+  width: var(--size);
   margin: 0;
-  transform: translateY(-50%);
   pointer-events: none;
 }
 
 @media (max-width: 991px) {
   .portrait {
-    right: -22vw;
-    width: min(110vw, 560px);
+    --size: min(110vw, 560px);
+    right: -16vw;
   }
 }
 
