@@ -39,9 +39,21 @@
   width: 100%;
 }
 
+/*
+ * The still picture is drawn on an off-white square. Multiplied into the light page, the square disappears; in dark
+ * mode it is turned negative (hues kept) and screened into the dark page, so it shows as the canvas will draw it.
+ */
 .still {
   height: 100%;
   opacity: 0.4;
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-color-scheme: dark) {
+  .still {
+    filter: invert(1) hue-rotate(180deg);
+    mix-blend-mode: screen;
+  }
 }
 
 .canvas {

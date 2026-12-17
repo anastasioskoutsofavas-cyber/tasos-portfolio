@@ -614,6 +614,27 @@ test.describe("hero word-portrait", () => {
   });
 
   // The home page sets the hero window in Terminal's own regular weight, so medium is shown on the style guide.
+  test("follows the page into dark mode and back while it is open, as the rest of the page does", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    const corner = () =>
+      page.locator("main header canvas").evaluate((c: HTMLCanvasElement) => Array.from(c.getContext("2d")!.getImageData(2, 2, 1, 1).data.slice(0, 3)));
+    await expect.poll(corner).toEqual([255, 255, 255]);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect.poll(corner).toEqual([24, 24, 24]);
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect.poll(corner).toEqual([255, 255, 255]);
+  });
+
+  test("before it draws, its still picture sits in the page's own colour in either mode, with no box around it", async ({ page }) => {
+    for (const [scheme, blend] of [["light", "multiply"], ["dark", "screen"]] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto("/");
+      expect(await page.locator("main header figure img").evaluate((i) => getComputedStyle(i).mixBlendMode)).toBe(blend);
+    }
+  });
+
   test("draws in self-hosted JetBrains Mono, in all four weights", async ({ page }) => {
     const fonts: string[] = [];
     page.on("response", (r) => r.url().includes("/fonts/") && r.ok() && fonts.push(r.url().split("/").pop()!));
