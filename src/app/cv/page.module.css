@@ -10,6 +10,30 @@
   padding-bottom: var(--space-16);
 }
 
+/* The word-portrait: drawn in the letters of the name, on the page's own paper. */
+.avatar {
+  width: 112px;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+@media (min-width: 768px) {
+  .header {
+    grid-template-columns: 160px minmax(0, 1fr);
+    column-gap: var(--space-8);
+    align-items: center;
+  }
+
+  .avatar {
+    grid-row: span 2;
+    width: 160px;
+  }
+
+  .summary {
+    grid-column: 1 / -1;
+  }
+}
+
 .name {
   color: var(--color-blue);
   font-size: var(--type-display-size);

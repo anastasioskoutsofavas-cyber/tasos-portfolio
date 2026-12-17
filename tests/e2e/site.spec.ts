@@ -214,6 +214,28 @@ test.describe("CV", () => {
     await expect(roles.first()).toContainText("AI-first Design Engineer");
     await expect(page.getByRole("link", { name: /LinkedIn/ }).first()).toHaveAttribute("href", "https://www.linkedin.com/in/tasoskapa/");
   });
+
+  for (const [width, size] of [[375, 112], [1470, 160]] as const) {
+    test(`shows the word-portrait avatar beside the name, sharp and clear of the text (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/cv/");
+      const avatar = page.locator("header img").first();
+      await expect(avatar).toHaveAttribute("alt", /Anastasios \(Tasos\) Koutsofavas/);
+      await expect(avatar).toHaveJSProperty("complete", true);
+      // The chosen file's real pixels: naturalWidth on a srcset image is scaled by its density.
+      const { natural, shown } = await avatar.evaluate(async (i: HTMLImageElement) => {
+        const file = new Image();
+        file.src = i.currentSrc;
+        await file.decode();
+        return { natural: file.naturalWidth, shown: i.getBoundingClientRect().width };
+      });
+      expect(shown).toBeCloseTo(size, 0);
+      expect(natural).toBeGreaterThanOrEqual(shown * 2);
+      const a = (await avatar.boundingBox())!;
+      const h = (await page.locator("h1").boundingBox())!;
+      expect(a.x + a.width <= h.x || h.x + h.width <= a.x || a.y + a.height <= h.y || h.y + h.height <= a.y).toBe(true);
+    });
+  }
 });
 
 test("an unknown address shows the site's own 404 page", async ({ page }) => {

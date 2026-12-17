@@ -14,6 +14,16 @@ export default function CvPage() {
       <Nav current="cv" />
       <main id="main" className={`${s.main} gutter`}>
         <header className={s.header}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}
+          <img
+            className={s.avatar}
+            src="/avatar-320.webp"
+            srcSet="/avatar-320.webp 320w, /avatar-640.webp 640w"
+            sizes="(min-width: 768px) 160px, 112px"
+            width={320}
+            height={320}
+            alt="Anastasios (Tasos) Koutsofavas, drawn in the letters of his name and Outboxed"
+          />
           <h1 className={s.name}>{cv.name}</h1>
           <p className={s.headline}>{cv.headline}</p>
           <p className={s.summary}>{cv.summary}</p>
