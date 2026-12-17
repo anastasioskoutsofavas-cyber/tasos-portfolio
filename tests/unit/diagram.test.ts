@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkRules, joins, labelBox, layout, route, tone, type DiagramSpec, type Line, type Step } from "@/lib/diagram";
+import { checkRules, joins, labelBox, layout, minBoxWidth, route, tone, type DiagramSpec, type Line, type Step } from "@/lib/diagram";
 import { agentLoop, booking, figmaLoop, fixLoop, pipeline, sample } from "@/content/diagrams";
 
 const box = (lane: number, x: number, w = 120, extra: Partial<Step> = {}): Step => ({ name: `b${lane}-${x}`, kind: "agent", lane, x, w, ...extra });
@@ -177,10 +177,34 @@ describe("checkRules", () => {
   });
 });
 
+describe("minBoxWidth", () => {
+  const box = (s: Partial<Step>): Step => ({ name: "", kind: "agent", lane: 0, x: 0, w: 0, ...s });
+
+  it("is the name's width in JetBrains Mono at 13px (0.6em a letter) plus 12px of padding a side", () => {
+    // 6 letters × 7.8px = 46.8px, rounded up to 47, plus 24.
+    expect(minBoxWidth(box({ name: "Checks" }))).toBe(71);
+  });
+
+  it("is sized by the sub line at 12px when it is wider than the name", () => {
+    // 25 letters × 7.2px = 180px, plus 24.
+    expect(minBoxWidth(box({ name: "Ask", sub: "from the person who asked" }))).toBe(204);
+  });
+
+  it("takes the wider of two sub lines", () => {
+    // "the longer second line" is 22 letters × 7.2px = 158.4px, rounded up to 159, plus 24.
+    expect(minBoxWidth(box({ name: "Ask", sub: ["short", "the longer second line"] }))).toBe(183);
+  });
+});
+
 describe("the site's diagrams", () => {
   for (const d of [pipeline, figmaLoop, fixLoop, agentLoop, sample, booking]) {
     it(`${d.name} keeps every rule of the language`, () => {
       expect(checkRules(d)).toEqual([]);
+    });
+
+    it(`${d.name}: every box is at least as wide as its words in JetBrains Mono`, () => {
+      const narrow = d.steps.filter((s) => s.w < minBoxWidth(s)).map((s) => `${s.name}: ${s.w} < ${minBoxWidth(s)}`);
+      expect(narrow).toEqual([]);
     });
   }
 

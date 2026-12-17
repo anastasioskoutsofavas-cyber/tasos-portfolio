@@ -91,6 +91,21 @@ const HEAD_HALF = 3.5;
 /** A mono 11px capital with its tracking, measured in Inter's page: 7.33px. */
 const CHAR = 7.4;
 
+/**
+ * A box's name and sub-line sizes in px (diagram.module.css), and its padding a side. JetBrains Mono advances
+ * 0.6em a letter. 13 and 12, a step under the page's 14: at 14 and 13 the pipeline's agent lane is wider than the board.
+ */
+const NAME_PX = 13;
+const SUB_PX = 12;
+const BOX_PAD = 12;
+/** Text width in px for `text` at `px`, in tenths to keep 0.6 × size exact, rounded up. */
+const monoWidth = (text: string, px: number) => Math.ceil(([...text].length * 6 * px) / 10);
+
+/** The narrowest a box can be and still hold its name and each sub line on one line each. */
+export function minBoxWidth(s: Step): number {
+  return Math.max(monoWidth(s.name, NAME_PX), ...subLines(s).map((l) => monoWidth(l, SUB_PX))) + 2 * BOX_PAD;
+}
+
 export function tone(s: Step): Tone {
   if (s.focal) return s.kind === "made" ? "outcome" : "focus";
   return s.kind === "person" ? "person" : "step";

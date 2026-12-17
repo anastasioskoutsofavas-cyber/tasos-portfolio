@@ -46,13 +46,14 @@
 }
 
 .name {
-  font-size: var(--type-small-size);
+  /* 13px names and 12px sub-lines: the sizes minBoxWidth in src/lib/diagram.ts measures boxes by. */
+  font-size: 13px;
   line-height: 20px;
   font-weight: var(--weight-semibold);
 }
 
 .sub {
-  font-size: 13px;
+  font-size: 12px;
   line-height: 18px;
   color: var(--color-muted);
 }
