@@ -19,6 +19,15 @@ test.describe("every page", () => {
       expect(overflow).toBeLessThanOrEqual(0);
     });
 
+    test(`${path}'s title keeps its lines apart when it wraps on a 320px phone`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await page.goto(path);
+      const title = page.locator("main h1");
+      if (!(await title.count())) return;
+      const [size, line] = await title.evaluate((h) => [parseFloat(getComputedStyle(h).fontSize), parseFloat(getComputedStyle(h).lineHeight)]);
+      expect(line / size, `${size}px type on ${line}px lines`).toBeGreaterThanOrEqual(1.2);
+    });
+
     test(`${path} has one h1, a title and is set in JetBrains Mono`, async ({ page }) => {
       const media: string[] = [];
       page.on("response", (r) => /_next\/static\/media\/.*\.woff2/.test(r.url()) && media.push(r.url()));
