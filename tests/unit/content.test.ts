@@ -109,7 +109,7 @@ describe("case studies", () => {
     expect(did).toMatch(/ask in Slack/);
     expect(did).toMatch(/every hour/i);
     expect(did).toMatch(/Linear ticket/);
-    expect(did).toMatch(/corrective, build, probe, token sync/);
+    expect(did).toMatch(/a corrective, a token corrective, a build, a probe, an extraction/);
     expect(did).toMatch(/improve themselves/);
     expect(did).toMatch(/until every level is 100% right/);
     expect(did).toMatch(/approves it in Slack/);

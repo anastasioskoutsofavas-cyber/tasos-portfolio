@@ -1,7 +1,7 @@
 import { Marker } from "./Diagram";
 import s from "./drawings.module.css";
 
-const skills = ["Corrective", "Build", "Probe", "Token sync"];
+const skills = ["Corrective", "Token corrective", "Build", "Probe", "Extraction", "Token sync"];
 
 /** The prompt's folder and git branch, as zsh shows them. */
 const where = (

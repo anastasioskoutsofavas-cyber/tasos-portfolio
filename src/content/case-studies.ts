@@ -47,12 +47,14 @@ export const caseStudies: CaseStudy[] = [
     did: [
       "Created and led AI Code Components: give it a Figma link, and it returns tested, production front-end code.",
       "Designers and marketers ask in Slack. Every hour a routine turns each request into a Linear ticket and then into GitHub, so the process knows who did what, when, and what happens next.",
-      "The work runs as skills, picked for the job: corrective, build, probe, token sync and more. A designer runs one from the terminal with a Figma link. The skills learn from the flow and improve themselves.",
+      "The work runs as skills. For each job the system writes the right prompt as it goes: a corrective, a token corrective, a build, a probe, an extraction and more. A designer runs one from the terminal with a Figma link. The skills learn from the flow and improve themselves.",
       "Set up the token foundations, Figma variables and modes, that drive both design and code; the method also fixes and completes the variable libraries in Figma and in the live builds.",
       "Made it framework-agnostic on an atomic, slot-based system: one source ships Webflow, React, Next.js and Astro components, with Webflow for the Webflow components and Ship Studio for Astro, Next.js and the rest. Everything is connected through MCP, in one repo.",
-      "Automated corrective briefs, so designs were right before each build. When a check fails, a skill finds out why against its own rules, Figma and the code, and writes a new corrective, until every level is 100% right.",
+      "Before any build, it checks the Figma. If something is missing, like tokens, it raises an issue in GitHub telling the designers what Figma needs, and the build waits until Figma is right. When a check fails after the build, a skill finds out why against its own rules, Figma and the code, and writes a new corrective, until every level is 100% right.",
       "Before anything goes live, the person who asked approves it in Slack. Then the component ships with a how-to doc, as a library release for everyone to use.",
       "Ran it as an agentic workflow: Claude as the brain, GitHub as the memory, Linear and Slack as the task queue. Agents picked up tasks, opened issues and pull requests, and synced status under global rules.",
+      "GitHub is the memory and the team's pool of knowledge. Every request and prompt is recorded there first, with who did what, so an old issue that keeps coming back can be traced to where it started. It now links repos to track fixes between teams. The more the team works in it, the more it knows.",
+      "The agents follow instructions written as the ways a best-in-class builder and designer work: accessibility, performance, speed and more, so they don't miss. A self-learning method that organises, directs, consults and delivers the best outcome, as instructed.",
       "Extended self-serve from marketing (pages) to designers (components), with two Figma plugins the design team uses: one turns Figma token values into web values, adds them to the code's variables and pushes them to GitHub; the other raises an issue on any change to a Figma page, so the AI can check it and decide whether to build it. Both work through Linear and GitHub.",
     ],
     proof: [

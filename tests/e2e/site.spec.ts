@@ -100,6 +100,7 @@ test.describe("case studies", () => {
     for (const name of [
       "From a Slack request to a library release",
       "Skills, run from the terminal",
+      "When Figma isn't ready",
       "When a check fails",
       "The two Figma plugins",
       "The agent loop",
@@ -107,13 +108,13 @@ test.describe("case studies", () => {
       await expect(page.getByRole("heading", { name, level: 3 })).toBeVisible();
     }
     await expect(page.locator("main img")).toHaveCount(0);
-    for (const text of ["Figma link", "Corrective brief", "Webflow", "React", "Next.js", "Astro", "Push to GitHub", "build or skip", "Token sync", "Probe", "Library release", "until 100%"]) {
+    for (const text of ["Figma link", "The right prompt", "Designers fix Figma", "An issue in GitHub", "Token corrective", "Extraction", "organises, directs, consults and delivers", "links repos", "Webflow", "React", "Next.js", "Astro", "Push to GitHub", "build or skip", "Token sync", "Probe", "Library release", "until 100%"]) {
       await expect(page.locator("main").getByText(text).first()).toBeVisible();
     }
   });
 
   test("every drawing is a figure with its own heading", async ({ page }) => {
-    for (const [path, count] of [["/work/voy/", 5], ["/work/booking-engine/", 1]] as const) {
+    for (const [path, count] of [["/work/voy/", 6], ["/work/booking-engine/", 1]] as const) {
       await page.goto(path);
       const figures = page.locator("section[aria-labelledby='how'] > figure");
       await expect(figures).toHaveCount(count);
@@ -139,7 +140,7 @@ test.describe("case studies", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/work/voy/");
     const steps = page.locator("figure", { has: page.getByRole("heading", { name: "From a Slack request to a library release" }) }).locator("ol > li");
-    await expect(steps).toHaveCount(7);
+    await expect(steps).toHaveCount(8);
     const xs = await steps.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
     expect(new Set(xs).size).toBe(1);
   });
@@ -465,7 +466,7 @@ test.describe("ui audit", () => {
 });
 
 test.describe("diagram language", () => {
-  const diagrams = ["pipeline", "fix", "loop"];
+  const diagrams = ["pipeline", "figma", "fix", "loop"];
 
   for (const width of [375, 768, 1024, 1470]) {
     test(`words and labels keep apart and inside their figure at ${width}px`, async ({ page }) => {
@@ -618,7 +619,7 @@ test.describe("diagram language", () => {
   test("the terminal and the plugins speak the same language", async ({ page }) => {
     await page.goto("/work/voy/");
     const skills = page.locator("[data-drawing='skills']");
-    await expect(skills.locator("ul > li [data-part='marker'][data-kind='agent']")).toHaveCount(4);
+    await expect(skills.locator("ul > li [data-part='marker'][data-kind='agent']")).toHaveCount(6);
     expect(await skills.locator("pre").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^ui-monospace/);
     const flows = page.locator("[data-drawing='plugins'] ol");
     await expect(flows).toHaveCount(2);

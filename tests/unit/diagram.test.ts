@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkRules, geometry, joins, labelOffset, route, type DiagramSpec, type Step } from "@/lib/diagram";
-import { agentLoop, fixLoop, pipeline, sample } from "@/content/diagrams";
+import { agentLoop, figmaLoop, fixLoop, pipeline, sample } from "@/content/diagrams";
 
 const step = (col: number, row: Step["row"], kind: Step["kind"] = "agent"): Step => ({ name: `s${col}${row}`, kind, col, row });
 const spec = (steps: Step[], lines: DiagramSpec["lines"], extra: Partial<DiagramSpec> = {}): DiagramSpec => ({
@@ -97,17 +97,18 @@ describe("checkRules", () => {
 });
 
 describe("the AI Code Components diagrams", () => {
-  for (const d of [pipeline, fixLoop, agentLoop, sample]) {
+  for (const d of [pipeline, figmaLoop, fixLoop, agentLoop, sample]) {
     it(`${d.name} keeps every rule of the language`, () => {
       expect(checkRules(d)).toEqual([]);
     });
   }
 
-  it("draw the pipeline in seven steps, two lanes, with the library release as the one outcome", () => {
+  it("draw the pipeline in eight steps, two lanes, with the library release as the one outcome", () => {
     expect(pipeline.steps.map((s) => s.name)).toEqual([
       "Request",
-      "Figma link",
-      "Corrective brief",
+      "The memory",
+      "Figma check",
+      "The right prompt",
       "Build",
       "Checks",
       "Approval",
@@ -117,14 +118,41 @@ describe("the AI Code Components diagrams", () => {
     expect(pipeline.steps.filter((s) => s.focal).map((s) => s.name)).toEqual(["Library release"]);
   });
 
+  it("record every request and prompt in GitHub first, and check Figma until it is ready", () => {
+    expect(pipeline.steps[1]).toMatchObject({ kind: "tool", tools: ["GitHub"] });
+    expect(pipeline.steps[1].detail).toMatch(/every request and prompt/i);
+    expect(pipeline.steps[2]).toMatchObject({ kind: "check", repeats: true });
+    expect(pipeline.steps[3].detail).toMatch(/token corrective.*build.*probe.*extraction/i);
+  });
+
+  it("draw the wait for Figma as its own loop: an issue in GitHub, the designers fix it, then the right prompt", () => {
+    expect(figmaLoop.title).toBe("When Figma isn't ready");
+    expect(figmaLoop.steps.map((s) => [s.name, s.kind])).toEqual([
+      ["Figma link", "agent"],
+      ["Figma check", "check"],
+      ["An issue in GitHub", "tool"],
+      ["Designers fix Figma", "person"],
+      ["The right prompt", "agent"],
+    ]);
+    expect(figmaLoop.lines.filter((l) => l.kind === "handoff").map((l) => `${l.from}-${l.to}`)).toEqual(["2-3", "3-0"]);
+  });
+
+  it("make GitHub the memory that records who did what and links other teams' repos, and the brain follow the instructions", () => {
+    const memory = agentLoop.steps.find((s) => s.name === "The memory")!;
+    expect(memory.detail).toMatch(/who made it/);
+    expect(memory.detail).toMatch(/other teams/);
+    expect(agentLoop.steps.find((s) => s.name === "The brain")!.detail).toMatch(/accessibility, performance, speed/);
+    expect(agentLoop.caption).toBe("The more the team works in it, the more it knows.");
+  });
+
   it("join steps in the stacked layout by the line between them, or not at all", () => {
-    expect(joins(pipeline)).toEqual([undefined, "handoff", "auto", "auto", "auto", "handoff", "auto"]);
+    expect(joins(pipeline)).toEqual([undefined, "handoff", "auto", "auto", "auto", "auto", "handoff", "auto"]);
     expect(joins(fixLoop)[4]).toBe("none");
   });
 
   it("place a label in the column of its line's vertical part, measured from its step's column", () => {
     const g = geometry(pipeline);
-    const toApproval = pipeline.lines.find((l) => l.to === 5)!;
+    const toApproval = pipeline.lines.find((l) => l.to === 6)!;
     expect(labelOffset(pipeline, toApproval, g)).toBe(-144 + 28);
   });
 });

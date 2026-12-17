@@ -6,7 +6,7 @@ import { projects } from "@/content/projects";
 import { projectHref } from "@/content/site";
 import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
-import { AgentLoop, FixLoop } from "@/components/drawings/AgentLoop";
+import { AgentLoop, FigmaLoop, FixLoop } from "@/components/drawings/AgentLoop";
 import { MoneyFlow } from "@/components/drawings/MoneyFlow";
 import { PipelineStrip } from "@/components/drawings/PipelineStrip";
 import { PluginPanel } from "@/components/drawings/PluginPanel";
@@ -96,6 +96,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
                   <>
                     <PipelineStrip />
                     <SkillsTerminal />
+                    <FigmaLoop />
                     <FixLoop />
                     <PluginPanel />
                     <AgentLoop />
