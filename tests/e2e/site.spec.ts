@@ -330,6 +330,22 @@ test.describe("CV", () => {
   }
 });
 
+test("the tab shows the site's own icon, a prompt and a block cursor, not Next.js's; phones get it for the home screen", async ({ page, request }) => {
+  await page.goto("/");
+  const svg = page.locator('head link[rel="icon"][type="image/svg+xml"]');
+  await expect(svg).toHaveCount(1);
+  const mark = await (await request.get((await svg.getAttribute("href"))!)).text();
+  expect(mark).toContain('data-mark="prompt"');
+  const apple = page.locator('head link[rel="apple-touch-icon"]');
+  await expect(apple).toHaveAttribute("sizes", "180x180");
+  expect((await request.get((await apple.getAttribute("href"))!)).ok()).toBe(true);
+  const ico = await request.get("/favicon.ico");
+  expect(ico.ok()).toBe(true);
+  // Not the default icon Next.js starts every project with.
+  const { createHash } = await import("node:crypto");
+  expect(createHash("sha1").update(await ico.body()).digest("hex")).not.toBe("9bd95591db1b6ee579ed9485a4d4a957e7a90354");
+});
+
 test.describe("hero window", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
   const W = "main > header [data-window]";

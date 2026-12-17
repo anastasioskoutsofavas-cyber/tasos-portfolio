@@ -323,30 +323,23 @@
   animation: dock-in var(--win-fold) ease-out;
 }
 
-/* The Terminal app's icon, drawn: a dark rounded square with its prompt, and the running dot under it. */
+/* The site's icon (src/app/icon.svg), as the app in the Dock, with the running dot under it. */
 .app {
-  position: relative;
-  display: grid;
-  place-items: center;
+  flex: none;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  font: 700 12px / 1 var(--win-font);
-  color: #f2f2f2;
-  background: #1e1e1e;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  overflow: visible;
 }
 
-.app::after {
+.dock::after {
   content: "";
   position: absolute;
-  bottom: -5px;
-  left: 50%;
+  bottom: 2px;
+  left: 22px;
   width: 3px;
   height: 3px;
   border-radius: 50%;
   background: var(--color-ink);
-  transform: translateX(-50%);
 }
 
 @keyframes dock-in {

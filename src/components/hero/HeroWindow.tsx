@@ -324,9 +324,28 @@ export function HeroWindow({ children }: { children: ReactNode }) {
           aria-label={`Open the terminal: ${W.title}`}
           onClick={() => go("open")}
         >
-          <span className={s.app} aria-hidden="true">
-            &gt;_
-          </span>
+          <svg className={s.app} viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="7" fill="#1e1e1e" />
+            <rect
+              x="1.5"
+              y="1.5"
+              width="29"
+              height="29"
+              rx="6.5"
+              fill="none"
+              stroke="#fff"
+              strokeOpacity="0.18"
+            />
+            <path
+              d="M8 10.5 13.5 16 8 21.5"
+              fill="none"
+              stroke="#8e90ff"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <rect x="17" y="10" width="7" height="12" rx="1" fill="#f2f2f2" />
+          </svg>
           <span className={s.dockTitle} aria-hidden="true">
             {W.title}
           </span>
