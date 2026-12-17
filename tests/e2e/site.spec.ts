@@ -265,6 +265,8 @@ test.describe("design system", () => {
     for (const h of ["The window", "Colour", "Type", "Space", "Focus", "Claude Code’s parts", "Diagrams", "Motion"]) {
       await expect(page.getByRole("heading", { name: h, level: 2, exact: true })).toBeVisible();
     }
+    // The look borrows from two companies' products, so the page says plainly it isn't theirs.
+    await expect(page.locator("main > header")).toContainText("The look follows macOS Terminal and Claude Code; not affiliated with Apple or Anthropic.");
     const colour = section(page, "Colour");
     for (const v of ["#2529d8", "#8e90ff", "#181818", "#e4e4e4", "#a8a8a8", "#8700ff", "#af87ff", "#e20378", "#fd5db1"]) {
       await expect(colour.getByText(v, { exact: true }).first()).toBeVisible();

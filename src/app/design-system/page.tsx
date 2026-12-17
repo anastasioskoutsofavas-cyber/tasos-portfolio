@@ -67,6 +67,7 @@ export default function DesignSystemPage() {
             is rendered from <code>src/tokens/tokens.ts</code>, the same source that writes the site’s CSS custom properties, so
             the documentation can’t drift from the code, and other frameworks can be fed from the same file.
           </p>
+          <p className={s.note}>The look follows macOS Terminal and Claude Code; not affiliated with Apple or Anthropic.</p>
         </header>
 
         <Section id="window" title="The window">
