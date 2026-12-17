@@ -321,10 +321,27 @@ test.describe("hero word-portrait", () => {
     await page.setViewportSize({ width: 1470, height: 900 });
     await page.goto("/");
     await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    // The engine redraws once JetBrains Mono has loaded; let that happen before the still frame is compared.
+    await page.evaluate(() => Promise.all(["400", "700", "800"].map((w) => document.fonts.load(`${w} 16px "JetBrains Mono"`))));
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const a = await pixels(page);
     await page.waitForTimeout(1000);
     expect(await pixels(page)).toBe(a);
   });
+
+  test("draws in self-hosted JetBrains Mono, preloading only the 700", async ({ page }) => {
+    const fonts: string[] = [];
+    page.on("response", (r) => r.url().includes("/fonts/") && r.ok() && fonts.push(r.url().split("/").pop()!));
+    await page.goto("/");
+    await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll((ls) => ls.map((l) => l.getAttribute("href")));
+    expect(preloads.filter((h) => h!.startsWith("/fonts/"))).toEqual(["/fonts/jetbrains-mono-latin-700.woff2"]);
+    await expect
+      .poll(() => page.evaluate(() => ["400", "700", "800"].map((w) => document.fonts.check(`${w} 16px "JetBrains Mono"`))))
+      .toEqual([true, true, true]);
+    await expect.poll(() => [...new Set(fonts)].sort()).toEqual(["jetbrains-mono-latin-400.woff2", "jetbrains-mono-latin-700.woff2", "jetbrains-mono-latin-800.woff2"]);
+  });
+
 
   test("Reveal: the pointer over the face changes the letters and puts a mint block behind a word", async ({ page }) => {
     await page.setViewportSize({ width: 1470, height: 900 });

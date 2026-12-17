@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { SEP, buildStream, colourSet, parseGrid } from "@/lib/ascii-portrait";
+import { existsSync, readFileSync } from "node:fs";
+import { CUT, FONT, SEP, STROKE, WEIGHT, buildStream, colourSet, parseGrid, weightStep } from "@/lib/ascii-portrait";
 import { portraitGrid, portraitWords } from "@/content/portrait";
 
 describe("the hero's word-portrait", () => {
@@ -27,6 +27,37 @@ describe("the hero's word-portrait", () => {
     expect(colourSet(0.9, 2)).toBe(0);
     expect(colourSet(0.65, 4)).toBe(5);
     expect(colourSet(0.9, 1)).toBe(1);
+  });
+
+  it("draws in JetBrains Mono first, with the identity's weight ladder and its 0.03 cut", () => {
+    expect(FONT).toBe('"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace');
+    expect(CUT).toBe(0.03);
+    const step = (s: number) => [WEIGHT[weightStep(s)].trim(), STROKE[weightStep(s)]];
+    expect([0.2, 0.35, 0.36, 0.55, 0.56, 0.75, 0.76, 1].map(step)).toEqual([
+      ["400", 0],
+      ["400", 0],
+      ["700", 0],
+      ["700", 0],
+      ["800", 0],
+      ["800", 0],
+      ["800", 0.035],
+      ["800", 0.035],
+    ]);
+  });
+
+  it("self-hosts JetBrains Mono in 400, 700 and 800 with font-display swap, and preloads only the 700", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
+    const jb = faces.filter((f) => f.includes('font-family: "JetBrains Mono"'));
+    expect(jb.map((f) => f.match(/font-weight:\s*(\d+)/)?.[1])).toEqual(["400", "700", "800"]);
+    for (const f of jb) {
+      expect(f).toContain("font-display: swap");
+      const url = f.match(/url\("([^"]+\.woff2)"\)/)![1];
+      expect(existsSync("public" + url), url).toBe(true);
+    }
+    expect(existsSync("public/fonts/OFL-JetBrainsMono.txt")).toBe(true);
+    const page = readFileSync("src/app/page.tsx", "utf8");
+    expect(page.match(/\/fonts\/[\w-]+\.woff2/g)).toEqual(["/fonts/jetbrains-mono-latin-700.woff2"]);
   });
 
   it("takes every colour from the site's tokens, never a colour literal", () => {

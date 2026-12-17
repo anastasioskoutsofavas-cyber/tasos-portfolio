@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { preload } from "react-dom";
 import { caseStudies } from "@/content/case-studies";
 import { site } from "@/content/site";
 import { CaseCard } from "@/components/CaseCard";
@@ -23,7 +24,12 @@ const jsonLd = {
   },
 };
 
+/** The hero's word-portrait draws in JetBrains Mono (see globals.css). Only the 700 is preloaded; the 400 and 800 load when the portrait asks for them. */
+const PORTRAIT_FONT_PRELOAD = "/fonts/jetbrains-mono-latin-700.woff2";
+
 export default function Home() {
+  // crossOrigin is required: font fetches are CORS, and a preload without it is thrown away and fetched again.
+  preload(PORTRAIT_FONT_PRELOAD, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <>
       <Nav current="home" />

@@ -13,12 +13,15 @@ export const SEP = " · ";
 const SCRAMBLE = "01#*+=-:/<>{}[]%$&ABCDEFGHKMNOPRSTUVXZ";
 const D36 = "0123456789abcdefghijklmnopqrstuvwxyz";
 const CELL_ASPECT = 0.62; // glyph width / line height
-const CUT = 0.03; // the identity standard (v3): faint "ghost" letters stay, as in the approved avatar
-// The site's own mono stack (tokens.font.mono), not the brief's JetBrains Mono: no extra web font to load.
-const FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-// Weight ladder: Regular, Bold above 0.35, ExtraBold above 0.55, ExtraBold with a hairline stroke above 0.75.
-const WEIGHT = ["400 ", "700 ", "800 ", "800 "];
-const STROKE = [0, 0, 0, 0.035];
+export const CUT = 0.03; // the identity standard (v3): faint "ghost" letters stay, as in the approved avatar
+// The brand typeface of the word-ASCII identity, self-hosted in 400, 700 and 800 (@font-face in globals.css).
+export const FONT = '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+// Weight ladder (the identity's "light"): Regular, Bold above 0.35, ExtraBold above 0.55, and ExtraBold with a
+// hairline stroke of 0.035 × the font size above 0.75.
+export const WEIGHT = ["400 ", "700 ", "800 ", "800 "];
+export const STROKE = [0, 0, 0, 0.035];
+/** Which step of the weight ladder a letter of strength s is drawn in. */
+export const weightStep = (s: number) => (s > 0.75 ? 3 : s > 0.55 ? 2 : s > 0.35 ? 1 : 0);
 // Colour sets in the atlas: 0 ink, 1 separator grey, 2 blue, 3 blue mixed with ink, 4 green, 5 green mixed with ink.
 const CAT: Record<PortraitCategory, number> = { statement: 0, name: 0, role: 0, skill: 2, client: 4 };
 
@@ -306,7 +309,7 @@ export function createAsciiPortrait(
       }
       const s = cur[i];
       if (s < 0.03) continue;
-      const v = s > 0.75 ? 3 : s > 0.55 ? 2 : s > 0.35 ? 1 : 0;
+      const v = weightStep(s);
       const isHot = !!pr && word[i] === hot && hot >= 0;
       const si = isHot ? 0 : setIx[i]; // the highlighted word: ink on mint
       ctx.globalAlpha = Math.min(1, 0.03 + 0.97 * s) * (isHot ? 1 : light + (1 - light) * lift[i]);
@@ -373,8 +376,21 @@ export function createAsciiPortrait(
   ro.observe(canvas);
   io.observe(canvas);
 
+  // Redraw once the brand font has loaded: the first frame may use the fallback. This waits for all three weights,
+  // where the reference waits for the 700 only: most letters are drawn in the 400 and the darkest in the 800.
+  let destroyed = false;
+  Promise.all(["400", "700", "800"].map((w) => document.fonts.load(`${w} 16px "JetBrains Mono"`))).then(
+    () => {
+      if (destroyed) return;
+      buildAtlas();
+      draw(performance.now());
+    },
+    () => {},
+  );
+
   return {
     destroy() {
+      destroyed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
