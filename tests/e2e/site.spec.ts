@@ -683,6 +683,85 @@ test.describe("hero window", () => {
     expect(await body.evaluate((b) => b.scrollTop)).toBe(0);
     await expect(page.locator(W).locator("h1")).toBeInViewport({ ratio: 1 });
   });
+
+  test("its three dots are spaced as macOS spaces them, 12px dots 8px apart, and each is still 24px to hit", async ({ page }) => {
+    await page.goto("/");
+    const dots = await page
+      .locator(W)
+      .locator("[data-light]")
+      .evaluateAll((bs) =>
+        bs.map((b) => {
+          const r = b.getBoundingClientRect();
+          const dot = getComputedStyle(b, "::before");
+          const nudge = dot.translate === "none" ? 0 : parseFloat(dot.translate);
+          return { centre: r.x + r.width / 2 + nudge, size: parseFloat(dot.width), hit: r.width };
+        }),
+      );
+    expect(dots.map((d) => d.size)).toEqual([12, 12, 12]);
+    expect(dots[1].centre - dots[0].centre).toBeCloseTo(20, 1);
+    expect(dots[2].centre - dots[1].centre).toBeCloseTo(20, 1);
+    for (const d of dots) expect(d.hit).toBeGreaterThanOrEqual(24);
+  });
+
+  test("on a phone, the title starts clear of the dots", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    const zoom = (await page.locator(W).locator("[data-light='zoom']").boundingBox())!;
+    const title = (await page.locator(W).locator("[data-title]").boundingBox())!;
+    expect(title.x).toBeGreaterThanOrEqual(zoom.x + zoom.width + 4);
+  });
+
+  test.describe("on a touch phone", () => {
+    test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+    /** A finger on the screen, through Chrome's own touch input, so the page gets real touch pointer events. */
+    async function swipe(page: import("@playwright/test").Page, points: [number, number][]) {
+      const cdp = await page.context().newCDPSession(page);
+      const [[x, y], ...rest] = points;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      for (const [mx, my] of rest) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: mx, y: my }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await cdp.detach();
+    }
+
+    test("the title bar drags the window up and down, never above the nav bar", async ({ page }) => {
+      await page.goto("/");
+      const win = page.locator(W);
+      const before = (await win.boundingBox())!;
+      const x = before.x + before.width / 2;
+      const y = before.y + 16;
+      await swipe(page, Array.from({ length: 11 }, (_, i) => [x, y - 40 * i] as [number, number]));
+      const after = (await win.boundingBox())!;
+      expect(after.y).toBeLessThan(before.y - 300);
+      expect(after.x).toBe(before.x);
+      expect(after.width).toBe(before.width);
+      // Dragged far up, it stops under the nav bar, and stays there through a reload.
+      await swipe(page, [[x, after.y + 16], [x, after.y - 200], [x, 0]]);
+      const nav = (await page.locator("[data-navbar]").boundingBox())!;
+      const top = (await win.boundingBox())!.y;
+      expect(top).toBeGreaterThanOrEqual(nav.y + nav.height - 1);
+      expect(top).toBeLessThan(nav.y + nav.height + 4);
+      await page.reload();
+      await expect.poll(async () => Math.round((await win.boundingBox())!.y)).toBe(Math.round(top));
+    });
+
+    test("the window's log scrolls by touch", async ({ page }) => {
+      const answer = "An answer long enough to wrap over several lines of the window on a phone, so the log is taller than it.";
+      await page.addInitScript((a) => {
+        const turns = Array.from({ length: 6 }, (_, i) => ({ id: i, question: `question ${i}`, answer: a, ready: true }));
+        sessionStorage.setItem("terminal:turns", JSON.stringify(turns));
+      }, answer);
+      await page.goto("/");
+      const body = page.locator(W).locator("[data-body]");
+      await expect.poll(() => body.evaluate((b) => b.scrollHeight - b.clientHeight)).toBeGreaterThan(100);
+      await body.evaluate((b) => (b.scrollTop = b.scrollHeight));
+      const end = await body.evaluate((b) => b.scrollTop);
+      const box = (await body.boundingBox())!;
+      const x = box.x + box.width / 2;
+      await swipe(page, Array.from({ length: 8 }, (_, i) => [x, box.y + 10 + 20 * i] as [number, number]));
+      await expect.poll(() => body.evaluate((b) => b.scrollTop)).toBeLessThan(end - 50);
+    });
+  });
 });
 
 test.describe("hero word-portrait", () => {

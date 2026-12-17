@@ -53,14 +53,17 @@
 }
 
 /*
- * The three lights are buttons. Each is 24px to hit (WCAG's minimum target), so they sit 24px apart (macOS: 23pt);
- * the light itself is drawn in the middle, and the Mac's symbols show on it when the pointer is over the three.
+ * The three lights are buttons, each 24px to hit (WCAG's minimum target). The lights themselves sit as macOS spaces
+ * them, 12px dots 8px apart: the middle one is drawn in its button's centre and the outer two are nudged towards it,
+ * so the dots are closer than the buttons. The Mac's symbols show on them when the pointer is over the three.
  */
 .lights {
+  --pitch: calc(var(--term-light) + var(--term-light-gap));
+  --nudge: calc(24px - var(--pitch));
   position: relative;
   z-index: 1;
   display: flex;
-  margin-inline-start: calc((var(--term-light) - 24px) / 2);
+  margin-inline-start: calc((var(--term-light) - 24px) / 2 - var(--nudge));
 }
 
 .light {
@@ -108,6 +111,16 @@
   opacity: 1;
 }
 
+.light[data-light="close"]::before,
+.light[data-light="close"]::after {
+  translate: var(--nudge) 0;
+}
+
+.light[data-light="zoom"]::before,
+.light[data-light="zoom"]::after {
+  translate: calc(-1 * var(--nudge)) 0;
+}
+
 .light[data-light="close"]::after {
   width: 7px;
   height: 7px;
@@ -129,7 +142,8 @@
 .title {
   position: absolute;
   left: 50%;
-  max-width: calc(100% - 9rem);
+  /* Centred in the bar, and as wide as it can be while it stays a gap clear of the lights on either side. */
+  max-width: calc(100% - 2 * (var(--space-3) + 3 * var(--term-light) + 2 * var(--term-light-gap) + var(--space-4)));
   transform: translateX(-50%);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -403,29 +417,20 @@
   pointer-events: none;
 }
 
-/* Phones: docked at the bottom of the screen, as wide as it allows; no dragging or resizing. */
+/* Phones: docked at the bottom of the screen, as wide as it allows. Its title bar drags it up and down; no resizing. */
 @media (max-width: 767px) {
+  /* As wide as the screen allows, wherever its title bar has dragged it: the drag sets only its top. */
   .window,
   .window[data-corner="right"] {
-    left: var(--space-3);
-    right: var(--space-3);
-    bottom: var(--space-3);
-    top: auto !important;
-    width: auto;
-  }
-
-  .window[style*="left"] {
     left: var(--space-3) !important;
     right: var(--space-3) !important;
+    bottom: var(--space-3);
+    width: auto;
   }
 
   /* An inner page opened first on a phone shows the window as its tab, before the page has run any script. */
   .window[data-start="tab"] {
     display: none;
-  }
-
-  .bar {
-    cursor: default;
   }
 
   .window[data-mode="zoomed"] {

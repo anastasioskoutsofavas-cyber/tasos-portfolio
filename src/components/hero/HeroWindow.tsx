@@ -268,7 +268,6 @@ export function HeroWindow({
 
   function drag(e: PointerEvent<HTMLDivElement>) {
     if (
-      narrow() ||
       e.button !== 0 ||
       mode === "zoomed" ||
       (e.target as Element).closest("button")
@@ -280,11 +279,15 @@ export function HeroWindow({
     const bar = e.currentTarget;
     bar.setPointerCapture(e.pointerId);
     setMoving(true);
+    // On a phone the window is as wide as the screen allows, so it moves only up and down.
+    const upright = narrow();
     const move = (ev: globalThis.PointerEvent) => {
-      const left = Math.min(
-        Math.max(ev.clientX - dx, d.left),
-        d.left + d.width - start.width,
-      );
+      const left = upright
+        ? start.left
+        : Math.min(
+            Math.max(ev.clientX - dx, d.left),
+            d.left + d.width - start.width,
+          );
       const top = Math.min(
         Math.max(ev.clientY - dy, d.top),
         d.top + d.height - start.height,
