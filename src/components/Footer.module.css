@@ -25,7 +25,8 @@
   color: var(--color-muted);
 }
 
-.prompt a {
+.prompt a,
+.status a {
   color: var(--color-action);
 }
 

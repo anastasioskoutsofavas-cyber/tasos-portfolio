@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { site } from "@/content/site";
 import s from "./Footer.module.css";
 
 /**
  * The page's last lines, drawn as Claude Code's input and status line: between grey rules, a prompt holding the
- * command that clones this site's code, then the status line. It is set as the hero window is. The footer's
+ * command that clones this site's code, then the status line, which also offers the free Word-ASCII skill as Claude
+ * Code's status line lists its items. It is set as the hero window is. The footer's
  * questions (the contact flow) will take the prompt's place.
  */
 export function Footer() {
@@ -20,7 +22,9 @@ export function Footer() {
           <span className={s.comment}> # this site’s code</span>
         </p>
       )}
-      <p className={s.status}>© 2026 {site.name}</p>
+      <p className={s.status}>
+        © 2026 {site.name} · <Link href="/word-ascii/">Word-ASCII skill</Link> (free)
+      </p>
     </footer>
   );
 }

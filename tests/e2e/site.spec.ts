@@ -388,12 +388,13 @@ test.describe("footer", () => {
     test(`on ${path} it is the window's last lines: a prompt that clones this site's code, then the status line`, async ({ page }) => {
       await page.goto(path);
       const footer = page.locator("body > footer, footer").last();
-      // Only the GitHub link: no pills, no photo, no place name.
+      // The code on GitHub and the free skill, nothing more: no pills, no photo, no place name.
       const links = footer.getByRole("link");
-      await expect(links).toHaveCount(1);
-      await expect(links).toHaveAttribute("href", "https://github.com/anastasioskoutsofavas-cyber/tasos-portfolio");
+      await expect(links).toHaveCount(2);
+      await expect(links.first()).toHaveAttribute("href", "https://github.com/anastasioskoutsofavas-cyber/tasos-portfolio");
+      await expect(footer.getByRole("link", { name: "Word-ASCII skill" })).toHaveAttribute("href", "/word-ascii/");
       await expect(footer).toContainText("git clone github.com/anastasioskoutsofavas-cyber/tasos-portfolio");
-      await expect(footer).toContainText("© 2026 Anastasios (Tasos) Koutsofavas");
+      await expect(footer.locator("p").last()).toHaveText("© 2026 Anastasios (Tasos) Koutsofavas · Word-ASCII skill (free)");
       await expect(footer).not.toContainText("London");
       expect(await footer.evaluate((f) => getComputedStyle(f, "::after").backgroundImage)).toBe("none");
       // Room under the status line, and the prompt on one line on a wide screen.
