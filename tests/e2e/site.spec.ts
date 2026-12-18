@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { VIEW_KEY, type WorkView } from "../../src/lib/work-view";
 import { SUGGESTIONS } from "../../src/content/suggestions";
@@ -526,7 +527,18 @@ test.describe("project pages", () => {
     expect(await band.locator("h1").evaluate((e) => getComputedStyle(e).color)).toBe("rgb(153, 213, 143)");
   });
 
-  for (const path of ["/work/voy-webflow/", "/work/samothraki/", "/cv/", "/word-ascii/"]) {
+  // Every page the site is built with, the style guide and every project included, so a new page keeps the rule too.
+  const PAGES = readdirSync("out", { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith("index.html") && !f.startsWith("404"))
+    .map((f) => `/${f.replace(/index\.html$/, "")}`)
+    .filter((p) => p !== "/")
+    .sort();
+  test("the one-size check below covers every inner page", () => {
+    expect(PAGES).toContain("/design-system/");
+    expect(PAGES).toContain("/word-ascii/");
+    expect(PAGES.length).toBeGreaterThan(50);
+  });
+  for (const path of PAGES) {
     test(`${path} is set in the one size: every word 14/22, the title its double, 28/44`, async ({ page }) => {
       await page.goto(path);
       const sizes = await page.evaluate(() => {
