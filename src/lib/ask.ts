@@ -32,7 +32,7 @@ const COMMANDS: [Command, RegExp][] = [
  * The owner: "make about print the CV instead". "who are you?" is still a question, with its written answer.
  */
 const PRINTS: [href: string, label: string, line: RegExp][] = [
-  ["/work/", "The work", /^(work|ls( [a-z]+)?|ll|dir|projects?|(list|view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (work|projects?|portfolio))$/],
+  ["/work/", "The work", /^(work|ls( [a-z]+)?|sl|ll|dir|projects?|(list|view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (work|projects?|portfolio))$/],
   // Its PDF is the printout's first line: download cv, cv pdf and pdf print it too.
   ["/cv/", "The CV", /^(cv|resume|about( me| tasos)?|(cv|resume) pdf|pdf|(view|show|see|cat|print|read|download|get)( me)?( [a-z]{1,4})? (cv|resume|about( me| tasos)?)( pdf| as a pdf)?)$/],
 ];
@@ -157,23 +157,32 @@ function cover(words: string[], phrases: string[][]): number {
  * The words before a place's name that open its page ("open", "go to the"), those that print it in the terminal
  * ("show me", "cat"), and those after it ("page"), which name no place themselves.
  */
-const OPEN = /^(?:please )?(?:open|go to|goto|go|visit|take me to|bring me to|navigate to|load|launch|jump to|cd)\s+(.+)$/;
-const SHOW = /^(?:please )?(?:show me|show|view|see|cat|print|read|list)\s+(.+)$/;
+const OPEN =
+  /^(?:please )?(?:open|go back to|get back to|back to|return to|get to|go to|goto|go back|go|visit|take me back to|take me back|take me to|bring me back to|bring me back|bring me to|navigate to|load|launch|jump to|cd)\s+(.+)$/;
+const SHOW = /^(?:please )?(?:show me|show|view|see|cat|print|read|list|where is|where s|where are|find)\s+(.+)$/;
 const THE = /^(?:the|your)\s+(.+)$/;
-const PAGE = /^(.+?)\s+(?:page|project|case study|site|website|profile|please)$/;
+const PAGE = /^(.+?)\s+(?:page|project|case study|site|website|profile|please|here|in here|in the terminal|in this window|for me)$/;
+/** A request before those words ("how do i", "can you"), which leaves the line a request to go or to see. */
+const REQUEST =
+  /^(?:how (?:do|can|would) i|can i|could i|may i|(?:can|could|would|will) (?:you|u)|i want to|i d like to|i would like to|let me|i need to)\s+(.+)$/;
 
 /**
  * Where a whole line names a page here or one of the site's links: by name, with a slip forgiven as answers are. A
  * page that prints (the work and the CV, every project) prints in the terminal, unless the line opens it.
  */
-function place(text: string): AskResult | null {
+function place(line: string, asked: boolean): AskResult | null {
+  const request = REQUEST.exec(line)?.[1];
+  const text = request !== undefined && (OPEN.test(request) || SHOW.test(request)) ? request : line;
   const opened = OPEN.exec(text)?.[1];
   const shown = opened === undefined ? SHOW.exec(text)?.[1] : undefined;
   const from = opened ?? shown ?? text;
   const verb = from !== text;
+  // A question names a place only after words that go or show: "where is the work?", never "trainline?".
+  if (asked && !verb) return null;
   const variants: [string, boolean][] = [[text, false]];
   if (verb) variants.push([from, true]);
-  const bare = THE.exec(from)?.[1] ?? from;
+  const named = THE.exec(from)?.[1] ?? from;
+  const bare = verb && !named.includes(" ") ? (meant(named) ?? named) : named;
   if (bare !== from) variants.push([bare, verb]);
   const core = PAGE.exec(bare)?.[1];
   if (core) variants.push([core, verb]);
@@ -182,6 +191,9 @@ function place(text: string): AskResult | null {
     for (const [command, re] of COMMANDS) if (command === "home" && re.test(v)) return { kind: "command", command };
     for (const [href, label, re] of PRINTS)
       if (re.test(v)) return opened !== undefined ? { kind: "command", command: href === "/cv/" ? "cv" : "work" } : { kind: "show", href, label };
+    // Shown, the portfolio is the work, as "show me the portfolio" is; alone, "portfolio" asks about this site.
+    if (shown !== undefined && !v.includes(" "))
+      for (const [href, label, re] of PRINTS) if (re.test(`show ${v}`)) return { kind: "show", href, label };
   }
   const names = (p: (typeof PLACES)[number], verb: boolean) => (verb ? [...p.names, ...(p.opened ?? [])] : p.names);
   const found = (match: (v: string, name: string) => boolean): AskResult | null => {
@@ -243,6 +255,14 @@ for (const [key, name, ...also] of WORK) {
     if (n.includes(" ") && !ANSWERED.has(n) && n.split(" ").some((w) => !EVERYDAY.has(w))) owners[0][1].push(read(n));
 }
 
+/**
+ * The one-word commands and pages a word typed with a slip means ("claer" is clear, "porjects" projects): five
+ * letters or more, as same() forgives, and never a word an answer knows ("contract" asks about contract work).
+ */
+const MEANT = ["clear", "reset", "commands", "homepage", "contact", "message", "projects", "resume", "about", "portfolio"];
+const KNOWN = new Set(PHRASES.flatMap(([, phrases]) => phrases.flat()));
+const meant = (word: string) => (KNOWN.has(word) || MEANT.includes(word) ? undefined : MEANT.find((w) => same(word, w)));
+
 /** A file's name reads as its name: "cat about.txt" is "cat about". Not a framework's: Next.js stays Next.js. */
 const FILE = /\.(?:txt|md|markdown|pdf|docx?|rtf|log)\b/gi;
 
@@ -258,6 +278,8 @@ export function ask(line: string): AskResult {
   if (line.trim() === "?") return { kind: "command", command: "contact" };
   for (const [command, re] of COMMANDS) if (re.test(text)) return { kind: "command", command };
   for (const [href, label, re] of PRINTS) if (re.test(text)) return { kind: "show", href, label };
+  const slip = text.includes(" ") ? undefined : meant(text);
+  if (slip) return ask(slip);
   // "contact" anywhere is a message, before the typo-tolerant answers can read it as "contract".
   if (/\b(send (me |you |tasos )?a (request|message)|get in touch|contact|(message|(e ?)?mail|write to|talk to|reach) (you|me|tasos)|reach out)\b/.test(text))
     return { kind: "command", command: "contact" };
@@ -266,10 +288,8 @@ export function ask(line: string): AskResult {
   const script = knowledge.find((e) => e.typed?.test(typed));
   if (script) return { kind: "answer", entry: script };
   if (!text) return { kind: "none", topics: TOPICS };
-  if (!line.trim().endsWith("?")) {
-    const there = place(text);
-    if (there) return there;
-  }
+  const there = place(text, line.trim().endsWith("?"));
+  if (there) return there;
   // A reply ("busy", "pretty good, thanks") is the whole line or nothing (src/content/knowledge.ts).
   const reply = knowledge.find((e) => e.line?.test(text));
   if (reply) return { kind: "answer", entry: reply };

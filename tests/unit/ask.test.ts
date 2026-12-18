@@ -373,7 +373,9 @@ describe("the ask-me line's answers", () => {
       ["what happens when the ai gets it wrong?", "ai-quality"],
       ["did ai build this site?", "site-ai"],
       ["who built this?", "site-ai"],
-      ["can i see your cv?", "cv"],
+      // A request to see it prints it, as "show me your cv" does; "do you have a cv?" keeps the written answer.
+      ["can i see your cv?", "show:/cv/"],
+      ["do you have a cv?", "cv"],
       ["do you have linkedin?", "links"],
       ["can we book a call?", "call"],
       ["how do you work with engineers?", "collaboration"],
@@ -520,6 +522,37 @@ describe("the matcher's rules", () => {
     // Still no project's: a name made of everyday words, and a general question.
     expect(id("do you build one design system for many brands?")).toBe("skill-design-systems");
     expect(id("how do you build a design system?")).toBe("skill-design-systems");
+  });
+
+  it("reads a one-word command typed with a slip as the command, from five letters", () => {
+    expect(id("claer")).toBe("cmd:clear");
+    expect(id("contcat")).toBe("cmd:contact");
+    expect(id("porjects")).toBe("show:/work/");
+    expect(id("resmue")).toBe("show:/cv/");
+    // Short words differ in a letter too often to guess: "hoem" and "wrok" stay unanswered, never another command.
+    expect(id("wrok")).not.toMatch(/^(cmd|show|go):/);
+  });
+
+  it("goes where a visitor asks to go or to see, however the request starts, a question mark or not", () => {
+    for (const q of ["where is the work", "WHERE IS THE WORK", "where's the work?", "where are your projects?", "where's the portfollio"])
+      expect(id(q), q).toBe("show:/work/");
+    for (const q of ["where is the cv?", "can you print the cv here", "can u show me your cv?", "show me the cv in the terminal"])
+      expect(id(q), q).toBe("show:/cv/");
+    for (const q of ["how do i go back to the homepage", "how can i get back to the home page?", "take me back home"])
+      expect(id(q), q).toBe("cmd:home");
+    expect(id("how do i open the cv?")).toBe("cmd:cv");
+    expect(id("sl")).toBe("show:/work/");
+    // A name with a question mark is still a question about it, and a question about where he works is no request.
+    expect(id("trainline?")).toBe("role-trainline");
+    expect(id("where do you work?")).not.toMatch(/^(show|go):/);
+  });
+
+  it("reads a shell line as a command only when it is one: git with its own words, an editor with a file", () => {
+    expect(id("git status")).toBe("npm");
+    expect(id("git push origin main")).toBe("npm");
+    expect(id("git? do you use pull requests")).toBe("collaboration");
+    expect(id("nano about.txt")).toBe("editor");
+    expect(id("vim index.html")).toBe("editor");
   });
 
   it("prints the work for a portfolio shown; portfolio alone still answers about this site", () => {

@@ -474,14 +474,16 @@ export const knowledge: Entry[] = [
     id: "editor",
     topic: "this site",
     match: ["vim", "exit vim", "quit vim", "escape vim", "neovim", "emacs"],
-    line: /^(?:vi|vim|nvim|neovim|nano|emacs|pico|q|wq|qa|x)$/,
+    // An editor alone or with a file ("nano about.txt" reads "nano about"), and the ways out of one.
+    line: /^(?:vi|vim|nvim|neovim|nano|emacs|pico)(?: [a-z0-9]+)*$|^(?:q|wq|qa|x)$/,
     answer: "No editor to get stuck in here: this window only answers questions. To close it, use the red light; for the projects, type work.",
   },
   {
     id: "npm",
     topic: "this site",
     match: [],
-    line: /^(?:npm|npx|yarn|pnpm|bun|pip|pip3|brew|apt (?:get|install)|cargo)\b|^git(?: (?!log\b|clone\b|history\b).*)?$/,
+    // git alone or with its own words: "git? do you use pull requests" is a question, and git log has its answer.
+    line: /^(?:npm|npx|yarn|pnpm|bun|pip|pip3|brew|apt (?:get|install)|cargo)\b|^git(?: (?:status|add|commit|push|pull|checkout|switch|branch|merge|rebase|diff|stash|init|fetch|reset|remote|tag|show|blame|config|restore|rm|mv|revert|cherry pick)\b.*)?$/,
     answer: "Nothing to install here: this terminal only answers. The site’s code is public, though: type github to see it.",
   },
   {
