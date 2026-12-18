@@ -77,8 +77,8 @@ describe("the ask-me line's answers", () => {
     // A reply to "How's your day going?" that says how the day is going, and asks back.
     for (const q of ["my day is going ok, how about yours?", "it's going ok", "going okay, you?", "my day's been good", "so far so good", "good, how's yours?"])
       expect(id(q), q).toBe("day-good");
-    // "ok" alone is a nod, not a reply about the day: it still gets no answer, as before.
-    for (const q of ["ok", "okay", "ok.", "it's ok"]) expect(id(q), q).toBe("none");
+    // "ok" alone is a nod, not a reply about the day: it gets the nod's answer (the training of 18 Dec 2026).
+    for (const q of ["ok", "okay", "ok.", "it's ok"]) expect(id(q), q).toBe("nod");
     // Asked back, the answer says how this day is going too.
     const back = ask("my day is going ok, how about yours?");
     expect(back.kind === "answer" && back.entry.answer).toMatch(/mine/i);
@@ -520,6 +520,49 @@ describe("the matcher's rules", () => {
     expect(id("did you work at google?")).toBe("roles");
     expect(id("did you ever work for meta")).toBe("roles");
     expect(id("did you work at Trainline?")).toBe("role-trainline");
+  });
+
+  it("reads slang and contractions as their words: u is you, ur is your, wat is what, dev is developer", () => {
+    expect(id("who r u")).toBe("about");
+    expect(id("wat do u do")).toBe("about");
+    expect(id("whats ur name")).toBe("about");
+    expect(id("designer or dev?")).toBe("design-engineer");
+    // A whole line keeps its own reading: "ya" alone is a nod, "ya sou" a Greek hello.
+    expect(id("ya")).toBe("nod");
+    expect(id("ya sou")).toBe("hello-greek");
+  });
+
+  it("counts each word of a question once for an answer, however many of its phrases hold it", () => {
+    // "skills" is both the skills answer's "skill" and its "skills": one word, so it ties with Photoshop's name, and
+    // the technology asked about wins, listed first.
+    expect(id("photoshop skills")).toBe("unlisted-photoshop");
+    expect(id("what are your skills")).toBe("skills");
+  });
+
+  it("answers the detail asked about this site before the site in general", () => {
+    expect(id("what font does this site use?")).toBe("site-type");
+    expect(id("what typeface is this website in?")).toBe("site-type");
+    expect(id("what colours does this site use?")).toBe("site-colour");
+    expect(id("does this site use cookies?")).toBe("privacy");
+    expect(id("is this site tracking me?")).toBe("privacy");
+    expect(id("is this site gdpr compliant?")).toBe("privacy");
+    expect(id("does this site have dark mode?")).toBe("dark-mode");
+    expect(id("how was this site's portrait made?")).toBe("portrait");
+    expect(id("how was this site's colour palette chosen?")).toBe("site-colour");
+    for (const q of ["how was this made?", "how was this site made?", "how was it built?"]) expect(id(q), q).toBe("site");
+    expect(id("how do the lights on this site work?")).toBe("lights");
+    expect(id("what is this site built with?")).toBe("site");
+  });
+
+  it("keeps a word inside a longer question from catching an answer it doesn't ask for", () => {
+    // "tracker" is one letter from "tracked"; "5 years" is experience as often as ambition; Office is Microsoft's.
+    expect(id("what issue tracker do you use?")).toBe("tools");
+    expect(id("do you have 5 years of react experience?")).not.toBe("own-answer");
+    expect(id("where do you see yourself in five years?")).toBe("own-answer");
+    expect(id("do you use microsoft office?")).not.toBe("availability");
+    expect(id("can you come into the office?")).toBe("availability");
+    expect(id("can i use this code?")).not.toBe("what-can-i-ask");
+    expect(id("how quickly does the page load?")).toBe("skill-accessibility");
   });
 
   it("answers echo with what was written ahead of time, never with the visitor's words", () => {

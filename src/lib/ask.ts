@@ -74,12 +74,60 @@ function same(word: string, term: string): boolean {
   return distance(word, term) <= (term.length >= 8 ? 2 : 1);
 }
 
-/** Whether the words hold the phrase, word for word and in order. */
-function holds(words: string[], phrase: string[]): boolean {
-  for (let i = 0; i + phrase.length <= words.length; i++) {
-    if (phrase.every((p, k) => same(words[i + k], p))) return true;
-  }
-  return false;
+/**
+ * Slang and contractions typed without their apostrophe, read as their words, in a question and in the phrases
+ * alike: "who r u" is "who are you", "whats ur name" is "what s your name", "dev" is "developer".
+ */
+const SLANG: Record<string, string> = {
+  u: "you",
+  r: "are",
+  ur: "your",
+  ya: "you",
+  wat: "what",
+  wot: "what",
+  wut: "what",
+  whats: "what s",
+  im: "i m",
+  ive: "i ve",
+  youre: "you re",
+  dont: "don t",
+  cant: "can t",
+  doesnt: "doesn t",
+  didnt: "didn t",
+  isnt: "isn t",
+  wont: "won t",
+  hows: "how s",
+  thats: "that s",
+  whos: "who s",
+  wheres: "where s",
+  abt: "about",
+  pls: "please",
+  plz: "please",
+  dev: "developer",
+  devs: "developers",
+  exp: "experience",
+  yrs: "years",
+  rn: "right now",
+  atm: "at the moment",
+};
+
+/** A line's or a phrase's words, as normalise() writes them, slang read as its words. */
+const read = (text: string) =>
+  normalise(text)
+    .split(" ")
+    .flatMap((w) => (SLANG[w] ?? w).split(" "));
+
+/**
+ * How many of the words an answer's phrases explain: each phrase found, word for word and in order, covers its
+ * words, and each word counts once, however many phrases hold it ("skills" is the skills answer's "skill" and its
+ * "skills", one word). So "ai pipeline" outweighs "ai", and a list of near-synonyms doesn't outweigh a name.
+ */
+function cover(words: string[], phrases: string[][]): number {
+  const covered = new Set<number>();
+  for (const phrase of phrases)
+    for (let i = 0; i + phrase.length <= words.length; i++)
+      if (phrase.every((p, k) => same(words[i + k], p))) for (let k = 0; k < phrase.length; k++) covered.add(i + k);
+  return covered.size;
 }
 
 /**
@@ -156,6 +204,9 @@ const PROJECTS = WORK.map(([key, name, ...also]) => ({
 const exactly = (words: string[], phrase: string[]) =>
   words.some((_, i) => i + phrase.length <= words.length && phrase.every((p, k) => words[i + k] === p));
 
+/** Each answer's phrases, read once. */
+const PHRASES: [Entry, string[][]][] = knowledge.map((e) => [e, e.match.map(read)]);
+
 /** A file's name reads as its name: "cat about.txt" is "cat about". Not a framework's: Next.js stays Next.js. */
 const FILE = /\.(?:txt|md|markdown|pdf|docx?|rtf|log)\b/gi;
 
@@ -186,15 +237,11 @@ export function ask(line: string): AskResult {
   // A reply ("busy", "pretty good, thanks") is the whole line or nothing (src/content/knowledge.ts).
   const reply = knowledge.find((e) => e.line?.test(text));
   if (reply) return { kind: "answer", entry: reply };
-  const words = text.split(" ");
+  const words = read(text);
   let best: Entry | null = null;
   let top = 0;
-  for (const entry of knowledge) {
-    let score = 0;
-    for (const term of entry.match) {
-      const phrase = normalise(term).split(" ");
-      if (holds(words, phrase)) score += phrase.length;
-    }
+  for (const [entry, phrases] of PHRASES) {
+    const score = cover(words, phrases);
     if (score > top) [best, top] = [entry, score];
   }
   // A project the question names outweighs as many words of an answer; on a tie the answer wins ("trainline?").

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crumbs, londonTime, nextWelcome, WELCOME } from "@/lib/window-title";
+import { crumbs, londonTime, nextWelcome, timeAnswer, WELCOME } from "@/lib/window-title";
 import { workList } from "@/content/work-list";
 
 /** A visit's storage, as the browser's sessionStorage keeps it. */
@@ -65,5 +65,11 @@ describe("the Terminal window's title", () => {
     expect(londonTime(new Date("2026-07-01T23:30:00Z"))).toBe("00:30");
     expect(londonTime(new Date("2026-03-29T00:59:00Z"))).toBe("00:59");
     expect(londonTime(new Date("2026-03-29T01:00:00Z"))).toBe("02:00");
+  });
+
+  it("answers the time and the date by the UK's clock, the day as the UK has it", () => {
+    expect(timeAnswer(new Date("2026-12-17T16:48:00Z"))).toBe("It’s 16:48 on Thursday 17 December 2026, UK time.");
+    // Just past midnight in summer, it's already the next day in the UK.
+    expect(timeAnswer(new Date("2026-07-01T23:30:00Z"))).toBe("It’s 00:30 on Thursday 2 July 2026, UK time.");
   });
 });

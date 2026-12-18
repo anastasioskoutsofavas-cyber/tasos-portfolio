@@ -15,7 +15,7 @@ import { PLACES } from "@/content/places";
 import { site } from "@/content/site";
 import { thinkingWord } from "@/content/thinking";
 import { toSectionHere } from "@/lib/section";
-import { crumbs } from "@/lib/window-title";
+import { crumbs, timeAnswer } from "@/lib/window-title";
 import { ask, type AskResult, type Command } from "@/lib/ask";
 import { asked, sendAsked } from "@/lib/asked";
 import { londonWeather, WEATHER_CREDIT, weatherAnswer } from "@/lib/weather";
@@ -662,6 +662,8 @@ export function CommandLine() {
       void Promise.all([londonWeather(), new Promise((done) => setTimeout(done, wait))]).then(([w]) =>
         ready(w ? { answer: weatherAnswer(w, question), links: [WEATHER_CREDIT] } : undefined),
       );
+    // The time and the date, read from the clock as it answers, as a terminal's date does.
+    else if (r.kind === "answer" && r.entry.id === "time") setTimeout(() => ready({ answer: timeAnswer(new Date()) }), wait);
     else if (r.kind === "show") {
       router.prefetch(r.href);
       void Promise.all([print(), new Promise((done) => setTimeout(done, wait))]).then(([m]) => {

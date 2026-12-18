@@ -2416,7 +2416,11 @@ test.describe("hero window", () => {
     await expect(log).toContainText("did you work at Trainline?");
     await expect(log).toContainText("Trainline, Mar 2022");
     await expect(log.getByRole("link", { name: /Trainline/ })).toHaveAttribute("href", "/work/trainline/");
+    // A question off the subject is told so; one with no written answer says what it can answer.
     await field.fill("what is the capital of peru?");
+    await field.press("Enter");
+    await expect(log).toContainText("this terminal only knows my work");
+    await field.fill("can you juggle?");
     await field.press("Enter");
     await expect(log).toContainText("roles, skills, work, process, availability or this site");
     await field.fill("open the cv");
@@ -2942,6 +2946,19 @@ test.describe("the weather", () => {
     // Off the live site there is no handler: the address answers with something else, and the terminal says so.
     await expect(page.locator('[data-window] [role="log"]')).toContainText("I can’t see the London sky from here right now.");
     expect([...new Set(asked)]).toEqual(["localhost:4321"]);
+  });
+});
+
+test.describe("the clock", () => {
+  test("answers the time and the date by the UK's clock, read when it answers", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-17T16:48:00Z"));
+    await page.goto("/");
+    const field = page.locator("[data-window]").getByRole("textbox", { name: /Ask a question/ });
+    for (const line of ["date", "what time is it?"]) {
+      await field.fill(line);
+      await field.press("Enter");
+    }
+    await expect(page.locator('[data-window] [role="log"]').getByText("It’s 16:48 on Thursday 17 December 2026, UK time.")).toHaveCount(2);
   });
 });
 

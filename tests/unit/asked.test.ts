@@ -30,9 +30,9 @@ describe("the question log's line", () => {
     for (const q of ["style guide", "open the style guide"]) expect(a(q), q).toBe("go:/design-system/");
     for (const q of ["word ascii", "open word ascii"]) expect(a(q), q).toBe("go:/word-ascii/");
     expect(a("message")).toBe("cmd:contact");
-    expect(a("what is the capital of peru?")).toBe("none");
+    expect(a("qwertyuiop?")).toBe("none");
     // The server takes no other kind of name (asked-lib.php's ASKED_ANSWER).
-    for (const q of ["hi", "voy", "open voy", "linkedin", "clear", "ls", "cv", "about", "metal tech", "join", "style guide", "word ascii", "what is your process?", "what is the capital of peru?"])
+    for (const q of ["hi", "voy", "open voy", "linkedin", "clear", "ls", "cv", "about", "metal tech", "join", "style guide", "word ascii", "what is your process?", "qwertyuiop?"])
       expect(a(q), q).toMatch(/^(?:none|[a-z0-9-]{1,40}|cmd:[a-z]{1,12}|go:\/[a-z0-9\/#._-]{0,80}|out:[a-z0-9.-]{1,60})$/);
   });
 

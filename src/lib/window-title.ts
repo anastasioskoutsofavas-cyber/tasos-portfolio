@@ -61,3 +61,14 @@ const clock = new Intl.DateTimeFormat("en-GB", { timeZone: T.timeZone, hour: "2-
 export function londonTime(at: Date): string {
   return clock.format(at);
 }
+
+const calendar = new Intl.DateTimeFormat("en-GB", { timeZone: T.timeZone, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+/**
+ * The Terminal's answer to the time or the date, read from the UK's clock when it answers: "It’s 16:48 on Thursday
+ * 17 December 2026, UK time." The date is put together from its parts, so every browser writes it the same way.
+ */
+export function timeAnswer(at: Date): string {
+  const part = (type: Intl.DateTimeFormatPartTypes) => calendar.formatToParts(at).find((p) => p.type === type)?.value ?? "";
+  return `It’s ${londonTime(at)} on ${part("weekday")} ${part("day")} ${part("month")} ${part("year")}, UK time.`;
+}
