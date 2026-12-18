@@ -233,6 +233,8 @@ const PROJECTS = WORK.map(([key, name, ...also]) => ({
   names: [...new Set([name, key, ...also].map(normalise))],
 }))
   .filter((p) => !p.names.some((n) => ANSWERED.has(n)))
+  // The site's own pages that print, named in a question, print as a project does ("is the word ascii skill free?").
+  .concat(PLACES.filter((p) => p.prints && !p.href.startsWith("/work/")).map(({ href, label, names }) => ({ href, label, names })))
   .map((p) => ({ ...p, names: p.names.map((n) => n.split(" ")).filter((n) => n.some((w) => !EVERYDAY.has(w))) }));
 
 /** Whether the words hold the phrase exactly, in order. */

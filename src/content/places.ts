@@ -99,13 +99,14 @@ export const PLACES: Place[] = [
     href: "/design-system/",
     label: "This site’s design system",
     names: ["system", "style guide", "styleguide", "design system page", "this site s design system", "the site s design system"],
-    opened: ["design system", "the design system"],
+    opened: ["design system", "the design system", "design tokens", "tokens"],
     prints: true,
   },
   {
     href: "/word-ascii/",
     label: "The Word-ASCII skill",
-    names: ["word ascii", "word ascii skill", "wordascii", "ascii", "ascii skill"],
+    // "the skill": the one skill the site offers, as the footer's link names it.
+    names: ["word ascii", "word ascii skill", "wordascii", "ascii", "ascii skill", "the skill"],
     prints: true,
   },
   { href: site.linkedin, label: "LinkedIn", names: ["linkedin", "linked in", "linkedin profile"], external: true },

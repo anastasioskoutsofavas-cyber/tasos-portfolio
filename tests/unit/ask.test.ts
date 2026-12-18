@@ -524,6 +524,18 @@ describe("the matcher's rules", () => {
     expect(id("how do you build a design system?")).toBe("skill-design-systems");
   });
 
+  it("prints the site's own pages named in a question, as a named project prints", () => {
+    expect(id("is the word ascii skill free?")).toBe("show:/word-ascii/");
+    expect(id("how does the word-ascii skill work?")).toBe("show:/word-ascii/");
+    expect(id("is the skill free to use?")).toBe("show:/word-ascii/");
+    expect(id("what's in your style guide?")).toBe("show:/design-system/");
+    expect(id("show me your design tokens")).toBe("show:/design-system/");
+    // Alone, design tokens still asks about the skill; "system" in a question is no page, "skills" no skill's.
+    expect(id("design tokens?")).toBe("skill-design-systems");
+    expect(id("what operating system do you use?")).toBe("none");
+    expect(id("what are the skills you use most?")).toBe("skills");
+  });
+
   it("reads a one-word command typed with a slip as the command, from five letters", () => {
     expect(id("claer")).toBe("cmd:clear");
     expect(id("contcat")).toBe("cmd:contact");
