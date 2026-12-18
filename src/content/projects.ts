@@ -91,7 +91,7 @@ export const projects: Project[] = [
       { label: "Cumulative Layout Shift", value: "0.002" },
       { label: "Speed Index", value: "1.9 s" },
     ],
-    // The owner closed their Webflow account (18 Dec 2026): its build is kept here now, and the live link stays Voy's own.
+    // The owner is closing their Webflow account (18 Dec 2026): its build is kept here now, and the live link stays Voy's own.
     build: {
       src: "/work/voy-webflow/build/index.html",
       title: "Voy’s home page, my Webflow build: a copy kept here",

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { findLeaks } from "../../scripts/check-out-lib.mjs";
 import { projects } from "@/content/projects";
 
-// The owner closed their Webflow account, so their Webflow build of Voy's home page is kept here, shown on the
+// The owner is closing their Webflow account, so their Webflow build of Voy's home page is kept here, shown on the
 // Voy Webflow page (18 Dec 2026). It is a copy of a real company's page: labelled as one, hidden from search, with
 // nothing that reaches Voy or anyone else, and nothing left on Webflow's servers to vanish with the account.
 const DIR = "public/work/voy-webflow/build";
