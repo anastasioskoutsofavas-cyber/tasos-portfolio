@@ -37,6 +37,28 @@ describe("the ask-me line's answers", () => {
     expect(id("availabilty")).toBe("availability");
   });
 
+  it("answers Astro against Next.js in the owner's words, asked either way round; each alone is still the code answer", () => {
+    // The owner asked "astro vs nextjs" in the preview and got only the list of what I code in (18 Dec 2026).
+    for (const q of [
+      "astro vs nextjs",
+      "Astro vs Next.js?",
+      "next.js vs astro",
+      "nextjs versus astro",
+      "astro or next?",
+      "which is better, astro or next.js?",
+      "should I use Next.js or Astro?",
+      "what's the difference between astro and nextjs?",
+    ])
+      expect(id(q), q).toBe("astro-or-next");
+    const r = ask("astro vs nextjs");
+    expect(r.kind === "answer" && r.entry.answer).toBe(
+      "Neither wins everywhere. Astro for content sites that should load fast with almost no JavaScript, like samothraki.com and alexandroupolis.com; Next.js where more happens in the browser, like this site. I pick per project, and the design tokens stay the same either way.",
+    );
+    // Each on its own, or both as skills, is still what I code in; and "this month or next" is about time.
+    for (const q of ["astro", "do you use astro?", "nextjs", "do you know react and next.js", "astro and next.js experience?"]) expect(id(q), q).toBe("skill-code");
+    expect(id("are you available this month or next?")).not.toBe("astro-or-next");
+  });
+
   it("runs the commands: work, cv, contact, ask and help", () => {
     expect(id("work")).toBe("cmd:work");
     expect(id("view the work")).toBe("cmd:work");

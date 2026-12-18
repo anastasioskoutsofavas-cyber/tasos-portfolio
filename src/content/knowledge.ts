@@ -216,6 +216,42 @@ export const knowledge: Entry[] = [
     links: [cv],
   },
   {
+    // The owner's own words (18 Dec 2026), after "astro vs nextjs" in the preview found only the code answer above.
+    // Beside the names, its phrases are two words or more ("astro vs", "or next js"), so a comparison outweighs that
+    // answer; it stays after skill-code, so "astro" or "next.js" alone ties and goes there, the entry listed first.
+    id: "astro-or-next",
+    topic: "skills",
+    match: [
+      "astro",
+      "nextjs",
+      "next js",
+      "astro vs",
+      "vs astro",
+      "astro versus",
+      "versus astro",
+      "astro or",
+      "or astro",
+      "between astro",
+      "nextjs vs",
+      "vs nextjs",
+      "nextjs versus",
+      "versus nextjs",
+      "nextjs or",
+      "or nextjs",
+      "between nextjs",
+      "next js vs",
+      "vs next js",
+      "next js versus",
+      "versus next js",
+      "next js or",
+      "or next js",
+      "between next js",
+    ],
+    answer:
+      "Neither wins everywhere. Astro for content sites that should load fast with almost no JavaScript, like samothraki.com and alexandroupolis.com; Next.js where more happens in the browser, like this site. I pick per project, and the design tokens stay the same either way.",
+    links: [study("samothraki", "The case study: samothraki.com")],
+  },
+  {
     id: "skill-ai",
     topic: "skills",
     match: ["claude", "claude code", "ai", "agents", "agentic", "mcp", "llm", "ship studio", "prompting", "prompts", "ai first"],
