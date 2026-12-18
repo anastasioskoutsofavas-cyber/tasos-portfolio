@@ -2,7 +2,11 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Every test here starts PHP itself, which on a busy machine can take longer than vitest's 5 seconds:
+// the time a test may take, never what it checks.
+vi.setConfig({ testTimeout: 30_000 });
 
 // scripts/write-contact-config.mjs: the deploy's step that turns CONTACT_TO in .env into the handler's settings,
 // written into the upload after the build has checked it for addresses, so the address never reaches the repo or a page.

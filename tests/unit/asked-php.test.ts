@@ -3,7 +3,11 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Every test here starts PHP itself, which on a busy machine can take longer than vitest's 5 seconds:
+// the time a test may take, never what it checks.
+vi.setConfig({ testTimeout: 30_000 });
 
 // The question log's handler (public/api/asked-lib.php), run through the PHP command line, as the contact handler's
 // tests run theirs. Skipped where PHP isn't installed; the deploy runs these tests on a machine that has it.
