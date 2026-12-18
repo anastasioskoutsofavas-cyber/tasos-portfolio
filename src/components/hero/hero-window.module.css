@@ -521,6 +521,11 @@
     max-height: calc(var(--rows) * var(--win-line) + 2 * var(--win-pad-y));
   }
 
+  /* No resizing on a phone: no grips reach past the window, so it may sit right under the site's title bar. */
+  .window {
+    --grip-reach: 0px;
+  }
+
   .grip {
     display: none;
   }
