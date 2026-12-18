@@ -25,23 +25,21 @@ export function over(top: string, alpha: number, bottom: string): string {
 
 const c = tokens.color;
 const d = tokens.dark;
-/** The text and background pairs the site uses, in light mode and in dark, on the window and on the dark pane. */
+/** The text and background pairs the site uses, in light mode and in dark, on the window and on a drawn terminal. */
 export const textPairs = [
   { mode: "light", name: "Text on the window", fg: c.ink, bg: c.paper },
   { mode: "light", name: "Grey on the window", fg: c.muted, bg: c.paper },
   { mode: "light", name: "Action on the window", fg: c.action, bg: c.paper },
-  { mode: "light", name: "Text on the pane", fg: c["editor-text"], bg: c.editor },
-  { mode: "light", name: "Grey on the pane", fg: c["editor-gutter"], bg: c.editor },
-  { mode: "light", name: "Action on the pane", fg: d.action, bg: c.editor },
+  { mode: "light", name: "Text on a drawn terminal", fg: c["editor-text"], bg: c.editor },
+  { mode: "light", name: "Grey on a drawn terminal", fg: c["editor-gutter"], bg: c.editor },
   { mode: "light", name: "Grey on a person's box", fg: c.muted, bg: over(c.ink, 0.05, c.paper) },
   { mode: "light", name: "Grey on the focus box", fg: c.muted, bg: over(c.blue, 0.05, c.paper) },
   { mode: "light", name: "Action on a CV card", fg: c.action, bg: over(c.blue, 0.04, c.paper) },
   { mode: "dark", name: "Text on the window", fg: d.ink, bg: d.paper },
   { mode: "dark", name: "Grey on the window", fg: d.muted, bg: d.paper },
   { mode: "dark", name: "Action on the window", fg: d.action, bg: d.paper },
-  { mode: "dark", name: "Text on the pane", fg: c["editor-text"], bg: d.editor },
-  { mode: "dark", name: "Grey on the pane", fg: c["editor-gutter"], bg: d.editor },
-  { mode: "dark", name: "Action on the pane", fg: d.action, bg: d.editor },
+  { mode: "dark", name: "Text on a drawn terminal", fg: c["editor-text"], bg: d.editor },
+  { mode: "dark", name: "Grey on a drawn terminal", fg: c["editor-gutter"], bg: d.editor },
   { mode: "dark", name: "Grey on a person's box", fg: d.muted, bg: over(d.ink, 0.06, d.paper) },
   { mode: "dark", name: "Action on a CV card", fg: d.action, bg: over(d.blue, 0.04, d.paper) },
 ] as const;

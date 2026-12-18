@@ -26,8 +26,8 @@ const roles: [string, string, string, string][] = [
   ["muted", "Second lines, the grey", c.muted, d.muted],
   ["action", "Links and the one action", c.action, d.action],
   ["desk", "The desk around the window", c.desk, d.desk],
-  ["editor", "The pane under the hero", c.editor, d.editor],
-  ["editor-text", "Text on the pane", c["editor-text"], c["editor-text"]],
+  ["editor", "A drawn terminal’s ground", c.editor, d.editor],
+  ["editor-text", "Text on a drawn terminal", c["editor-text"], c["editor-text"]],
 ];
 
 /** A contrast ratio, written out and kept on the element for checking. */
@@ -204,7 +204,7 @@ export default function DesignSystemPage() {
               <tr>
                 <th scope="col">Colour</th>
                 <th scope="col">Light, on white</th>
-                <th scope="col">Dark, on the window and the pane</th>
+                <th scope="col">Dark, on the dark page and a drawn terminal</th>
               </tr>
             </thead>
             <tbody>
@@ -227,7 +227,7 @@ export default function DesignSystemPage() {
           <p className={s.measure}>Each type in one of Claude Code’s colours, always written out, so colour is never the only sign.</p>
           <div className={s.typesPair}>
             {(["light", "pane"] as const).map((where) => (
-              <ul key={where} className={`${s.types} ${where === "pane" ? `${s.pane} on-dark` : ""}`} aria-label={`Project types ${where === "pane" ? "on the dark pane" : "on the window"}`}>
+              <ul key={where} className={`${s.types} ${where === "pane" ? `${s.pane} on-dark` : ""}`} aria-label={`Project types ${where === "pane" ? "on a drawn terminal" : "on the window"}`}>
                 {Object.entries(tokens.kind).map(([type, name]) => (
                   <li key={type}>
                     <span style={{ color: `var(--kind-${type})` }}>{type}</span> <span className={s.note}>{name}</span>
@@ -305,7 +305,7 @@ export default function DesignSystemPage() {
         <Section id="focus" title="Focus">
           <p className={s.measure}>
             Every link and control shows a {tokens.focus.width} ring, {tokens.focus.offset} clear of it: <code>{tokens.focus.color}</code>{" "}
-            on the window, <code>{tokens.focus.colorOnBlue}</code> on the dark pane, <code>{d.ink}</code> in dark mode. Tap
+            on the window, <code>{tokens.focus.colorOnBlue}</code> on the dark terminal, <code>{d.ink}</code> in dark mode. Tap
             areas are 44px. Press Tab to see it.
           </p>
         </Section>

@@ -7,10 +7,10 @@ describe("contrast", () => {
     expect(contrast("#2529d8", "#2529d8")).toBeCloseTo(1, 5);
   });
 
-  it("checks the grey on the window, on the pane and on the drawings' person and focus boxes, in both modes", () => {
+  it("checks the grey on the window, on a drawn terminal and on the drawings' person and focus boxes, in both modes", () => {
     const names = textPairs.map((p) => `${p.mode}: ${p.name}`);
     for (const mode of ["light", "dark"]) {
-      for (const name of ["Grey on the window", "Grey on the pane", "Grey on a person's box"]) expect(names).toContain(`${mode}: ${name}`);
+      for (const name of ["Grey on the window", "Grey on a drawn terminal", "Grey on a person's box"]) expect(names).toContain(`${mode}: ${name}`);
     }
     expect(names).toContain("light: Grey on the focus box");
   });

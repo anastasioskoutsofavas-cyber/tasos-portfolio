@@ -66,6 +66,22 @@ a.name:focus-visible {
   color: var(--color-muted);
 }
 
+/*
+ * As a list, the projects sit on the page's own ground, with no dark pane to set them off: a dashed rule between them,
+ * halfway through the blank line, which splits around it. As cards, each is a box of its own and needs none.
+ */
+:global(:root:not([data-work-view="cards"])) .list {
+  gap: 0;
+}
+
+:global(:root:not([data-work-view="cards"])) .item {
+  padding-block: calc(var(--type-body-line) / 2);
+}
+
+:global(:root:not([data-work-view="cards"])) .item + .item {
+  border-top: 1px dashed var(--color-ink-25);
+}
+
 @media (max-width: 767px) {
   .item {
     padding-inline-start: 4ch;

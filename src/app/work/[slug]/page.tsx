@@ -44,7 +44,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
   return <ProjectPage project={project} />;
 }
 
-/** A case study: it opens on the dark band, as a project's page does, then tells the problem, the work and the proof. */
+/** A case study: it opens on its band, as a project's page does, then tells the problem, the work and the proof. */
 function CaseStudyPage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
   // Its types, as the home page's list gives them: the first is the page's colour.
   const types = workList().find((w) => w.key === study.slug)!.types;
@@ -56,7 +56,7 @@ function CaseStudyPage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
     <>
       <main id="main" className={s.main}>
         <article data-kind={types[0]}>
-          <div className={`${s.band} gutter on-dark`} data-band="">
+          <div className={`${s.band} gutter`} data-band="">
             <header className={s.header}>
               <p className={s.types}>
                 {types.map((t) => (

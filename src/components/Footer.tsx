@@ -11,7 +11,7 @@ import s from "./Footer.module.css";
 export function Footer() {
   const repo = site.repoUrl;
   return (
-    <footer className={`${s.footer} gutter on-dark`}>
+    <footer className={`${s.footer} gutter`}>
       {repo && (
         <p className={s.code}>
           git clone{" "}

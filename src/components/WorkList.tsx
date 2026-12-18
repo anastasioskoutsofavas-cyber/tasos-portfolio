@@ -19,7 +19,7 @@ function Name({ name }: { name: string }) {
 }
 
 /**
- * All the work on the dark pane, case studies first, every item alike: its name opens its page here, where its
+ * All the work, case studies first, every item alike: its name opens its page here, where its
  * pictures and its links are. As a list, each item is a numbered line: its name, then its types (each in its colour
  * and written out) and what was done. The switch above lays the same items out as cards, a periodic table of
  * projects: each card its number, its two-letter symbol in its first type's colour, its name and its types.

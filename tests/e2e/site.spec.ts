@@ -164,7 +164,9 @@ test.describe("home", () => {
     expect(body).toMatch(/^"JetBrains Mono".* \| 14px \| 22px$/);
     expect(await type("#work li:first-child > :first-child")).toBe(body);
     expect(await type("#work li:first-child > p:last-of-type")).toBe(body);
-    expect(await page.locator("#work ul").evaluate((e) => getComputedStyle(e).rowGap)).toBe("22px");
+    // One blank line between projects: half a line each side of the dashed rule between them.
+    expect(await page.locator("#work ul").evaluate((e) => getComputedStyle(e).rowGap)).toBe("0px");
+    expect(await page.locator("#work li").nth(1).evaluate((e) => [getComputedStyle(e).paddingTop, getComputedStyle(e).paddingBottom])).toEqual(["11px", "11px"]);
     expect(await type("[data-window]")).toMatch(/ \| 12px \| 18px$/);
   });
 
@@ -515,16 +517,19 @@ test.describe("project pages", () => {
   });
 
   for (const [path, pictures] of [["/work/euroglass/", 1], ["/work/voy/", 0]] as const) {
-    test(`${path} opens on a dark band, in light mode too: its type, its name, its words and its first picture if it has one`, async ({ page }) => {
+    test(`${path} opens on its band, in the page's own light: its type, its name, its words and its first picture if it has one`, async ({ page }) => {
       await page.goto(path);
       const band = page.locator("[data-band]");
       await expect(band).toHaveCount(1);
-      expect(luminance(await band.evaluate((e) => getComputedStyle(e).backgroundColor))).toBeLessThan(0.15);
-      expect(luminance(await page.evaluate(() => getComputedStyle(document.body).backgroundColor))).toBeGreaterThan(0.9);
+      // One colour throughout: the band shows the light page through it, and its words read on it.
+      expect(await band.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+      const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      expect(luminance(ground)).toBeGreaterThan(0.9);
       await expect(band.locator("h1")).toHaveCount(1);
-      const [title, ground] = await band.locator("h1").evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e.closest("[data-band]")!).backgroundColor]);
+      const title = await band.locator("h1").evaluate((e) => getComputedStyle(e).color);
       expect(contrast(title, ground), `${title} on ${ground}`).toBeGreaterThanOrEqual(4.5);
-      expect(luminance(await band.locator("p").first().evaluate((e) => getComputedStyle(e).color))).toBeGreaterThan(0.6);
+      const words = await band.locator("p").first().evaluate((e) => getComputedStyle(e).color);
+      expect(contrast(words, ground), `${words} on ${ground}`).toBeGreaterThanOrEqual(4.5);
       await expect(band.locator("img")).toHaveCount(pictures);
       // The band starts right under the title bar: no light strip above it.
       const bar = (await page.locator("[data-navbar]").boundingBox())!;
@@ -536,10 +541,10 @@ test.describe("project pages", () => {
     await page.goto("/work/voy-webflow/");
     const band = page.locator("[data-band]");
     const colour = (l: import("@playwright/test").Locator, pseudo: string | null = null) => l.evaluate((e, p) => getComputedStyle(e, p).color, pseudo);
-    // On the dark band, the types' dark shades: design-system yellow, website blue.
-    expect(await colour(band.locator("h1"))).toBe("rgb(249, 217, 73)");
+    // On the band, in the light page's own colours: the types' light shades, design-system yellow, website blue.
+    expect(await colour(band.locator("h1"))).toBe("rgb(139, 114, 5)");
     await expect(band.locator("[data-type]")).toHaveText(["design-system", "website"]);
-    expect(await band.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(249, 217, 73)", "rgb(142, 144, 255)"]);
+    expect(await band.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(139, 114, 5)", "rgb(37, 41, 216)"]);
     // The title's prompt stays grey, as a terminal's does.
     expect(await colour(band.locator("h1"), "::before")).toBe(await colour(band.locator("dt").first()));
     // On the light page under it, the first type's light shade marks each heading's prompt and each bullet.
@@ -547,6 +552,10 @@ test.describe("project pages", () => {
     expect(await colour(did.locator("h2"), "::before")).toBe("rgb(139, 114, 5)");
     expect(await did.locator("li").first().evaluate((e) => getComputedStyle(e, "::marker").color)).toBe("rgb(139, 114, 5)");
     expect(await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa"]).analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
+    // In dark mode, the band takes the dark page's shades, as the whole page does.
+    await page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" }).click();
+    expect(await colour(band.locator("h1"))).toBe("rgb(249, 217, 73)");
+    expect(await band.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(249, 217, 73)", "rgb(142, 144, 255)"]);
   });
 
   test("a case study names its type as the list does: the word in its colour, not a capitalised label", async ({ page }) => {
@@ -554,8 +563,8 @@ test.describe("project pages", () => {
     const band = page.locator("[data-band]");
     const type = band.locator("[data-type]");
     await expect(type).toHaveText(["product"]);
-    expect(await type.evaluate((t) => [getComputedStyle(t).color, getComputedStyle(t).textTransform])).toEqual(["rgb(153, 213, 143)", "none"]);
-    expect(await band.locator("h1").evaluate((e) => getComputedStyle(e).color)).toBe("rgb(153, 213, 143)");
+    expect(await type.evaluate((t) => [getComputedStyle(t).color, getComputedStyle(t).textTransform])).toEqual(["rgb(61, 131, 49)", "none"]);
+    expect(await band.locator("h1").evaluate((e) => getComputedStyle(e).color)).toBe("rgb(61, 131, 49)");
   });
 
   // Every page the site is built with, the style guide and every project included, so a new page keeps the rule too.
@@ -1157,6 +1166,84 @@ test.describe("the terminal's questions without JavaScript", () => {
   });
 });
 
+// The owner (18 Dec): "the site starts in light mode including the main projects section, the nav mode button switches
+// the site overall including the main". One colour throughout: no dark pane under the light hero, no dark band, no dark
+// footer.
+test.describe("the site in one colour: light from the start, and the moon turns it all", () => {
+  const ground = (page: import("@playwright/test").Page, sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  const axe = (page: import("@playwright/test").Page, sel?: string) => {
+    const a = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]);
+    return (sel ? a.include(sel) : a).analyze().then((r) => r.violations.map((v) => v.id));
+  };
+  const moon = (page: import("@playwright/test").Page) => page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" });
+
+  for (const view of ["cards", "list"] as const)
+    test(`it starts light, the work as ${view} included, and the moon turns it all dark, the work and the footer with it`, async ({ page }) => {
+      await choose(page, view);
+      await page.goto("/");
+      for (const [theme, paper, ink] of [["light", "rgb(255, 255, 255)", "rgb(0, 0, 0)"], ["dark", "rgb(24, 24, 24)", "rgb(228, 228, 228)"]] as const) {
+        if (theme === "dark") await moon(page).click();
+        expect(await ground(page, "body"), theme).toBe(paper);
+        // The work paints the page's own ground, solid, as it comes up over the hero; the footer shows the page's through.
+        expect(await ground(page, "#work"), theme).toBe(paper);
+        expect(await ground(page, "footer"), theme).toBe("rgba(0, 0, 0, 0)");
+        expect(await page.locator("#work li a").first().evaluate((a) => getComputedStyle(a).color), theme).toBe(ink);
+        expect(await axe(page, "#work"), theme).toEqual([]);
+      }
+    });
+
+  test("a project's band is the page's own too, light and dark, and its page passes its checks in both", async ({ page }) => {
+    await page.goto("/work/euroglass/");
+    expect(await ground(page, "[data-band]")).toBe("rgba(0, 0, 0, 0)");
+    expect(await axe(page)).toEqual([]);
+    await moon(page).click();
+    expect(await ground(page, "body")).toBe("rgb(24, 24, 24)");
+    expect(await ground(page, "[data-band]")).toBe("rgba(0, 0, 0, 0)");
+    expect(await axe(page)).toEqual([]);
+  });
+
+  test("a rule in the ink marks where the hero ends, edge to edge, as the title bar's own rule marks where the page begins", async ({ page }) => {
+    await page.goto("/");
+    const edge = () =>
+      page.locator("#work").evaluate((w) => {
+        const c = getComputedStyle(w);
+        return { style: c.borderTopStyle, width: c.borderTopWidth, colour: c.borderTopColor, across: Math.round(w.getBoundingClientRect().width) };
+      });
+    const pane = await page.locator("main").evaluate((m) => Math.round(m.getBoundingClientRect().width));
+    for (const theme of ["light", "dark"]) {
+      if (theme === "dark") await moon(page).click();
+      const ink = await page.evaluate(() => getComputedStyle(document.body).color);
+      expect(await edge(), theme).toEqual({ style: "solid", width: "1px", colour: ink, across: pane });
+    }
+  });
+
+  test("the list draws a dashed line between its projects, halfway through the blank line around each; the cards need none", async ({ page }) => {
+    await choose(page, "list");
+    await page.goto("/");
+    const items = page.locator("#work li");
+    expect(await items.nth(0).evaluate((li) => getComputedStyle(li).borderTopStyle)).toBe("none");
+    expect(await items.nth(1).evaluate((li) => getComputedStyle(li).borderTopStyle)).toBe("dashed");
+    // The items meet, each padded half a line, so the rule sits halfway through the blank line between two projects.
+    const [a, b] = [await items.nth(0).boundingBox(), await items.nth(1).boundingBox()];
+    expect(Math.round(b!.y - (a!.y + a!.height))).toBe(0);
+    expect(await items.nth(1).evaluate((li) => getComputedStyle(li).paddingTop)).toBe("11px");
+    // Each number keeps to its name's line, 2px above it, as before the rules.
+    for (const i of [0, 1, 2]) {
+      const [number, name] = [await items.nth(i).locator("[data-number]").boundingBox(), await items.nth(i).getByRole("link").first().boundingBox()];
+      expect(Math.abs(number!.y - name!.y + 2), `item ${i}`).toBeLessThanOrEqual(0.5);
+    }
+    // The rule is the ink at a quarter, light on the dark page as it is dark on the light one.
+    const rule = () => items.nth(1).evaluate((li) => getComputedStyle(li).borderTopColor);
+    expect(await rule()).toBe("rgba(0, 0, 0, 0.25)");
+    await moon(page).click();
+    expect(await rule()).toBe("rgba(228, 228, 228, 0.25)");
+    expect(await axe(page, "#work")).toEqual([]);
+    // As cards, each project is a box of its own, its border whole on every side: no dashed rule between them.
+    await page.evaluate(() => (document.documentElement.dataset.workView = "cards"));
+    expect(await items.nth(1).evaluate((li) => [getComputedStyle(li).borderTopStyle, getComputedStyle(li).borderBottomStyle])).toEqual(["solid", "solid"]);
+  });
+});
+
 test.describe("the circle in the terminal: the terminal agrees with the site, or is its opposite", () => {
   const ground = (page: import("@playwright/test").Page, sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundColor);
   // Filled whole, the circle; half filled, its half: the circle's own look for each.
@@ -1169,30 +1256,30 @@ test.describe("the circle in the terminal: the terminal agrees with the site, or
     await expect(circle).toHaveAttribute("aria-checked", "false");
     expect(await drawn(circle)).toBe("half");
     expect((await circle.boundingBox())!.height).toBeGreaterThanOrEqual(24);
-    // Half: a dark terminal on the light page, over the dark pane under the hero.
+    // Half: a dark terminal on the light page, the work under the hero light with it.
     expect(await ground(page, "[data-window]")).toBe("rgb(30, 30, 30)");
     expect(await ground(page, "body")).toBe("rgb(255, 255, 255)");
-    expect(await ground(page, "#work")).toBe("rgb(24, 24, 24)");
+    expect(await ground(page, "#work")).toBe("rgb(255, 255, 255)");
     const footer = await ground(page, "footer");
     await circle.focus();
     await page.keyboard.press("Space");
     await expect(circle).toHaveAttribute("aria-checked", "true");
     expect(await drawn(circle)).toBe("full");
-    // Full: the terminal agrees with the light page, and only the terminal turns: the page, the pane under the hero
-    // and the footer keep their colours.
+    // Full: the terminal agrees with the light page, and only the terminal turns: the page, the work and the footer
+    // keep their colours.
     expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
     expect(await ground(page, "body")).toBe("rgb(255, 255, 255)");
-    expect(await ground(page, "#work")).toBe("rgb(24, 24, 24)");
+    expect(await ground(page, "#work")).toBe("rgb(255, 255, 255)");
     expect(await ground(page, "footer")).toBe(footer);
     await expect(page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" })).toHaveAttribute("aria-checked", "false");
     expect(await new AxeBuilder({ page }).include("[data-window]").analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
-    // Kept: after a reload, and on the next page, whose band stays dark.
+    // Kept: after a reload, and on the next page, whose band is the page's own.
     await page.reload();
     await expect(circle).toHaveAttribute("aria-checked", "true");
     expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
     await page.goto("/work/euroglass/");
     expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
-    expect(await ground(page, "[data-band]")).toBe("rgb(24, 24, 24)");
+    expect(await ground(page, "[data-band]")).toBe("rgba(0, 0, 0, 0)");
     // And half again: the light page's opposite.
     await circle.click();
     expect(await drawn(circle)).toBe("half");
@@ -1206,13 +1293,13 @@ test.describe("the circle in the terminal: the terminal agrees with the site, or
     // Half: the moon turns the page dark and the terminal white, its opposite.
     await moon.click();
     expect(await ground(page, "body")).toBe("rgb(24, 24, 24)");
-    expect(await ground(page, "#work")).toBe("rgb(20, 20, 20)");
+    expect(await ground(page, "#work")).toBe("rgb(24, 24, 24)");
     expect(await ground(page, "[data-window]")).toBe("rgb(255, 255, 255)");
     // Full: the terminal alone turns, to agree with the dark page.
     await circle.click();
     expect(await ground(page, "[data-window]")).toBe("rgb(30, 30, 30)");
     expect(await ground(page, "body")).toBe("rgb(24, 24, 24)");
-    expect(await ground(page, "#work")).toBe("rgb(20, 20, 20)");
+    expect(await ground(page, "#work")).toBe("rgb(24, 24, 24)");
     // The moon turns everything, and the terminal goes on agreeing: white on the light page.
     await moon.click();
     expect(await ground(page, "body")).toBe("rgb(255, 255, 255)");
@@ -2448,7 +2535,7 @@ test.describe("the home page as you scroll", () => {
         [width - 24, work0.y - 240 + 8] as const,
       );
       expect(front).toBe(true);
-      // And it hides what it covers: its ground is solid and dark, light and dark, whether the terminal agrees or not.
+      // And it hides what it covers: its ground is solid, the page's own, light and dark, whether the terminal agrees or not.
       for (const [theme, matches] of [["light", false], ["light", true], ["dark", false], ["dark", true]] as const) {
         const ground = await page.evaluate(
           ([theme, matches]) => {
@@ -2460,7 +2547,7 @@ test.describe("the home page as you scroll", () => {
           },
           [theme, matches] as const,
         );
-        expect(ground, `${theme}, ${matches ? "the terminal agreeing" : "the terminal its opposite"}`).toBe(theme === "light" ? "rgb(24, 24, 24)" : "rgb(20, 20, 20)");
+        expect(ground, `${theme}, ${matches ? "the terminal agreeing" : "the terminal its opposite"}`).toBe(theme === "light" ? "rgb(255, 255, 255)" : "rgb(24, 24, 24)");
       }
       // At the end of the page the hero is behind the work, never below it.
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

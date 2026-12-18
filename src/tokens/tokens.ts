@@ -31,7 +31,7 @@ export const tokens = {
     desk: "#ececec",
     /**
      * A Cursor editor pane (Cursor Dark High Contrast): its background, its bars, its text (Cursor Dark's #d6d6dd)
-     * and its line numbers (#e4e4e4 at 55% on the pane). The work list is set in one.
+     * and its line numbers (#e4e4e4 at 55% on it). A drawing of a terminal is set in one.
      */
     editor: "#181818",
     "editor-bar": "#141414",
@@ -186,7 +186,7 @@ export const tokens = {
     },
   },
   /**
-   * Claude Code's colours: `dark` as it draws them in a dark terminal (on the dark pane and in dark mode), `light`
+   * Claude Code's colours: `dark` as it draws them in a dark terminal (on the terminal's dark face and in dark mode), `light`
    * the same hue darkened to pass 4.5:1 on white. Highlighting is the colour of the letters, never a block, and a
    * colour always comes with words that say the same thing.
    */
@@ -228,8 +228,8 @@ export const tokens = {
     think: { min: 2000, max: 2600 },
   },
   /**
-   * Dark mode (the visitor's own switch, never the system's): the window is Cursor Dark High Contrast's #181818, its bar and the pane under
-   * the hero #141414, text #e4e4e4 and Claude Code's grey #a8a8a8. Each overrides the light colour of the same name.
+   * Dark mode (the visitor's own switch, never the system's): the window is Cursor Dark High Contrast's #181818, its bar and a drawn
+   * terminal's ground #141414, text #e4e4e4 and Claude Code's grey #a8a8a8. Each overrides the light colour of the same name.
    */
   dark: {
     paper: "#181818",
@@ -337,8 +337,9 @@ export function tokensToCss(t: Tokens): string {
   ].join("");
   // Headings, and the faint rules and panels drawn in the ink's tints: each face takes its own shade of them.
   const tints = ["blue", "blue-5", "ink-5", "ink-25", "ink-60"] as const;
-  // Any dark surface (the pane under the hero, a project's band, the footer) takes this class, in both modes: the
-  // editor's ground, light letters, and the dark shade of every colour.
+  // A dark surface drawn in a page (a terminal in a drawing, the style guide's sample) takes this class, in both
+  // modes: the editor's ground, light letters, and the dark shade of every colour. The site's own surfaces are the
+  // page's.
   const onDark = [
     "--color-ink:var(--color-editor-text);--color-muted:var(--color-editor-gutter);",
     "--color-action:var(--action-on-dark);--focus-color:var(--focus-color-on-blue);",
@@ -372,7 +373,7 @@ export function tokensToCss(t: Tokens): string {
   const kinds = Object.keys(t.kind)
     .map((k) => `[data-type="${k}"]{color:var(--kind-${k});}[data-kind="${k}"],[data-kind="${k}"] .on-dark{--kind:var(--kind-${k});}`)
     .join("");
-  // The dark surfaces, whatever the terminal wears: the circle in it turns the terminal alone.
+  // The drawn dark surfaces, whatever the terminal wears: the circle in it turns the terminal alone.
   const surfaces = `:root .on-dark{background-color:var(--color-editor);${onDark}}`;
   // Light until the visitor switches dark mode on (src/lib/theme.ts): the site never follows the system's setting.
   return `:root{color-scheme:light;${base.join("")}}${media.join("")}:root[data-theme="dark"]{color-scheme:dark;${dark}}${surfaces}${flip}${kinds}`;
