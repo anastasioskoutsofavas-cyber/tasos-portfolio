@@ -64,13 +64,14 @@ function distance(a: string, b: string): number {
 
 /**
  * Two words are the same word: exactly, or with one slip from five letters, two from eight. A slip never changes
- * the first letter: typos rarely do, and other words often differ only there ("looking" is not "booking").
+ * the first letter: typos rarely do, and other words often differ only there ("looking" is not "booking"). A word
+ * an answer knows is typed as meant, never as a slip for another: "claude" is not "clause", "passport" not "password".
  */
 function same(word: string, term: string): boolean {
   if (word === term) return true;
   // A plural is the same word, from three letters: "logos" is "logo", "fonts" is "font" ("ais" isn't "ai").
   if ((term.length >= 3 && word === `${term}s`) || (word.length >= 3 && term === `${word}s`)) return true;
-  if (term.length < 5 || word.length < 4 || word[0] !== term[0]) return false;
+  if (term.length < 5 || word.length < 4 || word[0] !== term[0] || KNOWN.has(word)) return false;
   return distance(word, term) <= (term.length >= 8 ? 2 : 1);
 }
 
@@ -86,6 +87,7 @@ const SLANG: Record<string, string> = {
   wat: "what",
   wot: "what",
   wut: "what",
+  waht: "what",
   whats: "what s",
   im: "i m",
   ive: "i ve",
@@ -159,7 +161,7 @@ function cover(words: string[], phrases: string[][]): number {
  */
 const OPEN =
   /^(?:please )?(?:open|go back to|get back to|back to|return to|get to|go to|goto|go back|go|visit|take me back to|take me back|take me to|bring me back to|bring me back|bring me to|navigate to|load|launch|jump to|cd)\s+(.+)$/;
-const SHOW = /^(?:please )?(?:show me|show|view|see|cat|print|read|list|where is|where s|where are|find)\s+(.+)$/;
+const SHOW = /^(?:please )?(?:show me|show|view|see|cat|print|read|list|where is|where s|wheres|where are|find)\s+(.+)$/;
 const THE = /^(?:the|your)\s+(.+)$/;
 const PAGE = /^(.+?)\s+(?:page|project|case study|site|website|profile|please|here|in here|in the terminal|in this window|for me)$/;
 /** A request before those words ("how do i", "can you"), which leaves the line a request to go or to see. */
@@ -283,7 +285,7 @@ export function ask(line: string): AskResult {
   const slip = text.includes(" ") ? undefined : meant(text);
   if (slip) return ask(slip);
   // "contact" anywhere is a message, before the typo-tolerant answers can read it as "contract".
-  if (/\b(send (me |you |tasos )?a (request|message)|get in touch|contact|(message|(e ?)?mail|write to|talk to|reach) (you|me|tasos)|reach out)\b/.test(text))
+  if (/^message\b|\b(send (me |you |tasos )?a (request|message)|get in touch|contact|(message|(e ?)?mail|write to|talk to|reach) (you|me|tasos)|reach out)\b/.test(text))
     return { kind: "command", command: "contact" };
   // A line in another script, Greek's hello: normalise() keeps only a-z and digits, so it's read as typed.
   const typed = line.slice(0, 500).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();

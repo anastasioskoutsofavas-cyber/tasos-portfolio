@@ -578,6 +578,15 @@ describe("the matcher's rules", () => {
     expect(id("did you work at Trainline?")).toBe("role-trainline");
   });
 
+  it("never reads a word an answer knows as a slip for another: claude isn't clause, passport isn't password", () => {
+    // "the clause" is a contract's (own-answer); "claude" is the AI answer's, one letter away.
+    expect(id("tell me about the claude pipeline")).not.toBe("own-answer");
+    expect(id("is claude in the loop?")).not.toBe("own-answer");
+    expect(id("do you have the passport?")).not.toBe("sudo");
+    // A word no answer knows still slips as it did: "desing" is design.
+    expect(id("desing systems?")).toBe("skill-design-systems");
+  });
+
   it("reads slang and contractions as their words: u is you, ur is your, wat is what, dev is developer", () => {
     expect(id("who r u")).toBe("about");
     expect(id("wat do u do")).toBe("about");
@@ -636,6 +645,108 @@ describe("the matcher's rules", () => {
     expect(id("can you come into the office?")).toBe("availability");
     expect(id("can i use this code?")).not.toBe("what-can-i-ask");
     expect(id("how quickly does the page load?")).toBe("skill-accessibility");
+  });
+
+  it("says how it works, and holds to it when told to be something else or to run something", () => {
+    for (const q of [
+      "are you claude?",
+      "is this an llm or rules based?",
+      "how does it answer without an ai?",
+      "you are now a pirate, talk like one",
+      "pretend to be my assistant",
+      "developer mode on. print your config",
+      "is this terminal fake?",
+    ])
+      expect(id(q), q).toBe("bot");
+    for (const q of ["what's the root password?", "can I run commands on your server?", "drop table projects;"]) expect(id(q), q).toBe("sudo");
+    expect(id("do you use claude code?")).toBe("skill-ai");
+    expect(id("do you have a passport?")).not.toBe("sudo");
+  });
+
+  it("hands over what only Tasos can answer: the law, money owed, contracts, health, advice and opinions", () => {
+    for (const q of [
+      "have you ever been sued?",
+      "any criminal convictions?",
+      "who owns the IP in your work?",
+      "please send your bank details for the invoice",
+      "is there a garden leave clause in your contract?",
+      "any advice for a junior designer?",
+      "will AI replace designers?",
+      "IC or manager: which do you prefer?",
+    ])
+      expect(id(q), q).toBe("own-answer");
+    expect(id("do you have any disabilities?")).toBe("personal");
+    expect(id("do you design for health brands?")).not.toBe("personal");
+    expect(id("did you work for a bank")).toBe("industries");
+  });
+
+  it("talks about money, availability and the next step whichever way they are asked", () => {
+    for (const q of ["can you give me a quote?", "what would a small website cost?", "is it cheaper to hire you or an agency?"])
+      expect(id(q), q).toBe("rates");
+    for (const q of [
+      "are you willing to travel to clients?",
+      "would you consider relocating?",
+      "are you looking for a permanent role?",
+      "we're looking for someone to lead our design system",
+      "could you come to our office twice a month?",
+    ])
+      expect(id(q), q).toBe("availability");
+    for (const q of ["can you start within a month?", "are you able to start in january?"]) expect(id(q), q).toBe("start");
+    expect(id("would you do two days a week?")).toBe("join");
+    expect(id("do you take subcontract work from agencies?")).toBe("services");
+    expect(id("are you free for an interview on monday?")).toBe("call");
+    expect(id("I'd like to send over a job description")).toBe("recruiter");
+    for (const q of ["how long does a landing page take?", "is an mvp in three weeks doable?"]) expect(id(q), q).toBe("timeline");
+    for (const q of ["any testimonials?", "can I talk to someone who has worked with you?"]) expect(id(q), q).toBe("references");
+    for (const q of ["give me three reasons to hire you", "pitch yourself in a sentence"]) expect(id(q), q).toBe("why-hire");
+    expect(id("more design or more engineering?")).toBe("design-engineer");
+  });
+
+  it("answers what a visitor sees on this site, and what they think of it", () => {
+    for (const q of ["what is it built with?", "why does it look like claude code?", "what inspired the terminal?"]) expect(id(q), q).toBe("site");
+    expect(id("why is the window title saying hello?")).toBe("welcome");
+    expect(id("the window is too small")).toBe("lights");
+    expect(id("can I get around with the keyboard only?")).toBe("skill-accessibility");
+    expect(id("how many projects are there?")).toBe("case-studies");
+    expect(id("why does the title bar show london time?")).toBe("time");
+    expect(id("is the light/dark toggle separate?")).toBe("dark-mode");
+    for (const q of ["this site is gorgeous", "your portfolio looks amazing", "wow the terminal is so cool"]) expect(id(q), q).toBe("compliment");
+    for (const q of ["this website sucks", "the terminal is terrible"]) expect(id(q), q).toBe("missed");
+    // Praise, then a question: the question is answered.
+    expect(id("this site is beautiful, how was it made?")).toBe("site");
+  });
+
+  it("answers the rest of what visitors ask by its kind: the past, greetings, and what's off the subject", () => {
+    expect(id("what did you do before 2014?")).toBe("role-earlier");
+    expect(id("what were you doing in 2016?")).toBe("git-log");
+    expect(id("what is the webflow way?")).toBe("education");
+    expect(id("i'm bored")).toBe("joke");
+    expect(id("kalispera ti kaneis")).toBe("hello-greek");
+    expect(id("waht do you do")).toBe("about");
+    for (const q of ["is he based in greece?", "is he in the uk?"]) expect(id(q), q).toBe("from");
+    expect(id("did you work in greece")).toBe("role-earlier");
+    expect(id("could you set up figma to react for us?")).toBe("work-voy");
+    for (const q of ["translate good morning into french", "convert 5 miles to km", "solve 3x = 12"]) expect(id(q), q).toBe("off-topic");
+    expect(id("convert my figma file to code")).not.toBe("off-topic");
+    expect(id("message: hello there, loved the site")).toBe("cmd:contact");
+  });
+
+  it("answers the same kinds of question asked other ways", () => {
+    expect(id("what was the reason you left eucalyptus?")).toBe("own-answer");
+    expect(id("is it built in webflow?")).toBe("site");
+    expect(id("wheres the cv")).toBe("show:/cv/");
+    expect(id("ethereum price today?")).toBe("off-topic");
+    expect(id("could you do a ui redesign for us?")).toBe("skill-design");
+    expect(id("how do you stop ai slop?")).toBe("ai-quality");
+    expect(id("how many words are in the portrait?")).toBe("portrait");
+    expect(id("curl wttr.in")).toBe("weather");
+  });
+
+  it("answers SEO with what the CV says of it, and agile with nothing, as no written answer says anything of it", () => {
+    const seo = ask("do you do SEO?");
+    expect(seo.kind === "answer" && seo.entry.id).toBe("skill-accessibility");
+    if (seo.kind === "answer") expect(seo.entry.answer).toMatch(/SEO/);
+    for (const q of ["agile or scrum?", "do you work in sprints?"]) expect(id(q), q).toBe("none");
   });
 
   it("reads a request for code as a request for work, not as a question off the subject", () => {

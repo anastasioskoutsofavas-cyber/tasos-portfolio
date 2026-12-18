@@ -344,8 +344,10 @@ export const TRAIN: [question: string, expected: Expected][] = [
   ["how do you work", "process"],
   ["what's your process", "process"],
   ["your design process?", "process"],
-  ["agile or waterfall", "process"],
-  ["do you work in sprints", "process"],
+  // No written answer says anything of agile or sprints (the process answer is tokens, components, tests), so none
+  // of them answers these; the rule the held-out labels follow, catalogue rule 2.
+  ["agile or waterfall", "none"],
+  ["do you work in sprints", "none"],
   ["how do you prioritise", "process"],
   ["how do you handle feedback", "collaboration"],
   ["how do you work with developers", "collaboration"],
