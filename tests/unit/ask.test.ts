@@ -742,6 +742,37 @@ describe("the matcher's rules", () => {
     expect(id("curl wttr.in")).toBe("weather");
   });
 
+  it("keeps the phrases of each kind to that kind: a question about something else isn't caught by them", () => {
+    const right: [string, string][] = [
+      ["how much do you know about accessibility?", "skill-accessibility"],
+      ["how much does he know about react?", "skill-code"],
+      ["which do you prefer, react or vue?", "skill-code"],
+      ["is my budget too small?", "rates"],
+      ["can you build an llm app?", "skill-ai"],
+      ["reasons to use webflow?", "skill-webflow"],
+      ["do you work with legal firms?", "industries"],
+    ];
+    for (const [q, want] of right) expect(id(q), q).toBe(want);
+    const not: [string, string][] = [
+      ["show me more design work", "design-engineer"],
+      ["how did you come into design?", "availability"],
+      ["how did you come to our site?", "availability"],
+      ["when did you start in design?", "start"],
+      ["can you build it in two days?", "join"],
+      ["can I run commands here?", "sudo"],
+      ["what keyboard do you use?", "skill-accessibility"],
+      ["where do you get inspiration for your designs?", "site"],
+      ["can I talk to someone about a project?", "references"],
+      ["can you send over your portfolio?", "recruiter"],
+      ["what have you left out?", "own-answer"],
+      ["what's the ip of the server?", "own-answer"],
+      ["will ai be part of the project?", "own-answer"],
+      ["is the button disabled?", "personal"],
+      ["do you work without ai?", "bot"],
+    ];
+    for (const [q, wrong] of not) expect(id(q), q).not.toBe(wrong);
+  });
+
   it("answers SEO with what the CV says of it, and agile with nothing, as no written answer says anything of it", () => {
     const seo = ask("do you do SEO?");
     expect(seo.kind === "answer" && seo.entry.id).toBe("skill-accessibility");
