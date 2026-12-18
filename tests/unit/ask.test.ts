@@ -67,6 +67,38 @@ describe("the ask-me line's answers", () => {
     expect(id("are you available this month or next?")).not.toBe("astro-or-next");
   });
 
+  it("answers what the question log found on 18 Dec: a name typed in two words, a day's reply asked back, join, a star sign", () => {
+    // "metal tech" is Metaltech: a name typed with a space it doesn't have, or without one it has, is still its name.
+    expect(id("metal tech")).toBe("show:/work/metaltech/");
+    expect(id("open metal tech")).toBe("go:/work/metaltech/");
+    expect(id("joinjuice")).toBe("show:/work/join-juice/");
+    expect(id("metaltech")).toBe("show:/work/metaltech/");
+    expect(id("join juice")).toBe("show:/work/join-juice/");
+    // A reply to "How's your day going?" that says how the day is going, and asks back.
+    for (const q of ["my day is going ok, how about yours?", "it's going ok", "going okay, you?", "my day's been good", "so far so good", "good, how's yours?"])
+      expect(id(q), q).toBe("day-good");
+    // "ok" alone is a nod, not a reply about the day: it still gets no answer, as before.
+    for (const q of ["ok", "okay", "ok.", "it's ok"]) expect(id(q), q).toBe("none");
+    // Asked back, the answer says how this day is going too.
+    const back = ask("my day is going ok, how about yours?");
+    expect(back.kind === "answer" && back.entry.answer).toMatch(/mine/i);
+    // "join": someone who'd like to work together, told how to write.
+    for (const q of ["join", "join us", "can i join your team?", "join the team"]) expect(id(q), q).toBe("join");
+    const join = ask("join");
+    expect(join.kind === "answer" && join.entry.answer).toMatch(/type message/i);
+    // A star sign is personal: "star" is not a slip for "start" when the words are a star sign.
+    for (const q of ["what's your star sign?", "what is your zodiac sign", "horoscope", "do you believe in astrology?"]) expect(id(q), q).toBe("personal");
+    expect(id("when can you start?")).toBe("start");
+  });
+
+  it("prints the CV for about, as there's no about page; open or cd goes to the CV's page; who are you still gets its answer", () => {
+    // The owner: "make about print the CV instead".
+    for (const q of ["about", "About", "about me", "about tasos", "show me about", "cat about"]) expect(id(q), q).toBe("show:/cv/");
+    for (const q of ["open about", "cd about", "go to the about page", "open about me"]) expect(id(q), q).toBe("cmd:cv");
+    for (const q of ["who are you?", "tasos", "tell me about yourself", "about you"]) expect(id(q), q).toBe("about");
+    expect(id("whoami")).toBe("whoami");
+  });
+
   it("runs the commands: work and cv print in the terminal, open or cd goes to their pages; contact, ask and help", () => {
     // The owner: "the same project lists but in terminal view". Opening the page is a word away.
     for (const q of ["work", "view the work", "show me the work", "ls", "ll", "projects", "list the work"]) expect(id(q), q).toBe("show:/work/");

@@ -24,13 +24,19 @@ const study = (slug: string, label: string): Link => ({ label, href: `/work/${sl
 const cv: Link = { label: "The CV", href: "/cv/" };
 const linkedin: Link = { label: "LinkedIn", href: site.linkedin };
 
+/** Words about the day before the reply: "my day's going", "it's been", "so far so". */
+const GOING =
+  "(?:my )?day (?:is|s|has been|s been|is going|s going)|it s going|its going|it is going|it s been|its been|it has been|going|been|so far(?: so)?";
+
 /**
  * A short reply to "How's your day going?" as a whole line, with what people add around it: "I'm good", "it's been a
- * long day", "pretty good, thanks", "not bad, you?". Matched against the line as src/lib/ask.ts normalises it.
+ * long day", "pretty good, thanks", "not bad, you?", "my day's going ok, how about yours?". Matched against the line
+ * as src/lib/ask.ts normalises it. `fair` words ("ok") are a reply only after words about the day ("it's going ok"):
+ * alone, "ok" is a nod.
  */
-const day = (words: string): RegExp =>
+const day = (words: string, fair?: string): RegExp =>
   new RegExp(
-    `^(?:(?:i m|im|i am|it s|its|it s been|its been|been) )?(?:${words})(?: (?:thanks|thank you|thx|cheers))?(?: (?:(?:and|how about|what about) )?(?:you|u|yours))?$`,
+    `^(?:(?:(?:i m|im|i am|it s|its|${GOING}) )?(?:${words})${fair ? `|(?:${GOING}) (?:${fair})` : ""})(?: (?:thanks|thank you|thx|cheers))?(?: (?:(?:and|how about|what about|how s|how is) )?(?:you|u|yours))?$`,
   );
 
 /**
@@ -619,6 +625,15 @@ export const knowledge: Entry[] = [
       "phone number",
       "your phone",
       "dating",
+      // "star" alone is a slip for "start" (availability); a star sign is personal.
+      "star sign",
+      "starsign",
+      "zodiac",
+      "zodiac sign",
+      "horoscope",
+      "astrology",
+      "your sign",
+      "what sign are you",
     ],
     answer: "I keep this terminal to my work, so that one’s for another time. Ask me about my projects, or type message.",
   },
@@ -656,6 +671,15 @@ export const knowledge: Entry[] = [
     match: ["what can i ask", "what should i ask", "what can you answer", "what do you know", "what can you tell me", "what questions"],
     answer:
       "Anything about my work: my roles, my skills, the projects, how I work, or whether I’m available. Or type a project’s name to open it, and message to write to me.",
+  },
+  // "join", alone in the question log: someone who'd like to work together, told how to write.
+  {
+    id: "join",
+    topic: "availability",
+    match: ["join", "join us", "join you", "join your team", "join our team", "join the team"],
+    answer:
+      "Happy to talk about working together: I’m open to Staff Design Engineer roles, and to project or contract work through Outboxed. Type message, tell me about the role or the project, and I’ll reply.",
+    links: [linkedin],
   },
   {
     id: "availability",
@@ -783,8 +807,11 @@ export const knowledge: Entry[] = [
     id: "day-good",
     topic: "this site",
     match: [],
-    line: day("(?:pretty |very |really |quite |all )?(?:good|great|fine|alright|not bad|not too bad)|(?:very|really|pretty|quite) well"),
-    answer: "Glad to hear it. Let’s keep it that way: type work for the projects, or ask me anything about how I work.",
+    line: day(
+      "(?:pretty |very |really |quite |all )?(?:good|great|fine|alright|not bad|not too bad)|(?:very|really|pretty|quite) well",
+      "(?:pretty |quite )?(?:ok|okay)|well",
+    ),
+    answer: "Glad to hear it, and mine’s going well too. Let’s keep it that way: type work for the projects, or ask me anything about how I work.",
   },
   {
     id: "day-busy",

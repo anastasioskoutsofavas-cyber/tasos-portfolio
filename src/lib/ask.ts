@@ -16,9 +16,9 @@ const COMMANDS: [Command, RegExp][] = [
   ["clear", /^(clear|cls|reset)$/],
   ["home", /^(home|home ?page|go home|go to the home ?page|cd|cd ~|~)$/],
   // Opened, the work and the CV go to their pages, a short word before them typed as it comes ("open teh work",
-  // "open ur cv"); alone or shown, they print in the terminal (PRINTS).
+  // "open ur cv"); alone or shown, they print in the terminal (PRINTS). There's no about page: about is the CV.
   ["work", /^(cd work|(open|go to|goto|go|visit|launch|load) ([a-z]{1,4} )?work( page)?)$/],
-  ["cv", /^(cd cv|(open|go to|goto|go|visit|launch|load) ([a-z]{1,4} )?cv( page)?)$/],
+  ["cv", /^(cd (cv|about)|(open|go to|goto|go|visit|launch|load) ([a-z]{1,4} )?(cv|about( me| tasos)?)( page)?)$/],
   [
     "contact",
     /^(contact|contact me|send (me )?a (request|message)|get in touch|hire me|(e ?)?mail|message( me)?|write( to (me|you|tasos))?|reach out|talk( to (me|you|tasos))?|lets talk|let s talk)$/,
@@ -29,10 +29,11 @@ const COMMANDS: [Command, RegExp][] = [
 /**
  * A whole line that prints the work's list or the CV in the terminal, the owner's "terminal view": the name alone,
  * a shell's way to list ("ls"), or shown, a short word before it typed as it comes ("show me thw work", "view ur cv").
+ * The owner: "make about print the CV instead". "who are you?" is still a question, with its written answer.
  */
 const PRINTS: [href: string, label: string, line: RegExp][] = [
   ["/work/", "The work", /^(work|ls( [a-z]+)?|ll|dir|projects?|(list|view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (work|projects?))$/],
-  ["/cv/", "The CV", /^(cv|resume|(view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (cv|resume))$/],
+  ["/cv/", "The CV", /^(cv|resume|about( me| tasos)?|(view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (cv|resume|about( me| tasos)?))$/],
 ];
 
 /** Lower case, punctuation to spaces, one space between words: "Next.js?" becomes "next js". */
@@ -118,13 +119,17 @@ function place(text: string): AskResult | null {
     }
     return null;
   };
+  // A name typed with a space it doesn't have, or without one it has ("metal tech" is Metaltech): a long name only,
+  // so short words can't run together into one.
+  const joined = (s: string) => s.replace(/ /g, "");
   return (
     found((v, n) => v === n) ??
     found((v, n) => {
       const a = v.split(" ");
       const b = n.split(" ");
       return a.length === b.length && b.every((w, i) => same(a[i], w));
-    })
+    }) ??
+    found((v, n) => joined(v).length >= 6 && joined(v) === joined(n))
   );
 }
 
