@@ -13,6 +13,7 @@ import {
 import type { Link as AnswerLink } from "@/content/knowledge";
 import { site } from "@/content/site";
 import { thinkingWord } from "@/content/thinking";
+import { toSectionHere } from "@/lib/section";
 import { ask, type AskResult, type Command } from "@/lib/ask";
 import { asked, sendAsked } from "@/lib/asked";
 import { londonWeather, WEATHER_CREDIT, weatherLine } from "@/lib/weather";
@@ -499,7 +500,8 @@ export function CommandLine() {
           ...t,
           { id: stamp(), question, answer: `Opened ${place.name} behind this window: Esc or the green light shows it.`, ready: true },
         ]);
-      router.push(place.href);
+      // Already at a section's address (the work, /#work), Next.js would not move: it scrolls there itself.
+      if (!toSectionHere(place.href)) router.push(place.href);
       return;
     }
     // A link out opens now, while the key press still counts as the visitor's (later, browsers block the tab);

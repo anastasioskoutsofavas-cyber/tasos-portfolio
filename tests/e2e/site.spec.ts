@@ -1041,6 +1041,34 @@ test.describe("the terminal opens what you name", () => {
   });
 });
 
+test.describe("the work link", () => {
+  // The owner: clicking https://tasos.outboxed.net/#work did nothing. Next.js ignores a link to the address the page
+  // is already on, so once the address ended in #work, asking for the work again after scrolling away did nothing.
+  const workTop = (page: import("@playwright/test").Page) =>
+    page.locator("#work").evaluate((w) => Math.round(w.getBoundingClientRect().top));
+
+  test("brings the work back into view from the nav when the address already ends in #work", async ({ page }) => {
+    await page.goto("/#work");
+    await expect.poll(() => workTop(page)).toBe(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => workTop(page)).toBeGreaterThan(100);
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Work" }).click();
+    await expect.poll(() => workTop(page)).toBe(0);
+    await expect(page).toHaveURL(/\/#work$/);
+  });
+
+  test("brings the work back into view when you type work and the address already ends in #work", async ({ page }) => {
+    await page.goto("/#work");
+    await expect.poll(() => workTop(page)).toBe(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => workTop(page)).toBeGreaterThan(100);
+    const field = page.locator("[data-window]").getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("work");
+    await field.press("Enter");
+    await expect.poll(() => workTop(page)).toBe(0);
+  });
+});
+
 test.describe("the terminal's questions without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

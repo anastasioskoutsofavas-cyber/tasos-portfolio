@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/content/site";
+import { SectionLink } from "./SectionLink";
 import { ThemeSwitch } from "./ThemeSwitch";
 import s from "./Nav.module.css";
 
@@ -27,9 +28,9 @@ export function Nav({ current }: { current?: Section }) {
         <Link href="/" className={`${s.link} ${s.home}`} aria-current={here("home")}>
           {site.shortName}:
         </Link>
-        <Link href="/#work" className={s.link} aria-current={here("work", "true")}>
+        <SectionLink href="/#work" className={s.link} aria-current={here("work", "true")}>
           Work
-        </Link>
+        </SectionLink>
         <Link href="/cv/" className={s.link} aria-current={here("cv")}>
           CV
         </Link>
