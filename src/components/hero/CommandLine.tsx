@@ -11,9 +11,11 @@ import {
   type MouseEvent,
 } from "react";
 import type { Link as AnswerLink } from "@/content/knowledge";
+import { PLACES } from "@/content/places";
 import { site } from "@/content/site";
 import { thinkingWord } from "@/content/thinking";
 import { toSectionHere } from "@/lib/section";
+import { crumbs } from "@/lib/window-title";
 import { ask, type AskResult, type Command } from "@/lib/ask";
 import { asked, sendAsked } from "@/lib/asked";
 import { londonWeather, WEATHER_CREDIT, weatherAnswer } from "@/lib/weather";
@@ -167,6 +169,16 @@ const GO: Partial<Record<Command, { href: string; name: string }>> = {
   cv: { href: "/cv/", name: "the CV" },
 };
 
+/**
+ * A page here, named in a sentence as typing its name says it: "the CV", "AI Code Components", "this site’s design
+ * system". A project keeps its own name as it is.
+ */
+function pageName(path: string): string {
+  const name =
+    Object.values(GO).find((g) => g?.href === path)?.name ?? PLACES.find((p) => p.href === path)?.label ?? crumbs(path).at(-1) ?? "the page";
+  return path.startsWith("/work/") ? name : name.replace(/^(The|This) /, (w) => w.toLowerCase());
+}
+
 const REPLY: Partial<Record<Command, string>> = {
   ask: `Go ahead: ask me about ${TOPICS_LINE}, in your own words.`,
   help: `Type a question in your own words; work, cv, style guide or a project’s name (voy, trainline) to read it here, or open and the name to go to its page; linkedin; or message. I can answer about ${TOPICS_LINE}.`,
@@ -266,6 +278,7 @@ export function CommandLine() {
   }, []);
   // Where the focus goes once the visitor's move is drawn: set by their moves, never as the page loads.
   const focusTo = useRef<"step" | "own" | "prompt" | "printout" | null>(null);
+  const log = useRef<HTMLDivElement>(null);
   const flowBox = useRef<HTMLDivElement>(null);
   const answerBox = useRef<HTMLTextAreaElement>(null);
 
@@ -538,7 +551,7 @@ export function CommandLine() {
       if (document.querySelector("[data-window]")?.getAttribute("data-mode") === "zoomed")
         setTurns((t) => [
           ...t,
-          { id: stamp(), question, answer: `Opened ${place.name} behind this window: Esc or the green light shows it.`, ready: true },
+          { id: stamp(), question, answer: `Opened ${pageName(place.href)} behind this window: Esc or the green light shows it.`, ready: true },
         ]);
       // Already at the address (the work on the work page, the home page on it), Next.js would not move: it goes there itself.
       if (!toSectionHere(place.href)) router.push(place.href);
@@ -558,6 +571,27 @@ export function CommandLine() {
     // finger's tap (only a keyboard's press has no click count): on a phone, the prompt's keyboard would cover the reply.
     if (e.detail === 0 || !window.matchMedia("(pointer: coarse)").matches) focusTo.current = "prompt";
   }
+
+  // Full screen hides the page behind, so a page opened from a link in the conversation (a printout's, or an answer's)
+  // says where it opened, as a typed name does. A link out, a file, or a part of the page you're on opens nothing there.
+  useEffect(() => {
+    const el = log.current;
+    if (!el) return;
+    const click = (e: globalThis.MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target instanceof Element ? e.target.closest("a") : null;
+      const href = a?.getAttribute("href");
+      if (!a || !href || a.target === "_blank" || a.hasAttribute("download") || !/^\/([\w.-]+\/)*(#[\w-]+)?$/.test(href)) return;
+      const path = href.split("#")[0];
+      if (path === location.pathname || document.querySelector("[data-window]")?.getAttribute("data-mode") !== "zoomed") return;
+      setTurns((t) => [
+        ...t,
+        { id: stamp(), question: "", answer: `Opened ${pageName(path)} behind this window: Esc or the green light shows it.`, ready: true },
+      ]);
+    };
+    el.addEventListener("click", click);
+    return () => el.removeEventListener("click", click);
+  }, []);
 
   /** A name picked in a printout prints its page, as if typed; it stays out of the question log, as the nudge does. */
   const pick: OnShow = (page, label, e) => {
@@ -657,7 +691,7 @@ export function CommandLine() {
           Questions are kept to improve the answers, never who asked.
         </span>
       </p>
-      <div className={s.log} role="log" aria-live="polite" aria-label="Answers">
+      <div ref={log} className={s.log} role="log" aria-live="polite" aria-label="Answers">
         {turns.map((t) => (
           <div key={t.id} className={s.turn}>
             {t.question && (

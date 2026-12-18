@@ -1353,6 +1353,25 @@ test.describe("the terminal view: the site's pages printed in the terminal", () 
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
+  test("in full screen, a page opened from a link in a printout says where it opened, as a typed name does", async ({ page }) => {
+    // Someone reading a whole case study is the likeliest to read it full screen, where the page changes unseen.
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    const log = win.getByRole("log");
+    await win.getByRole("button", { name: "Full screen", exact: true }).click();
+    await say(page, "voy");
+    await win.locator("[data-printout='/work/voy/']").getByRole("link", { name: "The full page", exact: true }).click();
+    await expect(page).toHaveURL(/\/work\/voy\/$/);
+    await expect(log).toContainText("Opened AI Code Components behind this window: Esc or the green light shows it.");
+    await expect(win).toHaveAttribute("data-mode", "zoomed");
+    // Docked, the page is there to see, so nothing more is said.
+    await win.getByRole("button", { name: "Exit full screen", exact: true }).click();
+    await say(page, "word ascii");
+    await win.locator("[data-printout='/word-ascii/']").getByRole("link", { name: "Word-ASCII, a skill for Claude", exact: true }).click();
+    await expect(page).toHaveURL(/\/word-ascii\/$/);
+    await expect(log.locator("p", { hasText: /behind this window/ })).toHaveCount(1);
+  });
+
   /** A page's own headings, as it shows them. */
   const headingsOf = async (page: import("@playwright/test").Page, path: string) => {
     await page.goto(path);
