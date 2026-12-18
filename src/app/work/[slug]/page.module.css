@@ -4,7 +4,7 @@
 
 /*
  * The page opens on a dark band, as the home page's list sits on its dark pane: dark in both modes, with light letters
- * (its element carries the tokens' on-dark class, which paints its ground, in two tones; one colour turns it off). It starts right under the title bar and holds the header and the
+ * (its element carries the tokens' on-dark class, which paints its ground). It starts right under the title bar and holds the header and the
  * first picture; the rest of the page follows the visitor's light or dark.
  */
 .band {

@@ -13,9 +13,9 @@ import {
 import { crumbs, londonTime, nextWelcome, WELCOME } from "@/lib/window-title";
 import { degrees, londonWeather, type Reading, skyIcon, WEATHER_EVERY } from "@/lib/weather";
 import { Sky } from "./Sky";
+import { TerminalSwitch } from "./TerminalSwitch";
 import { tokens } from "@/tokens/tokens";
 import s from "./hero-window.module.css";
-import { ColoursSwitch } from "@/components/ColoursSwitch";
 
 const W = tokens.terminal.window;
 const T = W.title;
@@ -476,7 +476,7 @@ export function HeroWindow({
               onClick={() => go(mode === "zoomed" ? "open" : "zoomed")}
             />
           </span>
-          <ColoursSwitch className={s.circle} />
+          <TerminalSwitch className={s.circle} />
           <span className={s.title} aria-hidden="true" data-title="">
             <span className={s.folder} />
             <span className={s.crumbs}>

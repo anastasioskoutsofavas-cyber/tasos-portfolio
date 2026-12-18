@@ -256,11 +256,12 @@ export const tokens = {
 export type Tokens = typeof tokens;
 
 /**
- * Whether the hero window wears its dark face. It is the page's opposite in two tones (dark on the light page) and the
- * page's own in one colour: so the site's moon and the one-colour circle each flip it.
+ * Whether the hero window wears its dark face. It is the page's opposite while the circle in its title bar is half
+ * filled (dark on the light page), and agrees with the page once the circle is full (src/lib/terminal-match.ts): so
+ * the site's moon turns it with the page, and the circle turns it alone.
  */
-export function windowIsDark({ dark, one }: { dark: boolean; one: boolean }): boolean {
-  return !dark !== one;
+export function windowIsDark({ dark, matches }: { dark: boolean; matches: boolean }): boolean {
+  return !dark !== matches;
 }
 
 const px = (n: number) => `${n}px`;
@@ -336,8 +337,8 @@ export function tokensToCss(t: Tokens): string {
   ].join("");
   // Headings, and the faint rules and panels drawn in the ink's tints: each face takes its own shade of them.
   const tints = ["blue", "blue-5", "ink-5", "ink-25", "ink-60"] as const;
-  // Any dark surface (the pane under the hero) takes this class, in two tones: the editor's ground, light letters,
-  // and the dark shade of every colour. In one colour it is the page's own (src/lib/colours.ts).
+  // Any dark surface (the pane under the hero, a project's band, the footer) takes this class, in both modes: the
+  // editor's ground, light letters, and the dark shade of every colour.
   const onDark = [
     "--color-ink:var(--color-editor-text);--color-muted:var(--color-editor-gutter);",
     "--color-action:var(--action-on-dark);--focus-color:var(--focus-color-on-blue);",
@@ -356,13 +357,13 @@ export function tokensToCss(t: Tokens): string {
     ...Object.entries(t.kind).map(([k, name]) => `--kind-${k}:${t.ansi[name].light};`),
   ].join("");
   // The window's white face, wherever windowIsDark says it is light: one selector for each such mix of the page's
-  // light or dark and its tones. Everywhere else it keeps its dark face.
+  // light or dark and the circle. Everywhere else it keeps its dark face.
   const mixes: string[] = [];
   const is = (attr: string, value: string, on: boolean) => (on ? `[data-${attr}="${value}"]` : `:not([data-${attr}="${value}"])`);
   for (const dark of [false, true])
-    for (const one of [false, true]) {
-      if (windowIsDark({ dark, one })) continue;
-      mixes.push(`:root${is("theme", "dark", dark)}${is("colours", "one", one)} .flip`);
+    for (const matches of [false, true]) {
+      if (windowIsDark({ dark, matches })) continue;
+      mixes.push(`:root${is("theme", "dark", dark)}${is("terminal", "matches", matches)} .flip`);
     }
   const flip = `.flip{${face(win.dark)}${onDark}}${mixes.join(",")}{${face(win.light)}${onLight}}`;
   // The colour code, the same on every page: a type's word in its colour, and --kind, the colour of whatever carries
@@ -371,7 +372,8 @@ export function tokensToCss(t: Tokens): string {
   const kinds = Object.keys(t.kind)
     .map((k) => `[data-type="${k}"]{color:var(--kind-${k});}[data-kind="${k}"],[data-kind="${k}"] .on-dark{--kind:var(--kind-${k});}`)
     .join("");
+  // The dark surfaces, whatever the terminal wears: the circle in it turns the terminal alone.
+  const surfaces = `:root .on-dark{background-color:var(--color-editor);${onDark}}`;
   // Light until the visitor switches dark mode on (src/lib/theme.ts): the site never follows the system's setting.
-  const surfaces = `:root:not([data-colours="one"]) .on-dark{background-color:var(--color-editor);${onDark}}`;
   return `:root{color-scheme:light;${base.join("")}}${media.join("")}:root[data-theme="dark"]{color-scheme:dark;${dark}}${surfaces}${flip}${kinds}`;
 }

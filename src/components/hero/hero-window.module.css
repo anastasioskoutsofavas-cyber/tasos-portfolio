@@ -50,8 +50,9 @@
   user-select: none;
 }
 
-/* The one-colour switch, in the title bar's far corner (the nav keeps the moon): a circle half filled while the site
-   is two-toned, filled whole once it is one colour, drawn from the page's data-colours from the first paint. */
+/* The terminal's circle, in the title bar's far corner (the nav keeps the moon): half filled while the terminal is the
+   site's opposite, filled whole while it agrees with the site, drawn from the page's data-terminal from the first
+   paint. It turns the terminal alone. */
 .circle {
   display: inline-flex;
   align-items: center;
@@ -80,12 +81,12 @@
   stroke: none;
 }
 
-/* Filled whole in one colour; the half goes, or the title's translucent colour would draw that half twice. */
-:global(:root[data-colours="one"]) .circle svg circle {
+/* Filled whole while the terminal agrees; the half goes, or the title's translucent colour would draw it twice. */
+:global(:root[data-terminal="matches"]) .circle svg circle {
   fill: currentColor;
 }
 
-:global(:root[data-colours="one"]) .circle svg path {
+:global(:root[data-terminal="matches"]) .circle svg path {
   display: none;
 }
 

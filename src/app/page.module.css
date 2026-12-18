@@ -20,20 +20,13 @@
   /*
    * A dark pane under the light hero (Cursor Dark High Contrast's editor), dark in both modes. Its element also
    * carries the tokens' `on-dark` class, which paints the editor's ground and points every colour role at its dark
-   * shade, in two tones; in one colour (src/lib/colours.ts) it takes the page's own.
+   * shade.
    */
   position: relative;
-  /* In front of the hero, which it covers as it comes up: on a ground of its own even in one colour, where the
-     page's own is its ground (two tones paint it the editor's, through `on-dark`). */
+  /* In front of the hero, which it covers as it comes up: `on-dark` gives it a solid ground. */
   z-index: 1;
-  background-color: var(--color-paper);
   isolation: isolate;
   padding-block: var(--space-16);
   color: var(--color-ink);
 }
 
-/* In one colour the pane has the page's own ground, so a rule in the ink marks where the hero ends, edge to edge, as
-   the title bar's own rule marks where the page begins. */
-:global(:root[data-colours="one"]) .panel {
-  border-top: 1px solid var(--color-ink);
-}
