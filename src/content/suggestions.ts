@@ -12,6 +12,7 @@ export const SUGGESTIONS = [
   "how do you use ai?",
   "are you available?",
   "what is outboxed?",
+  "what's the weather in london?",
   "tell me a joke",
   "neofetch",
 ];

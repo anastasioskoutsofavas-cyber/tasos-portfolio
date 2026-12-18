@@ -15,6 +15,7 @@ import { site } from "@/content/site";
 import { thinkingWord } from "@/content/thinking";
 import { ask, type AskResult, type Command } from "@/lib/ask";
 import { asked, sendAsked } from "@/lib/asked";
+import { londonWeather, WEATHER_CREDIT, weatherLine } from "@/lib/weather";
 import {
   ASK,
   LIMITS,
@@ -557,13 +558,15 @@ export function CommandLine() {
             };
     setTurns((t) => [...t, turn]);
     const wait = pause();
-    setTimeout(
-      () =>
-        setTurns((ts) =>
-          ts.map((x) => (x.id === turn.id ? { ...x, ready: true } : x)),
-        ),
-      wait,
-    );
+    const ready = (live?: Partial<Turn>) =>
+      setTurns((ts) => ts.map((x) => (x.id === turn.id ? { ...x, ...live, ready: true } : x)));
+    // London's weather is looked up while it thinks, from the site's own handler; the answer waits for it, a few
+    // seconds at most. Without it, the written answer says it can't see the sky.
+    if (r.kind === "answer" && r.entry.id === "weather")
+      void Promise.all([londonWeather(), new Promise((done) => setTimeout(done, wait))]).then(([w]) =>
+        ready(w ? { answer: weatherLine(w), links: [WEATHER_CREDIT] } : undefined),
+      );
+    else setTimeout(() => ready(), wait);
   }
 
   function keys(e: KeyboardEvent<HTMLTextAreaElement>) {

@@ -124,6 +124,8 @@ describe("the ask-me line's answers", () => {
       "great work on the booking system",
     ])
       expect(id(q), q).not.toMatch(/^day-/);
+    // Nor is the weather in a question about the work.
+    expect(id("what temperature do you set for your llm prompts?")).not.toBe("weather");
   });
 
   it("answers the latest job or project from the CV's newest role, so the answer moves with the CV", async () => {
@@ -251,6 +253,11 @@ describe("the ask-me line's answers", () => {
       ["i'm busy, what is your process?", "process"],
       ["we're just looking for a design engineer", "availability"],
       ["are you busy at the moment?", "availability"],
+      // London's weather, live on the site (src/lib/weather.ts).
+      ["what's the weather in london?", "weather"],
+      ["weather", "weather"],
+      ["is it raining in london?", "weather"],
+      ["what's the weather like over there?", "weather"],
     ];
     // "reach" is a word for a message, not a slip for "React".
     expect(id("what's the best way to reach you?")).toBe("cmd:contact");

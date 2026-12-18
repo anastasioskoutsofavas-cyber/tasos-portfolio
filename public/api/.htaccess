@@ -1,5 +1,6 @@
-# The contact handler's and the question log's own files are not pages: only contact.php and asked.php answer the web.
-<FilesMatch "^(contact|asked)-.+\.php$">
+# The contact handler's, the question log's and the weather's own files are not pages: only contact.php, asked.php
+# and weather.php answer the web.
+<FilesMatch "^(contact|asked|weather)-.+\.php$">
   Require all denied
 </FilesMatch>
 

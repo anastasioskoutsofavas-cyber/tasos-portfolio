@@ -104,7 +104,7 @@ describe("the question log on the server", () => {
   it("is never served: neither the log nor the handler's own file answers the web", () => {
     const rules = readFileSync("public/api/.htaccess", "utf8");
     const denied = (files: string) => new RegExp(`<FilesMatch "${files.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}">\\s*Require all denied\\s*</FilesMatch>`).test(rules);
-    expect(denied("^(contact|asked)-.+\\.php$")).toBe(true);
+    expect(denied("^(contact|asked|weather)-.+\\.php$")).toBe(true);
     expect(denied("\\.jsonl$")).toBe(true);
   });
 

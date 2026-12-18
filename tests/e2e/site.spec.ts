@@ -1875,10 +1875,15 @@ test.describe("the greeting", () => {
 
 test.describe("the nudge", () => {
   const NUDGE = "Still there? This cursor has blinked about forty times waiting for you. How’s your day going?";
+  // The terminal is running before the clock jumps: once its prompt types a suggestion, the page has taken over and
+  // the quiet stretch has begun. (A jump before then is lost on a busy machine: the stretch would start after it.)
+  const running = (p: import("@playwright/test").Page) =>
+    expect(p.locator('[data-window] form [aria-hidden="true"]').first()).toHaveText(/\S/);
 
   test("after a quiet stretch it asks how the visitor's day is going, with three answers, once a visit, and never takes the focus", async ({ page }) => {
     await page.clock.install();
     await page.goto("/");
+    await running(page);
     const win = page.locator("[data-window]");
     // Found by its role attribute: an empty log is hidden until it holds something.
     const log = win.locator('[role="log"]');
@@ -1893,6 +1898,7 @@ test.describe("the nudge", () => {
     await expect(log).toContainText("Then I’ll keep it short");
     // Once a visit: a reload keeps the one it said, and says no other.
     await page.reload();
+    await running(page);
     await page.clock.fastForward(60_000);
     await expect(log.getByText(NUDGE)).toHaveCount(1);
   });
@@ -1900,6 +1906,7 @@ test.describe("the nudge", () => {
   test("an answer picked by keyboard leaves the focus at the prompt; a finger's leaves the phone's keyboard shut", async ({ page, browser }) => {
     await page.clock.install();
     await page.goto("/");
+    await running(page);
     const win = page.locator("[data-window]");
     await page.clock.fastForward(50_000);
     await win.getByRole("button", { name: "Good", exact: true }).focus();
@@ -1910,6 +1917,7 @@ test.describe("the nudge", () => {
     const tap = await phone.newPage();
     await tap.clock.install();
     await tap.goto("/");
+    await running(tap);
     const win2 = tap.locator("[data-window]");
     await tap.clock.fastForward(50_000);
     await win2.getByRole("button", { name: "Busy", exact: true }).tap();
@@ -1922,9 +1930,17 @@ test.describe("the nudge", () => {
   test("waits while the visitor reads: a scroll starts the quiet stretch again", async ({ page }) => {
     await page.clock.install();
     await page.goto("/");
+    await running(page);
     const log = page.locator('[data-window] [role="log"]');
     await page.clock.fastForward(30_000);
-    await page.evaluate(() => window.scrollTo(0, 300));
+    // Scrolled, and the page told so: the scroll event comes with the next frame, after scrollTo returns.
+    await page.evaluate(
+      () =>
+        new Promise((told) => {
+          window.addEventListener("scroll", told, { once: true });
+          window.scrollTo(0, 300);
+        }),
+    );
     await page.clock.fastForward(20_000);
     await expect(log).not.toContainText("Still there?");
     await page.clock.fastForward(30_000);
@@ -1941,6 +1957,7 @@ test.describe("the nudge", () => {
     await page.clock.fastForward(3_000);
     await expect(win.locator('[role="log"]')).toContainText("Systematically.");
     await page.reload();
+    await running(page);
     await page.clock.fastForward(60_000);
     await expect(win.locator('[role="log"]')).toContainText("Systematically.");
     await expect(win.locator('[role="log"]')).not.toContainText("Still there?");
@@ -1959,6 +1976,7 @@ test.describe("the nudge", () => {
     const other = await page.context().newPage();
     await other.clock.install();
     await other.goto("/");
+    await running(other);
     const win2 = other.locator("[data-window]");
     await win2.getByRole("button", { name: "Close", exact: true }).click();
     await other.clock.fastForward(60_000);
@@ -1990,6 +2008,42 @@ test.describe("the suggestions", () => {
       }),
     [...SUGGESTIONS]);
     expect(long).toEqual([]);
+  });
+});
+
+test.describe("the weather", () => {
+  const ask = async (page: import("@playwright/test").Page, line: string) => {
+    const field = page.locator("[data-window]").getByRole("textbox", { name: /Ask a question/ });
+    await field.fill(line);
+    await field.press("Enter");
+  };
+
+  test("says what it's like in London from the site's own reading, and credits where it comes from", async ({ page }) => {
+    await page.route("**/api/weather.php", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ t: 8, code: 61, day: true }) }),
+    );
+    await page.goto("/");
+    await ask(page, "what's the weather in london?");
+    const win = page.locator("[data-window]");
+    await expect(win.locator('[role="log"]')).toContainText("It’s 8°C and raining in London: good weather for staying in and building things.");
+    await expect(win.getByRole("link", { name: /^Weather by Open-Meteo/ })).toHaveAttribute("href", "https://open-meteo.com/");
+  });
+
+  test("says it can't see the sky when there's no reading", async ({ page }) => {
+    await page.route("**/api/weather.php", (route) => route.fulfill({ status: 503, body: "" }));
+    await page.goto("/");
+    await ask(page, "is it raining?");
+    await expect(page.locator('[data-window] [role="log"]')).toContainText("I can’t see the London sky from here right now.");
+  });
+
+  test("asks only this site for it, never a weather service from the visitor's browser", async ({ page }) => {
+    const asked: string[] = [];
+    page.on("request", (r) => asked.push(new URL(r.url()).host));
+    await page.goto("/");
+    await ask(page, "weather");
+    // Off the live site there is no handler: the address answers with something else, and the terminal says so.
+    await expect(page.locator('[data-window] [role="log"]')).toContainText("I can’t see the London sky from here right now.");
+    expect([...new Set(asked)]).toEqual(["localhost:4321"]);
   });
 });
 

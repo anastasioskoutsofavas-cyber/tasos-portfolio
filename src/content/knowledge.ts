@@ -696,6 +696,13 @@ export const knowledge: Entry[] = [
     links: [cv],
   },
   // Small talk last: on a tie the real question wins ("hi, are you available?" is about availability).
+  // London's weather: the terminal answers it live on the site (src/lib/weather.ts). This answer is for when it can't.
+  {
+    id: "weather",
+    topic: "this site",
+    match: ["weather", "forecast", "is it raining", "raining", "the temperature", "temperature in london", "how cold", "how warm", "how hot is it", "sunny"],
+    answer: "I can’t see the London sky from here right now. Try again in a minute, or ask me about my work.",
+  },
   {
     id: "how-are-you",
     topic: "this site",
