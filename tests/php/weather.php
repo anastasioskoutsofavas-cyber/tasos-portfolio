@@ -6,7 +6,7 @@ require __DIR__ . '/../../public/api/weather-lib.php';
 
 $in = json_decode(stream_get_contents(STDIN), true);
 $fetched = [];
-$fetch = function (string $url) use ($in, &$fetched): ?string {
+$fetch = function (string $url) use ($in, &$fetched) {
     $fetched[] = $url;
     return $in['answer'] ?? null;
 };

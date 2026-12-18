@@ -10,7 +10,7 @@
  * Open-Meteo can't be reached, it tries again after five minutes, and the last reading serves for up to six hours;
  * after that, 503, and the terminal says it can't see the sky.
  *
- * Written for PHP 7.4 and later.
+ * Written for PHP 7.0 and later, as the site's other handlers are: no nullable types (tests/unit/weather-php.test.ts).
  */
 
 const WEATHER_SOURCE = 'https://api.open-meteo.com/v1/forecast?latitude=51.5072&longitude=-0.1276&current=temperature_2m,weather_code,is_day&timezone=Europe%2FLondon';
@@ -19,8 +19,13 @@ const WEATHER_STALE = 6 * 3600; // seconds an older reading still serves while O
 const WEATHER_BROWSER = 600; // seconds a browser may keep the answer
 const WEATHER_RETRY = 5 * 60; // seconds it waits after Open-Meteo fails before asking again
 
-/** A reading as this site gives it, from what Open-Meteo sent: null unless every part is there and sensible. */
-function weather_reading(?string $sent): ?array
+/**
+ * A reading as this site gives it, from what Open-Meteo sent: null unless every part is there and sensible.
+ *
+ * @param string|null $sent
+ * @return array|null
+ */
+function weather_reading($sent)
 {
     $data = json_decode((string) $sent, true);
     $now = is_array($data) && isset($data['current']) && is_array($data['current']) ? $data['current'] : null;
@@ -37,8 +42,12 @@ function weather_reading(?string $sent): ?array
     return ['t' => (int) round($t), 'code' => $code, 'day' => $day === 1];
 }
 
-/** What was kept, if it can be read: when it was fetched, and the reading. */
-function weather_kept(string $cache): ?array
+/**
+ * What was kept, if it can be read: when it was fetched, and the reading.
+ *
+ * @return array|null
+ */
+function weather_kept(string $cache)
 {
     $kept = is_file($cache) ? json_decode((string) @file_get_contents($cache), true) : null;
     $r = is_array($kept) && is_array($kept['reading'] ?? null) ? $kept['reading'] : null;
@@ -106,8 +115,12 @@ function weather_handle(array $server, callable $fetch, string $cache, int $now)
         : ['status' => 503, 'headers' => ['Cache-Control: no-store', 'Retry-After: 600'], 'body' => ''];
 }
 
-/** Fetches a URL within a few seconds, with cURL where the server has it: the body, or null. */
-function weather_fetch(string $url): ?string
+/**
+ * Fetches a URL within a few seconds, with cURL where the server has it: the body, or null.
+ *
+ * @return string|null
+ */
+function weather_fetch(string $url)
 {
     $agent = 'site-weather/1.0';
     if (function_exists('curl_init')) {
