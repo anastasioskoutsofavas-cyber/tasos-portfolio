@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
+import { SectionLink } from "../SectionLink";
 import { CommandLine } from "./CommandLine";
 import { Hello } from "./Hello";
 import { HeroWindow } from "./HeroWindow";
@@ -21,7 +21,7 @@ export function Terminal() {
     <aside aria-label="Terminal">
       <HeroWindow home={home}>
         <Greeting className={s.greeting} data-greeting="">
-          <Hello /> I’m an <Link href="/cv/">AI-first Design Engineer</Link> and
+          <Hello /> I’m an <SectionLink href="/cv/">AI-first Design Engineer</SectionLink> and
           the founder of <a href={site.outboxed}>Outboxed</a>. I bridge design
           and development with a systematic approach to Form &amp; Function.
         </Greeting>

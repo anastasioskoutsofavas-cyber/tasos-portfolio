@@ -5,9 +5,9 @@ import type { ComponentProps, MouseEvent } from "react";
 import { toSectionHere } from "@/lib/section";
 
 /**
- * Next.js's Link, for a link to a section of a page (src/lib/section.ts): when the page is already at the link's
- * address, it brings the section into view itself, which Next.js would not. A click with a modifier key (a new tab
- * or window) is left to the browser.
+ * Next.js's Link, for a link that can be to the page you're on, or to a section of it (src/lib/section.ts): when the
+ * page is already at the link's address, it goes there itself, the section or the page's top, which Next.js would
+ * not. A click with a modifier key (a new tab or window) is left to the browser.
  */
 export function SectionLink({ href, onClick, ...rest }: ComponentProps<typeof Link> & { href: string }) {
   const click = (e: MouseEvent<HTMLAnchorElement>) => {

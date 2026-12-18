@@ -500,7 +500,7 @@ export function CommandLine() {
           ...t,
           { id: stamp(), question, answer: `Opened ${place.name} behind this window: Esc or the green light shows it.`, ready: true },
         ]);
-      // Already at a section's address (the work, /#work), Next.js would not move: it scrolls there itself.
+      // Already at the address (the work at /#work, the home page on it), Next.js would not move: it goes there itself.
       if (!toSectionHere(place.href)) router.push(place.href);
       return;
     }

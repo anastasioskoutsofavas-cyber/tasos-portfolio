@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { site } from "@/content/site";
 import { SectionLink } from "./SectionLink";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -25,18 +24,18 @@ export function Nav({ current }: { current?: Section }) {
         {path} — zsh
       </span>
       <nav aria-label="Main" className={s.nav}>
-        <Link href="/" className={`${s.link} ${s.home}`} aria-current={here("home")}>
+        <SectionLink href="/" className={`${s.link} ${s.home}`} aria-current={here("home")}>
           {site.shortName}:
-        </Link>
+        </SectionLink>
         <SectionLink href="/#work" className={s.link} aria-current={here("work", "true")}>
           Work
         </SectionLink>
-        <Link href="/cv/" className={s.link} aria-current={here("cv")}>
+        <SectionLink href="/cv/" className={s.link} aria-current={here("cv")}>
           CV
-        </Link>
-        <Link href="/design-system/" className={s.link} aria-current={here("system")}>
+        </SectionLink>
+        <SectionLink href="/design-system/" className={s.link} aria-current={here("system")}>
           System
-        </Link>
+        </SectionLink>
       </nav>
       <ThemeSwitch />
     </header>

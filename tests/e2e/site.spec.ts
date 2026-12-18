@@ -1132,6 +1132,50 @@ test.describe("the work link", () => {
   });
 });
 
+test.describe("a link to the page you're on", () => {
+  // The owner typed home page on the home page and nothing happened; so with the nav's name there, CV on the CV and
+  // System on the style guide, from part way down. Next.js ignores a link to the address the page is already at, so
+  // these take you to the page's top themselves, as a link to the work takes you to the work.
+  const down = async (page: import("@playwright/test").Page) => {
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(600);
+  };
+  const top = (page: import("@playwright/test").Page) => page.evaluate(() => Math.round(scrollY));
+
+  for (const [path, name] of [["/", "Tasos:"], ["/cv/", "CV"], ["/design-system/", "System"]] as const) {
+    test(`${name} in the nav, on ${path} part way down, takes you to its top`, async ({ page }) => {
+      await page.goto(path);
+      await down(page);
+      await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click();
+      await expect.poll(() => top(page)).toBe(0);
+      expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(path);
+    });
+  }
+
+  for (const [path, words] of [["/", "home page"], ["/cv/", "cv"], ["/work/voy/", "voy"]] as const) {
+    test(`typing ${words} on ${path} part way down takes you to its top`, async ({ page }) => {
+      await page.goto(path);
+      await down(page);
+      const field = page.locator("[data-window]").getByRole("textbox", { name: /Ask a question/ });
+      await field.fill(words);
+      await field.press("Enter");
+      await expect.poll(() => top(page)).toBe(0);
+      expect(new URL(page.url()).pathname).toBe(path);
+    });
+  }
+
+  test("the footer's Word-ASCII skill, on that page, and the terminal's AI-first Design Engineer, on the CV, take you to the top", async ({ page }) => {
+    await page.goto("/word-ascii/");
+    await down(page);
+    await page.locator("footer").getByRole("link", { name: "Word-ASCII skill" }).click();
+    await expect.poll(() => top(page)).toBe(0);
+    await page.goto("/cv/");
+    await down(page);
+    await page.locator("[data-window]").getByRole("link", { name: "AI-first Design Engineer" }).click();
+    await expect.poll(() => top(page)).toBe(0);
+  });
+});
+
 test.describe("the terminal's questions without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
