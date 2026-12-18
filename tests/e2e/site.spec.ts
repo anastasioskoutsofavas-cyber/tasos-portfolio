@@ -16,7 +16,7 @@ const welcomes = `(${WELCOME.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 const choose = (page: import("@playwright/test").Page, view: WorkView) =>
   page.addInitScript(([keys, v]) => keys.forEach((k) => sessionStorage.setItem(k, v)), [Object.values(VIEW_KEYS), view] as const);
 
-const pages = ["/", "/work/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/", "/word-ascii/", "/work/voy-webflow/", "/work/euroglass/", "/work/fundmap/"];
+const pages = ["/", "/work/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/work/tasos-portfolio/", "/design-system/", "/cv/", "/word-ascii/", "/work/voy-webflow/", "/work/euroglass/", "/work/fundmap/"];
 
 test.describe("every page", () => {
   for (const path of pages) {
@@ -95,11 +95,11 @@ test.describe("home", () => {
     await expect(page.locator("h1")).toContainText("AI-first Design Engineer");
   });
 
-  test("has one list of work, with no Selected work section: the seven case studies first, each linking to its page", async ({ page }) => {
+  test("has one list of work, with no Selected work section: the eight case studies first, each linking to its page", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("region", { name: "Selected work" })).toHaveCount(0);
     const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
-    const studies = ["voy", "booking-engine", "samothraki", "eucalyptus", "trainline", "zebra", "alexandroupolis"];
+    const studies = ["voy", "booking-engine", "samothraki", "eucalyptus", "trainline", "zebra", "alexandroupolis", "tasos-portfolio"];
     for (const [i, slug] of studies.entries()) {
       await expect(items.nth(i).getByRole("link")).toHaveAttribute("href", `/work/${slug}/`);
       await expect(items.nth(i).getByRole("link")).not.toHaveAttribute("target", "_blank");
@@ -107,8 +107,9 @@ test.describe("home", () => {
     await expect(items.nth(0)).toContainText("AI Code Components");
     await expect(items.nth(1)).toContainText("Booking engine");
     await expect(items.nth(2)).toContainText("samothraki.com");
-    await expect(items.nth(7).getByRole("link")).toHaveAttribute("href", "/work/voy-webflow/");
-    await expect(items.nth(7).getByRole("link")).not.toHaveAttribute("target", "_blank");
+    await expect(items.nth(7)).toContainText("tasos.outboxed.net");
+    await expect(items.nth(8).getByRole("link")).toHaveAttribute("href", "/work/voy-webflow/");
+    await expect(items.nth(8).getByRole("link")).not.toHaveAttribute("target", "_blank");
     await items.nth(0).getByRole("link").click();
     await expect(page).toHaveURL(/\/work\/voy\/$/);
   });
@@ -133,12 +134,12 @@ test.describe("home", () => {
     expect(await family(items.filter({ hasText: "Euroglass" }))).toBe(await family(items.first()));
   });
 
-  test("lists all 52 projects plus the 3 case studies that have no project of their own, every one opening its page here", async ({ page }) => {
+  test("lists all 52 projects plus the 4 case studies that have no project of their own, every one opening its page here", async ({ page }) => {
     await page.goto("/");
     const items = page.getByRole("region", { name: "All projects" }).getByRole("listitem");
-    await expect(items).toHaveCount(55);
+    await expect(items).toHaveCount(56);
     const links = items.getByRole("link");
-    await expect(links).toHaveCount(55);
+    await expect(links).toHaveCount(56);
     for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""))) expect(href).toMatch(/^\/work\/[a-z0-9-]+\/$/);
     expect(await links.evaluateAll((as) => as.filter((a) => a.hasAttribute("target")).length)).toBe(0);
     await expect(items.filter({ hasText: "The Digitas 2021 review" }).getByRole("link")).toHaveAttribute("href", "/work/digitas-2021/");
@@ -374,7 +375,7 @@ test.describe("the work as cards", () => {
   test("a card is one project: its number, its symbol, its name and its types, and the whole card opens its page", async ({ page }) => {
     await page.goto("/work/");
     const numbers = await page.locator("#work [data-number]").allTextContents();
-    expect(numbers).toEqual(Array.from({ length: 55 }, (_, i) => String(i + 1)));
+    expect(numbers).toEqual(Array.from({ length: 56 }, (_, i) => String(i + 1)));
     const card = page.locator("#work li").filter({ hasText: "Euroglass" });
     await expect(card.locator("[data-symbol]")).toHaveText("Er");
     await expect(card.locator("[data-symbol]")).toHaveAttribute("aria-hidden", "true");
@@ -522,7 +523,8 @@ test.describe("project pages", () => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto("/");
     const links = page.getByRole("region", { name: "All projects" }).getByRole("link");
-    const projects = (await links.evaluateAll((as) => as.map((a) => ({ href: a.getAttribute("href") ?? "", name: (a.textContent ?? "").trim() })))).slice(7);
+    // Past the eight case studies, whose pages the every-page checks above cover.
+    const projects = (await links.evaluateAll((as) => as.map((a) => ({ href: a.getAttribute("href") ?? "", name: (a.textContent ?? "").trim() })))).slice(8);
     expect(projects).toHaveLength(48);
     for (const { href, name } of projects) {
       await page.goto(href);
@@ -638,6 +640,31 @@ test.describe("project pages", () => {
     await expect(site).toHaveAttribute("href", "http://www.euro-glass.com.gr");
     await expect(site).toHaveAttribute("target", "_blank");
     await expect(page.getByRole("link", { name: /See it on outboxed\.net/ })).toHaveAttribute("href", "https://www.outboxed.net/projects/euroglass.html");
+  });
+
+  test("this site's case study tells how and why it was built, in the site's own role, with its pictures, its proof and its code", async ({ page }) => {
+    await page.goto("/work/alexandroupolis/");
+    await page.getByRole("link", { name: "Next: tasos.outboxed.net" }).click();
+    await expect(page).toHaveURL(/\/work\/tasos-portfolio\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("tasos.outboxed.net");
+    const main = page.locator("main");
+    const meta = await main.locator("dl").first().locator("div").evaluateAll((ds) => ds.map((d) => [d.querySelector("dt")?.textContent, d.querySelector("dd")?.textContent]));
+    expect(meta).toEqual([
+      ["Role", "AI-first Design Engineer"],
+      ["Project", "tasos.outboxed.net"],
+      ["Dates", "Dec 2026"],
+    ]);
+    await expect(page.getByRole("region", { name: "The proof" })).toContainText("Over 650 tests run before every upload: if one fails, nothing goes live.");
+    await expect(main.locator("img")).toHaveCount(4);
+    for (const img of await main.locator("img").all()) expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    const code = page.getByRole("link", { name: /See the code on GitHub/ });
+    await expect(code).toHaveAttribute("href", "https://github.com/anastasioskoutsofavas-cyber/tasos-portfolio");
+    await expect(code).toHaveAttribute("target", "_blank");
+    await expect(page.getByRole("link", { name: "See the style guide" })).toHaveAttribute("href", "/design-system/");
+    await expect(page.getByRole("link", { name: "See the Word-ASCII skill" })).toHaveAttribute("href", "/word-ascii/");
+    await expect(main).not.toContainText(/playwright/i);
+    // The last study leads back to the first.
+    await expect(page.getByRole("link", { name: "Next: AI Code Components" })).toHaveAttribute("href", "/work/voy/");
   });
 
   test("Voy Webflow's page tells the owner's account, its scores and where to see it all", async ({ page }) => {

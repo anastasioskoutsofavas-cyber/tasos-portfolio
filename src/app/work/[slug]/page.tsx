@@ -74,7 +74,7 @@ function CaseStudyPage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
                   <dd>{study.role}</dd>
                 </div>
                 <div>
-                  <dt>{study.cvRole === "samothraki" ? "Project" : "Company"}</dt>
+                  <dt>{study.cvRole && study.cvRole !== "samothraki" ? "Company" : "Project"}</dt>
                   <dd>{study.org}</dd>
                 </div>
                 <div>

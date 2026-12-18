@@ -26,6 +26,7 @@ export const WORK: [key: string, name: string, ...also: string[]][] = [
   ["trainline", "Design System for Trainline", "trainline design system"],
   ["zebra", "Design System for Zebra Technologies", "zebra technologies", "zebra design system"],
   ["alexandroupolis", "alexandroupolis.com"],
+  ["tasos-portfolio", "tasos.outboxed.net"],
   ["voy-webflow", "Voy Webflow"],
   ["deriv", "Deriv"],
   ["xbto", "XBTO"],

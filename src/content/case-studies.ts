@@ -1,8 +1,9 @@
 import type { ProjectType } from "./projects";
 /**
- * The seven case studies. Every claim here is in the CV's evidence files
+ * The eight case studies. Every claim in the first seven is in the CV's evidence files
  * (jobhunter/cv/content/sources), and the main ones are CV bullets (src/content/cv.json,
- * exported from the master CV); role and dates are checked against it by test.
+ * exported from the master CV); role and dates are checked against it by test. The eighth is this site, which
+ * isn't on the CV: its claims are the site's own, from its code and its tests.
  */
 
 export type Img = { src: string; alt: string; caption?: string };
@@ -14,8 +15,8 @@ export type CaseStudy = {
   kind: "AI pipeline" | "Product" | "Design system";
   /** Types it also is, after its kind's, which stays its colour. */
   also?: ProjectType[];
-  /** The CV role this work belongs to. */
-  cvRole: string;
+  /** The CV role this work belongs to; none for this site, which isn't on the CV. */
+  cvRole?: string;
   role: string;
   dates: string;
   summary: string;
@@ -285,5 +286,54 @@ export const caseStudies: CaseStudy[] = [
     links: [{ label: "Visit alexandroupolis.com", href: "https://www.alexandroupolis.com/" }],
     cover: { src: "/work/alexandroupolis/home.webp", alt: "alexandroupolis.com home page: the travel guide" },
     images: [{ src: "/work/alexandroupolis/home.webp", alt: "alexandroupolis.com home page: the travel guide" }],
+  },
+  {
+    // The owner asked for it on 18 Dec 2026: how this site was built, and why, with pictures of it. Not on the CV,
+    // so its role is the site's own and its dates are when it was built. Its name is the site's address: "this site"
+    // stays a question the terminal answers (it offers it as a topic), and that answer links here.
+    slug: "tasos-portfolio",
+    tags: ["Product design", "Design tokens", "Light and dark", "Written answers", "Next.js", "TypeScript", "Claude & Ship Studio"],
+    title: "tasos.outboxed.net",
+    org: "tasos.outboxed.net",
+    kind: "Product",
+    // Two types, as a card with a two-line name holds (AI Code Components' too): the cards stay square.
+    also: ["design-system"],
+    role: "AI-first Design Engineer",
+    dates: "Dec 2026",
+    summary:
+      "This site, built the way I build everything now: I designed it and set the rules, and Claude Code wrote the code, test first. Ask it a question, or read its code.",
+    problem: [
+      "A portfolio that shows how I work as well as what I’ve made, so a recruiter or a team can see the method at work, not just read about it.",
+      "So the site is built with the method itself: AI-first and test-first, from one set of design tokens, with its code in the open.",
+    ],
+    did: [
+      "Designed it as a Terminal window with Claude Code inside: one font, one size for every word and its double for titles, black and white with one cyan for actions, and a colour for each kind of work.",
+      "Set the rules and directed Claude Code in Ship Studio, which wrote the code: Next.js and TypeScript, exported as static pages.",
+      "Worked test-first: a test that fails, then the code that makes it pass.",
+      "Put every value in one tokens file, shown in the public style guide with its contrast in light and dark, so the same design can feed other frameworks.",
+      "It starts light; the moon turns the whole site dark, and the Terminal can agree or take the other mode.",
+      "Drew my portrait with words from my profile, and released the tool that draws it as a free skill.",
+      "Wrote the Terminal’s answers myself, ahead of time: no live AI, so nothing gets made up. Questions are kept, never who asked, so I can improve the answers.",
+      "Messages reach me through the Terminal, and my address stays out of the code and the pages.",
+      "Small things keep it alive: a new welcome on every visit, and the page you’re on and the weather in the window’s title.",
+    ],
+    proof: [
+      "Over 650 tests run before every upload: if one fails, nothing goes live.",
+      "Every text and background pair the site uses passes WCAG AA contrast, in light and in dark.",
+      "Motion follows the visitor’s system setting: with reduced motion on, nothing moves by itself.",
+      "The code is public.",
+    ],
+    links: [
+      { label: "See the code on GitHub", href: "https://github.com/anastasioskoutsofavas-cyber/tasos-portfolio" },
+      { label: "See the style guide", href: "/design-system/" },
+      { label: "See the Word-ASCII skill", href: "/word-ascii/" },
+    ],
+    cover: { src: "/work/tasos-portfolio/home.webp", alt: "The home page: the Terminal, my portrait drawn in words, and the work below" },
+    images: [
+      { src: "/work/tasos-portfolio/home.webp", alt: "The home page: the Terminal, my portrait drawn in words, and the work below" },
+      { src: "/work/tasos-portfolio/terminal.webp", alt: "The Terminal answering “astro or next?” in my words" },
+      { src: "/work/tasos-portfolio/dark.webp", alt: "The site in dark: the moon turns it all, the work included" },
+      { src: "/work/tasos-portfolio/style-guide.webp", alt: "The style guide: every text colour with its contrast, in light and in dark" },
+    ],
   },
 ];

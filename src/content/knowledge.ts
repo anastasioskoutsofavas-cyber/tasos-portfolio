@@ -530,6 +530,7 @@ export const knowledge: Entry[] = [
     match: ["did ai build", "ai build this", "built with ai", "made with ai", "claude build this", "who built this", "who made this", "who designed this", "made this site", "built this site"],
     answer:
       "I did, the way I build everything now: I designed it, set the rules and directed Claude Code, which wrote the code, with tests checking contrast, keyboard use and layout on every change. The code is public: type github.",
+    links: [study("tasos-portfolio", "The case study: this site")],
   },
   {
     id: "cv",
@@ -581,7 +582,7 @@ export const knowledge: Entry[] = [
     topic: "work",
     match: ["case study", "case studies", "walk me through", "examples", "example of your work", "samples", "work samples", "code samples", "live sites", "live site", "see your work"],
     answer:
-      "Seven case studies, each on its own page: AI Code Components, the booking engine, samothraki.com, Eucalyptus, the design systems for Trainline and Zebra Technologies, and alexandroupolis.com. Type a name to open one, or work for the whole list.",
+      "Eight case studies, each on its own page: AI Code Components, the booking engine, samothraki.com, Eucalyptus, the design systems for Trainline and Zebra Technologies, alexandroupolis.com, and this site, tasos.outboxed.net. Type a name to open one, or work for the whole list.",
     links: [{ label: "The work", href: "/work/" }],
   },
   {
@@ -729,7 +730,7 @@ export const knowledge: Entry[] = [
     match: ["this site", "this website", "site built", "how was this", "built this", "portfolio", "source code", "repo", "github", "terminal look"],
     answer:
       "This site is Next.js and TypeScript, exported as static pages. Every value comes from one tokens file, so the same design can feed other frameworks. Its look is a Terminal window with Claude Code inside, in light and dark, and its tests check contrast, keyboard use and layout on every build.",
-    links: [{ label: "The design system", href: "/design-system/" }],
+    links: [{ label: "The design system", href: "/design-system/" }, study("tasos-portfolio", "The case study: this site")],
   },
   {
     id: "roles",

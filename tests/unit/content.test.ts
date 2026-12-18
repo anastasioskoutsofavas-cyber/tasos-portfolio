@@ -165,7 +165,7 @@ describe("projects", () => {
 });
 
 describe("case studies", () => {
-  it("are the seven chosen: AI Code Components, the booking engine, then samothraki.com", () => {
+  it("are the eight chosen: AI Code Components, the booking engine, then samothraki.com, and this site last", () => {
     expect(caseStudies.map((c) => c.slug)).toEqual([
       "voy",
       "booking-engine",
@@ -174,16 +174,51 @@ describe("case studies", () => {
       "trainline",
       "zebra",
       "alexandroupolis",
+      "tasos-portfolio",
     ]);
   });
 
-  it("word the role and dates exactly as the CV does", () => {
-    for (const c of caseStudies) {
+  it("word the role and dates exactly as the CV does, for the work that is on it", () => {
+    for (const c of caseStudies.filter((c) => c.cvRole)) {
       const role = cv.experience.find((r) => r.id === c.cvRole);
       expect(role, c.slug).toBeDefined();
       expect(c.role, c.slug).toBe(role!.title);
       expect(c.dates, c.slug).toBe(`${role!.start} – ${role!.end}`);
     }
+  });
+
+  it("date this site's study by when it was built, in the site's own role, as the site isn't on the CV", () => {
+    expect(caseStudies.filter((c) => !c.cvRole).map((c) => c.slug)).toEqual(["tasos-portfolio"]);
+    const own = caseStudies.find((c) => c.slug === "tasos-portfolio")!;
+    expect(own.role).toBe(site.role);
+    expect(own.dates).toBe("Dec 2026");
+    expect(own.title).toBe("tasos.outboxed.net");
+  });
+
+  it("tell how and why this site was built, with its proof, its code and its pictures", () => {
+    const own = caseStudies.find((c) => c.slug === "tasos-portfolio")!;
+    expect(own.kind).toBe("Product");
+    expect(own.also).toEqual(["design-system"]);
+    expect(own.problem.join(" ")).toMatch(/shows how I work as well as what I’ve made/);
+    expect(own.did.join(" ")).toMatch(/directed Claude Code in Ship Studio/);
+    expect(own.did.join(" ")).toMatch(/test-first/);
+    expect(own.proof).toEqual([
+      "Over 650 tests run before every upload: if one fails, nothing goes live.",
+      "Every text and background pair the site uses passes WCAG AA contrast, in light and in dark.",
+      "Motion follows the visitor’s system setting: with reduced motion on, nothing moves by itself.",
+      "The code is public.",
+    ]);
+    expect(own.links.map((l) => l.href)).toEqual([site.repoUrl, "/design-system/", "/word-ascii/"]);
+    expect(own.images.map((i) => i.src)).toEqual([
+      "/work/tasos-portfolio/home.webp",
+      "/work/tasos-portfolio/terminal.webp",
+      "/work/tasos-portfolio/dark.webp",
+      "/work/tasos-portfolio/style-guide.webp",
+    ]);
+    expect(own.cover).toEqual(own.images[0]);
+    for (const img of own.images) expect(existsSync(`public${img.src}`), img.src).toBe(true);
+    // The owner: testing tools are a small part of the work, so none is named.
+    expect(JSON.stringify(own)).not.toMatch(/playwright/i);
   });
 
   it("show Voy in writing and diagrams only, with no screens", () => {
@@ -338,15 +373,15 @@ describe("the home page's one list of work", () => {
     expect(tagged.map((w) => w.name)).toEqual([]);
   });
 
-  it("puts the seven case studies first, then Voy Webflow, the other projects in the original order and outboxed.net's", async () => {
+  it("puts the eight case studies first, then Voy Webflow, the other projects in the original order and outboxed.net's", async () => {
     const { workList } = await import("@/content/work-list");
     const { caseStudies } = await import("@/content/case-studies");
     const list = workList();
-    expect(list).toHaveLength(55);
-    expect(list[7].name).toBe("Voy Webflow");
+    expect(list).toHaveLength(56);
+    expect(list[8].name).toBe("Voy Webflow");
     expect(list.slice(-16).map((w) => w.key)).toEqual(FROM_OUTBOXED);
-    expect(list.slice(0, 7).map((w) => w.href)).toEqual(caseStudies.map((c) => `/work/${c.slug}/`));
-    expect(list.slice(0, 7).map((w) => w.name)).toEqual([
+    expect(list.slice(0, 8).map((w) => w.href)).toEqual(caseStudies.map((c) => `/work/${c.slug}/`));
+    expect(list.slice(0, 8).map((w) => w.name)).toEqual([
       "AI Code Components",
       "Booking engine",
       "samothraki.com",
@@ -354,8 +389,9 @@ describe("the home page's one list of work", () => {
       "Design System for Trainline",
       "Design System for Zebra Technologies",
       "alexandroupolis.com",
+      "tasos.outboxed.net",
     ]);
-    expect(list.slice(7).every((w) => !w.caseStudy)).toBe(true);
+    expect(list.slice(8).every((w) => !w.caseStudy)).toBe(true);
     const keys = list.map((w) => w.key);
     expect(new Set(keys).size).toBe(keys.length);
     const names = list.map((w) => w.name);

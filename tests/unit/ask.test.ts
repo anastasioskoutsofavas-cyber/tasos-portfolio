@@ -370,10 +370,24 @@ describe("the ask-me line's answers", () => {
 
   it("says how many case studies there are, and names each", () => {
     const entry = knowledge.find((e) => e.id === "case-studies")!;
-    expect(caseStudies).toHaveLength(7);
-    expect(entry.answer).toMatch(/^Seven case studies/);
-    for (const name of ["AI Code Components", "the booking engine", "samothraki.com", "Eucalyptus", "Trainline", "Zebra Technologies", "alexandroupolis.com"])
+    expect(caseStudies).toHaveLength(8);
+    expect(entry.answer).toMatch(/^Eight case studies/);
+    for (const name of ["AI Code Components", "the booking engine", "samothraki.com", "Eucalyptus", "Trainline", "Zebra Technologies", "alexandroupolis.com", "tasos.outboxed.net"])
       expect(entry.answer).toContain(name);
+  });
+
+  it("keeps “this site” a question it answers, links the answer to the site's own case study, and opens that by its name", () => {
+    // "this site" is one of the topics it offers, so it stays the written answer, not a jump to a page.
+    for (const q of ["this site", "this website", "portfolio", "how was this site built"]) expect(id(q), q).toBe("site");
+    expect(id("did ai build this site?")).toBe("site-ai");
+    for (const entry of ["site", "site-ai"]) {
+      const links = knowledge.find((e) => e.id === entry)!.links ?? [];
+      expect(links.map((l) => l.href), entry).toContain("/work/tasos-portfolio/");
+    }
+    for (const q of ["tasos.outboxed.net", "open tasos.outboxed.net", "tasos portfolio"]) {
+      const r = ask(q);
+      expect(r.kind === "go" ? r.href : r.kind, q).toBe("/work/tasos-portfolio/");
+    }
   });
 });
 
