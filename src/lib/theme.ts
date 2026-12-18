@@ -5,7 +5,7 @@
 export const THEME_KEY = "theme";
 
 /**
- * Inlined in the root layout's head: it runs as the page is read, before the first paint, so a visitor who chose
+ * Inlined at the top of the root layout's body: it runs as the page is read, before the first paint, so a visitor who chose
  * dark never sees the light page flash first (Next's "Preventing Flash" guide).
  */
 export const THEME_SCRIPT = `(function(){try{if(localStorage.getItem("${THEME_KEY}")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}})()`;

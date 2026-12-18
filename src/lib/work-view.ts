@@ -13,7 +13,7 @@ export type WorkView = "list" | "cards";
 export const CARDS_FROM = 768;
 
 /**
- * Inlined in the root layout's head, as the theme's script is: it runs as the page is read, so the work is laid out
+ * Inlined at the top of the root layout's body, as the theme's script is: it runs as the page is read, so the work is laid out
  * the right way from the first paint. A stored value other than a view, or storage the browser refuses, counts as no
  * choice; a browser without matchMedia gets the list.
  */

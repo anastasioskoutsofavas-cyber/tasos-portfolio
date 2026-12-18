@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { VIEW_KEY, type WorkView } from "../../src/lib/work-view";
+import { VIEW_KEY, VIEW_SCRIPT, type WorkView } from "../../src/lib/work-view";
+import { GREETING_SCRIPT } from "../../src/lib/greeting";
+import { MATCH_SCRIPT } from "../../src/lib/terminal-match";
+import { THEME_SCRIPT } from "../../src/lib/theme";
 import { SUGGESTIONS } from "../../src/content/suggestions";
 import { tokens } from "../../src/tokens/tokens";
 
@@ -1411,6 +1414,62 @@ test.describe("light and dark", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width}px`).toBeLessThanOrEqual(0);
     }
   });
+});
+
+// Ship Studio's preview adds scripts of its own to every page: a style and two scripts, with line breaks, at the top of
+// the head, and three more at its end. React, which matches the elements it expects in the head in order, met those
+// line breaks where it expected the site's first script, gave up on the server's page and built it again (in
+// development, the preview's "2 Issues"): every script of the site ended up on the page twice.
+test("a tool's own scripts in the head leave the page as the server sent it: React builds nothing twice", async ({ page }) => {
+  const top =
+    '<style id="ss-hide-scrollbars">::-webkit-scrollbar{width:0}</style><script id="ss-reload-suppress">\n(function () {\n  window.__ssReloadSuppress = 1;\n})();\n</script>\n' +
+    '<script id="ss-scroll-restore">\n(function () {\n  window.__ssScroll = 1;\n})();\n</script>\n';
+  const end = "<script>window.__ssAlive=1</script>\n<script>window.__ssSelectInit=true</script>\n<script>window.__ssCommentsInit=true</script>\n";
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") return route.continue();
+    const res = await route.fetch();
+    const html = (await res.text()).replace("<head>", `<head>${top}`).replace("</head>", `${end}</head>`);
+    await route.fulfill({ response: res, body: html });
+  });
+  for (const path of ["/", "/cv/", "/work/voy/"]) {
+    await page.goto(path);
+    await page.waitForFunction(() => Object.keys(document.querySelector("[data-window]")!).some((k) => k.startsWith("__reactFiber")));
+    const scripts = await page.evaluate((own) => {
+      const react = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactFiber"));
+      const inline = [...document.querySelectorAll("script:not([src])")];
+      return {
+        twice: inline.map((el) => el.textContent).filter((text, i, all) => all.indexOf(text) !== i).map((text) => text!.slice(0, 40)),
+        site: own.map((text) => inline.filter((el) => el.textContent === text).map(react)),
+        tool: ["ss-reload-suppress", "ss-scroll-restore"].map((id) => [...document.querySelectorAll(`#${id}`)].map(react)),
+      };
+    }, [THEME_SCRIPT, MATCH_SCRIPT, VIEW_SCRIPT, GREETING_SCRIPT]);
+    expect(scripts.twice, path).toEqual([]);
+    expect(scripts.site, path).toEqual([[true], [true], [true], [true]]);
+    expect(scripts.tool, path).toEqual([[false], [false]]);
+  }
+});
+
+test("a visitor's choices hold from the first paint: dark mode, the terminal's circle and the work's view are set before anything is drawn", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("theme", "dark");
+    localStorage.setItem("terminal", "matches");
+    sessionStorage.setItem("work-view-choice", "list");
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    // What the page says of each choice as each element it draws comes in, before the browser can draw it.
+    new MutationObserver((records) => {
+      for (const r of records)
+        for (const n of r.addedNodes)
+          if (n instanceof HTMLElement && document.body && n.parentElement === document.body && !n.hidden && !(n instanceof HTMLScriptElement)) {
+            const d = document.documentElement.dataset;
+            seen.push(`${n.tagName}: ${d.theme} ${d.terminal} ${d.workView}`);
+          }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await page.goto("/");
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(seen.length).toBeGreaterThan(2);
+  for (const s of seen) expect(s.split(": ")[1], s).toBe("dark matches list");
 });
 
 test.describe("hero window", () => {
