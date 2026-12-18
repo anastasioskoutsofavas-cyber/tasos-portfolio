@@ -273,6 +273,29 @@ test.describe("case studies", () => {
 });
 
 test.describe("the work as cards", () => {
+  test("the work sits centred in the window, as list or cards, edge to edge with each other", async ({ page }) => {
+    // The owner: the cards weren't centred. The page's wide-screen gutter was 120px before the work and 48px after,
+    // which a full row of cards shows; now the work, as every page, has the same room either side.
+    for (const width of [1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const edges: number[][] = [];
+      for (const view of ["list", "cards"] as const) {
+        await choose(page, view);
+        await page.goto("/");
+        const [before, after, left, right] = await page.evaluate(() => {
+          const w = document.getElementById("work")!.getBoundingClientRect();
+          const items = [...document.querySelectorAll("#work li")].map((li) => li.getBoundingClientRect());
+          const l = Math.min(...items.map((r) => r.left));
+          const r = Math.max(...items.map((b) => b.right));
+          return [l - w.left, w.right - r, l, r].map(Math.round);
+        });
+        expect(Math.abs(before - after), `${view} at ${width}px: ${before}px before, ${after}px after`).toBeLessThanOrEqual(1);
+        edges.push([left, right]);
+      }
+      expect(edges[1], `the cards' edges are the list's at ${width}px`).toEqual(edges[0]);
+    }
+  });
+
   const view = (page: import("@playwright/test").Page) => page.getByRole("region", { name: "All projects" }).getByRole("group", { name: "View" });
   const boxes = (page: import("@playwright/test").Page) =>
     page.evaluate(() => {

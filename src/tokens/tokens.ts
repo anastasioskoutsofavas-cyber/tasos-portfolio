@@ -92,13 +92,15 @@ export const tokens = {
   /**
    * Page gutters inside the window. From 768px the window sits 16px in from the screen, so the gutter gives those
    * 16px back: a 1024px screen still has the 960px a diagram needs to draw its board.
-   * The inline start grows on wide screens, as on the original site.
+   * The same on both sides at every width, so every page's content sits in the middle of the window (the owner: the
+   * cards weren't centred, when the wide screens' gutter was 120px before the content and 48px after). The wide
+   * screens' 84px either side keeps the room those two gave the content.
    */
   gutter: [
     { minWidth: 0, start: 24, end: 24 },
     { minWidth: 768, start: 16, end: 16 },
     { minWidth: 1280, start: 48, end: 48 },
-    { minWidth: 1440, start: 120, end: 48 },
+    { minWidth: 1440, start: 84, end: 84 },
   ] satisfies GutterStep[],
   /**
    * The work as cards, a periodic table of projects: how many to a row at each of the page's own breakpoints, from

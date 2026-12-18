@@ -95,7 +95,13 @@ describe("tokensToCss", () => {
 
   it("puts the wider page gutters in the matching media queries", () => {
     const at1440 = css.match(/@media \(min-width:1440px\)\{:root\{([^}]*)\}\}/)?.[1] ?? "";
-    expect(at1440).toContain("--gutter-start:120px;");
+    expect(at1440).toContain("--gutter-start:84px;--gutter-end:84px;");
+  });
+
+  // The owner: the cards weren't centred. Every page's content sits in the middle of the window, at every width:
+  // the same room before it as after it.
+  it("gives every page the same gutter on both sides, at every width", () => {
+    for (const g of tokens.gutter) expect(g.end, `from ${g.minWidth}px`).toBe(g.start);
   });
 
   it("lays the work out as cards in 2, 4, 6, 7 or 8 columns, at the page's own breakpoints", () => {

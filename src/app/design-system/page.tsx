@@ -293,7 +293,7 @@ export default function DesignSystemPage() {
             ))}
           </ul>
           <p>
-            Gutters inside the window:{" "}
+            Gutters inside the window, the same on both sides:{" "}
             {tokens.gutter.map((g) => `${g.start}px from ${g.minWidth === 0 ? "any width" : `${g.minWidth}px`}`).join(", ")}.
           </p>
           <p>
