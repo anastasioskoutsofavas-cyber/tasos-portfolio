@@ -204,8 +204,8 @@ describe("case studies", () => {
     expect(own.did.join(" ")).toMatch(/test-first/);
     expect(own.proof).toEqual([
       "Over 650 tests run before every upload: if one fails, nothing goes live.",
-      "Every text and background pair the site uses passes WCAG AA contrast, in light and in dark.",
-      "Motion follows the visitor’s system setting: with reduced motion on, nothing moves by itself.",
+      "Every text colour in the design tokens passes WCAG AA contrast on its ground, in light and in dark.",
+      "Motion follows the visitor’s system setting: with reduced motion on, no animation plays.",
       "The code is public.",
     ]);
     expect(own.links.map((l) => l.href)).toEqual([site.repoUrl, "/design-system/", "/word-ascii/"]);
