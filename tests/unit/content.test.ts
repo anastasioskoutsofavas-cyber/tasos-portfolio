@@ -147,9 +147,9 @@ describe("projects", () => {
     expect(links("digitas-2021")).toEqual([{ label: "See the re-hosted copy", href: "https://outboxed.net/work/digitas-2021/" }]);
     expect(links("elite-resort")).toEqual([{ label: "See it on outboxed.net", href: "https://www.outboxed.net/projects/elite-resort.html" }]);
     expect(links("fundmap")).toEqual([]);
+    // Its build left Webflow with the owner's account: the page shows the copy kept here (tests/unit/voy-build.test.ts).
     expect(links("voy-webflow").map((l) => l.href)).toEqual([
       "https://www.joinvoy.com/",
-      "https://voy-assessment.webflow.io/",
       "https://pagespeed.web.dev/analysis/https-voy-assessment-webflow-io/ix9drmt39izj8p9k7886hq?form_factor=mobile",
       "/work/voy/",
     ]);

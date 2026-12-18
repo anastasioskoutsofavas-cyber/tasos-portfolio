@@ -571,7 +571,8 @@ test.describe("project pages", () => {
   const PAGES = readdirSync("out", { recursive: true, encoding: "utf8" })
     .filter((f) => f.endsWith("index.html") && !f.startsWith("404"))
     .map((f) => `/${f.replace(/index\.html$/, "")}`)
-    .filter((p) => p !== "/")
+    // A project's build, kept as a copy of how it was made (Voy Webflow's), is its own page, not the site's.
+    .filter((p) => p !== "/" && !p.endsWith("/build/"))
     .sort();
   test("the one-size check below covers every inner page", () => {
     expect(PAGES).toContain("/design-system/");
@@ -630,12 +631,38 @@ test.describe("project pages", () => {
       ["Speed Index", "1.9 s"],
     ]);
     await expect(page.getByRole("link", { name: /Visit joinvoy\.com/ })).toHaveAttribute("href", "https://www.joinvoy.com/");
-    await expect(page.getByRole("link", { name: /See the assessment build/ })).toHaveAttribute("href", "https://voy-assessment.webflow.io/");
+    // The build's Webflow address went with the owner's account: the build is kept here now (the next test).
+    await expect(main.locator('a[href*="webflow.io"]')).toHaveCount(0);
     await expect(page.getByRole("link", { name: /Read the PageSpeed Insights report/ })).toHaveAttribute("href", /^https:\/\/pagespeed\.web\.dev\/analysis\/https-voy-assessment-webflow-io\//);
     const study = page.getByRole("link", { name: "Read the AI Code Components case study" });
     await expect(study).toHaveAttribute("href", "/work/voy/");
     await expect(study).not.toHaveAttribute("target", "_blank");
     await expect(main.locator("img")).toHaveCount(4);
+  });
+
+  test("Voy Webflow's page shows the build itself, a copy kept here, labelled, that loads nothing from anywhere else", async ({ page }) => {
+    const asked: string[] = [];
+    page.on("request", (r) => asked.push(r.url()));
+    await page.goto("/work/voy-webflow/");
+    const build = page.getByRole("region", { name: "The build" });
+    await expect(build).toContainText("The assessment build, kept here as a copy: scroll inside it, or open it on its own.");
+    const frame = build.locator("iframe");
+    await expect(frame).toHaveAttribute("src", "/work/voy-webflow/build/index.html");
+    await expect(frame).toHaveAttribute("title", "Voy’s home page, my Webflow build: a copy kept here");
+    await frame.scrollIntoViewIfNeeded();
+    const inside = page.frameLocator("main iframe");
+    await expect(inside.locator("h1")).toHaveText("Weight loss built for your health");
+    const note = inside.getByRole("note");
+    await expect(note).toHaveText("My Webflow build of Voy’s home page, kept here as a copy. Voy’s own site is joinvoy.com.");
+    await expect(note.getByRole("link", { name: "joinvoy.com" })).toHaveAttribute("href", "https://www.joinvoy.com/");
+    await expect(build.getByRole("link", { name: /Open the build on its own/ })).toHaveAttribute("href", "/work/voy-webflow/build/index.html");
+    // The frame, its border included, is as wide as the pictures, and tall enough to read a section of the page.
+    const [box, picture] = [await frame.locator("..").boundingBox(), await page.locator("main figure").last().boundingBox()];
+    expect(Math.round(box!.width)).toBe(Math.round(picture!.width));
+    expect(box!.height).toBeGreaterThan(500);
+    await page.waitForLoadState("networkidle");
+    const here = new URL(page.url()).origin;
+    expect(asked.filter((u) => /^https?:/.test(u) && new URL(u).origin !== here)).toEqual([]);
   });
 
   test("a project page leads on to the next project in the list, and the last back to the first", async ({ page }) => {

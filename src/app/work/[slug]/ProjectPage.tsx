@@ -93,6 +93,23 @@ export function ProjectPage({ project: p }: { project: Project }) {
                 </section>
               )}
 
+              {p.build && (
+                <section aria-labelledby="build" className={s.section}>
+                  <h2 id="build">The build</h2>
+                  <p>{p.build.about}</p>
+                  <div className={s.build}>
+                    <iframe src={p.build.src} title={p.build.title} loading="lazy" />
+                  </div>
+                  <p>
+                    {/* A page of its own, not one of the site's: a plain link, so Next.js doesn't look for it. */}
+                    <a href={p.build.src} target="_blank" rel="noopener">
+                      Open the build on its own
+                      <span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  </p>
+                </section>
+              )}
+
               {pictures.map((img) => (
                 <figure key={img.src} className={s.figure}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- static export, pre-sized webp */}

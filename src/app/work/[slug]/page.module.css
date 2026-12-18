@@ -98,6 +98,21 @@
   object-fit: contain;
 }
 
+/* A build kept here (Voy Webflow's), in a frame as wide as the pictures and as tall as one may stand: scroll inside it
+   as on the page itself. */
+.build {
+  overflow: hidden;
+  border: 1px solid var(--color-ink-25);
+  border-radius: var(--radius-card);
+}
+
+.build iframe {
+  display: block;
+  width: 100%;
+  height: min(85vh, 48rem);
+  border: 0;
+}
+
 .hero figcaption,
 .figure figcaption {
   padding: var(--space-3) var(--space-4);

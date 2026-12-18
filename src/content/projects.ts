@@ -40,6 +40,12 @@ export type Project = {
   scoresNote?: string;
   /** More to see, after its own site and its outboxed.net page. */
   links?: { label: string; href: string }[];
+  /**
+   * The owner's own build, kept here as a copy once its host went (public/work/<slug>/build/), shown in a frame on
+   * the page: `title` names the frame, `about` is the line above it. The copy says what it is, keeps out of search
+   * and loads nothing from anywhere else (tests/unit/voy-build.test.ts).
+   */
+  build?: { src: string; title: string; about: string };
   /** Its pictures, the cover first. Empty for a project told by its case study, whose page that is. */
   images: Img[];
 };
@@ -85,8 +91,14 @@ export const projects: Project[] = [
       { label: "Cumulative Layout Shift", value: "0.002" },
       { label: "Speed Index", value: "1.9 s" },
     ],
+    // The owner closed their Webflow account (18 Dec 2026): its build is kept here now, and the live link stays Voy's own.
+    build: {
+      src: "/work/voy-webflow/build/index.html",
+      title: "Voy’s home page, my Webflow build: a copy kept here",
+      about:
+        "The assessment build, kept here as a copy: scroll inside it, or open it on its own. Its moving strip of selling points ran on a paid add-on licensed for the Webflow site, so here it stands still.",
+    },
     links: [
-      { label: "See the assessment build", href: "https://voy-assessment.webflow.io/" },
       { label: "Read the PageSpeed Insights report", href: "https://pagespeed.web.dev/analysis/https-voy-assessment-webflow-io/ix9drmt39izj8p9k7886hq?form_factor=mobile" },
       { label: "Read the AI Code Components case study", href: "/work/voy/" },
     ],
