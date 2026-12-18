@@ -23,10 +23,12 @@ describe("the question log's line", () => {
     expect(a("open voy")).toBe("go:/work/voy/");
     for (const q of ["work", "ls", "open the work"]) expect(a(q), q).toBe("cmd:work");
     expect(a("open the cv")).toBe("cmd:cv");
+    for (const q of ["style guide", "open the style guide"]) expect(a(q), q).toBe("go:/design-system/");
+    for (const q of ["word ascii", "open word ascii"]) expect(a(q), q).toBe("go:/word-ascii/");
     expect(a("message")).toBe("cmd:contact");
     expect(a("what is the capital of peru?")).toBe("none");
     // The server takes no other kind of name (asked-lib.php's ASKED_ANSWER).
-    for (const q of ["hi", "voy", "open voy", "linkedin", "clear", "ls", "cv", "what is your process?", "what is the capital of peru?"])
+    for (const q of ["hi", "voy", "open voy", "linkedin", "clear", "ls", "cv", "style guide", "word ascii", "what is your process?", "what is the capital of peru?"])
       expect(a(q), q).toMatch(/^(?:none|[a-z0-9-]{1,40}|cmd:[a-z]{1,12}|go:\/[a-z0-9\/#._-]{0,80}|out:[a-z0-9.-]{1,60})$/);
   });
 

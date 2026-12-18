@@ -31,7 +31,16 @@ The terminal becomes a second way to read the site without leaving the page you 
   dates, its note, the problem, what I did, the proof and its links. Where the page draws diagrams or shows
   pictures, the printout says so and links the page. A project: its types, summary, details, what I did, results,
   the build and its links. The CV: the headline and summary, every role with its types, the earlier roles, skills,
-  education, certifications and links. There is no CV PDF on the site, so the CV's printout links its page.
+  education, certifications and links. There is no CV PDF on the site, so the CV's printout links its page. The
+  design system: every paragraph, and its tables' values as lines; the swatches, the live parts and the sample drawing
+  stay on the page, which it links. The Word-ASCII skill: the zip to download, what it makes, how to install and use
+  it, the fonts, and each picture's caption; the pictures stay on the page.
+- **Colour in a printout.** A project type and a Claude Code colour's name are printed in the window's own shade of
+  it, so they read in both modes. A colour's value is printed plain: a light shade on the dark window can't be read.
+- **Files are plain links.** The zip and the covers' full sizes are files, not pages, so the router never loads them
+  as one; the zip downloads from the terminal as it does from its page.
+- **The pages don't change.** Moving the words into content files left both pages' HTML exactly as it was, checked
+  against the build before the move.
 - **Nothing extra on every page.** The terminal is on every page, so the content it prints is loaded only when a
   printout is asked for. The terminal's thinking pause covers the load.
 - **Where a printout starts.** A printout taller than the window shows from its first line, not its last.

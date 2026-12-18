@@ -169,7 +169,7 @@ const GO: Partial<Record<Command, { href: string; name: string }>> = {
 
 const REPLY: Partial<Record<Command, string>> = {
   ask: `Go ahead: ask me about ${TOPICS_LINE}, in your own words.`,
-  help: `Type a question in your own words; work, cv or a project’s name (voy, trainline) to read it here, or open and the name to go to its page; linkedin; or message. I can answer about ${TOPICS_LINE}.`,
+  help: `Type a question in your own words; work, cv, style guide or a project’s name (voy, trainline) to read it here, or open and the name to go to its page; linkedin; or message. I can answer about ${TOPICS_LINE}.`,
 };
 
 /** The questions for a message (src/lib/contact.ts), as the terminal asks them. */

@@ -49,6 +49,12 @@
   font-weight: var(--weight-bold);
 }
 
+/* A heading within a heading's part, told apart as the site tells headings apart: by weight and colour, never size. */
+.printed .body > .h3 {
+  font-weight: var(--weight-bold);
+  color: var(--color-muted);
+}
+
 /* A list: a dash in the colour it wears, its lines hanging under its first word. */
 .ul,
 .ol,

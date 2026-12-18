@@ -1218,7 +1218,7 @@ test.describe("the terminal view: the site's pages printed in the terminal", () 
     await expect(page).toHaveURL(/\/work\/voy\/$/);
     await say(page, "open the work");
     await expect(page).toHaveURL(/\/work\/$/);
-    await say(page, "style guide");
+    await say(page, "open the style guide");
     await expect(page).toHaveURL(/\/design-system\/$/);
     const opened = context.waitForEvent("page");
     await say(page, "linkedin");
@@ -1344,14 +1344,69 @@ test.describe("the terminal view: the site's pages printed in the terminal", () 
   test("on a phone a printout fits the window: nothing in it scrolls sideways", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 });
     await page.goto("/");
-    await say(page, "work");
     const body = page.locator("[data-window] [data-body]");
-    await expect(page.locator("[data-window] [data-printout='/work/']")).toBeVisible();
-    expect(await body.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
-    await say(page, "cv");
-    await expect(page.locator("[data-window] [data-printout='/cv/']")).toBeVisible();
-    expect(await body.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+    for (const [words, printed] of [["work", "/work/"], ["cv", "/cv/"], ["style guide", "/design-system/"], ["word ascii", "/word-ascii/"]]) {
+      await say(page, words);
+      await expect(page.locator(`[data-window] [data-printout='${printed}']`)).toBeVisible();
+      expect(await body.evaluate((b) => b.scrollWidth - b.clientWidth), words).toBeLessThanOrEqual(0);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  /** A page's own headings, as it shows them. */
+  const headingsOf = async (page: import("@playwright/test").Page, path: string) => {
+    await page.goto(path);
+    return page.locator("main > section > h2").allTextContents();
+  };
+
+  test("style guide prints the style guide whole, under its page's own headings, while its page loads behind; open the style guide goes to it", async ({ page }) => {
+    // The owner: "Same for everything if they can be loaded in the terminal".
+    const h2s = await headingsOf(page, "/design-system/");
+    expect(h2s.length).toBeGreaterThan(5);
+    await page.goto("/");
+    const behind: string[] = [];
+    page.on("request", (r) => {
+      const u = new URL(r.url());
+      if (u.pathname.startsWith("/design-system/") && r.resourceType() !== "document") behind.push(u.pathname);
+    });
+    await say(page, "style guide");
+    const printed = page.locator("[data-window] [data-printout='/design-system/']");
+    await expect(printed).toBeVisible();
+    await expect(printed.locator("[data-heading]")).toHaveText([...h2s, "See it"]);
+    await expect(page).toHaveURL(/\/$/);
+    await expect.poll(() => behind.length).toBeGreaterThan(0);
+    // Claude Code's colours by name, each in the window's own shade of it: the dark one, on the light page.
+    for (const [name, v] of Object.entries(tokens.ansi)) {
+      const word = printed.locator(`[data-ansi='${name}']`);
+      await expect(word).toHaveText(name);
+      await expect(word).toHaveCSS("color", rgbOf(v.dark));
+    }
+    // A printout holds no ids: printed on its own page, it would repeat the page's.
+    await expect(printed.locator("[id]")).toHaveCount(0);
+    await say(page, "open the style guide");
+    await expect(page).toHaveURL(/\/design-system\/$/);
+  });
+
+  test("word ascii prints the skill whole, under its page's own headings; its zip downloads from the terminal, and its files are plain links", async ({ page }) => {
+    const h2s = await headingsOf(page, "/word-ascii/");
+    await page.goto("/");
+    const behind: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("__next")) behind.push(new URL(r.url()).pathname);
+    });
+    await say(page, "word ascii");
+    const printed = page.locator("[data-window] [data-printout='/word-ascii/']");
+    await expect(printed.locator("[data-heading]")).toHaveText([...h2s, "See it"]);
+    const zip = printed.getByRole("link", { name: /^Download word-ascii\.zip/ });
+    await expect(zip).toHaveAttribute("href", "/downloads/word-ascii.zip");
+    await expect(zip).toHaveAttribute("download", "");
+    const download = page.waitForEvent("download");
+    await zip.click();
+    expect((await download).suggestedFilename()).toBe("word-ascii.zip");
+    // A file is a plain link: nothing loads behind for it, as for a page.
+    await page.waitForTimeout(500);
+    expect(behind.filter((p) => /downloads|\.png/.test(p))).toEqual([]);
+    await expect(page).toHaveURL(/\/$/);
   });
 });
 

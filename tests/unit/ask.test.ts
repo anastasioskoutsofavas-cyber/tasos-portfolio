@@ -273,15 +273,32 @@ describe("the ask-me line's answers", () => {
       return r.kind === "go" ? r.href : `not a place: ${r.kind === "answer" ? r.entry.id : r.kind}`;
     };
     // The owner: "same for every page or link in this project overall".
-    expect(go("style guide")).toBe("/design-system/");
-    expect(go("system")).toBe("/design-system/");
-    expect(go("word-ascii")).toBe("/word-ascii/");
+    expect(go("open the style guide")).toBe("/design-system/");
+    expect(go("open word-ascii")).toBe("/word-ascii/");
     expect(go("linkedin")).toBe(site.linkedin);
     expect(go("open github")).toBe(site.repoUrl);
     expect(go("design system")).toBe("not a place: skill-design-systems");
     expect(go("open design system")).toBe("/design-system/");
     expect(go("go to the cv")).toBe("not a place: command");
     expect(go("cv")).toBe("not a place: show");
+    expect(go("style guide")).toBe("not a place: show");
+  });
+
+  it("prints the style guide and the Word-ASCII skill by name, or after show; open, go to or cd goes to their pages", () => {
+    // The owner: "Same for everything if they can be loaded in the terminal".
+    const where = (q: string) => {
+      const r = ask(q);
+      return r.kind === "show" ? `show ${r.href}` : r.kind === "go" ? `go ${r.href}` : r.kind === "answer" ? r.entry.id : r.kind;
+    };
+    for (const q of ["style guide", "styleguide", "system", "show me the style guide", "show the design system", "view the design system", "cat style guide"])
+      expect(where(q), q).toBe("show /design-system/");
+    for (const q of ["open the style guide", "go to the style guide", "cd system", "open design system", "visit the design system page"])
+      expect(where(q), q).toBe("go /design-system/");
+    for (const q of ["word ascii", "word-ascii", "wordascii", "ascii", "the word ascii skill", "show me word ascii"])
+      expect(where(q), q).toBe("show /word-ascii/");
+    for (const q of ["open word ascii", "go to the word-ascii page", "cd word-ascii"]) expect(where(q), q).toBe("go /word-ascii/");
+    // Alone, "design system" still asks about the skill, and a question about the style guide still gets its answer.
+    expect(where("design system")).toBe("skill-design-systems");
   });
 
   it("keeps its index of pages in step with the home page's list of work", () => {

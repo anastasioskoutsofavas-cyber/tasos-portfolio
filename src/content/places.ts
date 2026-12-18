@@ -2,8 +2,8 @@ import { site } from "./site";
 
 /**
  * The pages and links the terminal knows by name ("voy", "open trainline", "linkedin"), as "home" goes home
- * (src/lib/ask.ts): a project prints in the terminal, and the rest open. A question about one ("what did you do at
- * voy?") still gets its written answer.
+ * (src/lib/ask.ts): a project, the style guide and the Word-ASCII skill print in the terminal, and the rest open. A
+ * question about one ("what did you do at voy?") still gets its written answer.
  */
 export type Place = {
   href: string;
@@ -100,11 +100,13 @@ export const PLACES: Place[] = [
     label: "This site’s design system",
     names: ["system", "style guide", "styleguide", "design system page", "this site s design system", "the site s design system"],
     opened: ["design system", "the design system"],
+    prints: true,
   },
   {
     href: "/word-ascii/",
     label: "The Word-ASCII skill",
     names: ["word ascii", "word ascii skill", "wordascii", "ascii", "ascii skill"],
+    prints: true,
   },
   { href: site.linkedin, label: "LinkedIn", names: ["linkedin", "linked in", "linkedin profile"], external: true },
   ...(site.repoUrl

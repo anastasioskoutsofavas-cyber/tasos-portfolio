@@ -8,13 +8,25 @@ import s from "./printed.module.css";
 /** Picking a name in a printout: it prints that page, as if typed. */
 export type OnShow = (page: string, label: string, e: MouseEvent<HTMLButtonElement>) => void;
 
-/** A link: a page here goes in the same tab and window, a full address (or a page of its own) in a new tab. */
-function To({ href, newTab, children }: { href: string; newTab?: boolean; children: ReactNode }) {
+/** A page here: its address ends in "/", or names a part of one ("/work/voy/#how"). Anything else here is a file. */
+const isPage = (href: string) => /\/(#[\w-]+)?$/.test(href);
+
+/**
+ * A link: a page here goes in the same tab and window, a full address (or a page of its own) in a new tab. A file
+ * here is a plain link, as on its page: the router would load it as a page.
+ */
+function To({ href, newTab, download, children }: { href: string; newTab?: boolean; download?: boolean; children: ReactNode }) {
   if (newTab || /^https?:/.test(href))
     return (
       <a href={href} target="_blank" rel={newTab ? "noopener" : "noopener noreferrer"}>
         {children}
         <span className="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    );
+  if (download || !isPage(href))
+    return (
+      <a href={href} download={download || undefined}>
+        {children}
       </a>
     );
   return <SectionLink href={href}>{children}</SectionLink>;
@@ -29,6 +41,16 @@ function Bits({ bits, onShow }: { bits: Bit[]; onShow: OnShow }) {
         ) : "type" in b ? (
           <span key={i} data-type={b.type}>
             {b.type}
+          </span>
+        ) : "ansi" in b ? (
+          <span key={i} data-ansi={b.ansi} style={{ color: `var(--ansi-${b.ansi})` }}>
+            {b.ansi}
+          </span>
+        ) : "code" in b ? (
+          <code key={i}>{b.code}</code>
+        ) : "glyph" in b ? (
+          <span key={i} aria-hidden="true">
+            {b.glyph}
           </span>
         ) : "muted" in b ? (
           <span key={i} className={s.muted}>
@@ -51,7 +73,18 @@ function Bits({ bits, onShow }: { bits: Bit[]; onShow: OnShow }) {
 }
 
 function Part({ b, onShow }: { b: Block; onShow: OnShow }) {
-  if ("h" in b) return <p className={s.h}>{b.h}</p>;
+  if ("h" in b)
+    return (
+      <p className={s.h} data-heading="">
+        {b.h}
+      </p>
+    );
+  if ("h3" in b)
+    return (
+      <p className={s.h3} data-subheading="">
+        {b.h3}
+      </p>
+    );
   if ("p" in b)
     return (
       <p className={b.tight ? s.tight : undefined}>
@@ -90,7 +123,7 @@ function Part({ b, onShow }: { b: Block; onShow: OnShow }) {
     <ul role="list" className={s.links}>
       {b.links.map((l) => (
         <li key={l.href}>
-          <To href={l.href} newTab={l.newTab}>
+          <To href={l.href} newTab={l.newTab} download={l.download}>
             {l.label}
           </To>
         </li>
