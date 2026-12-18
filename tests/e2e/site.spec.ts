@@ -1667,6 +1667,16 @@ test.describe("the written answers load as a visitor comes to type, not with eve
     await expect(log).not.toContainText("I don’t have a written answer");
     await expect(log.getByRole("button", { name: "Send this question to Tasos" })).toBeVisible();
   });
+
+  test("when they stall, the reply doesn't think for ever: it says so within seconds", async ({ page }) => {
+    await holdAnswers(page);
+    await page.goto("/");
+    await prompt(page).fill("who are you?");
+    await prompt(page).press("Enter");
+    const log = page.locator("[data-window]").getByRole("log");
+    await expect(log).toContainText("My answers didn’t load", { timeout: 15_000 });
+    await expect(log.getByRole("button", { name: "Send this question to Tasos" })).toBeVisible();
+  });
 });
 
 test.describe("the terminal's questions without JavaScript", () => {

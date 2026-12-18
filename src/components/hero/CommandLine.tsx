@@ -108,6 +108,8 @@ const preload = () => void loadAnswers().catch(() => {});
 const askHere = (line: string): AskResult | undefined => askNow(line) ?? written?.ask(line);
 /** The reply when the answers can't load (offline, or the site changed since the page opened). */
 const LOST = "My answers didn’t load: reload the page to ask again, or send the question to me.";
+/** How long a reply waits for the answers before it says they didn't load: a stalled connection never fails. */
+const WAIT = 8000;
 
 const SPIN = tokens.claude.spinner;
 const TURNS = "terminal:turns";
@@ -589,12 +591,25 @@ export function CommandLine() {
     if (r) return then(r);
     const pending: Pending = { id: stamp(), word: nextThought() };
     setTurns((t) => [...t, { id: pending.id, question, answer: "", word: pending.word, ready: false }]);
+    // The first of the answers and the wait settles the turn; the other comes to nothing.
+    let settled = false;
+    const lost = () => {
+      if (settled) return;
+      settled = true;
+      setTurns((t) => t.map((x) => (x.id === pending.id ? { ...x, answer: LOST, ready: true, handover: true } : x)));
+    };
+    const wait = window.setTimeout(lost, WAIT);
     void loadAnswers().then(
-      (m) => then(m.ask(line), pending),
-      () =>
-        setTurns((t) =>
-          t.map((x) => (x.id === pending.id ? { ...x, answer: LOST, ready: true, handover: true } : x)),
-        ),
+      (m) => {
+        window.clearTimeout(wait);
+        if (settled) return;
+        settled = true;
+        then(m.ask(line), pending);
+      },
+      () => {
+        window.clearTimeout(wait);
+        lost();
+      },
     );
   }
   /** A pending turn's thinking line, taken away when its line opened a page or the questions for a message. */
