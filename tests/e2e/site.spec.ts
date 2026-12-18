@@ -1945,6 +1945,8 @@ test.describe("hero window", () => {
   test("its title shows whole on the home page with every welcome, London's time and sky included", async ({ page }) => {
     // It was cut by 12px ("London 2…"); the owner chose to narrow the gaps either side of it by 8px. The welcomes are
     // as short as that room allows with the widest temperature after them.
+    // Two page loads for every welcome: under the whole suite's load this ran 20 to 28 seconds and once passed the 30.
+    test.slow();
     await page.clock.setFixedTime(new Date("2026-07-01T15:05:00Z"));
     await page.route("**/api/weather.php", (r) => r.fulfill({ json: { t: -12, code: 73, day: true } }));
     const title = page.locator(W).locator("[data-title]");
