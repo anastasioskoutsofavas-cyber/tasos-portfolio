@@ -33,7 +33,8 @@ const COMMANDS: [Command, RegExp][] = [
  */
 const PRINTS: [href: string, label: string, line: RegExp][] = [
   ["/work/", "The work", /^(work|ls( [a-z]+)?|ll|dir|projects?|(list|view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (work|projects?))$/],
-  ["/cv/", "The CV", /^(cv|resume|about( me| tasos)?|(view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (cv|resume|about( me| tasos)?))$/],
+  // Its PDF is the printout's first line: download cv, cv pdf and pdf print it too.
+  ["/cv/", "The CV", /^(cv|resume|about( me| tasos)?|(cv|resume) pdf|pdf|(view|show|see|cat|print|read|download|get)( me)?( [a-z]{1,4})? (cv|resume|about( me| tasos)?)( pdf| as a pdf)?)$/],
 ];
 
 /** Lower case, punctuation to spaces, one space between words: "Next.js?" becomes "next js". */

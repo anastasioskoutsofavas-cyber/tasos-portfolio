@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/check-out.mjs",
+    "cv:pdf": "node scripts/cv-pdf.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint",

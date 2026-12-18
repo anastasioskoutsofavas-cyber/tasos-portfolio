@@ -542,7 +542,7 @@ export const knowledge: Entry[] = [
     id: "cv",
     topic: "roles",
     match: ["cv", "resume", "curriculum vitae", "your cv", "see your cv", "send your cv", "share your cv"],
-    answer: "Here’s my CV, newest role first. Type cv to open it here.",
+    answer: "Here’s my CV, newest role first. Type cv to read it here, with its PDF to download.",
     links: [cv],
   },
   {

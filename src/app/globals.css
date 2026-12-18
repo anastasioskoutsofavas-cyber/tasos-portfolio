@@ -245,3 +245,35 @@ a:focus-visible {
     opacity: 0;
   }
 }
+
+/*
+ * On paper, and in the CV's PDF (scripts/cv-pdf.mjs): the page alone, on white. The window's frame, the title bar,
+ * the Terminal and the footer are the screen's, as is a link's "(opens in a new tab)". Their own rules show them on
+ * screen, so here they are hidden whatever those rules say.
+ */
+@media print {
+  html,
+  body {
+    background: none;
+  }
+
+  body {
+    padding: 0;
+  }
+
+  body::after {
+    content: none;
+  }
+
+  .skip-link,
+  .visually-hidden,
+  [data-navbar],
+  body > aside[aria-label="Terminal"],
+  body > footer {
+    display: none !important;
+  }
+
+  .gutter {
+    padding-inline: 0;
+  }
+}

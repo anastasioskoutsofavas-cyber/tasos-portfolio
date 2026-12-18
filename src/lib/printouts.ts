@@ -1,3 +1,4 @@
+import { cvPdf } from "@/lib/cv-pdf";
 import cv from "@/content/cv.json";
 import { caseStudies, type CaseStudy } from "@/content/case-studies";
 import { roleTypes } from "@/content/cv-work";
@@ -140,6 +141,8 @@ function curriculum(): Printout {
     sub: [cv.headline],
     body: [
       { p: [cv.summary] },
+      // The owner: "CV printout < no do it and user can download it". A file, so a plain link that downloads.
+      { links: [{ label: cvPdf.label, href: cvPdf.href, download: true }] },
       { h: "Experience" },
       ...cv.experience.flatMap((r): Block[] => [
         { p: [{ strong: r.title }, { muted: ` · ${r.org}${r.location ? ` · ${r.location}` : ""} · ${dates(r)}` }] },

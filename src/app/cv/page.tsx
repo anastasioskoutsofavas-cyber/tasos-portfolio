@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import cv from "@/content/cv.json";
 import { roleTypes } from "@/content/cv-work";
+import { cvPdf } from "@/lib/cv-pdf";
 import { Footer } from "@/components/Footer";
 import s from "./page.module.css";
 
@@ -26,6 +27,13 @@ export default function CvPage() {
           <h1>{cv.name}</h1>
           <p className={s.headline}>{cv.headline}</p>
           <p className={s.summary}>{cv.summary}</p>
+          {/* The CV as a PDF: this page printed (scripts/cv-pdf.mjs). data-pdf keeps it out of the words the PDF is
+              made from, as its size changes with each PDF, and out of the PDF itself. */}
+          <p className={s.pdf}>
+            <a href={cvPdf.href} download data-pdf="">
+              {cvPdf.label}
+            </a>
+          </p>
         </header>
 
         <div className={s.grid}>

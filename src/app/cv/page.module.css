@@ -28,7 +28,8 @@
     width: 160px;
   }
 
-  .summary {
+  .summary,
+  .pdf {
     grid-column: 1 / -1;
   }
 }
@@ -152,5 +153,101 @@
 
   .side {
     order: 2;
+  }
+}
+
+/*
+ * On paper, and in the CV's PDF (scripts/cv-pdf.mjs, which prints this page): one column with the experience first,
+ * the spacing set for a page, and a role kept whole on its page. The skills' pills lose their paper, so a comma tells
+ * one from the next; the contact link writes out where it goes; the link to the PDF stays on screen.
+ */
+@media print {
+  .main {
+    padding-block: 0;
+  }
+
+  .header {
+    grid-template-columns: 88px minmax(0, 1fr);
+    column-gap: var(--space-6);
+    padding-bottom: var(--space-6);
+  }
+
+  .avatar {
+    width: 88px;
+  }
+
+  .pdf {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .side {
+    order: 2;
+    gap: var(--space-4);
+  }
+
+  .story {
+    gap: var(--space-6);
+  }
+
+  .sectionTitle,
+  .card h2,
+  .group h3 {
+    break-after: avoid;
+  }
+
+  .sectionTitle {
+    margin-bottom: var(--space-2);
+  }
+
+  .roles {
+    gap: var(--space-3);
+  }
+
+  .role {
+    gap: 0;
+    padding-bottom: var(--space-3);
+    break-inside: avoid;
+  }
+
+  .role ul {
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+  }
+
+  .card {
+    gap: var(--space-2);
+    padding: 0;
+    background: none;
+    break-inside: avoid;
+  }
+
+  .group h3 {
+    margin-bottom: 0;
+  }
+
+  .pills {
+    gap: 0 1ch;
+  }
+
+  .pills li {
+    padding: 0;
+    background: none;
+  }
+
+  .pills li:not(:last-child)::after {
+    content: ",";
+  }
+
+  .plain a::after {
+    content: " (" attr(href) ")";
+  }
+
+  .earlier {
+    gap: var(--space-1);
   }
 }

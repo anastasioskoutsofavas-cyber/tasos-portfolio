@@ -27,8 +27,12 @@ npm run dev          # local preview
 npm test             # unit tests (Vitest)
 npm run build        # static export to out/, then fails if any contact detail reached it
 npm run test:e2e     # browser tests on out/: axe, 375px layout, Inter, behaviour
+npm run cv:pdf       # after a build: prints the CV page to its PDF in public/downloads/
 scripts/deploy.sh    # dry run of the upload; --live uploads (FTPS, credentials in .env)
 ```
+
+The CV's PDF is kept with the site, so the preview serves it too. When the CV changes, a browser test fails
+until the PDF is made again: `npm run build`, `npm run cv:pdf`, then build once more so the link shows its size.
 
 Images: `npm run images -- <export images folder>` converts the project previews;
 `node scripts/screenshots.mjs` retakes the live-site screenshots.

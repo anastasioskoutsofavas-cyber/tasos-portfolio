@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { VIEW_KEYS, VIEW_SCRIPT, type WorkView } from "../../src/lib/work-view";
 import { GREETING_SCRIPT } from "../../src/lib/greeting";
@@ -7,6 +7,8 @@ import { MATCH_SCRIPT } from "../../src/lib/terminal-match";
 import { THEME_SCRIPT } from "../../src/lib/theme";
 import { SUGGESTIONS } from "../../src/content/suggestions";
 import cv from "../../src/content/cv.json";
+import cvPdfMade from "../../src/content/cv-pdf.json";
+import { cvWords, fingerprint } from "../../scripts/cv-pdf-lib.mjs";
 import { caseStudies } from "../../src/content/case-studies";
 import { projects } from "../../src/content/projects";
 import { workList } from "../../src/content/work-list";
@@ -1426,6 +1428,38 @@ test.describe("the terminal view: the site's pages printed in the terminal", () 
     await page.waitForTimeout(500);
     expect(behind.filter((p) => /downloads|\.png/.test(p))).toEqual([]);
     await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("cv prints its PDF to download straight after the summary, and it downloads from the terminal as the CV's file", async ({ page }) => {
+    // The owner: "CV printout < no do it and user can download it".
+    await page.goto("/");
+    await say(page, "cv");
+    const printed = page.locator("[data-window] [data-printout='/cv/']");
+    const pdf = printed.getByRole("link", { name: /^Download the CV \(PDF, \d+ KB\)$/ });
+    await expect(pdf).toHaveAttribute("href", "/downloads/tasos-koutsofavas-cv.pdf");
+    await expect(pdf).toHaveAttribute("download", "");
+    const download = page.waitForEvent("download");
+    await pdf.click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("tasos-koutsofavas-cv.pdf");
+    expect(readFileSync(await file.path()).subarray(0, 5).toString("latin1")).toBe("%PDF-");
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("the CV page offers its PDF too; printed, the page is the CV alone, experience first; and its PDF is the page as it is now", async ({ page }) => {
+    await page.goto("/cv/");
+    const pdf = page.locator("main [data-pdf]");
+    await expect(pdf).toHaveAttribute("href", "/downloads/tasos-koutsofavas-cv.pdf");
+    await expect(pdf).toHaveAttribute("download", "");
+    await expect(pdf).toHaveText(/^Download the CV \(PDF, \d+ KB\)$/);
+    // The PDF is this page printed (scripts/cv-pdf.mjs). Its words are the page's: when they change, it is made again.
+    const words = await page.locator("main").evaluate(cvWords);
+    expect(fingerprint(words), "The CV page has changed since its PDF was made: npm run build, then npm run cv:pdf, and commit both files").toBe(cvPdfMade.words);
+    await page.emulateMedia({ media: "print" });
+    for (const chrome of ["[data-navbar]", "[data-window]", "body > footer", "main [data-pdf]", ".skip-link"])
+      await expect(page.locator(chrome).first(), chrome).toBeHidden();
+    const top = async (name: string) => (await page.getByRole("heading", { name, exact: true }).boundingBox())!.y;
+    expect(await top("Experience")).toBeLessThan(await top("Skills"));
   });
 });
 
