@@ -458,3 +458,75 @@ describe("the ask-me line's answers", () => {
   });
 });
 
+
+// The training of 18 Dec 2026 (docs/superpowers/plans/2026-12-18-train-the-terminal.md): rules that let the written
+// answers reach more ways of asking, without guessing at what was asked.
+describe("the matcher's rules", () => {
+  it("reads a short word and its plural as the same word, from three letters", () => {
+    // "logo" and "font" are written in the singular: four letters, too short for a slip.
+    expect(id("do you design logos")).toBe("skill-design");
+    expect(id("do you make fonts")).toBe("skill-design");
+    // Two letters are too short to have a plural: "ais" isn't "ai".
+    expect(id("ais")).toBe("none");
+  });
+
+  it("reads a file's name as its name: about.txt prints the CV, readme.md answers about this site", () => {
+    expect(id("cat about.txt")).toBe("show:/cv/");
+    expect(id("resume.pdf")).toBe("show:/cv/");
+    expect(id("cat readme.md")).toBe("site");
+    expect(id("README.md")).toBe("site");
+    // A framework's name isn't a file: next.js is still Next.js.
+    expect(id("next.js")).toBe("skill-code");
+  });
+
+  it("says hello back to a Greek hello, read from the line as typed, and answers any other Greek with none, never an error", () => {
+    for (const q of ["γεια σου", "Γεια σας!", "γειά", "καλημέρα", "Καλησπέρα σας", "yia sou", "geia sas", "kalimera"]) expect(id(q), q).toBe("hello-greek");
+    for (const q of ["τι κάνεις;", "Ελλάδα", "θέλω να σε προσλάβω"]) expect(id(q), q).toBe("none");
+    // Emoji, accents and punctuation alone: an answer that fits, or none, never an error.
+    for (const q of ["😀", "🔥🔥🔥", "…", "¿?¡!"]) expect(id(q), q).toBe("none");
+    expect(id("résumé")).toBe("show:/cv/");
+    expect(id("café?")).toBe("none");
+  });
+
+  it("answers a line of 500 characters, or many short words, quickly", () => {
+    for (const q of ["a ".repeat(400), "design".repeat(100), "x".repeat(5000), "? ".repeat(300)]) {
+      const t0 = performance.now();
+      expect(() => ask(q)).not.toThrow();
+      expect(performance.now() - t0, q.slice(0, 20)).toBeLessThan(200);
+    }
+  });
+
+  it("prints a project named in a question that no written answer covers, and never any other place", () => {
+    expect(id("what is metaltech?")).toBe("show:/work/metaltech/");
+    expect(id("tell me about honda")).toBe("show:/work/honda-mobile/");
+    expect(id("who was callisto for?")).toBe("show:/work/callisto/");
+    // A project's whole name outweighs a word of a general answer: "font" alone is the design answer.
+    expect(id("tell me about the tatarna font")).toBe("show:/work/tatarna-font/");
+    // Only the work's projects, and only by their names as written: "system" is the style guide's name, but not here.
+    expect(id("what operating system do you use?")).toBe("none");
+    expect(id("do you like kale?")).not.toBe("show:/work/kaloe/");
+    // A project with a written answer keeps its answer; a name made of everyday words is no project's.
+    expect(id("what did you do at trainline?")).toBe("role-trainline");
+    expect(id("tell me about alexandroupolis.com")).toBe("work-alexandroupolis");
+    expect(id("do you build one design system for many brands?")).toBe("skill-design-systems");
+  });
+
+  it("prints the work for a portfolio shown; portfolio alone still answers about this site", () => {
+    for (const q of ["show me your portfolio", "view the portfolio", "ls portfolio"]) expect(id(q), q).toBe("show:/work/");
+    expect(id("portfolio")).toBe("site");
+  });
+
+  it("answers a question about working somewhere with the roles, unless the place has its own answer", () => {
+    expect(id("did you work at google?")).toBe("roles");
+    expect(id("did you ever work for meta")).toBe("roles");
+    expect(id("did you work at Trainline?")).toBe("role-trainline");
+  });
+
+  it("answers echo with what was written ahead of time, never with the visitor's words", () => {
+    for (const q of ["echo hello there", "echo $PATH", "echo"]) {
+      const r = ask(q);
+      expect(r.kind === "answer" && r.entry.id, q).toBe("echo");
+      if (r.kind === "answer") expect(r.entry.answer, q).not.toMatch(/hello there|path/i);
+    }
+  });
+});

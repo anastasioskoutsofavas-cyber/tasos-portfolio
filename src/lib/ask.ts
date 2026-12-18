@@ -1,5 +1,5 @@
 import { knowledge, TOPICS, type Entry, type Topic } from "@/content/knowledge";
-import { PLACES } from "@/content/places";
+import { PLACES, WORK } from "@/content/places";
 
 export type Command = "home" | "work" | "cv" | "contact" | "ask" | "help" | "clear";
 export type AskResult =
@@ -32,7 +32,7 @@ const COMMANDS: [Command, RegExp][] = [
  * The owner: "make about print the CV instead". "who are you?" is still a question, with its written answer.
  */
 const PRINTS: [href: string, label: string, line: RegExp][] = [
-  ["/work/", "The work", /^(work|ls( [a-z]+)?|ll|dir|projects?|(list|view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (work|projects?))$/],
+  ["/work/", "The work", /^(work|ls( [a-z]+)?|ll|dir|projects?|(list|view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (work|projects?|portfolio))$/],
   // Its PDF is the printout's first line: download cv, cv pdf and pdf print it too.
   ["/cv/", "The CV", /^(cv|resume|about( me| tasos)?|(cv|resume) pdf|pdf|(view|show|see|cat|print|read|download|get)( me)?( [a-z]{1,4})? (cv|resume|about( me| tasos)?)( pdf| as a pdf)?)$/],
 ];
@@ -68,6 +68,8 @@ function distance(a: string, b: string): number {
  */
 function same(word: string, term: string): boolean {
   if (word === term) return true;
+  // A plural is the same word, from three letters: "logos" is "logo", "fonts" is "font" ("ais" isn't "ai").
+  if ((term.length >= 3 && word === `${term}s`) || (word.length >= 3 && term === `${word}s`)) return true;
   if (term.length < 5 || word.length < 4 || word[0] !== term[0]) return false;
   return distance(word, term) <= (term.length >= 8 ? 2 : 1);
 }
@@ -135,13 +137,36 @@ function place(text: string): AskResult | null {
 }
 
 /**
+ * The work's projects by their names, for a question that names one no written answer covers ("what is metaltech?"):
+ * matched word for word, without the slips forgiven elsewhere ("kale" is not Kaloe). A project with a written answer
+ * keeps it ("tell me about alexandroupolis.com"), and a name of everyday words only names no project here: "one design
+ * system" in a question asks about design systems.
+ */
+const EVERYDAY = new Set(["one", "design", "system", "systems", "ai", "code", "components", "booking", "engine"]);
+const ANSWERED = new Set(knowledge.flatMap((e) => e.match.map(normalise)));
+const PROJECTS = WORK.map(([key, name, ...also]) => ({
+  href: `/work/${key}/`,
+  label: name,
+  names: [...new Set([name, key, ...also].map(normalise))],
+}))
+  .filter((p) => !p.names.some((n) => ANSWERED.has(n)))
+  .map((p) => ({ ...p, names: p.names.map((n) => n.split(" ")).filter((n) => n.some((w) => !EVERYDAY.has(w))) }));
+
+/** Whether the words hold the phrase exactly, in order. */
+const exactly = (words: string[], phrase: string[]) =>
+  words.some((_, i) => i + phrase.length <= words.length && phrase.every((p, k) => words[i + k] === p));
+
+/** A file's name reads as its name: "cat about.txt" is "cat about". Not a framework's: Next.js stays Next.js. */
+const FILE = /\.(?:txt|md|markdown|pdf|docx?|rtf|log)\b/gi;
+
+/**
  * What a line typed at the hero's prompt asks for: a command, a page or link to open, a written answer, or nothing
  * it can answer (with the topics it can). A line that is only a place's name opens it, unless it ends in "?": then
  * it's a question. A phrase scores its length in words, so "ai pipeline" outweighs "ai"; the highest score wins,
  * and on a tie the entry listed first.
  */
 export function ask(line: string): AskResult {
-  const text = normalise(line.slice(0, 500));
+  const text = normalise(line.slice(0, 500).replace(FILE, ""));
   // The owner: "?" opens the questions for a message straight away (the status line says so); help is "help".
   if (line.trim() === "?") return { kind: "command", command: "contact" };
   for (const [command, re] of COMMANDS) if (re.test(text)) return { kind: "command", command };
@@ -149,6 +174,10 @@ export function ask(line: string): AskResult {
   // "contact" anywhere is a message, before the typo-tolerant answers can read it as "contract".
   if (/\b(send (me |you |tasos )?a (request|message)|get in touch|contact|(message|(e ?)?mail|write to|talk to|reach) (you|me|tasos)|reach out)\b/.test(text))
     return { kind: "command", command: "contact" };
+  // A line in another script, Greek's hello: normalise() keeps only a-z and digits, so it's read as typed.
+  const typed = line.slice(0, 500).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const script = knowledge.find((e) => e.typed?.test(typed));
+  if (script) return { kind: "answer", entry: script };
   if (!text) return { kind: "none", topics: TOPICS };
   if (!line.trim().endsWith("?")) {
     const there = place(text);
@@ -168,7 +197,17 @@ export function ask(line: string): AskResult {
     }
     if (score > top) [best, top] = [entry, score];
   }
+  // A project the question names outweighs as many words of an answer; on a tie the answer wins ("trainline?").
+  let project: (typeof PROJECTS)[number] | null = null;
+  for (const p of PROJECTS) {
+    const score = Math.max(0, ...p.names.filter((n) => exactly(words, n)).map((n) => n.length));
+    if (score > top) [project, top] = [p, score];
+  }
+  if (project) return { kind: "show", href: project.href, label: project.label };
   if (best) return { kind: "answer", entry: best };
+  // No phrase scored, but the line still fits an answer: "did you work at google?" is about the roles.
+  const otherwise = knowledge.find((e) => e.otherwise?.test(text));
+  if (otherwise) return { kind: "answer", entry: otherwise };
   // No written answer, but a word for a message (a typo aside, as in "can i sedn you a message?"): the questions.
   if (/\b(message|contact|(e ?)?mail|in touch)\b/.test(text)) return { kind: "command", command: "contact" };
   return { kind: "none", topics: TOPICS };

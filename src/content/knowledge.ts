@@ -15,10 +15,22 @@ export type Link = { label: string; href: string };
 /**
  * An answer, and the words that find it in a question (`match`: the most words matched wins, src/lib/ask.ts). A reply
  * rather than a question, such as "busy" to "How's your day going?", is found by `line` instead: only as the whole
- * line, since inside a question the same words ask something else ("are you busy?"). `handover` offers to send the
- * question to Tasos as the message, for what only he can answer.
+ * line, since inside a question the same words ask something else ("are you busy?"). `typed` finds a line in another
+ * script, read as typed in lower case without accents (normalise() keeps only a-z and digits): Greek's hello.
+ * `otherwise` finds a line no phrase scored that the answer still fits ("did you work at google?" is about the roles).
+ * `handover` offers to send the question to Tasos as the message, for what only he can answer.
  */
-export type Entry = { id: string; topic: Topic; match: string[]; line?: RegExp; answer: string; links?: Link[]; handover?: boolean };
+export type Entry = {
+  id: string;
+  topic: Topic;
+  match: string[];
+  line?: RegExp;
+  typed?: RegExp;
+  otherwise?: RegExp;
+  answer: string;
+  links?: Link[];
+  handover?: boolean;
+};
 
 const study = (slug: string, label: string): Link => ({ label, href: `/work/${slug}/` });
 const cv: Link = { label: "The CV", href: "/cv/" };
@@ -361,6 +373,14 @@ export const knowledge: Entry[] = [
     topic: "this site",
     match: ["sudo", "rm rf", "rm r", "chmod", "su root"],
     answer: "Nice try. This terminal only answers questions, so there’s nothing here to delete. Ask me about my work instead.",
+  },
+  // A shell's echo repeats what it's given; this one says only what was written ahead of time.
+  {
+    id: "echo",
+    topic: "this site",
+    match: [],
+    line: /^echo\b/,
+    answer: "echo would only repeat you, and I’d rather answer you. Ask me about my roles, my skills or the projects.",
   },
   {
     id: "git-log",
@@ -751,7 +771,7 @@ export const knowledge: Entry[] = [
   {
     id: "site",
     topic: "this site",
-    match: ["this site", "this website", "site built", "how was this", "built this", "portfolio", "source code", "repo", "github", "terminal look"],
+    match: ["this site", "this website", "site built", "how was this", "built this", "portfolio", "source code", "repo", "github", "terminal look", "readme"],
     answer:
       "This site is Next.js and TypeScript, exported as static pages. Every value comes from one tokens file, so the same design can feed other frameworks. Its look is a Terminal window with Claude Code inside, in light and dark, and its tests check contrast, keyboard use and layout on every build.",
     links: [{ label: "The design system", href: "/design-system/" }, study("tasos-portfolio", "The case study: this site")],
@@ -760,6 +780,8 @@ export const knowledge: Entry[] = [
     id: "roles",
     topic: "roles",
     match: ["experience", "career", "worked", "companies", "clients", "background", "jobs", "employers", "who have you worked"],
+    // A company the terminal has no answer for: the roles say where I have worked.
+    otherwise: /\b(?:did|have|had) you (?:ever )?(?:work|worked|working)(?: (?:at|for|with|in|on)\b|$)/,
     answer:
       "Most recently Voy, Eucalyptus, Deriv and XBTO; before that design systems for Trainline and Zebra Technologies, and Webflow leads for Builder.ai and HeliosX. Since 2014 I have run my own studio, Outboxed, and since 2025 samothraki.com. Earlier, from 2002, web, brand and type design.",
     links: [cv],
@@ -869,6 +891,15 @@ export const knowledge: Entry[] = [
     topic: "this site",
     match: ["bye", "goodbye", "good bye", "see you", "see ya", "later", "ciao", "exit", "quit", "logout", "log out"],
     answer: "Bye for now. The window stays here: close it with the red light, or type message to keep in touch.",
+  },
+  // Greek, my first language: its hello, typed in Greek or in Latin letters, gets one back.
+  {
+    id: "hello-greek",
+    topic: "this site",
+    match: [],
+    typed: /^(?:γεια|γεια σου|γεια σας|γεια χαρα|καλημερα|καλησπερα|χαιρετε|χαιρετω)(?: σου| σας)?(?: τασο)?[\s!.;,·]*$/,
+    line: /^(?:(?:yia|gia|geia|yeia|ya) ?(?:sou|sas)|yassou|yasou|kalimera|kalispera)(?: taso| tasos)?$/,
+    answer: "Yia sou! Greek is my first language, but this terminal answers in English. Ask me anything about my work: my roles, my skills, the projects or how I work.",
   },
   {
     id: "hello",
