@@ -36,6 +36,7 @@ import { tokens } from "@/tokens/tokens";
 import { Choice } from "@/components/term/Choice";
 import { Message, Result, StatusLine } from "@/components/term/Term";
 import { PlainContact } from "./PlainContact";
+import { Printed, type OnShow } from "./Printed";
 import s from "./command-line.module.css";
 
 const TOPICS_LINE = "roles, skills, work, process, availability or this site";
@@ -58,7 +59,26 @@ type Turn = {
   lines?: [string, string][];
   /** The nudge's answers to "How's your day going?", until one is picked. The nudge has no question of its own. */
   days?: boolean;
+  /**
+   * A page printed here (src/lib/printouts.ts), by its address: kept so, and printed again from the content when
+   * read back. Where it can't be, the answer and its link say where the page is.
+   */
+  page?: string;
 };
+
+type Printouts = typeof import("@/lib/printouts");
+let printouts: Promise<Printouts> | null = null;
+/**
+ * The printouts, loaded the first time one is asked for: they carry every project's words, and the terminal is on
+ * every page. A load that fails is tried again the next time.
+ */
+function loadPrintouts(): Promise<Printouts> {
+  printouts ??= import("@/lib/printouts").catch((e) => {
+    printouts = null;
+    throw e;
+  });
+  return printouts;
+}
 
 const SPIN = tokens.claude.spinner;
 const TURNS = "terminal:turns";
@@ -149,7 +169,7 @@ const GO: Partial<Record<Command, { href: string; name: string }>> = {
 
 const REPLY: Partial<Record<Command, string>> = {
   ask: `Go ahead: ask me about ${TOPICS_LINE}, in your own words.`,
-  help: `Type a question in your own words, a page’s name (voy, trainline, linkedin), or a command: message, work, cv. I can answer about ${TOPICS_LINE}.`,
+  help: `Type a question in your own words; work, cv or a project’s name (voy, trainline) to read it here, or open and the name to go to its page; linkedin; or message. I can answer about ${TOPICS_LINE}.`,
 };
 
 /** The questions for a message (src/lib/contact.ts), as the terminal asks them. */
@@ -190,6 +210,19 @@ export function CommandLine() {
   const [typed, setTyped] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const router = useRouter();
+  // The printouts, once loaded; false when they couldn't be: the printed turns then say where their pages are.
+  const [lib, setLib] = useState<Printouts | null | false>(null);
+  const print = () =>
+    loadPrintouts().then(
+      (m) => {
+        setLib(m);
+        return m;
+      },
+      () => {
+        setLib((l) => l || false);
+        return null;
+      },
+    );
 
   // The conversation lasts the visit: kept from page to page, and through a reload. It is read once mounted:
   // reading it while rendering would differ from the server's page.
@@ -202,11 +235,12 @@ export function CommandLine() {
       saved = [];
     }
     const kept = Array.isArray(saved)
-      ? saved.map((t) => ({ ...t, ready: true }))
+      ? saved.map((t) => ({ ...t, ready: true, page: typeof t?.page === "string" ? t.page : undefined }))
       : [];
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring the visit's conversation after hydration
     setTurns(kept);
     setRestored(true);
+    if (kept.some((t) => t.page)) void print();
   }, []);
   useEffect(() => {
     if (restored)
@@ -231,7 +265,7 @@ export function CommandLine() {
     opened.current = stamp();
   }, []);
   // Where the focus goes once the visitor's move is drawn: set by their moves, never as the page loads.
-  const focusTo = useRef<"step" | "own" | "prompt" | null>(null);
+  const focusTo = useRef<"step" | "own" | "prompt" | "printout" | null>(null);
   const flowBox = useRef<HTMLDivElement>(null);
   const answerBox = useRef<HTMLTextAreaElement>(null);
 
@@ -308,6 +342,12 @@ export function CommandLine() {
     focusTo.current = null;
     if (to === "prompt") {
       field.current?.focus();
+      return;
+    }
+    // The window shows a new printout from its first line (HeroWindow): its title takes the focus where it is.
+    if (to === "printout") {
+      const titles = document.querySelectorAll<HTMLElement>("[data-window] [role='log'] [data-printout] > * > p:first-child a");
+      titles[titles.length - 1]?.focus({ preventScroll: true });
       return;
     }
     const box = flowBox.current;
@@ -519,11 +559,30 @@ export function CommandLine() {
     if (e.detail === 0 || !window.matchMedia("(pointer: coarse)").matches) focusTo.current = "prompt";
   }
 
-  /** A line's turn: it thinks for a moment, as Claude Code does, then the answer takes the thinking line's place. */
-  function respond(question: string, r: AskResult) {
+  /** A name picked in a printout prints its page, as if typed; it stays out of the question log, as the nudge does. */
+  const pick: OnShow = (page, label, e) => {
+    wake("asked");
+    respond(label, { kind: "show", href: page, label }, e.detail === 0);
+  };
+
+  /**
+   * A line's turn: it thinks for a moment, as Claude Code does, then the answer takes the thinking line's place. A
+   * page printed here loads quietly behind while it thinks, so it opens at once when asked; the page behind stays.
+   */
+  function respond(question: string, r: AskResult, keyboard = false) {
     const word = nextThought();
     const turn: Turn =
-      r.kind === "go"
+      r.kind === "show"
+        ? {
+            id: stamp(),
+            question,
+            answer: `${r.label}, on its page.`,
+            links: [{ label: r.label, href: r.href }],
+            page: r.href,
+            word,
+            ready: false,
+          }
+        : r.kind === "go"
         ? {
             id: stamp(),
             question,
@@ -569,7 +628,13 @@ export function CommandLine() {
       void Promise.all([londonWeather(), new Promise((done) => setTimeout(done, wait))]).then(([w]) =>
         ready(w ? { answer: weatherAnswer(w, question), links: [WEATHER_CREDIT] } : undefined),
       );
-    else setTimeout(() => ready(), wait);
+    else if (r.kind === "show") {
+      router.prefetch(r.href);
+      void Promise.all([print(), new Promise((done) => setTimeout(done, wait))]).then(([m]) => {
+        ready(m?.printout(r.href) ? undefined : { page: undefined });
+        if (keyboard) focusTo.current = "printout";
+      });
+    } else setTimeout(() => ready(), wait);
   }
 
   function keys(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -595,12 +660,21 @@ export function CommandLine() {
       <div className={s.log} role="log" aria-live="polite" aria-label="Answers">
         {turns.map((t) => (
           <div key={t.id} className={s.turn}>
-            {t.question && <p className={s.asked}>{t.question}</p>}
+            {t.question && (
+              <p className={s.asked} data-asked="">
+                {t.question}
+              </p>
+            )}
             {!t.ready && t.word && <Thinking word={t.word} />}
-            {t.ready && (
-              <Message tone={t.sent ? "green" : undefined}>
-                <p>{t.answer}</p>
-              </Message>
+            {t.ready && t.page && lib && lib.printout(t.page) ? (
+              <Printed p={lib.printout(t.page)!} onShow={pick} />
+            ) : (
+              t.ready &&
+              !(t.page && lib === null) && (
+                <Message tone={t.sent ? "green" : undefined}>
+                  <p>{t.answer}</p>
+                </Message>
+              )
             )}
             {t.ready &&
               t.lines?.map(([q, a]) => (
@@ -611,6 +685,7 @@ export function CommandLine() {
                 </Result>
               ))}
             {t.ready &&
+              !(t.page && lib !== false && (lib === null || lib.printout(t.page))) &&
               t.links?.map((l) => (
                 <Result key={l.href}>
                   <a

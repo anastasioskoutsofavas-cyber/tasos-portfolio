@@ -18,10 +18,15 @@ describe("the question log's line", () => {
     expect(a("voy")).toBe("go:/work/voy/");
     expect(a("linkedin")).toBe("out:linkedin.com");
     expect(a("cv")).toBe("cmd:cv");
+    // Printed in the terminal, a page is named as when it opened, so the report reads as before.
+    expect(a("show me voy")).toBe("go:/work/voy/");
+    expect(a("open voy")).toBe("go:/work/voy/");
+    for (const q of ["work", "ls", "open the work"]) expect(a(q), q).toBe("cmd:work");
+    expect(a("open the cv")).toBe("cmd:cv");
     expect(a("message")).toBe("cmd:contact");
     expect(a("what is the capital of peru?")).toBe("none");
     // The server takes no other kind of name (asked-lib.php's ASKED_ANSWER).
-    for (const q of ["hi", "voy", "linkedin", "clear", "ls", "what is your process?", "what is the capital of peru?"])
+    for (const q of ["hi", "voy", "open voy", "linkedin", "clear", "ls", "cv", "what is your process?", "what is the capital of peru?"])
       expect(a(q), q).toMatch(/^(?:none|[a-z0-9-]{1,40}|cmd:[a-z]{1,12}|go:\/[a-z0-9\/#._-]{0,80}|out:[a-z0-9.-]{1,60})$/);
   });
 

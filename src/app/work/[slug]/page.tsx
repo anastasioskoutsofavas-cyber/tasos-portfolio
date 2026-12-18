@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { caseStudies, type CaseStudy } from "@/content/case-studies";
-import { projects } from "@/content/projects";
-import { projectHref } from "@/content/site";
+import { ownProject, studyDetails, studyLinks } from "@/content/work-pages";
 import { workList } from "@/content/work-list";
 import { Footer } from "@/components/Footer";
 import { AgentLoop, FigmaLoop, FixLoop } from "@/components/drawings/AgentLoop";
@@ -20,11 +19,6 @@ export const dynamicParams = false;
 /** Every item in the home page's list has a page here: each case study, and each project a study doesn't tell. */
 export function generateStaticParams() {
   return workList().map((w) => ({ slug: w.key }));
-}
-
-/** The project whose own page this is, if it has one: in the list, and not told by a case study. */
-function ownProject(slug: string) {
-  return workList().some((w) => w.key === slug && !w.caseStudy) ? projects.find((p) => p.slug === slug) : undefined;
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
@@ -49,9 +43,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
 function CaseStudyPage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
   // Its types, as the home page's list gives them: the first is the page's colour.
   const types = workList().find((w) => w.key === study.slug)!.types;
-  const project = study.project ? projects.find((p) => p.slug === study.project) : undefined;
-  const projectLink = project ? projectHref(project) : null;
-  const links = [...study.links, ...(projectLink ? [{ label: `See the ${project!.name.replace(/^Design System for /, "")} design system`, href: projectLink }] : [])];
+  const links = studyLinks(study);
 
   return (
     <>
@@ -70,18 +62,12 @@ function CaseStudyPage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
               <h1 className="display">{study.title}</h1>
               <p className={s.lead}>{study.summary}</p>
               <dl className={s.meta}>
-                <div>
-                  <dt>Role</dt>
-                  <dd>{study.role}</dd>
-                </div>
-                <div>
-                  <dt>{study.cvRole && study.cvRole !== "samothraki" ? "Company" : "Project"}</dt>
-                  <dd>{study.org}</dd>
-                </div>
-                <div>
-                  <dt>Dates</dt>
-                  <dd>{study.dates}</dd>
-                </div>
+                {studyDetails(study).map(([term, value]) => (
+                  <div key={term}>
+                    <dt>{term}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
               </dl>
               {study.note && <p className={s.note}>{study.note}</p>}
             </header>

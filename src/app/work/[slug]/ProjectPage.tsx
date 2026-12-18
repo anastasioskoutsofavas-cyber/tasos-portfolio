@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { projectLinks } from "@/content/site";
+import { projectDetails } from "@/content/work-pages";
 import { workList } from "@/content/work-list";
 import { Footer } from "@/components/Footer";
 import { imageSize } from "@/lib/image-size";
@@ -22,12 +23,7 @@ export function ProjectPage({ project: p }: { project: Project }) {
   const [cover, ...pictures] = p.images;
   const links = projectLinks(p);
   const next = nextProject(p.slug);
-  const details: [string, string][] = [];
-  if (p.kind) details.push(["Type", p.kind]);
-  if (p.role) details.push(["Role", p.role]);
-  if (p.dates) details.push(["Dates", p.dates]);
-  if (p.commissionedBy) details.push(["Commissioned by", p.commissionedBy]);
-  if (p.awards?.length) details.push(["Awards", p.awards.join(", ")]);
+  const details = projectDetails(p);
 
   return (
     <>

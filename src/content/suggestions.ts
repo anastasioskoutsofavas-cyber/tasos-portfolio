@@ -6,7 +6,7 @@ import { tokens } from "@/tokens/tokens";
  */
 export const SUGGESTIONS = [
   "view the work",
-  "open the cv",
+  "show me the cv",
   "send me a message",
   "what's your process?",
   "how do you use ai?",

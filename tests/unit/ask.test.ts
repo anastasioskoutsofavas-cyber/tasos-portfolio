@@ -8,7 +8,15 @@ import { workList } from "@/content/work-list";
 
 const id = (q: string) => {
   const r = ask(q);
-  return r.kind === "answer" ? r.entry.id : r.kind === "command" ? `cmd:${r.command}` : r.kind === "go" ? `go:${r.href}` : "none";
+  return r.kind === "answer"
+    ? r.entry.id
+    : r.kind === "command"
+      ? `cmd:${r.command}`
+      : r.kind === "go"
+        ? `go:${r.href}`
+        : r.kind === "show"
+          ? `show:${r.href}`
+          : "none";
 };
 
 describe("the ask-me line's answers", () => {
@@ -30,8 +38,8 @@ describe("the ask-me line's answers", () => {
   });
 
   it("forgives a typo or two", () => {
-    // A bare name opens its page, slip and all; asked as a question, it's the answer.
-    expect(id("trainlne")).toBe("go:/work/trainline/");
+    // A bare name prints its page in the terminal, slip and all; asked as a question, it's the answer.
+    expect(id("trainlne")).toBe("show:/work/trainline/");
     expect(id("did you work at trainlne?")).toBe("role-trainline");
     expect(id("desing systems")).toBe("skill-design-systems");
     expect(id("availabilty")).toBe("availability");
@@ -59,11 +67,12 @@ describe("the ask-me line's answers", () => {
     expect(id("are you available this month or next?")).not.toBe("astro-or-next");
   });
 
-  it("runs the commands: work, cv, contact, ask and help", () => {
-    expect(id("work")).toBe("cmd:work");
-    expect(id("view the work")).toBe("cmd:work");
-    expect(id("cv")).toBe("cmd:cv");
-    expect(id("open the cv")).toBe("cmd:cv");
+  it("runs the commands: work and cv print in the terminal, open or cd goes to their pages; contact, ask and help", () => {
+    // The owner: "the same project lists but in terminal view". Opening the page is a word away.
+    for (const q of ["work", "view the work", "show me the work", "ls", "ll", "projects", "list the work"]) expect(id(q), q).toBe("show:/work/");
+    for (const q of ["cv", "resume", "cat cv", "show me the cv", "view your cv"]) expect(id(q), q).toBe("show:/cv/");
+    for (const q of ["open the work", "cd work", "go to the work"]) expect(id(q), q).toBe("cmd:work");
+    for (const q of ["open the cv", "cd cv", "go to the cv"]) expect(id(q), q).toBe("cmd:cv");
     expect(id("contact")).toBe("cmd:contact");
     expect(id("send me a request")).toBe("cmd:contact");
     // The owner: the terminal takes a message when asked for one in any of the usual words.
@@ -108,14 +117,11 @@ describe("the ask-me line's answers", () => {
 
   // The question log's unanswered questions of 17-18 Dec 2026.
   it("answers what the question log found unanswered: a typo in a command, awards asked another way, rain", () => {
-    for (const q of ["show me thw work", "show me ur work", "view teh work", "open teh work"]) {
-      const r = ask(q);
-      expect(r.kind === "command" && r.command, q).toBe("work");
-    }
-    for (const q of ["show me thw cv", "view teh cv"]) {
-      const r = ask(q);
-      expect(r.kind === "command" && r.command, q).toBe("cv");
-    }
+    // Shown, the work and the CV print in the terminal; opened, they open their pages.
+    for (const q of ["show me thw work", "show me ur work", "view teh work"]) expect(id(q), q).toBe("show:/work/");
+    expect(id("open teh work")).toBe("cmd:work");
+    for (const q of ["show me thw cv", "view teh cv"]) expect(id(q), q).toBe("show:/cv/");
+    expect(id("open ur cv")).toBe("cmd:cv");
     for (const [q, want] of [
       ["whats the most awarded project", "awards"],
       ["are you award winning?", "awards"],
@@ -128,6 +134,7 @@ describe("the ask-me line's answers", () => {
     }
     // A question about working still isn't the work command.
     expect(ask("show me how you work with developers").kind, "a question").not.toBe("command");
+    expect(ask("show me how you work with developers").kind, "a question").not.toBe("show");
   });
 
   it("hands what only Tasos can answer to him, claiming nothing on his behalf: right to work, IR35, references", () => {
@@ -234,36 +241,47 @@ describe("the ask-me line's answers", () => {
     expect(job.kind === "answer" && job.entry.id).toBe("availability");
   });
 
-  it("goes to every page here, and to the site's own links, by name, as it goes home", () => {
+  it("prints a project by its name, or after show, view, see or cat; open, go to or cd goes to its page", () => {
+    // The owner: "load the project descriptions and everything in the terminal ... keeping it loaded on the background".
+    const where = (q: string) => {
+      const r = ask(q);
+      return r.kind === "go" || r.kind === "show" ? `${r.kind} ${r.href}` : `${r.kind}${r.kind === "answer" ? ` ${r.entry.id}` : ""}`;
+    };
+    expect(where("voy")).toBe("show /work/voy/");
+    expect(where("AI Code Components")).toBe("show /work/voy/");
+    expect(where("samothraki.com")).toBe("show /work/samothraki/");
+    expect(where("zebra technologies")).toBe("show /work/zebra/");
+    expect(where("Builder.ai")).toBe("show /work/builder-ai/");
+    for (const q of ["show me voy", "show voy", "view voy", "see voy", "cat voy", "print voy", "read voy", "show me the voy project"])
+      expect(where(q), q).toBe("show /work/voy/");
+    for (const q of ["open trainline", "go to the trainline page", "cd trainline", "visit trainline", "take me to trainline", "launch trainline"])
+      expect(where(q), q).toBe("go /work/trainline/");
+    expect(where("cd fundmap")).toBe("go /work/fundmap/");
+    for (const w of workList()) {
+      expect(where(w.name), w.name).toBe(`show ${w.href}`);
+      expect(where(w.key.replace(/-/g, " ")), w.key).toBe(`show ${w.href}`);
+      expect(where(`open ${w.name}`), `open ${w.name}`).toBe(`go ${w.href}`);
+    }
+    // A question about a project still gets its written answer.
+    expect(ask("what did you build at voy?").kind).toBe("answer");
+    expect(ask("voy?").kind).toBe("answer");
+  });
+
+  it("goes to the other pages here, and to the site's own links, by name, as it goes home", () => {
     const go = (q: string) => {
       const r = ask(q);
       return r.kind === "go" ? r.href : `not a place: ${r.kind === "answer" ? r.entry.id : r.kind}`;
     };
     // The owner: "same for every page or link in this project overall".
-    expect(go("voy")).toBe("/work/voy/");
-    expect(go("AI Code Components")).toBe("/work/voy/");
-    expect(go("open trainline")).toBe("/work/trainline/");
-    expect(go("go to the trainline page")).toBe("/work/trainline/");
-    expect(go("samothraki.com")).toBe("/work/samothraki/");
-    expect(go("zebra technologies")).toBe("/work/zebra/");
-    expect(go("Builder.ai")).toBe("/work/builder-ai/");
-    expect(go("cd fundmap")).toBe("/work/fundmap/");
     expect(go("style guide")).toBe("/design-system/");
     expect(go("system")).toBe("/design-system/");
     expect(go("word-ascii")).toBe("/word-ascii/");
     expect(go("linkedin")).toBe(site.linkedin);
     expect(go("open github")).toBe(site.repoUrl);
-    for (const w of workList()) {
-      expect(go(w.name), w.name).toBe(w.href);
-      expect(go(w.key.replace(/-/g, " ")), w.key).toBe(w.href);
-    }
-    // A question about a place still gets its written answer, and the commands stay commands.
-    expect(ask("what did you build at voy?").kind).toBe("answer");
-    expect(ask("voy?").kind).toBe("answer");
     expect(go("design system")).toBe("not a place: skill-design-systems");
     expect(go("open design system")).toBe("/design-system/");
     expect(go("go to the cv")).toBe("not a place: command");
-    expect(go("cv")).toBe("not a place: command");
+    expect(go("cv")).toBe("not a place: show");
   });
 
   it("keeps its index of pages in step with the home page's list of work", () => {
@@ -353,7 +371,7 @@ describe("the ask-me line's answers", () => {
     expect(id("what's the best way to reach you?")).toBe("cmd:contact");
     for (const [q, want] of cases) expect(id(q), q).toBe(want);
     expect(id("clear")).toBe("cmd:clear");
-    expect(id("ls -la")).toBe("cmd:work");
+    expect(id("ls -la")).toBe("show:/work/");
     // Only the owner knows these: each answer says so and offers to send him the question (see "hands what only
     // Tasos can answer to him" above).
     for (const [q, want] of [
@@ -384,9 +402,9 @@ describe("the ask-me line's answers", () => {
       const links = knowledge.find((e) => e.id === entry)!.links ?? [];
       expect(links.map((l) => l.href), entry).toContain("/work/tasos-portfolio/");
     }
-    for (const q of ["tasos.outboxed.net", "open tasos.outboxed.net", "tasos portfolio"]) {
+    for (const [q, kind] of [["tasos.outboxed.net", "show"], ["open tasos.outboxed.net", "go"], ["tasos portfolio", "show"]]) {
       const r = ask(q);
-      expect(r.kind === "go" ? r.href : r.kind, q).toBe("/work/tasos-portfolio/");
+      expect(r.kind === "go" || r.kind === "show" ? `${r.kind} ${r.href}` : r.kind, q).toBe(`${kind} /work/tasos-portfolio/`);
     }
   });
 });

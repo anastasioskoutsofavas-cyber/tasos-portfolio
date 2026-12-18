@@ -1,4 +1,4 @@
-import { workList } from "@/content/work-list";
+import { WORK } from "@/content/places";
 import { tokens } from "@/tokens/tokens";
 
 const T = tokens.terminal.window.title;
@@ -6,13 +6,17 @@ const T = tokens.terminal.window.title;
 /** What the home page's title says after the name: a line for each reload, in turn (nextWelcome). */
 export const WELCOME: readonly string[] = T.welcome;
 
-/** The site's own pages, by path. A work page goes under Work, named as the work list names it: the link you followed. */
+/**
+ * The site's own pages, by path. A work page goes under Work, named as the work list names it: the link you followed.
+ * The names come from the terminal's small index of the work (src/content/places.ts), kept in step with the list by
+ * test: the window is on every page, and the list itself carries every project's words.
+ */
 const PAGES = new Map<string, string[]>([
   ["/work/", ["Work"]],
   ["/cv/", ["CV"]],
   ["/design-system/", ["Design system"]],
   ["/word-ascii/", ["Word-ASCII"]],
-  ...workList().flatMap((item) => (item.href?.startsWith("/work/") ? [[item.href, ["Work", item.name]] as [string, string[]]] : [])),
+  ...WORK.map(([key, name]): [string, string[]] => [`/work/${key}/`, ["Work", name]]),
 ]);
 
 /**

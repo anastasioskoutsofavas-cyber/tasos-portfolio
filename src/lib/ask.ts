@@ -5,6 +5,8 @@ export type Command = "home" | "work" | "cv" | "contact" | "ask" | "help" | "cle
 export type AskResult =
   | { kind: "command"; command: Command }
   | { kind: "go"; href: string; label: string; external: boolean }
+  /** A page here, printed in the terminal (src/lib/printouts.ts) while the page behind stays where it is. */
+  | { kind: "show"; href: string; label: string }
   | { kind: "answer"; entry: Entry }
   | { kind: "none"; topics: readonly Topic[] };
 
@@ -13,14 +15,24 @@ const COMMANDS: [Command, RegExp][] = [
   ["help", /^(help|commands|man|h)$/],
   ["clear", /^(clear|cls|reset)$/],
   ["home", /^(home|home ?page|go home|go to the home ?page|cd|cd ~|~)$/],
-  // A short word before the place, typed as it comes ("show me thw work", "view ur cv"), still opens it.
-  ["work", /^(work|ls( [a-z]+)?|ll|dir|projects?|view ([a-z]{1,4} )?work|show (me )?([a-z]{1,4} )?work|cd work|open ([a-z]{1,4} )?work)$/],
-  ["cv", /^(cv|resume|open ([a-z]{1,4} )?cv|view ([a-z]{1,4} )?cv|show (me )?([a-z]{1,4} )?cv|cat cv|cd cv)$/],
+  // Opened, the work and the CV go to their pages, a short word before them typed as it comes ("open teh work",
+  // "open ur cv"); alone or shown, they print in the terminal (PRINTS).
+  ["work", /^(cd work|(open|go to|goto|go|visit|launch|load) ([a-z]{1,4} )?work( page)?)$/],
+  ["cv", /^(cd cv|(open|go to|goto|go|visit|launch|load) ([a-z]{1,4} )?cv( page)?)$/],
   [
     "contact",
     /^(contact|contact me|send (me )?a (request|message)|get in touch|hire me|(e ?)?mail|message( me)?|write( to (me|you|tasos))?|reach out|talk( to (me|you|tasos))?|lets talk|let s talk)$/,
   ],
   ["ask", /^(ask|ask a question)$/],
+];
+
+/**
+ * A whole line that prints the work's list or the CV in the terminal, the owner's "terminal view": the name alone,
+ * a shell's way to list ("ls"), or shown, a short word before it typed as it comes ("show me thw work", "view ur cv").
+ */
+const PRINTS: [href: string, label: string, line: RegExp][] = [
+  ["/work/", "The work", /^(work|ls( [a-z]+)?|ll|dir|projects?|(list|view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (work|projects?))$/],
+  ["/cv/", "The CV", /^(cv|resume|(view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (cv|resume))$/],
 ];
 
 /** Lower case, punctuation to spaces, one space between words: "Next.js?" becomes "next js". */
@@ -66,31 +78,43 @@ function holds(words: string[], phrase: string[]): boolean {
   return false;
 }
 
-/** The words before a place's name ("open", "go to the") and after it ("page"), which name no place themselves. */
-const OPEN = /^(?:please )?(?:open|go to|goto|go|show me|show|view|see|visit|take me to|bring me to|navigate to|load|launch|jump to|cd)\s+(.+)$/;
+/**
+ * The words before a place's name that open its page ("open", "go to the"), those that print it in the terminal
+ * ("show me", "cat"), and those after it ("page"), which name no place themselves.
+ */
+const OPEN = /^(?:please )?(?:open|go to|goto|go|visit|take me to|bring me to|navigate to|load|launch|jump to|cd)\s+(.+)$/;
+const SHOW = /^(?:please )?(?:show me|show|view|see|cat|print|read|list)\s+(.+)$/;
 const THE = /^(?:the|your)\s+(.+)$/;
 const PAGE = /^(.+?)\s+(?:page|project|case study|site|website|profile|please)$/;
 
-/** Where a whole line names a page here or one of the site's links: by name, with a slip forgiven as answers are. */
+/**
+ * Where a whole line names a page here or one of the site's links: by name, with a slip forgiven as answers are. A
+ * page that prints (the work and the CV, every project) prints in the terminal, unless the line opens it.
+ */
 function place(text: string): AskResult | null {
   const opened = OPEN.exec(text)?.[1];
+  const shown = opened === undefined ? SHOW.exec(text)?.[1] : undefined;
+  const from = opened ?? shown ?? text;
+  const verb = from !== text;
   const variants: [string, boolean][] = [[text, false]];
-  for (const [from, verb] of [[opened ?? text, opened !== undefined]] as [string, boolean][]) {
-    if (opened !== undefined) variants.push([from, verb]);
-    const bare = THE.exec(from)?.[1] ?? from;
-    if (bare !== from) variants.push([bare, verb]);
-    const core = PAGE.exec(bare)?.[1];
-    if (core) variants.push([core, verb]);
-  }
-  // "go to the cv" is the cv, as "cv" is.
+  if (verb) variants.push([from, true]);
+  const bare = THE.exec(from)?.[1] ?? from;
+  if (bare !== from) variants.push([bare, verb]);
+  const core = PAGE.exec(bare)?.[1];
+  if (core) variants.push([core, verb]);
+  // "go to the cv" is the cv, as "cv" is: opened, it goes to its page; shown, it prints here.
   for (const [v] of variants.slice(1)) {
-    for (const [command, re] of COMMANDS) if ((command === "home" || command === "work" || command === "cv") && re.test(v)) return { kind: "command", command };
+    for (const [command, re] of COMMANDS) if (command === "home" && re.test(v)) return { kind: "command", command };
+    for (const [href, label, re] of PRINTS)
+      if (re.test(v)) return opened !== undefined ? { kind: "command", command: href === "/cv/" ? "cv" : "work" } : { kind: "show", href, label };
   }
   const names = (p: (typeof PLACES)[number], verb: boolean) => (verb ? [...p.names, ...(p.opened ?? [])] : p.names);
-  const found = (match: (v: string, name: string) => boolean) => {
+  const found = (match: (v: string, name: string) => boolean): AskResult | null => {
     for (const [v, verb] of variants) {
       const hit = PLACES.find((p) => names(p, verb).some((n) => match(v, n)));
-      if (hit) return { kind: "go", href: hit.href, label: hit.label, external: hit.external === true } as const;
+      if (!hit) continue;
+      if (hit.prints && opened === undefined) return { kind: "show", href: hit.href, label: hit.label };
+      return { kind: "go", href: hit.href, label: hit.label, external: hit.external === true };
     }
     return null;
   };
@@ -115,6 +139,7 @@ export function ask(line: string): AskResult {
   // The owner: "?" opens the questions for a message straight away (the status line says so); help is "help".
   if (line.trim() === "?") return { kind: "command", command: "contact" };
   for (const [command, re] of COMMANDS) if (re.test(text)) return { kind: "command", command };
+  for (const [href, label, re] of PRINTS) if (re.test(text)) return { kind: "show", href, label };
   // "contact" anywhere is a message, before the typo-tolerant answers can read it as "contract".
   if (/\b(send (me |you |tasos )?a (request|message)|get in touch|contact|(message|(e ?)?mail|write to|talk to|reach) (you|me|tasos)|reach out)\b/.test(text))
     return { kind: "command", command: "contact" };

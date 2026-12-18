@@ -311,7 +311,8 @@ export function HeroWindow({
       setBox((b) => (b ? onDesk(b, r.width, r.height) : b));
     };
     window.addEventListener("resize", fit);
-    // A new answer keeps the prompt in view, as Terminal scrolls; the suggestions typing in the field do not move it.
+    // A new answer keeps the prompt in view, as Terminal scrolls; the suggestions typing in the field do not move it. A
+    // page printed here that is taller than the window shows from its first line instead, as a page opens at its top.
     const mo = new MutationObserver((list) => {
       const inLog = list.some((m) =>
         (m.target instanceof Element
@@ -319,7 +320,12 @@ export function HeroWindow({
           : m.target.parentElement
         )?.closest('[role="log"]'),
       );
-      if (inLog) b.scrollTop = b.scrollHeight;
+      if (!inLog) return;
+      const last = b.querySelector('[role="log"]')?.lastElementChild;
+      if (last instanceof HTMLElement && last.querySelector("[data-printout]") && last.offsetHeight > b.clientHeight) {
+        const pad = parseFloat(getComputedStyle(b).paddingTop) || 0;
+        b.scrollTop = last.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - pad;
+      } else b.scrollTop = b.scrollHeight;
     });
     mo.observe(b, { childList: true, subtree: true });
     return () => {

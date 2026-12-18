@@ -1,8 +1,9 @@
 import { site } from "./site";
 
 /**
- * The pages and links the terminal goes to by name ("voy", "open trainline", "linkedin"), as "home" goes home
- * (src/lib/ask.ts). A question about one ("what did you do at voy?") still gets its written answer.
+ * The pages and links the terminal knows by name ("voy", "open trainline", "linkedin"), as "home" goes home
+ * (src/lib/ask.ts): a project prints in the terminal, and the rest open. A question about one ("what did you do at
+ * voy?") still gets its written answer.
  */
 export type Place = {
   href: string;
@@ -12,6 +13,8 @@ export type Place = {
   /** Names that are a place only after "open", "go to" or "show": alone, "design system" asks about the skill. */
   opened?: string[];
   external?: boolean;
+  /** Printed in the terminal when named alone or shown, its page opened only after "open", "go to" or "cd". */
+  prints?: boolean;
 };
 
 /**
@@ -90,6 +93,7 @@ export const PLACES: Place[] = [
     href: `/work/${key}/`,
     label: name,
     names: [...new Set([plain(name), plain(key), ...also])],
+    prints: true,
   })),
   {
     href: "/design-system/",

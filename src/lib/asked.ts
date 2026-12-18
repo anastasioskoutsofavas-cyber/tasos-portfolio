@@ -36,6 +36,8 @@ function answerName(r: AskResult): string {
   if (r.kind === "answer") return r.entry.id;
   if (r.kind === "command") return `cmd:${r.command}`;
   if (r.kind === "go") return r.external ? `out:${new URL(r.href).hostname.replace(/^www\./, "")}` : `go:${r.href}`;
+  // Printed in the terminal, a page is named as it was when it opened, so the report reads as it did.
+  if (r.kind === "show") return r.href === "/work/" ? "cmd:work" : r.href === "/cv/" ? "cmd:cv" : `go:${r.href}`;
   return "none";
 }
 

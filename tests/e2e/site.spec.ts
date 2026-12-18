@@ -6,6 +6,10 @@ import { GREETING_SCRIPT } from "../../src/lib/greeting";
 import { MATCH_SCRIPT } from "../../src/lib/terminal-match";
 import { THEME_SCRIPT } from "../../src/lib/theme";
 import { SUGGESTIONS } from "../../src/content/suggestions";
+import cv from "../../src/content/cv.json";
+import { caseStudies } from "../../src/content/case-studies";
+import { projects } from "../../src/content/projects";
+import { workList } from "../../src/content/work-list";
 import { tokens } from "../../src/tokens/tokens";
 
 /** The home page's welcomes, said in turn after the name in the window's title, one a load. */
@@ -1169,34 +1173,185 @@ test.describe("page titles", () => {
   }
 });
 
-test.describe("the terminal opens what you name", () => {
-  test("a page's name opens it here, a link's name in a new tab, and a question about it gets the answer", async ({ page, context }) => {
-    // The owner: as "home" goes home, the same for every page or link.
+test.describe("the terminal view: the site's pages printed in the terminal", () => {
+  // The owner: "load the project descriptions and everything in the terminal with links to work etc but keeping it
+  // loaded on the background if the user wants to see the full project", and "print all at once".
+  const voy = caseStudies.find((c) => c.slug === "voy")!;
+  const prompt = (page: import("@playwright/test").Page) => page.locator("[data-window]").getByRole("textbox", { name: /Ask a question/ });
+  const say = async (page: import("@playwright/test").Page, words: string) => {
+    await prompt(page).fill(words);
+    await prompt(page).press("Enter");
+  };
+  /** A colour as the browser gives it back, from a token's six-digit hex. */
+  const rgbOf = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
+
+  test("a project's name prints it whole in the terminal; the page behind stays, and the project's page loads quietly behind it", async ({ page }) => {
+    const behind: string[] = [];
+    page.on("request", (r) => {
+      if (new URL(r.url()).pathname.startsWith("/work/voy/") && r.resourceType() !== "document") behind.push(r.url());
+    });
+    await page.goto("/");
+    await say(page, "voy");
+    const printed = page.locator("[data-window] [data-printout='/work/voy/']");
+    await expect(printed).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    // All at once: its title links its page, then every part of the study, in the page's words.
+    await expect(printed.getByRole("link", { name: voy.title, exact: true })).toHaveAttribute("href", "/work/voy/");
+    for (const h of ["The problem", "What I did", "How it works", "The proof", "See it"]) await expect(printed.getByText(h, { exact: true })).toBeVisible();
+    await expect(printed).toContainText(voy.problem[0]);
+    await expect(printed).toContainText(voy.proof[voy.proof.length - 1]);
+    // Loaded behind it before anyone asks: opening it is then at once, and the conversation stays in the window.
+    await expect.poll(() => behind.length, { timeout: 10_000 }).toBeGreaterThan(0);
+    await printed.getByRole("link", { name: "The full page", exact: true }).click();
+    await expect(page).toHaveURL(/\/work\/voy\/$/);
+    await expect(page.locator("main h1")).toHaveText(voy.title);
+    await expect(page.locator("[data-window] [data-printout='/work/voy/']")).toBeVisible();
+  });
+
+  test("open, go to or cd goes to the page, as before; a link's name opens in a new tab; asked as a question, it's the answer", async ({ page, context }) => {
     await context.route(/linkedin\.com/, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "" }));
     await page.goto("/");
-    const win = page.locator("[data-window]");
-    const field = win.getByRole("textbox", { name: /Ask a question/ });
-    await field.fill("voy");
-    await field.press("Enter");
-    await expect(page).toHaveURL(/\/work\/voy\/$/);
-    await field.fill("go to the trainline page");
-    await field.press("Enter");
+    const log = page.locator("[data-window]").getByRole("log");
+    await say(page, "go to the trainline page");
     await expect(page).toHaveURL(/\/work\/trainline\/$/);
-    await field.fill("style guide");
-    await field.press("Enter");
+    await say(page, "cd voy");
+    await expect(page).toHaveURL(/\/work\/voy\/$/);
+    await say(page, "open the work");
+    await expect(page).toHaveURL(/\/work\/$/);
+    await say(page, "style guide");
     await expect(page).toHaveURL(/\/design-system\/$/);
     const opened = context.waitForEvent("page");
-    await field.fill("linkedin");
-    await field.press("Enter");
+    await say(page, "linkedin");
     expect((await opened).url()).toMatch(/linkedin\.com\/in\//);
-    const log = win.getByRole("log");
     await expect(log).toContainText("Opening LinkedIn in a new tab.");
     await expect(log.getByRole("link", { name: "LinkedIn (opens in a new tab)" })).toHaveAttribute("target", "_blank");
-    await expect(page).toHaveURL(/\/design-system\/$/);
-    await field.fill("trainline?");
-    await field.press("Enter");
+    await say(page, "trainline?");
     await expect(log).toContainText("Trainline");
     await expect(page).toHaveURL(/\/design-system\/$/);
+    await expect(log.locator("[data-printout]")).toHaveCount(0);
+  });
+
+  test("work prints the list as the home page has it, each type in its colour; picking a name prints that project", async ({ page }) => {
+    await page.goto("/cv/");
+    await say(page, "work");
+    const list = page.locator("[data-window] [data-printout='/work/']");
+    const items = list.locator("ol > li");
+    await expect(items).toHaveCount(workList().length);
+    const first = workList()[0];
+    await expect(items.first()).toContainText(first.name);
+    await expect(items.first()).toContainText(first.tags.join(", "));
+    // The window is dark on the light page, so each type wears its dark shade, as the window's own colours do.
+    const shown = await items.first().locator("[data-type]").evaluateAll((ts) => ts.map((t) => [t.getAttribute("data-type"), getComputedStyle(t).color]));
+    expect(shown).toEqual(first.types.map((t) => [t, rgbOf(tokens.ansi[tokens.kind[t]].dark)]));
+    await expect(page).toHaveURL(/\/cv\/$/);
+    await items.first().getByRole("button", { name: first.name, exact: true }).click();
+    await expect(page.locator(`[data-window] [data-printout='${first.href}']`)).toBeVisible();
+    await expect(page.locator("[data-window]").getByRole("log").locator("[data-asked]").filter({ hasText: new RegExp(`^${first.name}$`) })).toHaveCount(1);
+    await expect(page).toHaveURL(/\/cv\/$/);
+  });
+
+  test("a name picked from the keyboard prints its project, and the focus goes to the printout's title", async ({ page }) => {
+    await page.goto("/");
+    await say(page, "work");
+    const second = workList()[1];
+    const pick = page.locator("[data-window] [data-printout='/work/'] ol > li").nth(1).getByRole("button", { name: second.name, exact: true });
+    await pick.focus();
+    await page.keyboard.press("Enter");
+    const printed = page.locator(`[data-window] [data-printout='${second.href}']`);
+    await expect(printed.getByRole("link", { name: second.name, exact: true })).toBeFocused();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("cv prints the CV whole, each role in its colours; open the cv goes to its page", async ({ page }) => {
+    await page.goto("/");
+    await say(page, "cv");
+    const printed = page.locator("[data-window] [data-printout='/cv/']");
+    await expect(printed.getByRole("link", { name: cv.name, exact: true })).toHaveAttribute("href", "/cv/");
+    for (const r of cv.experience) await expect(printed, r.id).toContainText(r.bullets[0]);
+    await expect(printed).toContainText(cv.summary);
+    await expect(page).toHaveURL(/\/$/);
+    await say(page, "open the cv");
+    await expect(page).toHaveURL(/\/cv\/$/);
+  });
+
+  test("a printout taller than the window shows from its first line, not its last", async ({ page }) => {
+    await page.goto("/");
+    await say(page, "voy");
+    const win = page.locator("[data-window]");
+    const printed = win.locator("[data-printout='/work/voy/']");
+    await expect(printed).toBeVisible();
+    const body = await win.locator("[data-body]").boundingBox();
+    const tall = await printed.boundingBox();
+    expect(tall!.height).toBeGreaterThan(body!.height);
+    const title = await printed.getByRole("link", { name: voy.title, exact: true }).boundingBox();
+    expect(title!.y).toBeGreaterThanOrEqual(body!.y - 1);
+    expect(title!.y + title!.height).toBeLessThanOrEqual(body!.y + body!.height + 1);
+  });
+
+  test("screen readers hear a printout's title as it comes; its body waits in the log, to be read", async ({ page }) => {
+    await page.goto("/");
+    await say(page, "voy");
+    const printed = page.locator("[data-window] [data-printout='/work/voy/']");
+    const quiet = printed.locator("[aria-live='off']");
+    await expect(quiet).toHaveCount(1);
+    await expect(quiet).toContainText("The problem");
+    await expect(quiet.getByRole("link", { name: voy.title, exact: true })).toHaveCount(0);
+    await expect(printed.getByRole("link", { name: voy.title, exact: true })).toHaveCount(1);
+  });
+
+  test("the projects' words load only when a printout is asked for, not with every page", async ({ page }) => {
+    const scripts: Promise<string>[] = [];
+    page.on("response", (r) => {
+      if (/\.js(\?|$)/.test(r.url())) scripts.push(r.text().catch(() => ""));
+    });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const euroglass = projects.find((p) => p.slug === "euroglass")!;
+    const sentence = euroglass.summary!.match(/[A-Za-z ,]{30,}/)![0];
+    const has = async () => (await Promise.all(scripts)).some((t) => t.includes(sentence));
+    expect(await has()).toBe(false);
+    await say(page, "euroglass");
+    await expect(page.locator("[data-window] [data-printout='/work/euroglass/']")).toContainText(euroglass.summary!);
+    expect(await has()).toBe(true);
+  });
+
+  test("a printout comes back through a reload; one the site no longer prints shows its plain line and link, and nothing breaks", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/");
+    await say(page, "voy");
+    await expect(page.locator("[data-window] [data-printout='/work/voy/']")).toBeVisible();
+    await page.reload();
+    await expect(page.locator("[data-window] [data-printout='/work/voy/']")).toBeVisible();
+    await page.evaluate(() =>
+      sessionStorage.setItem(
+        "terminal:turns",
+        JSON.stringify([
+          { id: 1, question: "gone", answer: "Gone, on its page.", links: [{ label: "Gone", href: "/work/gone/" }], ready: true, page: "/work/gone/" },
+          { id: 2, question: "odd", answer: "An odd one.", ready: true, page: 42 },
+        ]),
+      ),
+    );
+    await page.reload();
+    const log = page.locator("[data-window]").getByRole("log");
+    await expect(log).toContainText("Gone, on its page.");
+    await expect(log.getByRole("link", { name: "Gone" })).toHaveAttribute("href", "/work/gone/");
+    await expect(log).toContainText("An odd one.");
+    await expect(log.locator("[data-printout]")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("on a phone a printout fits the window: nothing in it scrolls sideways", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 740 });
+    await page.goto("/");
+    await say(page, "work");
+    const body = page.locator("[data-window] [data-body]");
+    await expect(page.locator("[data-window] [data-printout='/work/']")).toBeVisible();
+    expect(await body.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+    await say(page, "cv");
+    await expect(page.locator("[data-window] [data-printout='/cv/']")).toBeVisible();
+    expect(await body.evaluate((b) => b.scrollWidth - b.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 });
 
@@ -1252,8 +1407,8 @@ test.describe("the work page", () => {
     await expect(page.locator("#work li").first()).toBeInViewport();
   });
 
-  test("typing work, or view the work, opens the work page; typed on the work page part way down, it takes you to its top", async ({ page }) => {
-    for (const words of ["work", "view the work"]) {
+  test("open the work, or cd work, opens the work page; typed on the work page part way down, it takes you to its top", async ({ page }) => {
+    for (const words of ["open the work", "cd work"]) {
       await page.goto("/cv/");
       const field = page.locator("[data-window]").getByRole("textbox", { name: /Ask a question/ });
       await field.fill(words);
@@ -1264,7 +1419,7 @@ test.describe("the work page", () => {
     await page.evaluate(() => window.scrollTo(0, 1200));
     await expect.poll(() => top(page)).toBeGreaterThan(600);
     const field = page.locator("[data-window]").getByRole("textbox", { name: /Ask a question/ });
-    await field.fill("work");
+    await field.fill("open the work");
     await field.press("Enter");
     await expect.poll(() => top(page)).toBe(0);
     await expect(page).toHaveURL(/\/work\/$/);
@@ -1308,7 +1463,7 @@ test.describe("a link to the page you're on", () => {
     });
   }
 
-  for (const [path, words] of [["/", "home page"], ["/work/", "work"], ["/cv/", "cv"], ["/work/voy/", "voy"]] as const) {
+  for (const [path, words] of [["/", "home page"], ["/work/", "open the work"], ["/cv/", "open the cv"], ["/work/voy/", "open voy"]] as const) {
     test(`typing ${words} on ${path} part way down takes you to its top`, async ({ page }) => {
       await page.goto(path);
       await down(page);
@@ -2114,7 +2269,7 @@ test.describe("hero window", () => {
     await field.fill("what is the capital of peru?");
     await field.press("Enter");
     await expect(log).toContainText("roles, skills, work, process, availability or this site");
-    await field.fill("cv");
+    await field.fill("open the cv");
     await field.press("Enter");
     await expect(page).toHaveURL(/\/cv\/$/);
   });
@@ -2241,7 +2396,7 @@ test.describe("hero window", () => {
     const win = page.locator(W);
     const field = win.getByRole("textbox", { name: /Ask a question/ });
     await win.getByRole("button", { name: "Full screen", exact: true }).click();
-    await field.fill("cv");
+    await field.fill("open the cv");
     await field.press("Enter");
     await expect(page).toHaveURL(/\/cv\/$/);
     await expect(win).toHaveAttribute("data-mode", "zoomed");

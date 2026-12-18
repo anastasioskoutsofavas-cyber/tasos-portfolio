@@ -1,0 +1,140 @@
+/*
+ * A page printed in the terminal (Printed.tsx): terminal text in the window's one size and line, its colours the
+ * window's own. A project wears its colours as its page does: the dot and the bullets in its first type's (--kind),
+ * each type's word in its own ([data-type], from the tokens). Headings are its words in bold, as Claude Code prints
+ * them; a blank line before each, half a line between the rest.
+ */
+.printed {
+  --tone: var(--kind, var(--color-ink));
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.printed p {
+  margin: 0;
+}
+
+.title {
+  font-weight: var(--weight-bold);
+}
+
+.sub {
+  color: var(--color-muted);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.body {
+  margin-block-start: calc(var(--win-line) / 2);
+}
+
+.printed .body > * + * {
+  margin-block-start: calc(var(--win-line) / 2);
+}
+
+/* A CV role's lines keep together: its title, its types and its bullets. */
+.printed .body > .tight {
+  margin-block-start: 0;
+}
+
+.body strong {
+  font-weight: var(--weight-bold);
+}
+
+/* Half a line between parts, and a whole blank line before a heading. */
+.printed .body > .h {
+  margin-block-start: var(--win-line);
+  font-weight: var(--weight-bold);
+}
+
+/* A list: a dash in the colour it wears, its lines hanging under its first word. */
+.ul,
+.ol,
+.links {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ul li,
+.links li {
+  position: relative;
+  padding-inline-start: 2ch;
+}
+
+.ul li::before {
+  content: "-" / "";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--kind, var(--color-muted));
+}
+
+/* The work: numbered as the home page's list is, the number in the grey, every line its own. */
+.ol {
+  gap: calc(var(--win-line) / 2);
+  counter-reset: item;
+}
+
+.ol li {
+  position: relative;
+  padding-inline-start: 4ch;
+  counter-increment: item;
+}
+
+.ol li::before {
+  content: counter(item) / "";
+  position: absolute;
+  inset-inline-start: 0;
+  width: 3ch;
+  text-align: end;
+  color: var(--color-muted);
+}
+
+/* The details: each term in the grey, its value beside it. */
+.dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 2ch;
+  margin: 0;
+}
+
+.dl div {
+  display: contents;
+}
+
+.dl dt {
+  color: var(--color-muted);
+}
+
+.dl dd {
+  margin: 0;
+}
+
+/* Its links, each on a line of its own after └, as Claude Code hangs a result under a message. */
+.links li::before {
+  content: var(--glyph-result) / "";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--color-muted);
+}
+
+/* A name in the work: picked, it prints its project here. Drawn as the window's links are. */
+.pick {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-action);
+  text-align: start;
+  text-decoration-line: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pick:hover,
+.pick:focus-visible {
+  text-decoration-line: none;
+}
