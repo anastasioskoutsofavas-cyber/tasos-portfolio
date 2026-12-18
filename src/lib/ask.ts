@@ -1,5 +1,6 @@
 import { knowledge, TOPICS, type Entry } from "@/content/knowledge";
 import { PLACES, WORK } from "@/content/places";
+import { REAL_WORDS } from "@/content/real-words";
 import { alike, early, MEANT, normalise, slipped, textOf, type AskResult, type Stage } from "@/lib/ask-now";
 
 export { normalise, type AskResult, type Command } from "@/lib/ask-now";
@@ -123,14 +124,30 @@ for (const [key, name, ...also] of WORK) {
 }
 
 /** Every word the answers' phrases hold. */
-const KNOWN = new Set(PHRASES.flatMap(([, phrases]) => phrases.flat()));
+export const KNOWN: ReadonlySet<string> = new Set(PHRASES.flatMap(([, phrases]) => phrases.flat()));
+/** Words spelled right that a slip would read as another (src/content/real-words.ts). */
+const REAL = new Set(REAL_WORDS);
 
 /**
  * Two words are the same word: alike (exactly, or a plural), or one typed with a slip for the other (src/lib/ask-now.ts).
- * A word an answer knows is typed as meant, never as a slip for another: "claude" is not "clause", "passport" not
- * "password".
+ * A word typed as written is meant, never a slip for another: one an answer knows ("claude" is not "clause",
+ * "passport" not "password"), or one spelled right ("spring" is not "spying", "contrast" not "contract"), unless it is
+ * the word with an ending ("closed" is "close").
  */
-const same = (word: string, term: string) => alike(word, term) || (!KNOWN.has(word) && slipped(word, term));
+const same = (word: string, term: string) =>
+  alike(word, term) || (!KNOWN.has(word) && (!REAL.has(word) || word.startsWith(term)) && slipped(word, term));
+
+/**
+ * Every word a typed word can be read as a slip for: the phrases' words, the places' names and the one-word commands.
+ * The list of words spelled right is made from these.
+ */
+export const SLIP_TERMS: readonly string[] = [
+  ...new Set([
+    ...PHRASES.flatMap(([, phrases]) => phrases.flat()),
+    ...PLACES.flatMap((p) => [...p.names, ...(p.opened ?? [])]).flatMap((n) => n.split(" ")),
+    ...MEANT,
+  ]),
+];
 
 /** The command a word typed with a slip means, unless an answer knows the word ("contract" asks about contract work). */
 const meant = (word: string) => (KNOWN.has(word) || MEANT.includes(word) ? undefined : MEANT.find((w) => same(word, w)));

@@ -102,8 +102,6 @@ const latest: Entry = {
     "most recent",
     "most recently",
     "working on",
-    "these days",
-    "right now",
     "lately", "doing these days", "where do you work", "you doing these days",
   ],
   answer: `My latest role: ${newest.title} at ${newest.org}, ${when}. I ${firstBullet[0].toLowerCase()}${firstBullet.slice(1)}`,
@@ -323,7 +321,7 @@ export const knowledge: Entry[] = [
   {
     id: "skill-accessibility",
     topic: "skills",
-    match: ["accessibility", "accessible", "wcag", "a11y", "axe", "performance", "lighthouse", "seo", "testing", "tests", "vitest", "how do you test", "how fast is", "how fast", "page speed", "load time", "loading time", "web vitals", "core web vitals", "page load", "load speed", "keyboard only", "keyboard navigation", "screen reader", "screen readers", "the keyboard", "keyboard accessible", "with a keyboard"],
+    match: ["accessibility", "accessible", "wcag", "a11y", "axe", "performance", "lighthouse", "seo", "testing", "tests", "vitest", "how do you test", "how fast is", "how fast", "page speed", "load time", "loading time", "web vitals", "core web vitals", "page load", "load speed", "keyboard only", "keyboard navigation", "screen reader", "screen readers", "the keyboard", "keyboard accessible", "with a keyboard", "contrast", "colour contrast", "color contrast", "contrast ratio", "contrast checks"],
     answer:
       "Accessibility and performance are part of the build, not a pass at the end, and they help SEO: WCAG audits, axe in the tests, Lighthouse checks on every deploy. I ran accessibility audits for Eucalyptus's patient-facing sites, and this site's tests check contrast, focus and keyboard use.",
     links: [cv],
@@ -349,7 +347,7 @@ export const knowledge: Entry[] = [
   {
     id: "tools",
     topic: "skills",
-    match: ["tools", "toolkit", "tool kit", "tooling", "setup", "your setup", "editor", "ide", "vs code", "vscode", "what software", "which software", "what apps", "which apps", "issue tracker"],
+    match: ["tools", "toolkit", "tool kit", "tooling", "setup", "your setup", "editor", "ide", "vs code", "vscode", "what software", "which software", "what apps", "which apps", "issue tracker", "slack", "use linear", "linear app", "in linear", "linear tickets", "linear issues", "git"],
     answer:
       "Figma, with variables and modes, for design; Claude Code in the terminal and Ship Studio for the build; GitHub, Linear and Slack for the work around it; Vitest, axe and Lighthouse for quality; and Webflow and Stripe where a project needs them.",
     links: [cv],
@@ -767,6 +765,7 @@ export const knowledge: Entry[] = [
       "your age",
       "birthday",
       "religion",
+      "religious",
       "politics",
       "political",
       "home address",

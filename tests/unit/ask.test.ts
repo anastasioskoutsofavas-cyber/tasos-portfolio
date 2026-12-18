@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ask } from "@/lib/ask";
+import { askNow } from "@/lib/ask-now";
 import { knowledge, TOPICS } from "@/content/knowledge";
 import { caseStudies } from "@/content/case-studies";
 import { WORK } from "@/content/places";
@@ -810,5 +811,69 @@ describe("the matcher's rules", () => {
       expect(r.kind === "answer" && r.entry.id, q).toBe("echo");
       if (r.kind === "answer") expect(r.entry.answer, q).not.toMatch(/hello there|path/i);
     }
+  });
+});
+
+// The whole-branch review's findings, each a class: what a visitor types in plain English gets what it asks for.
+describe("the terminal reads plain English as written", () => {
+  it("reads the plan's short everyday words as themselves, alone or in a sentence", () => {
+    // Ruled: "ok" and "no" nod (a turn the visitor took); Sketch is a design tool (the exam's label for "do you use sketch").
+    const allowed: Record<string, string> = { ok: "nod", no: "nod", sketch: "skill-design" };
+    const carriers = (w: string) => [w, `${w}?`, `i like ${w}`, `what about ${w} then`];
+    for (const q of carriers("zorblax")) expect(id(q), q).toBe("none");
+    for (const w of ["ok", "no", "go", "less", "spring", "express", "sketch", "notion", "excel"])
+      for (const q of carriers(w)) expect(["none", allowed[w]], q).toContain(id(q));
+  });
+
+  it("never reads a word spelled right as a slip for another, and still forgives a typo", () => {
+    for (const [q, not] of [
+      ["spring", "privacy"], ["where do you reside?", "lights"], ["thanks for the response", "mobile"],
+      ["what's your response time?", "mobile"], ["that's quite nice", "rates"], ["this is quite good", "rates"],
+      ["what are you saying?", "privacy"], ["are you talking to me?", "privacy"], ["do you like teaching?", "privacy"],
+      ["can you present your work?", "off-topic"], ["double check", "timeline"], ["for instance?", "industries"],
+      ["how's your connection", "own-answer"], ["what is your standing?", "compliment"], ["cool stuff", "availability"],
+      ["great stuff", "availability"], ["are you smart?", "availability"], ["do you offer training?", "role-trainline"],
+      ["what training have you had?", "role-trainline"], ["are you still there?", "skills"],
+      ["is this still maintained?", "skills"], ["can you send a draft?", "ds-sync"], ["draft contract", "ds-sync"],
+      ["what do you think about abortion?", "ds-adoption"], ["how late do you work?", "bye"],
+      ["sounds promising", "skill-ai"], ["have you ever had to pivot?", "role-eucalyptus"],
+      ["are you aware of the bug?", "awards"], ["go to hell", "hello"],
+      ["abort", "show:/cv/"], ["massage", "cmd:contact"],
+    ])
+      expect(id(q), q).not.toBe(not);
+    expect(id("in addition, what's your rate?")).toBe("rates");
+    expect(id("clean")).toBe("cmd:clear");
+    // A word no dictionary holds is still read as the word it slipped from.
+    for (const [q, to] of [["claer", "cmd:clear"], ["do you know raect?", "skill-code"], ["desing systems?", "skill-design-systems"]])
+      expect(id(q), q).toBe(to);
+  });
+
+  it("names a technology that isn't on the CV only as it's typed", () => {
+    expect(id("can you shift the deadline")).toBe("timeline");
+    expect(id("photoshoot")).toBe("none");
+    for (const [q, not] of [["i want to flatter you", "unlisted-flutter"], ["are you a farmer", "unlisted-framer"], ["do you do illustration?", "unlisted-illustrator"]])
+      expect(id(q), q).not.toBe(not);
+    for (const [q, to] of [["do you use flutter?", "unlisted-flutter"], ["framer?", "unlisted-framer"], ["do you know swift", "unlisted-swift"], ["photoshop", "unlisted-photoshop"]])
+      expect(id(q), q).toBe(to);
+  });
+
+  it("answers the work tools the CV names", () => {
+    for (const q of ["do you use slack?", "slack", "do you use linear?", "do you use git?", "do you know git"]) expect(id(q), q).toBe("tools");
+  });
+
+  it("opens the questions for a message when a line asks how to reach him, at once", () => {
+    for (const q of ["talk to him", "how do i reach him", "how do I get hold of him", "how do I get hold of you", "can I email him?", "send him a message"]) {
+      expect(id(q), q).toBe("cmd:contact");
+      expect(askNow(q), q).toEqual({ kind: "command", command: "contact" });
+    }
+  });
+
+  it("answers availability asked with now or these days, and the latest role when asked what's being worked on", () => {
+    for (const q of ["are you available right now?", "available rn?", "are you available these days"]) expect(id(q), q).toBe("availability");
+    for (const q of ["what are you working on right now?", "what are you working on these days?"]) expect(id(q), q).toBe("latest");
+  });
+
+  it("answers contrast with how the site is tested, which names it", () => {
+    for (const q of ["does the site pass contrast checks", "contrast", "is the colour contrast ok?"]) expect(id(q), q).toBe("skill-accessibility");
   });
 });

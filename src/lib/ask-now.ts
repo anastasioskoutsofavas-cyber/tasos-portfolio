@@ -19,7 +19,7 @@ export type AskResult =
 /** A whole line that is a command. Checked first, so "did you work at Trainline?" is a question, not `work`. */
 const COMMANDS: [Command, RegExp][] = [
   ["help", /^(help|commands|man|h)$/],
-  ["clear", /^(clear|cls|reset)$/],
+  ["clear", /^(clear|clean|cls|reset)$/],
   ["home", /^(home|home ?page|go home|go to the home ?page|cd|cd ~|~)$/],
   // Opened, the work and the CV go to their pages, a short word before them typed as it comes ("open teh work",
   // "open ur cv"); alone or shown, they print in the terminal (PRINTS). There's no about page: about is the CV.
@@ -92,9 +92,12 @@ export const MEANT = ["clear", "reset", "commands", "homepage", "contact", "mess
 /** A file's name reads as its name: "cat about.txt" is "cat about". Not a framework's: Next.js stays Next.js. */
 export const FILE = /\.(?:txt|md|markdown|pdf|docx?|rtf|log)\b/gi;
 
-/** "contact" anywhere is a message, before the typo-tolerant answers can read it as "contract". */
+/**
+ * "contact" anywhere is a message, before the typo-tolerant answers can read it as "contract"; so is a line that asks
+ * how to reach him ("talk to him", "get hold of him"), as one asking how to reach you is.
+ */
 const CONTACT =
-  /^message\b|\b(send (me |you |tasos )?a (request|message)|get in touch|contact|(message|(e ?)?mail|write to|talk to|reach) (you|me|tasos)|reach out)\b/;
+  /^message\b|\b(send (me |you |tasos |him )?a (request|message)|get in touch|get hold of (you|him|tasos)|contact|(message|(e ?)?mail|write to|talk to|reach) (you|me|tasos|him)|reach out)\b/;
 
 /** Praise of the site or the work as a line opens, and a complaint about it: the compliment and missed answers. */
 export const PRAISED = String.raw`(?:wow |omg |oh )?(?:this|your|the) (?:site|website|portfolio|terminal|page|design|work)(?: is| looks)(?: so| really| very| super| absolutely| truly)? (?:beautiful|beatiful|gorgeous|amazing|great|awesome|cool|stunning|nice|lovely|incredible|fantastic|brilliant|clean|slick|sick|fire|dope|impressive)`;

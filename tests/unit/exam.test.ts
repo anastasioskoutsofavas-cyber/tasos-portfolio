@@ -26,7 +26,8 @@ describe("the Terminal's exam", () => {
 
   // The held-out halves (tests/unit/exam/held-out.ts): questions the training never saw. Each gate sits just under what
   // its half scored, so a later change can't quietly lose what the training won. The plan aimed at 85% right and 3%
-  // wrong; the sealed half's one run fell short of both, and that is reported, not trained away.
+  // wrong; the sealed half's first run fell short of both (229 right, 81 wrong), and that is reported, not trained away.
+  // It ran once more, for its counts alone, after the review's fixes, which were made without it.
   it("answers the held-out dev half at least as it scored after the training: 308 right and 29 wrong of 338", () => {
     const s = score(HELD_OUT_DEV);
     expect(HELD_OUT_DEV).toHaveLength(338);
@@ -34,10 +35,10 @@ describe("the Terminal's exam", () => {
     expect(s.wrong, JSON.stringify(s)).toBeLessThanOrEqual(30);
   });
 
-  it("answers the sealed half at least as it scored in its one run: 229 right and 81 wrong of 339", () => {
+  it("answers the sealed half at least as it scored after the review's fixes: 231 right and 77 wrong of 339", () => {
     const s = score(HELD_OUT_SEALED);
     expect(HELD_OUT_SEALED).toHaveLength(339);
-    expect(s.right, JSON.stringify(s)).toBeGreaterThanOrEqual(228);
-    expect(s.wrong, JSON.stringify(s)).toBeLessThanOrEqual(82);
+    expect(s.right, JSON.stringify(s)).toBeGreaterThanOrEqual(230);
+    expect(s.wrong, JSON.stringify(s)).toBeLessThanOrEqual(78);
   });
 });
