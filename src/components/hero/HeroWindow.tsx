@@ -31,10 +31,16 @@ type Saved = { mode: Mode; box: Box | null; size: Size };
 /** The window's place, size and state carry from page to page, and through a reload, for the visit. */
 const KEY = "terminal:window";
 
-/** Where a window may sit: the screen under the site's title bar (scrollbars aside). */
+/**
+ * Where a window may sit: the screen under the site's title bar (scrollbars aside), kept clear of it by as far as the
+ * window's resize grips reach past its top edge. Right up against it, the top grip lay over the foot of the bar's
+ * links, and a click there resized the window instead of following the link (the owner's unresponsive Work).
+ */
 function desk() {
   const nav = document.querySelector("[data-navbar]")?.getBoundingClientRect();
-  const top = nav ? Math.max(0, nav.bottom) : 0;
+  const win = document.querySelector("[data-window]");
+  const reach = win ? parseFloat(getComputedStyle(win).getPropertyValue("--grip-reach")) || 0 : 0;
+  const top = nav ? Math.max(0, nav.bottom + reach) : 0;
   const html = document.documentElement;
   return {
     left: 0,

@@ -1545,6 +1545,37 @@ test.describe("hero window", () => {
     await expect(page.locator(W).getByRole("textbox", { name: /Ask a question/ })).toBeFocused();
   });
 
+  // The owner found the nav's Work unresponsive at times. Dragged up against the site's title bar, the window's top
+  // resize edge, which reaches 4px past the window, lay over the foot of the links, and a click there resized it.
+  test("dragged up as far as it goes, it leaves every link in the site's title bar whole to click", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator(W);
+    const bar = (await win.locator("[data-bar]").boundingBox())!;
+    const work = page.locator("[data-navbar]").getByRole("link", { name: "Work" });
+    const link = (await work.boundingBox())!;
+    await page.mouse.move(bar.x + 120, bar.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(link.x + link.width / 2, 0, { steps: 8 });
+    await page.mouse.up();
+    const nav = (await page.locator("header[data-navbar]").boundingBox())!;
+    const top = (await win.boundingBox())!.y;
+    expect(top).toBeGreaterThan(nav.y + nav.height);
+    expect(top).toBeLessThanOrEqual(nav.y + nav.height + 4);
+    const missed = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-navbar] a")].flatMap((a) => {
+        const b = a.getBoundingClientRect();
+        const off: string[] = [];
+        for (let y = Math.ceil(b.top); y < b.bottom; y++)
+          for (let x = Math.ceil(b.left); x < b.right; x += 2) if (!a.contains(document.elementFromPoint(x, y))) off.push(`${a.textContent} at ${x},${y}`);
+        return off;
+      }),
+    );
+    expect(missed).toEqual([]);
+    // A click at the foot of Work takes you to the work.
+    await page.mouse.click(link.x + link.width / 2, link.y + link.height - 1);
+    await expect(page).toHaveURL(/\/#work$/);
+  });
+
   test("drags by its title bar, and resizes from a corner to whole cells", async ({ page }) => {
     await page.goto("/");
     const win = page.locator(W);

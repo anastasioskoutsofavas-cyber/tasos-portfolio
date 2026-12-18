@@ -7,6 +7,8 @@
   position: fixed;
   /* Above everything on the page: the site's title bar and the page's frame included. */
   z-index: 70;
+  /* How far its resize grips reach past its edges; it keeps as far clear of the site's title bar (HeroWindow's desk). */
+  --grip-reach: 4px;
   display: flex;
   flex-direction: column;
   /* It never reaches under the site's title bar: on a short screen it shrinks, and its lines scroll. */
@@ -334,7 +336,7 @@
   text-underline-offset: 2px;
 }
 
-/* Resize from any edge or corner. */
+/* Resize from any edge or corner: the grips reach --grip-reach past the window's edges, as macOS's do. */
 .grip {
   position: absolute;
   z-index: 3;
@@ -357,19 +359,19 @@
 }
 
 .grip[data-grip="n"] {
-  top: -4px;
+  top: calc(-1 * var(--grip-reach));
 }
 
 .grip[data-grip="s"] {
-  bottom: -4px;
+  bottom: calc(-1 * var(--grip-reach));
 }
 
 .grip[data-grip="e"] {
-  right: -4px;
+  right: calc(-1 * var(--grip-reach));
 }
 
 .grip[data-grip="w"] {
-  left: -4px;
+  left: calc(-1 * var(--grip-reach));
 }
 
 .grip[data-grip="ne"],
@@ -381,26 +383,26 @@
 }
 
 .grip[data-grip="ne"] {
-  top: -4px;
-  right: -4px;
+  top: calc(-1 * var(--grip-reach));
+  right: calc(-1 * var(--grip-reach));
   cursor: nesw-resize;
 }
 
 .grip[data-grip="sw"] {
-  bottom: -4px;
-  left: -4px;
+  bottom: calc(-1 * var(--grip-reach));
+  left: calc(-1 * var(--grip-reach));
   cursor: nesw-resize;
 }
 
 .grip[data-grip="nw"] {
-  top: -4px;
-  left: -4px;
+  top: calc(-1 * var(--grip-reach));
+  left: calc(-1 * var(--grip-reach));
   cursor: nwse-resize;
 }
 
 .grip[data-grip="se"] {
-  bottom: -4px;
-  right: -4px;
+  bottom: calc(-1 * var(--grip-reach));
+  right: calc(-1 * var(--grip-reach));
   cursor: nwse-resize;
 }
 
