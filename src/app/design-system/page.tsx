@@ -135,7 +135,7 @@ export default function DesignSystemPage() {
 
         <Section id="colour" title="Colour">
           <p className={s.measure}>
-            Black and white, and one action colour, the brand blue. Highlighting is the colour of the letters, never a block.
+            Black and white, and one action colour, cyan. Highlighting is the colour of the letters, never a block.
             The site is light until you switch dark mode on with the moon in the title bar; your choice is kept for your next
             visit. Dark mode keeps every name: only the values change.
           </p>
@@ -396,7 +396,7 @@ export default function DesignSystemPage() {
               Each box says its kind in words too, so meaning never sits in a fill alone.
             </li>
             <li>
-              <strong>Black marks the focus, the brand blue the outcome,</strong> in its letters and its line, never a fill: two things in a drawing at most.
+              <strong>Black marks the focus, the main colour the outcome,</strong> in its letters and its line, never a fill: two things in a drawing at most.
             </li>
             <li>
               <strong>Tags name the tool.</strong> Small mono capitals with a hairline border say where a step happens: Slack,

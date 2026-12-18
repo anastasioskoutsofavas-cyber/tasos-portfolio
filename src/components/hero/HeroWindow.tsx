@@ -478,7 +478,7 @@ export function HeroWindow({
             <path
               d="M8 10.5 13.5 16 8 21.5"
               fill="none"
-              stroke="#8e90ff"
+              stroke={tokens.dark.action}
               strokeWidth="3.2"
               strokeLinecap="round"
               strokeLinejoin="round"

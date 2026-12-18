@@ -33,7 +33,7 @@
   background: linear-gradient(var(--color-blue-5), var(--color-blue-5)), var(--color-paper);
 }
 
-/* What it makes: the brand blue, in its letters and its line, never a fill (the style guide's rule for any highlight). */
+/* What it makes: the main colour, in its letters and its line, never a fill (the style guide's rule for any highlight). */
 [data-tone="outcome"]:is(.box, .chip, .swatch) {
   --bd: 1.5px;
   border: var(--bd) solid var(--color-action);

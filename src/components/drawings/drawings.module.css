@@ -235,7 +235,7 @@
   color: var(--color-muted);
 }
 
-/* Claude Code's colours, in their dark shades: the folder cyan, a pass green, the next step the brand blue. */
+/* Claude Code's colours, in their dark shades: the folder cyan, a pass green, the next step the main colour. */
 .cwd {
   color: var(--ansi-cyan);
 }

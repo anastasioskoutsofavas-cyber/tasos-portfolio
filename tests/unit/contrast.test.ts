@@ -15,6 +15,12 @@ describe("contrast", () => {
     expect(names).toContain("light: Grey on the focus box");
   });
 
+  // The CV's cards hold its links, in the action colour, on a grey a shade off the window's.
+  it("checks the action colour on the CV's cards, in both modes", () => {
+    const names = textPairs.map((p) => `${p.mode}: ${p.name}`);
+    for (const mode of ["light", "dark"]) expect(names).toContain(`${mode}: Action on a CV card`);
+  });
+
   it("passes WCAG AA (4.5:1) for every text pair the site uses", () => {
     for (const p of textPairs) expect(contrast(p.fg, p.bg), p.name).toBeGreaterThanOrEqual(4.5);
   });

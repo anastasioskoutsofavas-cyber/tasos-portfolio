@@ -3,11 +3,14 @@ import { tokens, tokensToCss } from "@/tokens/tokens";
 import { contrast } from "@/tokens/contrast";
 
 describe("tokens", () => {
-  it("is black and white, with the brand blue as the one action colour", () => {
+  // The owner: cyan, picked from Claude Code's menu, is the main colour in place of the blue. Its dark shade is the
+  // one they picked; the light one is a darker teal, which keeps 4.5:1 on the grey cards as well as on white.
+  it("is black and white, with cyan as the one action colour", () => {
     expect(tokens.color.ink).toBe("#000000");
     expect(tokens.color.paper).toBe("#ffffff");
     expect(tokens.color.desk).toBe("#ececec");
-    expect(tokens.color.action).toBe("#2529d8");
+    expect(tokens.color.action).toBe("#1d7374");
+    expect(tokens.dark.action).toBe("#61d4d5");
     expect(contrast(tokens.color.action, tokens.color.paper)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tokens.dark.action, tokens.dark.paper)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(tokens.dark.action, tokens.dark.editor)).toBeGreaterThanOrEqual(4.5);
@@ -71,7 +74,7 @@ describe("tokensToCss", () => {
     expect(css).toMatch(/^:root\{/);
     expect(css).toContain("--color-ink:#000000;");
     expect(css).toContain("--color-paper:#ffffff;");
-    expect(css).toContain("--color-action:#2529d8;");
+    expect(css).toContain("--color-action:#1d7374;");
   });
 
   it("writes space, radius and weight tokens", () => {
@@ -129,7 +132,7 @@ describe("tokensToCss", () => {
 
 describe("dark mode, and Claude Code's colours and glyphs", () => {
   it("has Claude Code's colours, each readable: the light shade on white, the dark one on the window and the pane in both modes", () => {
-    expect(Object.keys(tokens.ansi)).toEqual(["purple", "green", "yellow", "cyan", "pink", "red"]);
+    expect(Object.keys(tokens.ansi)).toEqual(["purple", "green", "yellow", "cyan", "pink", "red", "blue"]);
     for (const [name, c] of Object.entries(tokens.ansi)) {
       expect(contrast(c.light, tokens.color.paper), `${name} on white`).toBeGreaterThanOrEqual(4.5);
       for (const bg of [tokens.color.editor, tokens.dark.paper, tokens.dark.editor]) {
@@ -143,9 +146,18 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
       "ai-pipeline": "purple",
       product: "green",
       "design-system": "yellow",
-      website: "cyan",
+      website: "blue",
       branding: "pink",
     });
+  });
+
+  // A type's colour never looks like a link: websites, which wore cyan, wear the blue the links wore before it.
+  it("dresses no project type in the action colour, in either mode", () => {
+    expect(tokens.ansi.blue).toEqual({ light: "#2529d8", dark: "#8e90ff" });
+    for (const [type, name] of Object.entries(tokens.kind)) {
+      expect(tokens.ansi[name].light, `${type}, light`).not.toBe(tokens.color.action);
+      expect(tokens.ansi[name].dark, `${type}, dark`).not.toBe(tokens.dark.action);
+    }
   });
 
   it("has Claude Code's glyphs: the message dot, the status star, the prompt, the result hook, done and failed", () => {
@@ -251,7 +263,7 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
     expect(css).not.toContain("prefers-color-scheme");
     const dark = css.match(/:root\[data-theme="dark"\]\{color-scheme:dark;([^}]*)\}/)?.[1] ?? "";
     expect(dark).toContain("--color-paper:#181818;");
-    expect(dark).toContain("--color-action:#8e90ff;");
+    expect(dark).toContain("--color-action:#61d4d5;");
     expect(dark).toContain(`--ansi-green:${tokens.ansi.green.dark};`);
     expect(dark).toContain(`--kind-product:${tokens.ansi.green.dark};`);
   });

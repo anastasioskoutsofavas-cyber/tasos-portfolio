@@ -528,10 +528,10 @@ test.describe("project pages", () => {
     await page.goto("/work/voy-webflow/");
     const band = page.locator("[data-band]");
     const colour = (l: import("@playwright/test").Locator, pseudo: string | null = null) => l.evaluate((e, p) => getComputedStyle(e, p).color, pseudo);
-    // On the dark band, the types' dark shades: design-system yellow, website cyan.
+    // On the dark band, the types' dark shades: design-system yellow, website blue.
     expect(await colour(band.locator("h1"))).toBe("rgb(249, 217, 73)");
     await expect(band.locator("[data-type]")).toHaveText(["design-system", "website"]);
-    expect(await band.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(249, 217, 73)", "rgb(97, 212, 213)"]);
+    expect(await band.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(249, 217, 73)", "rgb(142, 144, 255)"]);
     // The title's prompt stays grey, as a terminal's does.
     expect(await colour(band.locator("h1"), "::before")).toBe(await colour(band.locator("dt").first()));
     // On the light page under it, the first type's light shade marks each heading's prompt and each bullet.
@@ -671,7 +671,7 @@ test.describe("design system", () => {
     // The look borrows from two companies' products, so the page says plainly it isn't theirs.
     await expect(page.locator("main > header")).toContainText("The look follows macOS Terminal and Claude Code; not affiliated with Apple or Anthropic.");
     const colour = section(page, "Colour");
-    for (const v of ["#2529d8", "#8e90ff", "#181818", "#e4e4e4", "#a8a8a8", "#8700ff", "#af87ff", "#e20378", "#fd5db1"]) {
+    for (const v of ["#1d7374", "#61d4d5", "#2529d8", "#8e90ff", "#181818", "#e4e4e4", "#a8a8a8", "#8700ff", "#af87ff", "#e20378", "#fd5db1"]) {
       await expect(colour.getByText(v, { exact: true }).first()).toBeVisible();
     }
     for (const type of ["ai-pipeline", "product", "design-system", "website", "branding"]) {
@@ -737,8 +737,8 @@ test.describe("CV", () => {
     const roles = page.locator("section[aria-labelledby='experience'] > ol > li");
     const voy = roles.first();
     await expect(voy.locator("[data-type]")).toHaveText(["ai-pipeline", "product", "design-system", "website"]);
-    // The types' light shades on the light page: purple, green, yellow, cyan.
-    expect(await voy.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(135, 0, 255)", "rgb(61, 131, 49)", "rgb(139, 114, 5)", "rgb(35, 129, 130)"]);
+    // The types' light shades on the light page: purple, green, yellow, and the blue websites wear.
+    expect(await voy.locator("[data-type]").evaluateAll((ts) => ts.map((t) => getComputedStyle(t).color))).toEqual(["rgb(135, 0, 255)", "rgb(61, 131, 49)", "rgb(139, 114, 5)", "rgb(37, 41, 216)"]);
     expect(await voy.locator("ul > li").first().evaluate((e) => getComputedStyle(e, "::marker").color)).toBe("rgb(135, 0, 255)");
     // A role by its own company line: other roles' bullets name some of the same companies.
     const role = (company: string) => roles.filter({ has: page.locator("p", { hasText: new RegExp(`^${company} ·`) }) });
@@ -2645,8 +2645,8 @@ test.describe("ui audit", () => {
     const lookalikes = await page.locator("[data-drawing] *").evaluateAll((els, pillRadius) =>
       els.filter((el) => {
         const s = getComputedStyle(el);
-        const blue = "rgb(37, 41, 216)";
-        return s.borderTopLeftRadius === pillRadius && ((parseFloat(s.borderTopWidth) >= 2 && s.borderTopColor === blue) || s.backgroundColor === blue);
+        const action = "rgb(29, 115, 116)";
+        return s.borderTopLeftRadius === pillRadius && ((parseFloat(s.borderTopWidth) >= 2 && s.borderTopColor === action) || s.backgroundColor === action);
       }).map((el) => (el.textContent || "").trim()),
     pill);
     expect(lookalikes).toEqual([]);
@@ -2683,7 +2683,7 @@ test.describe("diagram language", () => {
   });
 
   for (const theme of ["light", "dark"]) {
-    test(`what it makes is marked in the brand blue, its letters and its line, never a fill, in ${theme} mode`, async ({ page }) => {
+    test(`what it makes is marked in the main colour, its letters and its line, never a fill, in ${theme} mode`, async ({ page }) => {
       // The owner: the mint fill was too much, and outside the style guide and the brand's colours. The guide's rule:
       // highlighting is the colour of the letters, never a block.
       await page.addInitScript((t) => localStorage.setItem("theme", t), theme);

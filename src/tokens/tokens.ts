@@ -18,10 +18,12 @@ export const tokens = {
     paper: "#ffffff",
     white: "#ffffff",
     /**
-     * The one action colour, the brand blue (8.8:1 on white). Highlighting is the colour of the letters, never a
-     * block: links, hovered and focused links, the main action. Its dark shade (#8e90ff) is in `dark`.
+     * The one action colour, cyan: the owner picked it from Claude Code's menu, in place of the blue. Highlighting is
+     * the colour of the letters, never a block: links, hovered and focused links, the main action. Its dark shade
+     * (#61d4d5, the one picked) is in `dark`. On light pages it is a darker teal than Claude Code's own (#238182),
+     * which falls to 4.2:1 on the CV's grey cards: this one keeps 5.6:1 on white and 5.1:1 on the cards.
      */
-    action: "#2529d8",
+    action: "#1d7374",
     /** Lines: the window's outline, the title bar's floor. */
     rule: "#000000",
     lime: "#8a8a8a",
@@ -188,13 +190,18 @@ export const tokens = {
     cyan: { light: "#238182", dark: "#61d4d5" },
     pink: { light: "#e20378", dark: "#fd5db1" },
     red: { light: "#ea0021", dark: "#ff6b80" },
+    /** Not Claude Code's: the brand blue the links wore until cyan took its place (Dec 2026). Websites wear it. */
+    blue: { light: "#2529d8", dark: "#8e90ff" },
   },
-  /** Project types, each in one of Claude Code's colours, and always shown with the type's name. */
+  /**
+   * Project types, each in one of these colours, and always shown with the type's name. Never the action colour,
+   * so a type doesn't read as a link: websites, once cyan, wear the blue.
+   */
   kind: {
     "ai-pipeline": "purple",
     product: "green",
     "design-system": "yellow",
-    website: "cyan",
+    website: "blue",
     branding: "pink",
   },
   /**
@@ -225,7 +232,7 @@ export const tokens = {
     muted: "#a8a8a8",
     desk: "#000000",
     rule: "rgb(228 228 228 / 0.25)",
-    action: "#8e90ff",
+    action: "#61d4d5",
     editor: "#141414",
     "editor-bar": "#0f0f0f",
     "ink-25": "rgb(228 228 228 / 0.25)",

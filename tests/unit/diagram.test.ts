@@ -14,7 +14,7 @@ const spec = (steps: Step[], lines: Line[] = [], extra: Partial<DiagramSpec> = {
 const orthogonal = (pts: [number, number][]) => pts.slice(1).every(([x, y], i) => x === pts[i][0] || y === pts[i][1]);
 
 describe("tone", () => {
-  it("marks a box by who acts: white for a step, grey for a person, the focus, and the brand blue for the outcome", () => {
+  it("marks a box by who acts: white for a step, grey for a person, the focus, and the main colour for the outcome", () => {
     expect(tone(box(0, 108))).toBe("step");
     expect(tone(box(0, 108, 120, { kind: "person" }))).toBe("person");
     expect(tone(box(0, 108, 120, { kind: "tool", focal: true }))).toBe("focus");
