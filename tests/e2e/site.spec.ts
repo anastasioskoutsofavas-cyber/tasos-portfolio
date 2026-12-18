@@ -941,6 +941,25 @@ test.describe("the terminal's questions", () => {
     expect(posts[0]).toMatchObject({ topic: "question", message: "Do you have a favourite bicycle?", name: "Grace" });
   });
 
+  test("a question only Tasos can answer says so, and goes to him as the message", async ({ page }) => {
+    const posts = await handler(page);
+    await page.goto("/");
+    await prompt(page).fill("Do you need visa sponsorship?");
+    await prompt(page).press("Enter");
+    const t = term(page);
+    await expect(t.getByRole("log")).toContainText("That’s one I answer myself");
+    await t.getByRole("button", { name: "Send this question to Tasos" }).click();
+    const name = t.getByRole("textbox", { name: "What’s your name?" });
+    await expect(name).toBeFocused();
+    await name.fill("Grace");
+    await name.press("Enter");
+    await t.getByRole("textbox", { name: "And your email, so I can reply?" }).fill("grace@navy.mil");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await expect(t.getByRole("log")).toContainText("Sent.");
+    expect(posts[0]).toMatchObject({ topic: "question", message: "Do you need visa sponsorship?", name: "Grace" });
+  });
+
   test("when sending fails it says so, keeps every answer, and Enter tries again", async ({ page }) => {
     await handler(page, false);
     await page.goto("/");

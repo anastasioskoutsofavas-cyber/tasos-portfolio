@@ -84,6 +84,33 @@ describe("the ask-me line's answers", () => {
     }
   });
 
+  it("hands what only Tasos can answer to him, claiming nothing on his behalf: right to work, IR35, references", () => {
+    // The owner, asked for these facts: "fix". The window answers none of them; it says so, and offers to send the
+    // question to him as the message.
+    const cases: [string, string][] = [
+      ["do you have the right to work in the uk?", "right-to-work"],
+      ["do you need visa sponsorship?", "right-to-work"],
+      ["work permit?", "right-to-work"],
+      ["are you inside or outside ir35?", "ir35"],
+      ["is the contract outside ir35", "ir35"],
+      ["do you work through a limited company?", "ir35"],
+      ["can you provide references?", "references"],
+      ["do you have referees", "references"],
+      ["can I speak to someone you worked with", "references"],
+    ];
+    for (const [q, want] of cases) {
+      const r = ask(q);
+      expect(r.kind === "answer" && r.entry.id, q).toBe(want);
+      if (r.kind === "answer") {
+        expect(r.entry.handover, q).toBe(true);
+        expect(r.entry.answer, q).not.toMatch(/\b(yes|no|citizen|settled|sponsor|visa|outside|inside|on request|available)\b/i);
+      }
+    }
+    // Notice is answered already, from the CV: the Voy role's end, and an offer to confirm a start date.
+    const start = ask("what's your notice period?");
+    expect(start.kind === "answer" && start.entry.id).toBe("start");
+  });
+
   it("copes with very long and odd input", () => {
     expect(() => ask("design ".repeat(80))).not.toThrow();
     expect(() => ask("?!.,;:'\"()[]{}<>")).not.toThrow();
@@ -264,9 +291,15 @@ describe("the ask-me line's answers", () => {
     for (const [q, want] of cases) expect(id(q), q).toBe(want);
     expect(id("clear")).toBe("cmd:clear");
     expect(id("ls -la")).toBe("cmd:work");
-    // Only the owner knows these: the terminal offers to send them to him.
-    for (const q of ["do you need visa sponsorship?", "do you have the right to work in the uk?", "inside or outside ir35?", "can you give references?"])
-      expect(id(q), q).toBe("none");
+    // Only the owner knows these: each answer says so and offers to send him the question (see "hands what only
+    // Tasos can answer to him" above).
+    for (const [q, want] of [
+      ["do you need visa sponsorship?", "right-to-work"],
+      ["do you have the right to work in the uk?", "right-to-work"],
+      ["inside or outside ir35?", "ir35"],
+      ["can you give references?", "references"],
+    ])
+      expect(id(q), q).toBe(want);
     // A greeting never wins over a real question.
     expect(id("hi, what is your process?")).toBe("process");
     expect(id("hello, are you available?")).toBe("availability");

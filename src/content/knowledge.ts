@@ -15,9 +15,10 @@ export type Link = { label: string; href: string };
 /**
  * An answer, and the words that find it in a question (`match`: the most words matched wins, src/lib/ask.ts). A reply
  * rather than a question, such as "busy" to "How's your day going?", is found by `line` instead: only as the whole
- * line, since inside a question the same words ask something else ("are you busy?").
+ * line, since inside a question the same words ask something else ("are you busy?"). `handover` offers to send the
+ * question to Tasos as the message, for what only he can answer.
  */
-export type Entry = { id: string; topic: Topic; match: string[]; line?: RegExp; answer: string; links?: Link[] };
+export type Entry = { id: string; topic: Topic; match: string[]; line?: RegExp; answer: string; links?: Link[]; handover?: boolean };
 
 const study = (slug: string, label: string): Link => ({ label, href: `/work/${slug}/` });
 const cv: Link = { label: "The CV", href: "/cv/" };
@@ -256,8 +257,8 @@ export const knowledge: Entry[] = [
     links: [study("voy", "The case study: AI Code Components")],
   },
   // What visitors type into a portfolio's terminal, from the research of 17 December 2026: written from the CV and
-  // the case studies like every answer here. What only Tasos can answer (right to work, IR35, references) has no
-  // entry, so the terminal offers to send it to him.
+  // the case studies like every answer here. What only Tasos can answer (right to work, IR35, references) gets an
+  // answer that says so and offers to send him the question, claiming nothing on his behalf (after "rates").
   {
     id: "bot",
     topic: "this site",
@@ -633,6 +634,29 @@ export const knowledge: Entry[] = [
     match: ["rate", "rates", "day rate", "salary", "price", "pricing", "cost", "fee", "fees", "charge", "budget"],
     answer: "That depends on the work, so I'd rather talk about it directly. Type message, tell me about the project or the role, and I'll come back to you.",
     links: [linkedin],
+  },
+  // The owner, asked for these facts: "fix". So the window answers none of them itself: each says it's his to
+  // answer and offers to send him the question as the message.
+  {
+    id: "right-to-work",
+    topic: "availability",
+    match: ["right to work", "work permit", "visa", "sponsorship", "sponsor", "eligible to work", "settled status", "work authorisation", "work authorization", "citizenship"],
+    answer: "That’s one I answer myself, not here. Send me the question, and I’ll reply.",
+    handover: true,
+  },
+  {
+    id: "ir35",
+    topic: "availability",
+    match: ["ir35", "ir 35", "inside ir35", "outside ir35", "limited company", "ltd company", "umbrella company"],
+    answer: "That depends on the contract, so I answer it myself. Send me the question with the role’s details, and I’ll reply.",
+    handover: true,
+  },
+  {
+    id: "references",
+    topic: "availability",
+    match: ["references", "referees", "reference", "someone you worked with", "people you worked with", "someone you have worked with"],
+    answer: "That’s one I answer myself, not here. Send me the question, and I’ll reply.",
+    handover: true,
   },
   {
     id: "education",

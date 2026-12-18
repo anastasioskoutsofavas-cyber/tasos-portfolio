@@ -540,6 +540,7 @@ export function CommandLine() {
             links: r.entry.links,
             word,
             ready: false,
+            ...(r.entry.handover ? { handover: true } : {}),
           }
         : r.kind === "command"
           ? {
