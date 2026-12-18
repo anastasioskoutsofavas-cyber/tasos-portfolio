@@ -642,6 +642,19 @@ test.describe("project pages", () => {
     await expect(page.getByRole("link", { name: /See it on outboxed\.net/ })).toHaveAttribute("href", "https://www.outboxed.net/projects/euroglass.html");
   });
 
+  test("a case study's tab names the work once: its title, then whose it is only when that says something more", async ({ page }) => {
+    // "samothraki.com, samothraki.com" read as a stutter, in the tab and in search results.
+    for (const [path, title] of [
+      ["/work/voy/", "AI Code Components, Voy"],
+      ["/work/samothraki/", "samothraki.com"],
+      ["/work/alexandroupolis/", "alexandroupolis.com"],
+      ["/work/tasos-portfolio/", "tasos.outboxed.net"],
+    ] as const) {
+      await page.goto(path);
+      await expect(page, path).toHaveTitle(`${title} · Anastasios (Tasos) Koutsofavas`);
+    }
+  });
+
   test("this site's case study tells how and why it was built, in the site's own role, with its pictures, its proof and its code", async ({ page }) => {
     await page.goto("/work/alexandroupolis/");
     await page.getByRole("link", { name: "Next: tasos.outboxed.net" }).click();

@@ -30,7 +30,8 @@ function ownProject(slug: string) {
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const study = caseStudies.find((c) => c.slug === slug);
-  if (study) return { title: `${study.title}, ${study.org}`, description: study.summary };
+  // Whose work it is, after its title, only when that says something more: never "samothraki.com, samothraki.com".
+  if (study) return { title: study.org === study.title ? study.title : `${study.title}, ${study.org}`, description: study.summary };
   const project = ownProject(slug);
   return project ? { title: project.name, description: project.summary ?? project.tags.join(", ") } : {};
 }
