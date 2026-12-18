@@ -41,6 +41,15 @@ export function weatherLine({ t, code, day }: Reading): string {
   return sky ? `It’s ${degrees} and ${sky[1]} in London${sky[2]}` : `It’s ${degrees} in London.`;
 }
 
+/** Asked about later (tomorrow, tonight, the forecast), it says first that it sees only the sky now. */
+const AHEAD = /\b(tomorrow|tonight|later|forecast|weekend|this week|next week|going to|will it)\b/;
+
+/** The answer to a question about the weather: the sky now, said to be now when the question looks ahead. */
+export function weatherAnswer(w: Reading, question: string): string {
+  const line = weatherLine(w);
+  return AHEAD.test(question.toLowerCase()) ? `I can only see London’s sky as it is now. ${line}` : line;
+}
+
 /** London's weather now, from the site's own handler: null when it can't be had within a few seconds. */
 export async function londonWeather(): Promise<Reading | null> {
   try {

@@ -16,7 +16,7 @@ import { thinkingWord } from "@/content/thinking";
 import { toSectionHere } from "@/lib/section";
 import { ask, type AskResult, type Command } from "@/lib/ask";
 import { asked, sendAsked } from "@/lib/asked";
-import { londonWeather, WEATHER_CREDIT, weatherLine } from "@/lib/weather";
+import { londonWeather, WEATHER_CREDIT, weatherAnswer } from "@/lib/weather";
 import {
   ASK,
   LIMITS,
@@ -567,7 +567,7 @@ export function CommandLine() {
     // seconds at most. Without it, the written answer says it can't see the sky.
     if (r.kind === "answer" && r.entry.id === "weather")
       void Promise.all([londonWeather(), new Promise((done) => setTimeout(done, wait))]).then(([w]) =>
-        ready(w ? { answer: weatherLine(w), links: [WEATHER_CREDIT] } : undefined),
+        ready(w ? { answer: weatherAnswer(w, question), links: [WEATHER_CREDIT] } : undefined),
       );
     else setTimeout(() => ready(), wait);
   }

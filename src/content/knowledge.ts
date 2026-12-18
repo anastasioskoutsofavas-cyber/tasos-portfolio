@@ -683,7 +683,7 @@ export const knowledge: Entry[] = [
   {
     id: "awards",
     topic: "roles",
-    match: ["awards", "award", "awwwards", "recognition"],
+    match: ["awards", "award", "awwwards", "recognition", "awarded", "most awarded", "award winning", "prize", "prizes", "accolades"],
     answer: "An Awwwards Honorable Mention, and Site of the Day on CSS galleries, from the studio's earlier web work.",
     links: [cv],
   },
@@ -732,7 +732,7 @@ export const knowledge: Entry[] = [
   {
     id: "weather",
     topic: "this site",
-    match: ["weather", "forecast", "is it raining", "raining", "the temperature", "temperature in london", "how cold", "how warm", "how hot is it", "sunny"],
+    match: ["weather", "forecast", "is it raining", "raining", "rain", "will it rain", "umbrella", "the temperature", "temperature in london", "how cold", "how warm", "how hot is it", "sunny"],
     answer: "I can’t see the London sky from here right now. Try again in a minute, or ask me about my work.",
   },
   {

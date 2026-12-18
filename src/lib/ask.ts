@@ -13,8 +13,9 @@ const COMMANDS: [Command, RegExp][] = [
   ["help", /^(help|commands|man|h)$/],
   ["clear", /^(clear|cls|reset)$/],
   ["home", /^(home|home ?page|go home|go to the home ?page|cd|cd ~|~)$/],
-  ["work", /^(work|ls( [a-z]+)?|ll|dir|projects?|view (the )?work|show (me )?(the |your )?work|cd work|open (the )?work)$/],
-  ["cv", /^(cv|resume|open (the )?cv|view (the )?cv|show (me )?(the |your )?cv|cat cv|cd cv)$/],
+  // A short word before the place, typed as it comes ("show me thw work", "view ur cv"), still opens it.
+  ["work", /^(work|ls( [a-z]+)?|ll|dir|projects?|view ([a-z]{1,4} )?work|show (me )?([a-z]{1,4} )?work|cd work|open ([a-z]{1,4} )?work)$/],
+  ["cv", /^(cv|resume|open ([a-z]{1,4} )?cv|view ([a-z]{1,4} )?cv|show (me )?([a-z]{1,4} )?cv|cat cv|cd cv)$/],
   [
     "contact",
     /^(contact|contact me|send (me )?a (request|message)|get in touch|hire me|(e ?)?mail|message( me)?|write( to (me|you|tasos))?|reach out|talk( to (me|you|tasos))?|lets talk|let s talk)$/,

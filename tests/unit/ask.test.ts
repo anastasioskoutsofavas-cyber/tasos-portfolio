@@ -84,6 +84,30 @@ describe("the ask-me line's answers", () => {
     }
   });
 
+  // The question log's unanswered questions of 17-18 Dec 2026.
+  it("answers what the question log found unanswered: a typo in a command, awards asked another way, rain", () => {
+    for (const q of ["show me thw work", "show me ur work", "view teh work", "open teh work"]) {
+      const r = ask(q);
+      expect(r.kind === "command" && r.command, q).toBe("work");
+    }
+    for (const q of ["show me thw cv", "view teh cv"]) {
+      const r = ask(q);
+      expect(r.kind === "command" && r.command, q).toBe("cv");
+    }
+    for (const [q, want] of [
+      ["whats the most awarded project", "awards"],
+      ["are you award winning?", "awards"],
+      ["any prizes?", "awards"],
+      ["will it rain tomorrow", "weather"],
+      ["will it rain later?", "weather"],
+    ]) {
+      const r = ask(q);
+      expect(r.kind === "answer" && r.entry.id, q).toBe(want);
+    }
+    // A question about working still isn't the work command.
+    expect(ask("show me how you work with developers").kind, "a question").not.toBe("command");
+  });
+
   it("hands what only Tasos can answer to him, claiming nothing on his behalf: right to work, IR35, references", () => {
     // The owner, asked for these facts: "fix". The window answers none of them; it says so, and offers to send the
     // question to him as the message.
