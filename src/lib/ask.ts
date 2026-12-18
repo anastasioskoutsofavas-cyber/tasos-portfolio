@@ -109,13 +109,36 @@ const SLANG: Record<string, string> = {
   yrs: "years",
   rn: "right now",
   atm: "at the moment",
+  urself: "yourself",
+  doin: "doing",
+  hes: "he s",
 };
 
-/** A line's or a phrase's words, as normalise() writes them, slang read as its words. */
+/**
+ * A question about him is a question to him, as the answers are written: "is he" is "are you", "does Tasos" is
+ * "do you", "his" and "Tasos's" are "your", "him" is "you". Tasos alone stays his name ("tasos" answers who he is).
+ */
+const TO_YOU: Record<string, string> = { is: "are", was: "were", does: "do", has: "have" };
+const PERSON: [RegExp, (...m: string[]) => string][] = [
+  [/\btasos s\b/g, () => "your"],
+  [/\b(is|was|does|has) (?:he|tasos)\b/g, (_, verb) => `${TO_YOU[verb]} you`],
+  [/\b(did|do|can|could|would|will|should) tasos\b/g, (_, verb) => `${verb} you`],
+  [/\bhe (is|was|does|has)\b/g, (_, verb) => `you ${TO_YOU[verb]}`],
+  [/\bhe s\b/g, () => "you re"],
+  [/\b(?:he|him)\b/g, () => "you"],
+  [/\bhis\b/g, () => "your"],
+  [/\bhimself\b/g, () => "yourself"],
+];
+
+/** A line's or a phrase's words, as normalise() writes them, slang read as its words, him read as you. */
 const read = (text: string) =>
-  normalise(text)
-    .split(" ")
-    .flatMap((w) => (SLANG[w] ?? w).split(" "));
+  PERSON.reduce(
+    (line, [re, to]) => line.replace(re, to),
+    normalise(text)
+      .split(" ")
+      .flatMap((w) => (SLANG[w] ?? w).split(" "))
+      .join(" "),
+  ).split(" ");
 
 /**
  * How many of the words an answer's phrases explain: each phrase found, word for word and in order, covers its
@@ -207,6 +230,19 @@ const exactly = (words: string[], phrase: string[]) =>
 /** Each answer's phrases, read once. */
 const PHRASES: [Entry, string[][]][] = knowledge.map((e) => [e, e.match.map(read)]);
 
+/**
+ * A project's other names find the answer written for it: "the zebra design system" in a question is Zebra's answer,
+ * where "design system" alone would outweigh "zebra". Only for a project one answer covers by one of its names, and
+ * never a name of everyday words only, which stays a general question ("one design system for many brands").
+ */
+for (const [key, name, ...also] of WORK) {
+  const names = [...new Set([name, key, ...also].map(normalise))];
+  const owners = PHRASES.filter(([, phrases]) => phrases.some((p) => names.includes(p.join(" "))));
+  if (owners.length !== 1) continue;
+  for (const n of names)
+    if (n.includes(" ") && !ANSWERED.has(n) && n.split(" ").some((w) => !EVERYDAY.has(w))) owners[0][1].push(read(n));
+}
+
 /** A file's name reads as its name: "cat about.txt" is "cat about". Not a framework's: Next.js stays Next.js. */
 const FILE = /\.(?:txt|md|markdown|pdf|docx?|rtf|log)\b/gi;
 
@@ -253,7 +289,7 @@ export function ask(line: string): AskResult {
   if (project) return { kind: "show", href: project.href, label: project.label };
   if (best) return { kind: "answer", entry: best };
   // No phrase scored, but the line still fits an answer: "did you work at google?" is about the roles.
-  const otherwise = knowledge.find((e) => e.otherwise?.test(text));
+  const otherwise = knowledge.find((e) => e.otherwise?.test(words.join(" ")));
   if (otherwise) return { kind: "answer", entry: otherwise };
   // No written answer, but a word for a message (a typo aside, as in "can i sedn you a message?"): the questions.
   if (/\b(message|contact|(e ?)?mail|in touch)\b/.test(text)) return { kind: "command", command: "contact" };

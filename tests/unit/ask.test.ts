@@ -511,6 +511,17 @@ describe("the matcher's rules", () => {
     expect(id("do you build one design system for many brands?")).toBe("skill-design-systems");
   });
 
+  it("finds the answer written for a project by the project's other names, over a general phrase inside them", () => {
+    // "design system" alone would outweigh "zebra"; the project's name holds both, and is Zebra's.
+    expect(id("was the zebra design system built in figma?")).toBe("role-zebra");
+    expect(id("how many brands did the eucalyptus design system serve?")).toBe("role-eucalyptus");
+    expect(id("what was in the design system for trainline?")).toBe("role-trainline");
+    expect(id("who used the trainline design sytem?")).toBe("role-trainline");
+    // Still no project's: a name made of everyday words, and a general question.
+    expect(id("do you build one design system for many brands?")).toBe("skill-design-systems");
+    expect(id("how do you build a design system?")).toBe("skill-design-systems");
+  });
+
   it("prints the work for a portfolio shown; portfolio alone still answers about this site", () => {
     for (const q of ["show me your portfolio", "view the portfolio", "ls portfolio"]) expect(id(q), q).toBe("show:/work/");
     expect(id("portfolio")).toBe("site");
@@ -530,6 +541,23 @@ describe("the matcher's rules", () => {
     // A whole line keeps its own reading: "ya" alone is a nod, "ya sou" a Greek hello.
     expect(id("ya")).toBe("nod");
     expect(id("ya sou")).toBe("hello-greek");
+  });
+
+  it("reads a question about him as a question to him: he is you, his is your, is he is are you", () => {
+    expect(id("how long has he been designing?")).toBe("years");
+    expect(id("what does he do?")).toBe("about");
+    expect(id("who is he")).toBe("about");
+    expect(id("tell me about him")).toBe("about");
+    expect(id("can he start soon?")).toBe("start");
+    expect(id("can Tasos start soon?")).toBe("start");
+    expect(id("is Tasos available?")).toBe("availability");
+    expect(id("did he ever work at google?")).toBe("roles");
+    expect(id("how long has he been doin this?")).toBe("years");
+    expect(id("tell me abt urself")).toBe("about");
+    // His, and Tasos's, are your: the answer to the question asked to him.
+    for (const q of ["what's his latest role?", "what is Tasos's latest role?"]) expect(id(q), q).toBe(id("what's your latest role?"));
+    // A line that is only his name still answers who he is.
+    expect(id("tasos")).toBe("about");
   });
 
   it("counts each word of a question once for an answer, however many of its phrases hold it", () => {
