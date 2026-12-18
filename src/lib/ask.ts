@@ -1,4 +1,4 @@
-import { knowledge, TOPICS, type Entry, type Topic } from "@/content/knowledge";
+import { knowledge, TOPICS, VERDICT, type Entry, type Topic } from "@/content/knowledge";
 import { PLACES, WORK } from "@/content/places";
 
 export type Command = "home" | "work" | "cv" | "contact" | "ask" | "help" | "clear";
@@ -292,6 +292,9 @@ export function ask(line: string): AskResult {
   const script = knowledge.find((e) => e.typed?.test(typed));
   if (script) return { kind: "answer", entry: script };
   if (!text) return { kind: "none", topics: TOPICS };
+  // Praise or a complaint, then a question: the question is answered ("this site is gorgeous, are you available?").
+  const then = VERDICT.exec(text)?.[1];
+  if (then) return ask(line.trim().endsWith("?") ? `${then}?` : then);
   const there = place(text, line.trim().endsWith("?"));
   if (there) return there;
   // A reply ("busy", "pretty good, thanks") is the whole line or nothing (src/content/knowledge.ts).

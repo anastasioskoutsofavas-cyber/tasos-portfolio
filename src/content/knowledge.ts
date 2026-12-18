@@ -108,6 +108,14 @@ const latest: Entry = {
   links: [...(newestStudy ? [study(newestStudy.slug, `The case study: ${newestStudy.title}`)] : []), cv],
 };
 
+/** Praise of the site or the work as a line opens, and a complaint about it: the compliment and missed answers. */
+const PRAISED = String.raw`(?:wow |omg |oh )?(?:this|your|the) (?:site|website|portfolio|terminal|page|design|work)(?: is| looks)(?: so| really| very| super| absolutely| truly)? (?:beautiful|beatiful|gorgeous|amazing|great|awesome|cool|stunning|nice|lovely|incredible|fantastic|brilliant|clean|slick|sick|fire|dope|impressive)`;
+const FAULTED = String.raw`(?:this|your|the) (?:site|website|portfolio|terminal|page|design)(?: (?:is|looks)(?: so| really| very| super| absolutely)? (?:bad|terrible|awful|ugly|rubbish|trash|garbage|shit|crap|boring)| sucks)`;
+/** Praise or a complaint, then a question or a request: ask() answers what follows, as if it were asked alone. */
+export const VERDICT = new RegExp(
+  String.raw`^(?:${PRAISED}|${FAULTED}) (?:(?:but|and|so|btw|by the way) )?((?:are|is|am|do|does|did|can|could|would|will|should|may|how|what|whats|why|where|when|who|which|have|has|show|tell|give|send|open|print) .+)$`,
+);
+
 export const knowledge: Entry[] = [
   // Specific answers first, general ones last: on a tie the one listed first wins, so a question naming a project,
   // a company or a skill finds it before the general answers.
@@ -794,7 +802,7 @@ export const knowledge: Entry[] = [
     id: "missed",
     topic: "this site",
     // The same for a complaint about the site, in a line of its own.
-    line: /^(?:this|your|the) (?:site|website|portfolio|terminal|page|design)(?: (?:is|looks)(?: so| really| very| super| absolutely)? (?:bad|terrible|awful|ugly|rubbish|trash|garbage|shit|crap|boring)| sucks)(?: [a-z]+){0,3}$/,
+    line: new RegExp(`^${FAULTED}(?: [a-z]+){0,3}$`),
     match: [
       "not what i asked",
       "wrong answer",
@@ -1125,7 +1133,7 @@ export const knowledge: Entry[] = [
     id: "compliment",
     topic: "this site",
     // The site, the work or the Terminal praised, in a line of its own: with a question after it, the question wins.
-    line: /^(?:wow |omg |oh )?(?:this|your|the) (?:site|website|portfolio|terminal|page|design|work)(?: is| looks)(?: so| really| very| super| absolutely| truly)? (?:beautiful|beatiful|gorgeous|amazing|great|awesome|cool|stunning|nice|lovely|incredible|fantastic|brilliant|clean|slick|sick|fire|dope|impressive)(?: [a-z]+){0,3}$/,
+    line: new RegExp(`^${PRAISED}(?: [a-z]+){0,3}$`),
     match: [
       "nice site",
       "great site",
@@ -1162,9 +1170,9 @@ export const knowledge: Entry[] = [
     id: "off-topic",
     topic: "this site",
     match: ["capital of", "president", "prime minister", "recipe", "recipes", "translate", "translation", "to spanish", "to french", "homework", "quantum", "physics", "chemistry", "world cup", "the news", "news today", "bitcoin", "bitcoin price", "stock price", "share price", "lottery", "essay", "football score", "price right now", "price today", "crypto price"],
-    // Sums, and a line that starts by asking to translate, calculate, or convert or solve something with a number:
-    // "convert my figma file to code" is a question about the work.
-    line: /^(?:(?:what s|what is|whats|calculate|solve) )?\d+(?: (?:plus|minus|times|x|by|divided by|over|and))? \d+$|^\d+$|^(?:translate|calculate|compute)\b|^(?:convert|solve)\b.*\d/,
+    // Sums, a phrase to translate into a language, an amount to convert, an equation to solve: "translate my figma
+    // designs into react" and "convert my figma file to code" are questions about the work.
+    line: /^(?:(?:what s|what is|whats|calculate|solve) )?\d+(?: (?:plus|minus|times|x|by|divided by|over|and))? \d+$|^\d+$|^translate .+ (?:in|into|to) (?:english|french|spanish|german|italian|portuguese|japanese|chinese|mandarin|korean|arabic|russian|greek|dutch|turkish|hindi|polish|swedish|latin)(?: please)?$|^convert (?:\d+ )*\d+ ?[a-z]+ (?:in|into|to) [a-z]+$|^solve\b.*\d/,
     answer: "That’s outside what I wrote answers for: this terminal only knows my work. Ask me about my roles, my skills or the projects.",
   },
   // Greek, my first language: its hello, typed in Greek or in Latin letters, gets one back.

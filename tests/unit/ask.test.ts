@@ -773,6 +773,26 @@ describe("the matcher's rules", () => {
     for (const [q, wrong] of not) expect(id(q), q).not.toBe(wrong);
   });
 
+  it("answers the question that follows praise or a complaint as if it were asked alone", () => {
+    for (const [verdict, question] of [
+      ["this site is amazing", "are you available?"],
+      ["your work is great", "do you freelance?"],
+      ["the site is gorgeous", "can we talk?"],
+      ["this website sucks", "do you even code?"],
+      ["wow the terminal is so cool", "but how was it made?"],
+      ["your portfolio looks amazing", "where is the cv?"],
+    ])
+      expect(id(`${verdict}, ${question}`), `${verdict}, ${question}`).toBe(id(question.replace(/^but /, "")));
+    expect(id("this site is beautiful well done")).toBe("compliment");
+  });
+
+  it("reads a line as off the subject only when it is: a work request that starts with translate or convert is work", () => {
+    for (const q of ["translate my figma designs into react components", "convert 5 figma screens to code", "compute the cost of a landing page"])
+      expect(id(q), q).not.toBe("off-topic");
+    expect(id("calculate a quote for a 5 page site")).toBe("rates");
+    for (const q of ["translate hello to greek please", "convert 1.5 miles to km", "what's 12 times 7"]) expect(id(q), q).toBe("off-topic");
+  });
+
   it("answers SEO with what the CV says of it, and agile with nothing, as no written answer says anything of it", () => {
     const seo = ask("do you do SEO?");
     expect(seo.kind === "answer" && seo.entry.id).toBe("skill-accessibility");
