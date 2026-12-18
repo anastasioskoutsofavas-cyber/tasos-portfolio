@@ -2894,6 +2894,47 @@ test.describe("hero word-portrait", () => {
     });
   }
 
+  test("its still picture is the portrait as the canvas draws it at rest: the same letters, weight and strength", async ({ page }) => {
+    // The still stands in for the canvas before its first frame, and without JavaScript; at rest, under reduced
+    // motion, the canvas draws one frame that is what the still should show.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    await page.evaluate(() => document.fonts.load('400 16px "JetBrains Mono"'));
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    // The ink each puts on every part of the square, in a 16 × 16 grid: the canvas's own pixels, and the still's as the
+    // page shows them (at its opacity over the white page, into which it is multiplied).
+    const { gap, ink } = await page.locator("main header figure").evaluate(async (fig) => {
+      const c = fig.querySelector("canvas")!;
+      const img = fig.querySelector("img")!;
+      await img.decode();
+      const n = c.width;
+      const o = document.createElement("canvas");
+      o.width = n;
+      o.height = n;
+      const g = o.getContext("2d")!;
+      g.fillStyle = "#ffffff";
+      g.fillRect(0, 0, n, n);
+      g.globalAlpha = Number(getComputedStyle(img).opacity);
+      g.drawImage(img, 0, 0, n, n);
+      const grid = (d: Uint8ClampedArray) => {
+        const cells = new Array(256).fill(0);
+        for (let i = 0; i < d.length; i += 4) {
+          const p = i / 4;
+          const cell = Math.min(15, Math.floor(((p % n) / n) * 16)) * 16 + Math.min(15, Math.floor((Math.floor(p / n) / n) * 16));
+          cells[cell] += 255 - (d[i] + d[i + 1] + d[i + 2]) / 3;
+        }
+        return cells.map((v) => v / ((n * n) / 256));
+      };
+      const a = grid(c.getContext("2d")!.getImageData(0, 0, n, n).data);
+      const b = grid(g.getImageData(0, 0, n, n).data);
+      const ink = a.reduce((x, y) => x + y, 0) / 256;
+      return { gap: a.reduce((x, v, i) => x + Math.abs(v - b[i]), 0) / 256, ink };
+    });
+    // On average each part of the still is within a tenth of the canvas's ink there.
+    expect(gap / ink, `gap ${gap.toFixed(2)}, ink ${ink.toFixed(2)}`).toBeLessThan(0.1);
+  });
+
   test("without JavaScript shows the still portrait at its full size", async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1470, height: 900 } });
     const page = await ctx.newPage();
@@ -2943,16 +2984,125 @@ test.describe("hero word-portrait", () => {
     }
   });
 
-  test("draws in self-hosted JetBrains Mono, in all four weights", async ({ page }) => {
+  test("draws in self-hosted JetBrains Mono, in all five weights", async ({ page }) => {
     const fonts: string[] = [];
     page.on("response", (r) => r.url().includes("/fonts/") && r.ok() && fonts.push(r.url().split("/").pop()!));
     await page.goto("/design-system/");
     await expect
-      .poll(() => page.evaluate(() => ["400", "500", "700", "800"].map((w) => document.fonts.check(`${w} 16px "JetBrains Mono"`))))
-      .toEqual([true, true, true, true]);
+      .poll(() => page.evaluate(() => ["300", "400", "500", "700", "800"].map((w) => document.fonts.check(`${w} 16px "JetBrains Mono"`))))
+      .toEqual([true, true, true, true, true]);
     await expect
       .poll(() => [...new Set(fonts)].sort())
-      .toEqual(["jetbrains-mono-latin-400.woff2", "jetbrains-mono-latin-500.woff2", "jetbrains-mono-latin-700.woff2", "jetbrains-mono-latin-800.woff2"]);
+      .toEqual([
+        "jetbrains-mono-latin-300.woff2",
+        "jetbrains-mono-latin-400.woff2",
+        "jetbrains-mono-latin-500.woff2",
+        "jetbrains-mono-latin-700.woff2",
+        "jetbrains-mono-latin-800.woff2",
+      ]);
+  });
+
+  test("draws every letter at one weight, JetBrains Mono Regular on the light page and Light in dark mode, never bold or outlined", async ({ page }) => {
+    // Every font a canvas is given, and every outline one draws, from the page's first script on. The portrait is the
+    // site's one canvas.
+    await page.addInitScript(() => {
+      const w = window as unknown as { canvasFonts: string[]; canvasStrokes: number };
+      w.canvasFonts = [];
+      w.canvasStrokes = 0;
+      const proto = CanvasRenderingContext2D.prototype;
+      const font = Object.getOwnPropertyDescriptor(proto, "font")!;
+      Object.defineProperty(proto, "font", {
+        ...font,
+        set(v: string) {
+          w.canvasFonts.push(v);
+          font.set!.call(this, v);
+        },
+      });
+      const stroke = proto.strokeText;
+      proto.strokeText = function (this: CanvasRenderingContext2D, ...args: Parameters<CanvasRenderingContext2D["strokeText"]>) {
+        w.canvasStrokes++;
+        return stroke.apply(this, args);
+      };
+    });
+    const weights = () => page.evaluate(() => [...new Set((window as unknown as { canvasFonts: string[] }).canvasFonts.map((f) => f.split(" ")[0]))]);
+    // A face that has loaded, not one merely declared: without it the canvas draws in another weight or font.
+    const loaded = (weight: string) =>
+      page.evaluate(
+        (weight) => Array.from(document.fonts).some((f) => f.family.replace(/"/g, "") === "JetBrains Mono" && f.weight === weight && f.status === "loaded"),
+        weight,
+      );
+    await page.goto("/");
+    await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+    await expect.poll(() => loaded("400")).toBe(true);
+    await expect.poll(weights).toEqual(["400"]);
+    // The moon, while the page is open: drawn again in the Light, once that has loaded.
+    await page.evaluate(() => ((window as unknown as { canvasFonts: string[] }).canvasFonts.length = 0));
+    await page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" }).click();
+    await expect.poll(() => loaded("300")).toBe(true);
+    await expect.poll(weights).toEqual(["300"]);
+    expect(await page.evaluate(() => (window as unknown as { canvasStrokes: number }).canvasStrokes)).toBe(0);
+  });
+
+  test("under the pointer the words around it take the site's colours, one for each kind of word; at rest it is one colour", async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 900 });
+    const canvas = page.locator("main header canvas");
+    // Every pixel in a colour, by the site's colour its hue is nearest (cyan is the action's), and how far from the
+    // pointer the farthest of the five kinds' colours is.
+    const colours = (at: { x: number; y: number } | null) =>
+      canvas.evaluate((c: HTMLCanvasElement, at) => {
+        const hue = (r: number, g: number, b: number) => {
+          const max = Math.max(r, g, b);
+          const span = max - Math.min(r, g, b);
+          const h = max === r ? (g - b) / span : max === g ? 2 + (b - r) / span : 4 + (r - g) / span;
+          return (h * 60 + 360) % 360;
+        };
+        const cs = getComputedStyle(c);
+        const site = ["purple", "green", "yellow", "blue", "pink", "cyan"].map((n) => {
+          const v = cs.getPropertyValue(n === "cyan" ? "--action" : `--ansi-${n}`).trim();
+          return [n, hue(...([1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)) as [number, number, number]))] as const;
+        });
+        const per = c.width / c.getBoundingClientRect().width;
+        const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+        const count: Record<string, number> = {};
+        let far = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+          if (Math.max(r, g, b) - Math.min(r, g, b) < 48) continue;
+          const h = hue(r, g, b);
+          let name = "";
+          let gap = 30;
+          for (const [n, sh] of site) {
+            const dh = Math.min(Math.abs(h - sh), 360 - Math.abs(h - sh));
+            if (dh < gap) [gap, name] = [dh, n];
+          }
+          if (!name) continue;
+          count[name] = (count[name] ?? 0) + 1;
+          if (at && name !== "cyan") {
+            const p = i / 4;
+            far = Math.max(far, Math.hypot((p % c.width) / per - at.x, Math.floor(p / c.width) / per - at.y));
+          }
+        }
+        return { count, far, reach: Math.max(70, c.getBoundingClientRect().width * 0.17) };
+      }, at);
+    for (const theme of ["light", "dark"] as const) {
+      await page.goto("/");
+      await page.evaluate((t) => localStorage.setItem("theme", t), theme);
+      await page.reload();
+      await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
+      await page.waitForTimeout(1600); // past the intro
+      await page.mouse.move(0, 0);
+      expect((await colours(null)).count, `${theme}, at rest`).toEqual({});
+      const box = (await canvas.boundingBox())!;
+      const at = { x: box.width * 0.5 + 4, y: box.height * 0.6 + 2 };
+      await page.mouse.move(box.x + at.x - 4, box.y + at.y - 2);
+      await page.mouse.move(box.x + at.x, box.y + at.y);
+      await page.waitForTimeout(700);
+      const { count, far, reach } = await colours(at);
+      // At least three of the five colours around the pointer (its circle holds a few words), and only around it.
+      const shown = ["purple", "green", "yellow", "blue", "pink"].filter((n) => (count[n] ?? 0) > 40);
+      expect(shown.length, `${theme}: ${JSON.stringify(count)}`).toBeGreaterThanOrEqual(3);
+      expect(far, theme).toBeLessThan(reach * 1.2);
+    }
   });
 
   test("Reveal: the word under the pointer turns the action colour, in its letters, with no block behind it", async ({ page }) => {

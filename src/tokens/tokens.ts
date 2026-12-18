@@ -45,8 +45,10 @@ export const tokens = {
     "ink-5": "rgb(0 0 0 / 0.05)",
     "blue-5": "rgb(0 0 0 / 0.04)",
   },
-  /** JetBrains Mono's three served weights: body text, names and headings, the display headline and nav. */
+  /** JetBrains Mono's served weights: the portrait in dark mode, body text, the hero, names and headings, page titles. */
   weight: {
+    /** The portrait's letters in dark mode, and nothing else: light letters on a dark ground look heavier than they are. */
+    light: 300,
     regular: 400,
     /** The hero's lines: they sit on the portrait, so a touch heavier than the body. */
     medium: 500,

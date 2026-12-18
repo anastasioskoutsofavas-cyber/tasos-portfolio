@@ -2,10 +2,19 @@
 
 /*
  * JetBrains Mono, the brand mono of the word-ASCII identity (SIL OFL 1.1, licence in /fonts), and the site's one
- * font: 400 for body text, 700 for names and headings, 800 for the display headline, the nav and the portrait's
- * darkest letters. The layout preloads the 700 on every page. Latin subsets made by scripts/subset-fonts.sh: keep
- * this unicode-range and the script's list in step.
+ * font: 400 for body text and the portrait's letters, 500 for the hero's words, 700 for names and headings, 800 for
+ * page titles, and 300 for the portrait's letters in dark mode only. The layout preloads the 500 on every page.
+ * Latin subsets made by scripts/subset-fonts.sh: keep this unicode-range and the script's list in step.
  */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-300.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2514, U+25CF, U+2713, U+2717, U+2736, U+276F, U+FEFF, U+FFFD;
+}
+
 @font-face {
   font-family: "JetBrains Mono";
   font-style: normal;

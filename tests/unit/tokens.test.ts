@@ -46,9 +46,10 @@ describe("tokens", () => {
     expect(tokens.hero.max).toBe(840);
   });
 
-  it("has one font, JetBrains Mono, in three weights, and the diagram geometry", () => {
+  it("has one font, JetBrains Mono, in five weights, and the diagram geometry", () => {
     expect(tokens.font.mono).toBe('"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace');
-    expect(tokens.weight).toEqual({ regular: 400, medium: 500, bold: 700, heavy: 800 });
+    // The light is the portrait's in dark mode, and nothing else's.
+    expect(tokens.weight).toEqual({ light: 300, regular: 400, medium: 500, bold: 700, heavy: 800 });
     expect(tokens.diagram).toEqual({ width: 960, lane: 96, pad: 24, box: 60, tags: 20, line: 1.5, hairline: 1, dash: "5 4", radius: 6, arrow: 8 });
   });
 

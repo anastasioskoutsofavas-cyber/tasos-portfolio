@@ -1,5 +1,5 @@
 // Renders the link-preview image (public/og.png, 1200×630) from the site's own pieces: the word-portrait on the
-// light page, in black and white as the site draws it, and the hero's dark Terminal window over it with the headline's first sentence set large, so it reads
+// light page, as the site draws it at rest (its still picture), and the hero's dark Terminal window over it with the headline's first sentence set large, so it reads
 // at LinkedIn's small card size (about 552×289). Run after changing the look: node scripts/make-og.mjs
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -12,7 +12,7 @@ const a = tokens.ansi;
 const html = `<!doctype html><meta charset="utf-8"><style>
 ${[400, 500, 700].map(font).join("")}
 html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:${tokens.color.paper}}
-.portrait{position:absolute;right:-40px;top:-20px;height:690px;opacity:.55;filter:grayscale(1) brightness(1.045) contrast(1.15);mix-blend-mode:multiply}
+.portrait{position:absolute;right:-40px;top:-20px;height:690px;mix-blend-mode:multiply}
 .win{position:absolute;left:64px;bottom:64px;width:700px;border-radius:16px;background:#1e1e1e;color:${tokens.color["editor-text"]};
   box-shadow:0 0 0 1px rgb(0 0 0/.5),inset 0 0 0 1px rgb(255 255 255/.14),0 30px 80px rgb(0 0 0/.35);font:500 30px/44px "JetBrains Mono",monospace}
 .bar{position:relative;height:48px;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid rgb(255 255 255/.14)}

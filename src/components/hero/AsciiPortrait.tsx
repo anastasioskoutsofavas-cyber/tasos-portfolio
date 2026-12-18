@@ -5,7 +5,7 @@ import { createAsciiPortrait, type Portrait } from "@/lib/ascii-portrait";
 import { portraitGrid, portraitWords } from "@/content/portrait";
 import s from "./hero.module.css";
 
-/** How strong the portrait is at rest, behind the words; the still image matches it in hero.module.css. */
+/** How strong the portrait is at rest, behind the words; the still picture is drawn at it (render-portrait-stills). */
 const LIGHT = 0.4;
 
 /**

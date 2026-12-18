@@ -1,6 +1,7 @@
 /*
  * The hero's word-portrait, behind the words and toward the right. Light at rest (the engine
- * draws it at 40%; the still image matches), full strength under the pointer. Colours come from the site's tokens.
+ * draws it at 40%; the still picture is that frame), full strength and in the site's colours under the pointer. Its
+ * weight and colours come from the site's tokens.
  */
 
 /*
@@ -59,12 +60,13 @@
 }
 
 /*
- * The still picture is drawn on an off-white square. Multiplied into the light page, the square disappears; in dark
- * mode it is turned negative (hues kept) and screened into the dark page, so it shows as the canvas will draw it.
+ * The still picture is the canvas's own frame at rest on the light page, its 40% included
+ * (scripts/render-portrait-stills.mjs), so it shows at full opacity. Multiplied into the light page its white
+ * disappears; in dark mode it is turned negative (hues kept) and screened into the dark page, so it shows as the
+ * canvas will draw it.
  */
 .still {
   height: 100%;
-  opacity: 0.4;
   mix-blend-mode: multiply;
 }
 
@@ -75,14 +77,27 @@
 }
 
 .canvas {
+  /* Every letter at one weight: the regular here, the light in dark mode (below). */
+  --portrait-weight: var(--weight-regular);
   --ink: var(--color-ink);
   --ink-3: var(--color-muted);
   --blue: var(--color-blue);
   --green: var(--color-lime);
   --action: var(--color-action);
   --paper: var(--color-paper);
+  /* Under the pointer, each kind of word in one of the site's colours; the word it is on takes the action's cyan. */
+  --reveal-statement: var(--ansi-purple);
+  --reveal-name: var(--ansi-pink);
+  --reveal-role: var(--ansi-yellow);
+  --reveal-skill: var(--ansi-blue);
+  --reveal-client: var(--ansi-green);
   /* The page still scrolls under a finger. */
   touch-action: pan-y;
+}
+
+/* Light letters on a dark ground look heavier than they are: in dark mode the letters are JetBrains Mono's light. */
+:global(:root[data-theme="dark"]) .canvas {
+  --portrait-weight: var(--weight-light);
 }
 
 .portrait[data-drawn] .still {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { CUT, FONT, SEP, STROKE, WEIGHT, buildStream, colourSet, parseGrid, weightStep } from "@/lib/ascii-portrait";
+import { CUT, FONT, REVEAL, SEP, buildStream, colourSet, parseGrid } from "@/lib/ascii-portrait";
 import { portraitGrid, portraitWords } from "@/content/portrait";
 
 describe("the hero's word-portrait", () => {
@@ -12,6 +12,17 @@ describe("the hero's word-portrait", () => {
     // The statement, names and roles in ink (0), skills in blue (2), clients in green (4), separators in the grey (1).
     const at = (w: string) => s.set[s.text.indexOf(w)];
     expect([at("BRIDGING"), at("ANASTASIOS"), at("TYPESCRIPT"), at("TRAINLINE"), s.set[s.text.indexOf(" · ") + 1]]).toEqual([0, 0, 2, 4, 1]);
+    // Each letter knows its word's kind, for the colour it takes under the pointer; a separator has none.
+    expect(s.cat).toHaveLength(s.text.length);
+    const kind = (w: string) => s.cat[s.text.indexOf(w)];
+    expect([kind("BRIDGING"), kind("ANASTASIOS"), kind("SAMOTHRAKI.COM"), kind("TYPESCRIPT"), kind("TRAINLINE"), s.cat[s.text.indexOf(" · ") + 1]]).toEqual([
+      "statement",
+      "name",
+      "role",
+      "skill",
+      "client",
+      null,
+    ]);
   });
 
   it("reads the grid as 72 rows of 116 cells", () => {
@@ -29,27 +40,24 @@ describe("the hero's word-portrait", () => {
     expect(colourSet(0.9, 1)).toBe(1);
   });
 
-  it("draws in JetBrains Mono first, with the identity's weight ladder and its 0.03 cut", () => {
+  it("draws every letter in JetBrains Mono at one weight, the site's regular on the light page and its light in dark mode: never bold, never outlined", () => {
     expect(FONT).toBe('"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace');
     expect(CUT).toBe(0.03);
-    const step = (s: number) => [WEIGHT[weightStep(s)].trim(), STROKE[weightStep(s)]];
-    expect([0.2, 0.35, 0.36, 0.55, 0.56, 0.75, 0.76, 1].map(step)).toEqual([
-      ["400", 0],
-      ["400", 0],
-      ["700", 0],
-      ["700", 0],
-      ["800", 0],
-      ["800", 0],
-      ["800", 0.035],
-      ["800", 0.035],
-    ]);
+    // The weight is the canvas's style, as its colours are, so the dark page's rule gives the light.
+    const css = readFileSync("src/components/hero/hero.module.css", "utf8");
+    expect(css).toMatch(/\.canvas \{[^}]*--portrait-weight: var\(--weight-regular\);/);
+    expect(css).toMatch(/:global\(:root\[data-theme="dark"\]\) \.canvas \{[^}]*--portrait-weight: var\(--weight-light\);/);
+    const engine = readFileSync("src/lib/ascii-portrait.ts", "utf8");
+    expect(engine).toContain('"--portrait-weight"');
+    // Strength is the letter's shade alone: no heavier weights, no outline.
+    expect(engine).not.toMatch(/strokeText|lineWidth|\b(600|700|800)\b/);
   });
 
-  it("self-hosts JetBrains Mono in 400, 500, 700 and 800 with font-display swap, and the layout preloads only the 500", () => {
+  it("self-hosts JetBrains Mono in 300, 400, 500, 700 and 800 with font-display swap, and the layout preloads only the 500", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
     const jb = faces.filter((f) => f.includes('font-family: "JetBrains Mono"'));
-    expect(jb.map((f) => f.match(/font-weight:\s*(\d+)/)?.[1])).toEqual(["400", "500", "700", "800"]);
+    expect(jb.map((f) => f.match(/font-weight:\s*(\d+)/)?.[1])).toEqual(["300", "400", "500", "700", "800"]);
     for (const f of jb) {
       expect(f).toContain("font-display: swap");
       const url = f.match(/url\("([^"]+\.woff2)"\)/)![1];
@@ -70,5 +78,12 @@ describe("the hero's word-portrait", () => {
     for (const v of ["--ink: var(--color-ink)", "--blue: var(--color-blue)", "--green: var(--color-lime)", "--action: var(--color-action)", "--paper: var(--color-paper)"]) {
       expect(css).toContain(v);
     }
+    // Under the pointer each kind of word takes one of the site's colours, each its own: never the action's cyan,
+    // which is the word under the pointer's, and never the red.
+    const reveal = Object.entries(REVEAL).map(([kind, v]) => [kind, css.match(new RegExp(`${v}: var\\(--ansi-(\\w+)\\);`))?.[1]]);
+    expect(reveal.map(([kind]) => kind).sort()).toEqual(["client", "name", "role", "skill", "statement"]);
+    const hues = reveal.map(([, hue]) => hue);
+    expect(new Set(hues).size).toBe(5);
+    for (const hue of hues) expect(["purple", "green", "yellow", "blue", "pink"]).toContain(hue);
   });
 });

@@ -15,7 +15,7 @@ UNICODES="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304
 # Glyphs the site's text is known to need beyond plain Latin: each output must hold every one of them.
 MUST="0x2192 0x2713 0x2019 0x00B7 0x2514 0x25CF 0x2717 0x2736 0x276F"
 
-for pair in 400:Regular 500:Medium 700:Bold 800:ExtraBold; do
+for pair in 300:Light 400:Regular 500:Medium 700:Bold 800:ExtraBold; do
   weight=${pair%%:*}
   style=${pair#*:}
   out="$OUT/jetbrains-mono-latin-$weight.woff2"

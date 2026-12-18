@@ -1,11 +1,14 @@
 /*
  * The hero's word-portrait engine: a TypeScript port of the brief's reference (ascii-portrait.js v2).
- * A portrait of Tasos drawn in words from his LinkedIn profile. Letter strength comes from the photo, letter
- * colour from the word's category. Motion: an intro decode, quiet glitches, a diagonal scan, and Reveal under
- * the cursor, the word it is on turned the action colour (letters only, no block). Under prefers-reduced-motion: one still frame.
- * Colours are read from CSS custom properties on the canvas (--ink --ink-3 --blue --green --action --paper), set
- * from the site's tokens in hero.module.css. Canvas 2D, a pre-drawn glyph atlas, DPR capped at 2, and it draws
- * only while on screen and the tab is visible. No dependencies.
+ * A portrait of Tasos drawn in words from his LinkedIn profile, every letter at one weight: a letter's strength, from
+ * the photo, is its shade alone. At rest it keeps to the page's one colour. Motion: an intro decode, quiet glitches,
+ * a diagonal scan, and Reveal under the cursor: the words around it come up to full strength in the site's colours,
+ * one for each kind of word, and the word it is on turns the action colour (letters only, no block). Under
+ * prefers-reduced-motion: one still frame.
+ * Its style is read from CSS custom properties on the canvas, set from the site's tokens in hero.module.css: the
+ * weight (--portrait-weight), the colours at rest (--ink --ink-3 --blue --green --action --paper) and under the
+ * pointer (REVEAL). Canvas 2D, a pre-drawn glyph atlas, DPR capped at 2, and it draws only while on screen and the
+ * tab is visible. No dependencies.
  */
 import type { PortraitCategory } from "@/content/portrait";
 import { tokens } from "@/tokens/tokens";
@@ -16,16 +19,26 @@ const SCRAMBLE = "01#*+=-:/<>{}[]%$&ABCDEFGHKMNOPRSTUVXZ";
 const D36 = "0123456789abcdefghijklmnopqrstuvwxyz";
 const CELL_ASPECT = 0.62; // glyph width / line height
 export const CUT = 0.03; // the identity standard (v3): faint "ghost" letters stay, as in the approved avatar
-// The brand typeface of the word-ASCII identity and the site's font, self-hosted in 400, 700 and 800 (globals.css).
+// The brand typeface of the word-ASCII identity and the site's font (globals.css). Every letter is drawn at the one
+// weight the canvas's style asks for: the regular on the light page, the light in dark mode.
 export const FONT = tokens.font.mono;
-// Weight ladder (the identity's "light"): Regular, Bold above 0.35, ExtraBold above 0.55, and ExtraBold with a
-// hairline stroke of 0.035 × the font size above 0.75.
-export const WEIGHT = ["400 ", "700 ", "800 ", "800 "];
-export const STROKE = [0, 0, 0, 0.035];
-/** Which step of the weight ladder a letter of strength s is drawn in. */
-export const weightStep = (s: number) => (s > 0.75 ? 3 : s > 0.55 ? 2 : s > 0.35 ? 1 : 0);
-// Colour sets in the atlas: 0 ink, 1 separator grey, 2 blue, 3 blue mixed with ink, 4 green, 5 green mixed with ink.
+const WEIGHT_VAR = "--portrait-weight";
+const WEIGHT_UNSET = String(tokens.weight.regular);
+// Colour sets in the atlas: 0 ink, 1 separator grey, 2 blue, 3 blue mixed with ink, 4 green, 5 green mixed with ink,
+// 6 the action colour; from REVEAL_SET on, each kind of word's colour under the pointer, in a light and a deep tone.
 const CAT: Record<PortraitCategory, number> = { statement: 0, name: 0, role: 0, skill: 2, client: 4 };
+/** The colour each kind of word takes under the pointer: custom properties on the canvas, set in hero.module.css. */
+export const REVEAL: Readonly<Record<PortraitCategory, string>> = {
+  statement: "--reveal-statement",
+  name: "--reveal-name",
+  role: "--reveal-role",
+  skill: "--reveal-skill",
+  client: "--reveal-client",
+};
+const KINDS = Object.keys(REVEAL) as PortraitCategory[];
+const REVEAL_SET = 7; // kind k's light tone; its deep tone, for the face's darker letters, follows it
+const DEEP = 0.6; // letters stronger than this take the deep tone, so the face's darks hold in colour
+const DEEP_SHARE = 0.6; // the deep tone on a light page: this share of the colour, the rest ink
 
 const smooth = (e0: number, e1: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
@@ -33,26 +46,29 @@ const smooth = (e0: number, e1: number, x: number) => {
 };
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
-export type Stream = { text: string; set: number[]; inst: number[]; nWords: number };
+export type Stream = { text: string; set: number[]; cat: (PortraitCategory | null)[]; inst: number[]; nWords: number };
 
-/** The words in reading order, each followed by the separator, with each letter's colour set and word index. */
+/** The words in reading order, each followed by the separator, with each letter's colour set, kind and word index. */
 export function buildStream(words: [string, PortraitCategory][]): Stream {
   let text = "";
   const set: number[] = [];
+  const kinds: (PortraitCategory | null)[] = [];
   const inst: number[] = [];
   words.forEach(([w, cat], i) => {
     for (const ch of w) {
       text += ch;
       set.push(CAT[cat] ?? 0);
+      kinds.push(cat);
       inst.push(i);
     }
     for (const ch of SEP) {
       text += ch;
       set.push(1);
+      kinds.push(null);
       inst.push(-1);
     }
   });
-  return { text, set, inst, nWords: words.length };
+  return { text, set, cat: kinds, inst, nWords: words.length };
 }
 
 /** The grid's cells that hold a letter, with their strength from 0 to 1. */
@@ -74,6 +90,9 @@ export function colourSet(b: number, set: number): number {
   const weight = 1 - clamp01((b - 0.45) / 0.35);
   return weight > 0.66 ? set : weight > 0.2 ? set + 1 : 0;
 }
+
+/** How light a six-digit hex colour is, from 0 (black) to 1 (white). */
+const lightness = (hex: string) => [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0) / 765;
 
 /** Mixes two six-digit hex colours; t is the share of b. */
 function mix(a: string, b: string, t: number) {
@@ -112,19 +131,20 @@ export function createAsciiPortrait(
   const C = g.cols;
 
   // One entry per drawn letter: the stream fills the non-empty cells in reading order and loops; spaces draw nothing.
-  const list: { r: number; c: number; b: number; ch: string; set: number; w: number }[] = [];
+  const list: { r: number; c: number; b: number; ch: string; set: number; kind: PortraitCategory | null; w: number }[] = [];
   g.cells.forEach((cell, k) => {
     const p = k % S.text.length;
     const loop = Math.floor(k / S.text.length);
     const ch = S.text[p];
     if (ch === " ") return;
-    list.push({ ...cell, ch, set: S.set[p], w: S.inst[p] < 0 ? -1 : loop * S.nWords + S.inst[p] });
+    list.push({ ...cell, ch, set: S.set[p], kind: S.cat[p], w: S.inst[p] < 0 ? -1 : loop * S.nWords + S.inst[p] });
   });
   const N = list.length;
   const base = new Float32Array(N);
   const cur = new Float32Array(N);
   const glyph = new Uint16Array(N);
   const setIx = new Uint8Array(N);
+  const revealIx = new Uint8Array(N); // the set a letter takes under the pointer; a separator keeps its grey
   const word = new Int32Array(N);
   const over = new Int16Array(N).fill(-1);
   const overUntil = new Float64Array(N);
@@ -143,6 +163,7 @@ export function createAsciiPortrait(
     row[i] = q.r;
     word[i] = q.w;
     setIx[i] = colourSet(q.b, q.set);
+    revealIx[i] = q.kind ? REVEAL_SET + 2 * KINDS.indexOf(q.kind) + (q.b > DEEP ? 1 : 0) : setIx[i];
     delay[i] = (q.r / R) * 750 + Math.random() * 260;
   });
 
@@ -154,6 +175,8 @@ export function createAsciiPortrait(
   let chh = 0;
   let W = 0;
   const colors: Record<string, string> = {};
+  let weight = WEIGHT_UNSET;
+  let destroyed = false;
   let pointer: { x: number; y: number } | null = null;
   let hot = -1;
   let visible = true;
@@ -169,10 +192,17 @@ export function createAsciiPortrait(
 
   function buildAtlas() {
     const cs = getComputedStyle(canvas);
-    for (const k of ["--ink", "--ink-3", "--blue", "--green", "--action", "--paper"]) colors[k] = cs.getPropertyValue(k).trim();
+    for (const k of ["--ink", "--ink-3", "--blue", "--green", "--action", "--paper", ...KINDS.map((kind) => REVEAL[kind])]) {
+      colors[k] = cs.getPropertyValue(k).trim();
+    }
+    weight = cs.getPropertyValue(WEIGHT_VAR).trim() || WEIGHT_UNSET;
     const ink = colors["--ink"];
     // Set 6 is the highlighted word's: its letters in the action colour, as the site highlights everything.
     const sets = [ink, colors["--ink-3"], colors["--blue"], mix(ink, colors["--blue"], 0.5), colors["--green"], mix(ink, colors["--green"], 0.5), colors["--action"]];
+    // On a dark page the strongest letters are the lightest, and the site's dark shades are light already: there the
+    // deep tone is the colour as it is, where ink mixed in would only pale it.
+    const deep = lightness(colors["--paper"]) < 0.5 ? 1 : DEEP_SHARE;
+    for (const kind of KINDS) sets.push(colors[REVEAL[kind]], mix(ink, colors[REVEAL[kind]], deep));
     const fs = chh * dpr;
     const gw = Math.ceil(cw * dpr);
     const gh = Math.ceil(chh * dpr);
@@ -180,25 +210,32 @@ export function createAsciiPortrait(
     aw = gw;
     ah = gh;
     atlas.width = gw * glyphs.length;
-    atlas.height = gh * 4 * sets.length;
+    atlas.height = gh * sets.length;
     const a = atlas.getContext("2d")!;
     a.textAlign = "center";
     a.textBaseline = "middle";
-    a.lineJoin = "round";
+    a.font = weight + " " + fs + "px " + FONT;
     sets.forEach((colour, si) => {
       a.fillStyle = colour;
-      a.strokeStyle = colour;
-      for (let v = 0; v < 4; v++) {
-        a.font = WEIGHT[v] + fs + "px " + FONT;
-        if (STROKE[v] > 0) a.lineWidth = fs * STROKE[v];
-        glyphs.forEach((ch, j) => {
-          const x = j * gw + gw / 2;
-          const y = (si * 4 + v) * gh + gh / 2 + fs * 0.04;
-          a.fillText(ch, x, y);
-          if (STROKE[v] > 0) a.strokeText(ch, x, y);
-        });
-      }
+      glyphs.forEach((ch, j) => a.fillText(ch, j * gw + gw / 2, si * gh + gh / 2 + fs * 0.04));
     });
+  }
+
+  // The weight the page asks for may not have loaded yet (the light, the first time dark mode is on): load it, then
+  // draw again, unless the page has asked for another weight meanwhile.
+  const asked = new Set<string>();
+  function loadFont() {
+    const w = weight;
+    if (asked.has(w)) return;
+    asked.add(w);
+    document.fonts.load(`${w} 16px "JetBrains Mono"`).then(
+      () => {
+        if (destroyed || w !== weight) return;
+        buildAtlas();
+        draw(performance.now());
+      },
+      () => {},
+    );
   }
 
   function resize() {
@@ -305,11 +342,26 @@ export function createAsciiPortrait(
       }
       const s = cur[i];
       if (s < 0.03) continue;
-      const v = weightStep(s);
       const isHot = !!pr && word[i] === hot && hot >= 0;
-      const si = isHot ? 6 : setIx[i]; // the highlighted word: its letters in the action colour, no block
-      ctx.globalAlpha = Math.min(1, 0.03 + 0.97 * s) * (isHot ? 1 : light + (1 - light) * lift[i]);
-      ctx.drawImage(atlas, gi * aw, (si * 4 + v) * ah, aw, ah, Math.round(x * dpr), Math.round(y * dpr), aw, ah);
+      const alpha = Math.min(1, 0.03 + 0.97 * s) * (isHot ? 1 : light + (1 - light) * lift[i]);
+      const dx = Math.round(x * dpr);
+      const dy = Math.round(y * dpr);
+      if (isHot) {
+        // The highlighted word: its letters in the action colour, no block.
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(atlas, gi * aw, 6 * ah, aw, ah, dx, dy, aw, ah);
+        continue;
+      }
+      // Under the pointer a letter fades from the page's colour into its kind's, as it comes up to full strength.
+      const t = revealIx[i] === setIx[i] ? 0 : smooth(0.05, 0.7, lift[i]);
+      if (t < 0.99) {
+        ctx.globalAlpha = alpha * (1 - t);
+        ctx.drawImage(atlas, gi * aw, setIx[i] * ah, aw, ah, dx, dy, aw, ah);
+      }
+      if (t > 0.01) {
+        ctx.globalAlpha = alpha * t;
+        ctx.drawImage(atlas, gi * aw, revealIx[i] * ah, aw, ah, dx, dy, aw, ah);
+      }
     }
     ctx.globalAlpha = 1;
     lastDraw = now;
@@ -367,6 +419,7 @@ export function createAsciiPortrait(
   // new mode's colours, as the rest of the page restyles itself.
   const restyle = () => {
     resize();
+    loadFont();
     kick();
   };
   const offTheme = onTheme(restyle);
@@ -379,17 +432,8 @@ export function createAsciiPortrait(
   ro.observe(canvas);
   io.observe(canvas);
 
-  // Redraw once the brand font has loaded: the first frame may use the fallback. This waits for all three weights,
-  // where the reference waits for the 700 only: most letters are drawn in the 400 and the darkest in the 800.
-  let destroyed = false;
-  Promise.all(["400", "700", "800"].map((w) => document.fonts.load(`${w} 16px "JetBrains Mono"`))).then(
-    () => {
-      if (destroyed) return;
-      buildAtlas();
-      draw(performance.now());
-    },
-    () => {},
-  );
+  // Redraw once the brand font has loaded: the first frame may use the fallback.
+  loadFont();
 
   return {
     destroy() {

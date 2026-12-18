@@ -269,10 +269,11 @@ export default function DesignSystemPage() {
           <ul role="list" className={s.weights}>
             {(
               [
-                ["regular", "Every word"],
+                ["light", "The portrait’s letters in dark mode"],
+                ["regular", "Every word, and the portrait’s letters"],
                 ["medium", "The hero"],
-                ["bold", "The portrait’s letters"],
-                ["heavy", "The portrait’s strongest letters"],
+                ["bold", "Names and headings"],
+                ["heavy", "Page titles"],
               ] as const
             ).map(([name, use]) => (
               <li key={name} style={{ fontWeight: tokens.weight[name] }}>
@@ -455,8 +456,9 @@ export default function DesignSystemPage() {
         <Section id="motion" title="Motion">
           <p className={s.measure}>
             The command line types its suggestions at {tm.typing.type}ms a letter and holds each for {tm.typing.hold}ms; its cursor
-            is a {tm.cursor.width} bar that blinks every {tm.cursor.blink}. The portrait decodes in, glitches quietly and lights the
-            word under the pointer. Reduced motion stops all of it: one still frame, one still suggestion.
+            is a {tm.cursor.width} bar that blinks every {tm.cursor.blink}. The portrait decodes in, glitches quietly, and under the
+            pointer lights the words around it in the site’s colours, one for each kind of word, and the word it is on in cyan.
+            Reduced motion stops all of it: one still frame, one still suggestion.
           </p>
         </Section>
 
