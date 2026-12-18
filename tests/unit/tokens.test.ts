@@ -215,7 +215,9 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
     // macOS's title: SF Pro bold 13/16 ("Headline"), at 85% of black or white; a title-bar-only window's 16pt corners.
     expect(w.titleFont).toMatch(/^700 13px\/16px -apple-system/);
     expect([w.dark.title, w.light.title]).toEqual(["rgb(255 255 255 / 0.85)", "rgb(0 0 0 / 0.85)"]);
-    expect(w.title).toEqual({ name: "Tasos", home: "AI-first Design Engineer", city: "London", timeZone: "Europe/London" });
+    // At home the title says a welcome after the name, a different one each reload, in place of the headline.
+    expect(w.title).toEqual({ name: "Tasos", welcome: expect.any(Array), city: "London", timeZone: "Europe/London" });
+    expect(w.title.welcome.length).toBeGreaterThanOrEqual(6);
     expect([w.dark.bg, w.light.bg]).toEqual(["#1e1e1e", "#ffffff"]);
     const css = tokensToCss(tokens);
     for (const v of ["--win-size:12px;", "--win-line:18px;", "--win-pad-x:14px;", "--win-pad-y:10px;", "--win-bar:32px;", "--win-radius:16px;", "--win-inset:48px;"]) {

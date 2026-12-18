@@ -10,7 +10,9 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { londonTime, pageName } from "@/lib/window-title";
+import { crumbs, londonTime, nextWelcome, WELCOME } from "@/lib/window-title";
+import { degrees, londonWeather, type Reading, skyIcon, WEATHER_EVERY } from "@/lib/weather";
+import { Sky } from "./Sky";
 import { tokens } from "@/tokens/tokens";
 import s from "./hero-window.module.css";
 import { ColoursSwitch } from "@/components/ColoursSwitch";
@@ -90,6 +92,41 @@ const useLondonTime = () =>
     () => londonTime(new Date()),
     () => null,
   );
+
+/** The visit's storage, or none where the browser refuses it. */
+function visitStore(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** This load's welcome for the home page's title (nextWelcome), picked once a load; null in the static page. */
+let welcomed: string | undefined;
+const useWelcome = () =>
+  useSyncExternalStore(
+    () => () => {},
+    () => (welcomed ??= nextWelcome(visitStore())),
+    () => null,
+  );
+
+/** London's weather for the title: read once the page is up, and again as often as the handler refreshes it. Null
+ * until then, and off the live site, where there is no handler; a failed read keeps the last one. */
+function useWeather() {
+  const [weather, setWeather] = useState<Reading | null>(null);
+  useEffect(() => {
+    let on = true;
+    const read = () => void londonWeather().then((w) => on && w && setWeather(w));
+    read();
+    const every = setInterval(read, WEATHER_EVERY);
+    return () => {
+      on = false;
+      clearInterval(every);
+    };
+  }, []);
+  return weather;
+}
 
 /**
  * The site's Terminal window, on every page: it floats over the page, fixed to the screen, and drags by its title
@@ -186,7 +223,12 @@ export function HeroWindow({
   // Another page keeps the window as it is, full screen included (the owner: every mode carries from page to
   // page); its title names the new page.
   const path = usePathname();
-  const place = pageName(path);
+  const welcome = useWelcome();
+  const weather = useWeather();
+  const sky = weather && skyIcon(weather);
+  const trail = crumbs(path);
+  // Where you are, after the name; at home, this load's welcome (unseen in the static page, until the browser picks it).
+  const place = trail.length ? trail.join(" — ") : welcome;
 
   // Full screen: the page behind keeps still, and Esc puts the window back.
   useEffect(() => {
@@ -428,13 +470,25 @@ export function HeroWindow({
           <ColoursSwitch className={s.circle} />
           <span className={s.title} aria-hidden="true" data-title="">
             <span className={s.folder} />
-            {`${T.name} — ${place}`}
+            <span className={s.crumbs}>
+              {`${T.name} — `}
+              <span className={place === null ? s.unset : undefined}>{place ?? WELCOME[0]}</span>
+            </span>
             <span className={s.clock}>
               {` — ${T.city} `}
               {/* The static page holds the clock's place, so the title doesn't shift when the time comes in. */}
               <span className={time ? undefined : s.unset}>
                 {time ?? "00:00"}
               </span>
+              {weather && (
+                <>
+                  {" "}
+                  <span className={s.sky} data-sky="">
+                    {sky && <Sky icon={sky} />}
+                    {degrees(weather.t)}
+                  </span>
+                </>
+              )}
             </span>
           </span>
         </div>
@@ -460,7 +514,7 @@ export function HeroWindow({
           type="button"
           className={`${s.dock} flip`}
           data-start={mode === "closed" ? undefined : "tab"}
-          aria-label={`Open the terminal: ${T.name} — ${place}`}
+          aria-label={`Open the terminal: ${T.name} — ${place ?? WELCOME[0]}`}
           onClick={() => go("open")}
         >
           <svg className={s.app} viewBox="0 0 32 32" aria-hidden="true">
@@ -486,7 +540,7 @@ export function HeroWindow({
             <rect x="17" y="10" width="7" height="12" rx="1" fill="#f2f2f2" />
           </svg>
           <span className={s.dockTitle} aria-hidden="true">
-            {T.name} — {place}
+            {T.name} — {place ?? WELCOME[0]}
           </span>
         </button>
       )}

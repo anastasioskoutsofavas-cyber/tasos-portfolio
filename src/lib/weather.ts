@@ -32,14 +32,38 @@ const SKIES: [codes: number[], words: string, after: string][] = [
   [[95, 96, 99], "thundery", ": one to watch from the window."],
 ];
 
+/** The temperature in whole degrees C ("8°C"); below zero with a true minus sign, as typeset, read as "minus". */
+export function degrees(t: number): string {
+  return `${t < 0 ? "−" : ""}${Math.abs(t)}°C`;
+}
+
 /** What it's like in London, in a sentence: "It’s 8°C and raining in London: good weather for staying in…" */
 export function weatherLine({ t, code, day }: Reading): string {
-  // A true minus sign, as typeset, read as "minus".
-  const degrees = `${t < 0 ? "−" : ""}${Math.abs(t)}°C`;
-  if (!day && code <= 2) return `It’s ${degrees} and clear in London tonight.`;
+  if (!day && code <= 2) return `It’s ${degrees(t)} and clear in London tonight.`;
   const sky = SKIES.find(([codes]) => codes.includes(code));
-  return sky ? `It’s ${degrees} and ${sky[1]} in London${sky[2]}` : `It’s ${degrees} in London.`;
+  return sky ? `It’s ${degrees(t)} and ${sky[1]} in London${sky[2]}` : `It’s ${degrees(t)} in London.`;
 }
+
+/** The sky as one of the window title's icons (src/components/hero/Sky.tsx). */
+export type SkyIcon = "sun" | "moon" | "part-cloud" | "cloud" | "fog" | "rain" | "snow" | "storm";
+
+/** Each cloudier sky's icon, by its WMO codes: drizzle draws as rain. */
+const ICONS: [codes: number[], icon: SkyIcon][] = [
+  [[3], "cloud"],
+  [[45, 48], "fog"],
+  [[51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82], "rain"],
+  [[71, 73, 75, 77, 85, 86], "snow"],
+  [[95, 96, 99], "storm"],
+];
+
+/** The sky's icon: a clear or partly cloudy night is clear, as the terminal says; none for a code Open-Meteo doesn't report. */
+export function skyIcon({ code, day }: Reading): SkyIcon | null {
+  if (code <= 2) return !day ? "moon" : code === 0 ? "sun" : "part-cloud";
+  return ICONS.find(([codes]) => codes.includes(code))?.[1] ?? null;
+}
+
+/** How often the window's title reads the weather again: as often as the handler asks Open-Meteo. */
+export const WEATHER_EVERY = 20 * 60 * 1000;
 
 /** Asked about later (tomorrow, tonight, the forecast), it says first that it sees only the sky now. */
 const AHEAD = /\b(tomorrow|tonight|later|forecast|weekend|this week|next week|going to|will it)\b/;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reading, weatherAnswer, weatherLine } from "@/lib/weather";
+import { degrees, reading, skyIcon, weatherAnswer, weatherLine } from "@/lib/weather";
 
 describe("London's weather in the terminal", () => {
   it("takes only a reading from the site's own handler: off the live site the address answers with something else", () => {
@@ -23,6 +23,25 @@ describe("London's weather in the terminal", () => {
     for (const q of ["will it rain tomorrow", "what's the forecast?", "will it be sunny later", "is it going to rain this weekend?"])
       expect(weatherAnswer(w, q), q).toBe(`I can only see London’s sky as it is now. ${weatherLine(w)}`);
     for (const q of ["what's the weather like?", "is it raining", "weather"]) expect(weatherAnswer(w, q), q).toBe(weatherLine(w));
+  });
+
+  // The window's title shows the weather after London's time: an icon for the sky and the temperature.
+  it("draws each sky as one of the title's icons: sun or moon, part cloud, cloud, fog, rain, snow and storm", () => {
+    const at = (code: number, day = true) => skyIcon({ t: 8, code, day });
+    expect([at(0), at(0, false)]).toEqual(["sun", "moon"]);
+    // A clear or partly cloudy night is clear, as the terminal says ("clear in London tonight").
+    expect([at(1), at(2), at(1, false), at(2, false)]).toEqual(["part-cloud", "part-cloud", "moon", "moon"]);
+    expect([at(3), at(3, false)]).toEqual(["cloud", "cloud"]);
+    for (const code of [45, 48]) expect(at(code), String(code)).toBe("fog");
+    for (const code of [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82]) expect(at(code), String(code)).toBe("rain");
+    for (const code of [71, 73, 75, 77, 85, 86]) expect(at(code), String(code)).toBe("snow");
+    for (const code of [95, 96, 99]) expect(at(code), String(code)).toBe("storm");
+    // A code Open-Meteo doesn't report gets no icon, rather than a wrong one.
+    expect(at(4)).toBeNull();
+  });
+
+  it("writes the temperature in whole degrees C, below zero with a true minus sign", () => {
+    expect([degrees(8), degrees(0), degrees(-3), degrees(21)]).toEqual(["8°C", "0°C", "−3°C", "21°C"]);
   });
 
   it("has words for every sky Open-Meteo reports", () => {

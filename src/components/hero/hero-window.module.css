@@ -186,16 +186,40 @@
   --title-gap: var(--space-2);
   max-width: calc(100% - 2 * (var(--space-3) + 3 * var(--term-light) + 2 * var(--term-light-gap) + var(--title-gap)));
   transform: translateX(-50%);
+  /* The name and where you are, then London's time and sky: on a short bar only where you are gives way, cut with
+     an ellipsis, and the time and the sky stay whole. */
+  display: flex;
+  align-items: center;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   font: var(--win-title-font);
   color: var(--flip-title);
 }
 
-/* London's time after the page, in figures of one width so the title holds still as the minutes turn. */
+.crumbs {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* London's time after the page, in figures of one width so the title holds still as the minutes turn. Its words
+   start with a space, kept as written. */
 .clock {
+  flex: none;
+  white-space: pre;
   font-variant-numeric: tabular-nums;
+}
+
+/* The sky's icon and the temperature, after the time: the icon as tall as the title's letters. */
+.sky {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sky svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* The static page keeps the time's place, unseen, until the browser has the real time. */
@@ -206,6 +230,7 @@
 /* The folder icon before the title, drawn in CSS. */
 .folder {
   position: relative;
+  flex: none;
   display: inline-block;
   width: 16px;
   height: 12px;

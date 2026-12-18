@@ -3,6 +3,11 @@ import { readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { VIEW_KEY, type WorkView } from "../../src/lib/work-view";
 import { SUGGESTIONS } from "../../src/content/suggestions";
+import { tokens } from "../../src/tokens/tokens";
+
+/** The home page's welcomes, said in turn after the name in the window's title, one a load. */
+const WELCOME: readonly string[] = tokens.terminal.window.title.welcome;
+const welcomes = `(${WELCOME.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`;
 
 /** Opens the home page's work as a visitor who chose this view, whatever the window's width. */
 const choose = (page: import("@playwright/test").Page, view: WorkView) =>
@@ -799,7 +804,11 @@ test.describe("footer", () => {
       await expect(lines.first()).toHaveText("git clone github.com/anastasioskoutsofavas-cyber/tasos-portfolio (opens in a new tab) # this site’s code");
       await expect(lines.first().getByRole("link")).toHaveAttribute("href", "https://github.com/anastasioskoutsofavas-cyber/tasos-portfolio");
       expect((await lines.first().boundingBox())!.height).toBeLessThanOrEqual(22 + 1);
-      await expect(lines.last()).toHaveText("© 2026 Anastasios (Tasos) Koutsofavas · LinkedIn (opens in a new tab) · Word-ASCII skill (free)");
+      await expect(lines.last()).toHaveText(
+        "© 2026 Anastasios (Tasos) Koutsofavas · LinkedIn (opens in a new tab) · Word-ASCII skill (free) · Weather by Open-Meteo (opens in a new tab)",
+      );
+      // The weather in the window's title is Open-Meteo's, which is CC BY 4.0: every page credits it.
+      await expect(lines.last().getByRole("link", { name: /Open-Meteo/ })).toHaveAttribute("href", "https://open-meteo.com/");
       await expect(lines.last().getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/tasoskapa/");
       await expect(footer.getByRole("link", { name: "Word-ASCII skill" })).toHaveAttribute("href", "/word-ascii/");
       await expect(footer).not.toContainText("London");
@@ -1418,7 +1427,7 @@ test.describe("hero window", () => {
     await page.goto("/");
     const win = page.locator(W);
     await expect(win.locator("h1")).toContainText("AI-first Design Engineer");
-    await expect(win.locator("[data-title]")).toHaveText("Tasos — AI-first Design Engineer — London 16:48");
+    await expect(win.locator("[data-title]")).toHaveText(new RegExp(`^Tasos — ${welcomes} — London 16:48$`));
     const [size, line, family, dot] = await win
       .locator("h1")
       .evaluate((h) => [getComputedStyle(h).fontSize, getComputedStyle(h).lineHeight, getComputedStyle(h).fontFamily, getComputedStyle(h, "::before").content]);
@@ -1561,13 +1570,80 @@ test.describe("hero window", () => {
     expect((body - 20) % 18).toBe(0);
   });
 
-  test("its title shows whole on the home page, London's time included", async ({ page }) => {
-    // It was cut by 12px ("London 2…"); the owner chose to narrow the gaps either side of it by 8px.
+  test("its title shows whole on the home page with every welcome, London's time and sky included", async ({ page }) => {
+    // It was cut by 12px ("London 2…"); the owner chose to narrow the gaps either side of it by 8px. The welcomes are
+    // as short as that room allows with the widest temperature after them.
     await page.clock.setFixedTime(new Date("2026-07-01T15:05:00Z"));
+    await page.route("**/api/weather.php", (r) => r.fulfill({ json: { t: -12, code: 73, day: true } }));
+    const title = page.locator(W).locator("[data-title]");
+    for (const [i, words] of WELCOME.entries()) {
+      // The visit said the one before it last, so this load says this one.
+      await page.goto("/word-ascii/");
+      await page.evaluate((last) => sessionStorage.setItem("terminal:welcome", String(last)), (i + WELCOME.length - 1) % WELCOME.length);
+      await page.goto("/");
+      await expect(title).toHaveText(`Tasos — ${words} — London 16:05 −12°C`);
+      for (const part of ["[data-title]", "[data-title] > span"])
+        for (const overflow of await page.locator(W).locator(part).evaluateAll((els) => els.map((el) => el.scrollWidth - el.clientWidth)))
+          expect(overflow, `${words}: ${part}`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("its title welcomes each reload of the home page with the next line, in turn", async ({ page }) => {
     await page.goto("/");
     const title = page.locator(W).locator("[data-title]");
-    await expect(title).toHaveText("Tasos — AI-first Design Engineer — London 16:05");
-    expect(await title.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    await expect(title).toHaveText(new RegExp(`^Tasos — ${welcomes} — London`));
+    const said = async () => WELCOME.indexOf(/^Tasos — (.+?) — London/.exec((await title.textContent()) ?? "")?.[1] ?? "");
+    const first = await said();
+    expect(first).toBeGreaterThanOrEqual(0);
+    for (let n = 1; n <= 3; n++) {
+      await page.reload();
+      await expect.poll(said).toBe((first + n) % WELCOME.length);
+    }
+    // Moving from page to page within the visit keeps the welcome it had: the next comes with the next load.
+    await page.locator("[data-navbar]").getByRole("link", { name: "CV" }).click();
+    await expect(title).toContainText("Tasos — CV — London");
+    await page.locator("[data-navbar]").getByRole("link", { name: /^Tasos/ }).click();
+    await expect.poll(said).toBe((first + 3) % WELCOME.length);
+  });
+
+  test("its title shows London's sky after the time: an icon in the title's colour, and the temperature", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-17T16:48:00Z"));
+    await page.route("**/api/weather.php", (r) => r.fulfill({ json: { t: 8, code: 61, day: true } }));
+    await page.goto("/cv/");
+    const title = page.locator(W).locator("[data-title]");
+    await expect(title).toHaveText("Tasos — CV — London 16:48 8°C");
+    const icon = title.locator("[data-sky] svg");
+    await expect(icon).toHaveAttribute("data-icon", "rain");
+    const [stroke, colour, height] = await icon.evaluate((svg) => [
+      getComputedStyle(svg).stroke,
+      getComputedStyle(svg.closest("[data-title]")!).color,
+      svg.getBoundingClientRect().height,
+    ]);
+    expect(stroke).toBe(colour);
+    expect(height).toBe(14);
+  });
+
+  test("its title shows no weather where there is none to read, as off the live site", async ({ page }) => {
+    await page.route("**/api/weather.php", (r) => r.fulfill({ status: 503, body: "" }));
+    await page.clock.setFixedTime(new Date("2026-12-17T16:48:00Z"));
+    await page.goto("/cv/");
+    await expect(page.locator(W).locator("[data-title]")).toHaveText("Tasos — CV — London 16:48");
+    await expect(page.locator(W).locator("[data-sky]")).toHaveCount(0);
+  });
+
+  test("a long breadcrumb gives way in the title: the time and the sky stay whole", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-17T16:48:00Z"));
+    await page.route("**/api/weather.php", (r) => r.fulfill({ json: { t: 8, code: 3, day: true } }));
+    await page.goto("/work/eucalyptus/");
+    const title = page.locator(W).locator("[data-title]");
+    await expect(title).toHaveText("Tasos — Work — Eucalyptus Design System — London 16:48 8°C");
+    // The title's parts: the folder, the breadcrumb, then the clock with the sky.
+    const [crumbs, clock] = [title.locator(":scope > span").nth(1), title.locator(":scope > span").nth(2)];
+    // The breadcrumb is cut with an ellipsis; the clock and the sky show in full, inside the title.
+    expect(await crumbs.evaluate((el) => [getComputedStyle(el).textOverflow, el.scrollWidth > el.clientWidth])).toEqual(["ellipsis", true]);
+    expect(await clock.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    const [t, c] = [(await title.boundingBox())!, (await clock.boundingBox())!];
+    expect(c.x + c.width).toBeLessThanOrEqual(t.x + t.width + 0.5);
   });
 
   test("its title is a breadcrumb: the page or the project you are on, as you move from page to page", async ({ page }) => {
@@ -1577,12 +1653,12 @@ test.describe("hero window", () => {
     await page.clock.setFixedTime(new Date("2026-07-01T15:05:00Z"));
     await page.goto("/");
     const title = page.locator(W).locator("[data-title]");
-    await expect(title).toHaveText("Tasos — AI-first Design Engineer — London 16:05");
+    await expect(title).toHaveText(new RegExp(`^Tasos — ${welcomes} — London 16:05$`));
     await page.locator("[data-navbar]").getByRole("link", { name: "System" }).click();
     await expect(page).toHaveURL(/\/design-system\/$/);
     await expect(title).toHaveText("Tasos — Design system — London 16:05");
     await page.goto("/work/eucalyptus/");
-    await expect(title).toHaveText("Tasos — Eucalyptus Design System — London 16:05");
+    await expect(title).toHaveText("Tasos — Work — Eucalyptus Design System — London 16:05");
     await page.goto("/nope/");
     await expect(page.locator("main h1")).toHaveText("This page isn’t here.");
     await expect(title).toHaveText("Tasos — Not found — London 16:05");
@@ -1594,15 +1670,15 @@ test.describe("hero window", () => {
     await page.clock.install({ time: new Date("2026-12-17T16:48:30Z") });
     await page.goto("/");
     const title = page.locator(W).locator("[data-title]");
-    await expect(title).toHaveText("Tasos — AI-first Design Engineer — London 16:48");
+    await expect(title).toHaveText(new RegExp(`^Tasos — ${welcomes} — London 16:48$`));
     await page.clock.fastForward("00:45");
-    await expect(title).toHaveText("Tasos — AI-first Design Engineer — London 16:49");
+    await expect(title).toHaveText(new RegExp(`^Tasos — ${welcomes} — London 16:49$`));
   });
 
   test("on a phone its title keeps to the name and the page: the clock needs a wider bar", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    await expect(page.locator(W).locator("[data-title]")).toHaveText("Tasos — AI-first Design Engineer", { useInnerText: true });
+    await expect(page.locator(W).locator("[data-title]")).toHaveText(new RegExp(`^Tasos — ${welcomes}$`), { useInnerText: true });
   });
 
   test("answers a typed question in writing, says what it can answer, and runs a command", async ({ page }) => {
@@ -1791,7 +1867,7 @@ test.describe("hero window", () => {
     const before = (await win.boundingBox())!;
     await win.getByRole("button", { name: "Close", exact: true }).click();
     await expect(win).toBeHidden();
-    const tab = page.getByRole("button", { name: "Open the terminal: Tasos — AI-first Design Engineer" });
+    const tab = page.getByRole("button", { name: new RegExp(`^Open the terminal: Tasos — ${welcomes}$`) });
     await expect(tab).toBeFocused();
     const box = (await tab.boundingBox())!;
     expect(box.y + box.height).toBeGreaterThan(900 - 40);

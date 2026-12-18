@@ -3,22 +3,51 @@ import { tokens } from "@/tokens/tokens";
 
 const T = tokens.terminal.window.title;
 
-/** The site's own pages, by path. A work page is named as the work list names it: the link you followed. */
-const PAGES = new Map<string, string>([
-  ["/", T.home],
-  ["/cv/", "CV"],
-  ["/design-system/", "Design system"],
-  ["/word-ascii/", "Word-ASCII"],
-  ...workList().flatMap((item) => (item.href?.startsWith("/work/") ? [[item.href, item.name] as [string, string]] : [])),
+/** What the home page's title says after the name: a line for each reload, in turn (nextWelcome). */
+export const WELCOME: readonly string[] = T.welcome;
+
+/** The site's own pages, by path. A work page goes under Work, named as the work list names it: the link you followed. */
+const PAGES = new Map<string, string[]>([
+  ["/cv/", ["CV"]],
+  ["/design-system/", ["Design system"]],
+  ["/word-ascii/", ["Word-ASCII"]],
+  ...workList().flatMap((item) => (item.href?.startsWith("/work/") ? [[item.href, ["Work", item.name]] as [string, string[]]] : [])),
 ]);
 
 /**
- * Where you are, for the Terminal window's title: the breadcrumb after the name. Any other path is Not found, as
- * the server's 404 page is, so the static page and the browser name it alike.
+ * Where you are, for the Terminal window's title: the breadcrumb after the name ("Tasos — Work — Booking engine").
+ * The home page has none, as a welcome takes its place. Any other path is Not found, as the server's 404 page is, so
+ * the static page and the browser name it alike.
  */
-export function pageName(path: string): string {
+export function crumbs(path: string): string[] {
   const trimmed = path.replace(/^\/+|\/+$/g, "");
-  return PAGES.get(trimmed ? `/${trimmed}/` : "/") ?? "Not found";
+  if (!trimmed) return [];
+  return PAGES.get(`/${trimmed}/`) ?? ["Not found"];
+}
+
+/** Where the visit keeps the welcome it said last. */
+const WELCOMED = "terminal:welcome";
+
+/**
+ * The home page's welcome for this load: the line after the one the visit said last, round and round, and any of
+ * them for the visit's first. It is kept for the visit only (sessionStorage), as the window's own state is. When
+ * the visit can't be stored, every load still gets a welcome.
+ */
+export function nextWelcome(store: Pick<Storage, "getItem" | "setItem"> | null, random: () => number = Math.random): string {
+  let last: number | null = null;
+  try {
+    const saved = store?.getItem(WELCOMED) ?? "";
+    if (/^\d+$/.test(saved) && Number(saved) < WELCOME.length) last = Number(saved);
+  } catch {
+    last = null;
+  }
+  const next = last === null ? Math.floor(random() * WELCOME.length) % WELCOME.length : (last + 1) % WELCOME.length;
+  try {
+    store?.setItem(WELCOMED, String(next));
+  } catch {
+    // The visit can't keep it: the next load picks afresh.
+  }
+  return WELCOME[next];
 }
 
 const clock = new Intl.DateTimeFormat("en-GB", { timeZone: T.timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });

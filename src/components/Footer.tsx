@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/content/site";
+import { WEATHER_CREDIT } from "@/lib/weather";
 import s from "./Footer.module.css";
 
 /**
@@ -26,7 +27,11 @@ export function Footer() {
         <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
           LinkedIn<span className="visually-hidden"> (opens in a new tab)</span>
         </a>{" "}
-        · <Link href="/word-ascii/">Word-ASCII skill</Link> (free)
+        · <Link href="/word-ascii/">Word-ASCII skill</Link> (free) · Weather by{" "}
+        {/* The readings are CC BY 4.0: the window's title shows them on every page, so every page credits them. */}
+        <a href={WEATHER_CREDIT.href} target="_blank" rel="noopener noreferrer">
+          Open-Meteo<span className="visually-hidden"> (opens in a new tab)</span>
+        </a>
       </p>
     </footer>
   );

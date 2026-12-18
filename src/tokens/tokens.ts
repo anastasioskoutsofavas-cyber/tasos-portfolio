@@ -156,7 +156,14 @@ export const tokens = {
        * The title bar is a breadcrumb: `name` — the page or project you are on (`home` on the home page) — the time
        * in `city`, `timeZone`'s 24-hour clock, for every visitor wherever they are.
        */
-      title: { name: "Tasos", home: "AI-first Design Engineer", city: "London", timeZone: "Europe/London" },
+      title: {
+        name: "Tasos",
+        // The home page's title says one of these after the name, the next each reload (src/lib/window-title.ts):
+        // short enough to show whole with London's time and sky at the window's starting width.
+        welcome: ["come on in", "kettle’s on", "pull up a chair", "hello, world", "glad you came", "sudo make tea", "it compiles!", "mind the gap"],
+        city: "London",
+        timeZone: "Europe/London",
+      },
       cols: 64,
       // The greeting, the tip and what the question log keeps (a line each), the prompt and the status line.
       rows: 13,
