@@ -3,6 +3,7 @@ import cvData from "./cv.json";
 import { site } from "./site";
 import { UNLISTED, unlistedId } from "./tech";
 import { tokens } from "@/tokens/tokens";
+import { FAULTED, PRAISED } from "@/lib/ask-now";
 
 /**
  * What the hero's command line can answer: written answers, in Tasos's words, drawn from the CV, the case studies
@@ -18,7 +19,8 @@ export type Link = { label: string; href: string };
  * An answer, and the words that find it in a question (`match`: the most words matched wins, src/lib/ask.ts). A reply
  * rather than a question, such as "busy" to "How's your day going?", is found by `line` instead: only as the whole
  * line, since inside a question the same words ask something else ("are you busy?"). `typed` finds a line in another
- * script, read as typed in lower case without accents (normalise() keeps only a-z and digits): Greek's hello.
+ * script, read as typed in lower case without accents (normalise() keeps only a-z and digits): Greek's hello. Only a
+ * line with letters outside a-z reaches it: the first stage (src/lib/ask-now.ts) answers the rest without it.
  * `otherwise` finds a line no phrase scored that the answer still fits ("did you work at google?" is about the roles).
  * `handover` offers to send the question to Tasos as the message, for what only he can answer.
  */
@@ -107,14 +109,6 @@ const latest: Entry = {
   answer: `My latest role: ${newest.title} at ${newest.org}, ${when}. I ${firstBullet[0].toLowerCase()}${firstBullet.slice(1)}`,
   links: [...(newestStudy ? [study(newestStudy.slug, `The case study: ${newestStudy.title}`)] : []), cv],
 };
-
-/** Praise of the site or the work as a line opens, and a complaint about it: the compliment and missed answers. */
-const PRAISED = String.raw`(?:wow |omg |oh )?(?:this|your|the) (?:site|website|portfolio|terminal|page|design|work)(?: is| looks)(?: so| really| very| super| absolutely| truly)? (?:beautiful|beatiful|gorgeous|amazing|great|awesome|cool|stunning|nice|lovely|incredible|fantastic|brilliant|clean|slick|sick|fire|dope|impressive)`;
-const FAULTED = String.raw`(?:this|your|the) (?:site|website|portfolio|terminal|page|design)(?: (?:is|looks)(?: so| really| very| super| absolutely)? (?:bad|terrible|awful|ugly|rubbish|trash|garbage|shit|crap|boring)| sucks)`;
-/** Praise or a complaint, then a question or a request: ask() answers what follows, as if it were asked alone. */
-export const VERDICT = new RegExp(
-  String.raw`^(?:${PRAISED}|${FAULTED}) (?:(?:but|and|so|btw|by the way) )?((?:are|is|am|do|does|did|can|could|would|will|should|may|how|what|whats|why|where|when|who|which|have|has|show|tell|give|send|open|print) .+)$`,
-);
 
 export const knowledge: Entry[] = [
   // Specific answers first, general ones last: on a tie the one listed first wins, so a question naming a project,

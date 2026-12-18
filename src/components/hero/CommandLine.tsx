@@ -16,7 +16,7 @@ import { site } from "@/content/site";
 import { thinkingWord } from "@/content/thinking";
 import { toSectionHere } from "@/lib/section";
 import { crumbs, timeAnswer } from "@/lib/window-title";
-import { ask, type AskResult, type Command } from "@/lib/ask";
+import { askNow, type AskResult, type Command } from "@/lib/ask-now";
 import { asked, sendAsked } from "@/lib/asked";
 import { londonWeather, WEATHER_CREDIT, weatherAnswer } from "@/lib/weather";
 import {
@@ -42,6 +42,9 @@ import { Printed, type OnShow } from "./Printed";
 import s from "./command-line.module.css";
 
 const TOPICS_LINE = "roles, skills, work, process, availability or this site";
+
+/** A turn sent before the written answers had come: its id (the moment it began to think) and its thinking word. */
+type Pending = { id: number; word: string };
 
 /** One question and its answer. Until the answer comes, the turn shows the thinking line with its `word`. */
 type Turn = {
@@ -81,6 +84,30 @@ function loadPrintouts(): Promise<Printouts> {
   });
   return printouts;
 }
+
+type Answers = typeof import("@/lib/ask");
+let answers: Promise<Answers> | null = null;
+let written: Answers | null = null;
+/**
+ * The written answers, loaded as a visitor comes to type (the prompt's focus, the nudge) or once the page is idle:
+ * they are the terminal's heaviest part, and the terminal is on every page. Kept once loaded; a load that fails is
+ * tried again the next time.
+ */
+function loadAnswers(): Promise<Answers> {
+  answers ??= import("@/lib/ask").then(
+    (m) => (written = m),
+    (e) => {
+      answers = null;
+      throw e;
+    },
+  );
+  return answers;
+}
+const preload = () => void loadAnswers().catch(() => {});
+/** What a line asks for, told at once: from the page alone (src/lib/ask-now.ts), or from the answers once here. */
+const askHere = (line: string): AskResult | undefined => askNow(line) ?? written?.ask(line);
+/** The reply when the answers can't load (offline, or the site changed since the page opened). */
+const LOST = "My answers didn’t load: reload the page to ask again, or send the question to me.";
 
 const SPIN = tokens.claude.spinner;
 const TURNS = "terminal:turns";
@@ -271,6 +298,24 @@ export function CommandLine() {
   const [sending, setSending] = useState<"idle" | "sending" | "failed">("idle");
   const [review, setReview] = useState<Review>("send");
   const busy = useRef(false);
+  // The written answers, once the page has loaded and has nothing else to do: off the page's first load, and
+  // there before most visitors type.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let call: number | undefined;
+    const soon = () => {
+      if ("requestIdleCallback" in window) call = window.requestIdleCallback(preload, { timeout: 3000 });
+      else timer = setTimeout(preload, 1000);
+    };
+    if (document.readyState === "complete") soon();
+    else window.addEventListener("load", soon, { once: true });
+    return () => {
+      window.removeEventListener("load", soon);
+      clearTimeout(timer);
+      if (call !== undefined) window.cancelIdleCallback(call);
+    };
+  }, []);
+
   // When the page opened, for the handler's check that no person sends within 3 seconds of it.
   const opened = useRef(0);
   useEffect(() => {
@@ -332,6 +377,7 @@ export function CommandLine() {
       const mode = document.querySelector("[data-window]")?.getAttribute("data-mode");
       if (document.hidden || mode === "closed" || mode === "folded" || field.current?.value) return again();
       wake("nudged");
+      preload();
       setTurns((t) => [...t, { id: stamp(), question: "", answer: NUDGE.text, ready: true, days: true }]);
     };
     const moves = ["scroll", "pointerdown", "keydown", "wheel", "touchstart"] as const;
@@ -528,14 +574,42 @@ export function CommandLine() {
     e?.preventDefault();
     const question = value.trim();
     if (!question) return;
-    const r = ask(question);
     setValue("");
     wake("asked");
+    reply(question, question, (r, pending) => act(question, r, pending));
+  }
+
+  /**
+   * Answers a line at once where it can be told (src/lib/ask-now.ts), or from the written answers once loaded. Sent
+   * before they have come (the moment a page loads), its turn thinks while they come, and the answer takes the
+   * thinking line's place within the pause every answer takes.
+   */
+  function reply(question: string, line: string, then: (r: AskResult, pending?: Pending) => void) {
+    const r = askHere(line);
+    if (r) return then(r);
+    const pending: Pending = { id: stamp(), word: nextThought() };
+    setTurns((t) => [...t, { id: pending.id, question, answer: "", word: pending.word, ready: false }]);
+    void loadAnswers().then(
+      (m) => then(m.ask(line), pending),
+      () =>
+        setTurns((t) =>
+          t.map((x) => (x.id === pending.id ? { ...x, answer: LOST, ready: true, handover: true } : x)),
+        ),
+    );
+  }
+  /** A pending turn's thinking line, taken away when its line opened a page or the questions for a message. */
+  const drop = (pending?: Pending) => {
+    if (pending) setTurns((t) => t.filter((x) => x.id !== pending.id));
+  };
+
+  /** What a typed line asked for, done: a command, a page opened here, a link out, or an answer in its turn. */
+  function act(question: string, r: AskResult, pending?: Pending) {
     // The question log: on the live site only, without the asker's details (src/lib/asked.ts). Only what is typed
     // here: never the message form's answers.
     const line = asked(question, r, window.location.hostname);
     if (line) sendAsked(line);
     if (r.kind === "command" && r.command === "contact") {
+      drop(pending);
       begin({}, question);
       return;
     }
@@ -546,6 +620,7 @@ export function CommandLine() {
     }
     const place = r.kind === "command" ? GO[r.command] : r.kind === "go" && !r.external ? { href: r.href, name: r.label } : undefined;
     if (place) {
+      drop(pending);
       // Inside the site, without a reload: the window stays as it is, full screen included (the owner: every mode
       // carries from page to page). Full screen hides the page it opened, so it says where that is.
       if (document.querySelector("[data-window]")?.getAttribute("data-mode") === "zoomed")
@@ -560,13 +635,13 @@ export function CommandLine() {
     // A link out opens now, while the key press still counts as the visitor's (later, browsers block the tab);
     // the reply links it too, in case they did.
     if (r.kind === "go") window.open(r.href, "_blank", "noopener,noreferrer");
-    respond(question, r);
+    respond(question, r, false, pending);
   }
 
   /** The nudge's answer, picked: its reply comes as a typed one's does, but stays out of the question log. */
   function day(nudge: number, label: string, words: string, e: MouseEvent<HTMLButtonElement>) {
     setTurns((ts) => ts.map((x) => (x.id === nudge ? { ...x, days: false } : x)));
-    respond(label, ask(words));
+    reply(label, words, (r, pending) => respond(label, r, false, pending));
     // The answers go once one is picked, so the focus goes back to the prompt, for what comes next. Not after a
     // finger's tap (only a keyboard's press has no click count): on a phone, the prompt's keyboard would cover the reply.
     if (e.detail === 0 || !window.matchMedia("(pointer: coarse)").matches) focusTo.current = "prompt";
@@ -603,12 +678,13 @@ export function CommandLine() {
    * A line's turn: it thinks for a moment, as Claude Code does, then the answer takes the thinking line's place. A
    * page printed here loads quietly behind while it thinks, so it opens at once when asked; the page behind stays.
    */
-  function respond(question: string, r: AskResult, keyboard = false) {
-    const word = nextThought();
+  function respond(question: string, r: AskResult, keyboard = false, pending?: Pending) {
+    const word = pending?.word ?? nextThought();
+    const id = pending?.id ?? stamp();
     const turn: Turn =
       r.kind === "show"
         ? {
-            id: stamp(),
+            id,
             question,
             answer: `${r.label}, on its page.`,
             links: [{ label: r.label, href: r.href }],
@@ -618,7 +694,7 @@ export function CommandLine() {
           }
         : r.kind === "go"
         ? {
-            id: stamp(),
+            id,
             question,
             answer: `Opening ${r.label} in a new tab.`,
             links: [{ label: r.label, href: r.href }],
@@ -627,7 +703,7 @@ export function CommandLine() {
           }
         : r.kind === "answer"
         ? {
-            id: stamp(),
+            id,
             question,
             answer: r.entry.answer,
             links: r.entry.links,
@@ -637,7 +713,7 @@ export function CommandLine() {
           }
         : r.kind === "command"
           ? {
-              id: stamp(),
+              id,
               question,
               answer: REPLY[r.command] ?? "",
               word,
@@ -645,15 +721,16 @@ export function CommandLine() {
               ...(r.command === "help" ? { write: true } : {}),
             }
           : {
-              id: stamp(),
+              id,
               question,
               answer: `I don’t have a written answer for that yet. Ask me about ${TOPICS_LINE}, or send the question to me.`,
               word,
               ready: false,
               handover: true,
             };
-    setTurns((t) => [...t, turn]);
-    const wait = pause();
+    if (pending) setTurns((t) => t.map((x) => (x.id === pending.id ? turn : x)));
+    else setTurns((t) => [...t, turn]);
+    const wait = Math.max(0, pause() - (pending ? stamp() - pending.id : 0));
     const ready = (live?: Partial<Turn>) =>
       setTurns((ts) => ts.map((x) => (x.id === turn.id ? { ...x, ...live, ready: true } : x)));
     // London's weather is looked up while it thinks, from the site's own handler; the answer waits for it, a few
@@ -925,7 +1002,10 @@ export function CommandLine() {
               value={value}
               onChange={(e) => setValue(e.target.value)}
               onKeyDown={keys}
-              onFocus={() => setFocused(true)}
+              onFocus={() => {
+                setFocused(true);
+                preload();
+              }}
               onBlur={() => setFocused(false)}
               autoComplete="off"
               autoCapitalize="off"

@@ -1595,6 +1595,80 @@ test.describe("a link to the page you're on", () => {
   });
 });
 
+test.describe("the written answers load as a visitor comes to type, not with every page", () => {
+  // The terminal is on every page and its written answers are most of its weight, so they come once the prompt is
+  // focused or the page is idle. A command, a page or a link out is known without them, and never waits for them.
+  const MARK = "Not a live AI"; // a line only the written answers hold
+  const prompt = (page: import("@playwright/test").Page) => page.locator("[data-window]").getByRole("textbox", { name: /Ask a question/ });
+  /** Holds back the script that carries the written answers until the returned function is called, or for good. */
+  async function holdAnswers(page: import("@playwright/test").Page) {
+    let release = () => {};
+    const held = new Promise<void>((done) => (release = done));
+    await page.route(/\/_next\/static\/chunks\/[^/]+\.js$/, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      if (body.includes(MARK)) await held;
+      await route.fulfill({ response, body });
+    });
+    return release;
+  }
+
+  test("a page's first scripts don't carry them: they come once the prompt is focused", async ({ page }) => {
+    const came: string[] = [];
+    page.on("response", async (r) => {
+      if (r.request().resourceType() === "script" && (await r.text().catch(() => "")).includes(MARK)) came.push(r.url());
+    });
+    await page.goto("/");
+    const html = await (await page.request.get("/")).text();
+    const first = [...new Set(html.match(/\/_next\/static\/chunks\/[^"'\s\\]+\.js/g) ?? [])];
+    expect(first.length).toBeGreaterThan(0);
+    for (const src of first) expect((await (await page.request.get(src)).text()).includes(MARK), src).toBe(false);
+    await prompt(page).focus();
+    await expect.poll(() => came.length, { timeout: 10_000 }).toBeGreaterThan(0);
+  });
+
+  test("a question sent the moment a page loads is answered: it thinks until they come", async ({ page }) => {
+    const release = await holdAnswers(page);
+    await page.goto("/");
+    await prompt(page).fill("who are you?");
+    await prompt(page).press("Enter");
+    const log = page.locator("[data-window]").getByRole("log");
+    await expect(log).toContainText("who are you?");
+    await expect(log.locator("[data-part='thinking']")).toBeVisible();
+    release();
+    await expect(log).toContainText(/I.m Tasos, an AI-first Design Engineer/, { timeout: 10_000 });
+  });
+
+  test("a link out typed the moment a page loads opens in a new tab without them, and the reply links it", async ({ page, context }) => {
+    await context.route(/linkedin\.com/, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "" }));
+    await holdAnswers(page);
+    await page.goto("/");
+    const opened = context.waitForEvent("page");
+    await prompt(page).fill("linkedin");
+    await prompt(page).press("Enter");
+    expect((await opened).url()).toMatch(/linkedin\.com\/in\//);
+    const log = page.locator("[data-window]").getByRole("log");
+    await expect(log).toContainText("Opening LinkedIn in a new tab.");
+    await expect(log.getByRole("link", { name: "LinkedIn (opens in a new tab)" })).toHaveAttribute("target", "_blank");
+  });
+
+  test("when they can't load, the reply says so and the question can still go to Tasos", async ({ page }) => {
+    await page.route(/\/_next\/static\/chunks\/[^/]+\.js$/, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      if (body.includes(MARK)) return route.abort();
+      await route.fulfill({ response, body });
+    });
+    await page.goto("/");
+    await prompt(page).fill("who are you?");
+    await prompt(page).press("Enter");
+    const log = page.locator("[data-window]").getByRole("log");
+    await expect(log).toContainText("My answers didn’t load", { timeout: 10_000 });
+    await expect(log).not.toContainText("I don’t have a written answer");
+    await expect(log.getByRole("button", { name: "Send this question to Tasos" })).toBeVisible();
+  });
+});
+
 test.describe("the terminal's questions without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
