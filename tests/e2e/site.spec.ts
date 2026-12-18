@@ -1194,8 +1194,10 @@ test.describe("the work page", () => {
   // undoes, and Work marks it.
   const nav = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Main" });
   const top = (page: import("@playwright/test").Page) => page.evaluate(() => Math.round(scrollY));
+  // Polled: a link in the terminal's answer loads the page anew, and its address changes before the page's first
+  // script has run, which sets the view before anything is drawn.
   const cardsShown = async (page: import("@playwright/test").Page) => {
-    expect(await page.evaluate(() => document.documentElement.dataset.workView)).toBe("cards");
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.workView)).toBe("cards");
     await expect(page.locator("#work").getByRole("button", { name: "Cards" })).toHaveAttribute("aria-pressed", "true");
   };
 
