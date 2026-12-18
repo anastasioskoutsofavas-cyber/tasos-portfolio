@@ -108,12 +108,15 @@ function visitStore(): Storage | null {
   }
 }
 
-/** This load's welcome for the home page's title (nextWelcome), picked once a load; null in the static page. */
+/**
+ * This load's welcome for the home page's title (nextWelcome): picked once a load, when the home page first wants it,
+ * so a load of any other page leaves the visit's turn where it was. Null in the static page, and wherever unwanted.
+ */
 let welcomed: string | undefined;
-const useWelcome = () =>
+const useWelcome = (wanted: boolean) =>
   useSyncExternalStore(
     () => () => {},
-    () => (welcomed ??= nextWelcome(visitStore())),
+    () => (wanted ? (welcomed ??= nextWelcome(visitStore())) : null),
     () => null,
   );
 
@@ -229,10 +232,10 @@ export function HeroWindow({
   // Another page keeps the window as it is, full screen included (the owner: every mode carries from page to
   // page); its title names the new page.
   const path = usePathname();
-  const welcome = useWelcome();
+  const trail = crumbs(path);
+  const welcome = useWelcome(trail.length === 0);
   const weather = useWeather();
   const sky = weather && skyIcon(weather);
-  const trail = crumbs(path);
   // Where you are, after the name; at home, this load's welcome (unseen in the static page, until the browser picks it).
   const place = trail.length ? trail.join(" — ") : welcome;
 

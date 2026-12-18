@@ -1637,6 +1637,18 @@ test.describe("hero window", () => {
     await expect.poll(said).toBe((first + 3) % WELCOME.length);
   });
 
+  test("only the home page takes a welcome's turn: a load of any other page leaves it where it was", async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.getItem("terminal:welcome") ?? sessionStorage.setItem("terminal:welcome", "2"));
+    await page.clock.setFixedTime(new Date("2026-12-17T16:48:00Z"));
+    for (const path of ["/cv/", "/work/voy/", "/design-system/"]) {
+      await page.goto(path);
+      await expect(page.locator(W).locator("[data-title]")).toContainText("London 16:48");
+      expect(await page.evaluate(() => sessionStorage.getItem("terminal:welcome")), path).toBe("2");
+    }
+    await page.goto("/");
+    await expect(page.locator(W).locator("[data-title]")).toHaveText(`Tasos — ${WELCOME[3]} — London 16:48`);
+  });
+
   test("its title shows London's sky after the time: an icon in the title's colour, and the temperature", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-12-17T16:48:00Z"));
     await page.route("**/api/weather.php", (r) => r.fulfill({ json: { t: 8, code: 61, day: true } }));
