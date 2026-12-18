@@ -10,10 +10,40 @@
 .hero {
   position: sticky;
   top: calc(var(--term-inset) + var(--term-bar));
-  /* The window's height below its bar, up to the hero's max; the portrait fills it. */
-  min-height: min(calc(100svh - 2 * var(--term-inset) - var(--term-bar)), var(--hero-max));
+  /* The window's height below its bar, up to the hero's max; the portrait fills it. The scroll that covers it is
+     as long, so its easing back (below) runs over the same span. */
+  --hero-span: min(calc(100svh - 2 * var(--term-inset) - var(--term-bar)), var(--hero-max));
+  min-height: var(--hero-span);
   overflow: hidden;
   overflow: clip;
+}
+
+/*
+ * As the work comes up over it, the hero eases back into the work's ground: a veil in the pane's colour fades in
+ * over it, while the portrait drifts up slower than the page and shrinks a little (hero.module.css). The page's
+ * scroll drives both, in CSS alone, where the browser can (Safari 26, Chrome, Firefox 159); elsewhere, and for
+ * visitors who turn motion down, the hero keeps still, as before. The check asks for the range as well as the
+ * timeline, which leaves out half-built support.
+ */
+@supports (animation-timeline: scroll()) and (animation-range: normal) {
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-color: var(--color-editor);
+    opacity: 0;
+    animation: hero-veil 1ms linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 var(--hero-span);
+  }
+}
+
+@keyframes hero-veil {
+  to {
+    opacity: 1;
+  }
 }
 
 .panel {

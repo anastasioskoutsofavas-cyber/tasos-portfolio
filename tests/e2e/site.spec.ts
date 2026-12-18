@@ -2468,6 +2468,74 @@ test.describe("the home page as you scroll", () => {
       const workEnd = (await work.boundingBox())!;
       expect(heroEnd.y + heroEnd.height).toBeLessThanOrEqual(workEnd.y + workEnd.height + 1);
     });
+
+  // The owner's yes to the preview (18 Dec): as the work comes up, the hero eases back into the work's ground, in CSS
+  // alone, driven by the page's scroll.
+  const easing = (page: import("@playwright/test").Page) =>
+    page.evaluate(() => {
+      const hero = document.querySelector("main > header")!;
+      const frame = hero.querySelector<HTMLElement>("figure > div")!;
+      const veil = getComputedStyle(hero, "::after");
+      const t = getComputedStyle(frame).transform;
+      const m = new DOMMatrix(t === "none" ? undefined : t);
+      return {
+        veil: veil.content === "none" ? 0 : Number(veil.opacity),
+        colour: veil.backgroundColor,
+        work: getComputedStyle(document.querySelector("#work")!).backgroundColor,
+        scale: m.a,
+        drift: m.f / frame.offsetHeight,
+      };
+    });
+  const scrollTo = (page: import("@playwright/test").Page, y: number) => page.evaluate((y) => window.scrollTo(0, y), y);
+  const heroSpan = (page: import("@playwright/test").Page) => page.locator("main > header").evaluate((h) => h.getBoundingClientRect().height);
+
+  test("as the work comes up, the hero eases back: a veil in the work's ground fades in, and the portrait drifts up and shrinks a little", async ({ page }) => {
+    await page.goto("/");
+    const span = await heroSpan(page);
+    for (const theme of ["light", "dark"]) {
+      if (theme === "dark") await page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" }).click();
+      for (const f of [0, 0.5, 1]) {
+        await scrollTo(page, Math.round(span * f));
+        await expect.poll(async () => (await easing(page)).veil, `${theme}, ${f} of the way`).toBeCloseTo(f, 1);
+        const e = await easing(page);
+        expect(e.scale, `${theme}, ${f} of the way`).toBeCloseTo(1 - 0.06 * f, 2);
+        expect(e.drift, `${theme}, ${f} of the way`).toBeCloseTo(-0.12 * f, 2);
+        // The veil is the work's own ground, so the hero eases back into the work as the work covers it.
+        if (f > 0) expect(e.colour, theme).toBe(e.work);
+      }
+      await scrollTo(page, 0);
+    }
+  });
+
+  test("with motion turned down, the hero keeps still under the work: no veil, no drift", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await scrollTo(page, Math.round(await heroSpan(page)));
+    await page.waitForTimeout(200);
+    expect(await easing(page)).toMatchObject({ veil: 0, scale: 1, drift: 0 });
+  });
+
+  test("the hero's veil stays under the terminal and the work, and takes no click", async ({ page }) => {
+    await page.goto("/");
+    const span = await heroSpan(page);
+    for (const f of [0.5, 1]) {
+      await scrollTo(page, Math.round(span * f));
+      await expect.poll(async () => (await easing(page)).veil, `${f} of the way`).toBeCloseTo(f, 1);
+      const hit = await page.evaluate(() => {
+        const win = document.querySelector("[data-window]")!.getBoundingClientRect();
+        const work = document.querySelector("#work")!.getBoundingClientRect();
+        const atWindow = document.elementFromPoint(win.x + win.width / 2, win.y + win.height / 2);
+        // Just inside the work's top edge, at the far side from the window.
+        const atWork = document.elementFromPoint(work.right - 24, Math.max(work.top, 0) + 8);
+        return {
+          window: !!atWindow?.closest("[data-window]"),
+          work: !!atWork?.closest("#work"),
+          click: getComputedStyle(document.querySelector("main > header")!, "::after").pointerEvents,
+        };
+      });
+      expect(hit, `${f} of the way`).toEqual({ window: true, work: true, click: "none" });
+    }
+  });
 });
 
 test.describe("hero word-portrait", () => {

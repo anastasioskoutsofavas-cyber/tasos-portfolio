@@ -31,6 +31,25 @@
   aspect-ratio: 1;
 }
 
+/* As the work comes up over the hero, the portrait drifts up slower than the page and shrinks a little, while the
+   hero's veil fades in (page.module.css, which holds the span). For visitors who turn motion down the site stops
+   every animation (globals.css), so the hero stays still, as before. */
+@supports (animation-timeline: scroll()) and (animation-range: normal) {
+  @media (prefers-reduced-motion: no-preference) {
+    .frame {
+      animation: portrait-recede 1ms linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 var(--hero-span, 100svh);
+    }
+  }
+}
+
+@keyframes portrait-recede {
+  to {
+    transform: translateY(-12%) scale(0.94);
+  }
+}
+
 .still,
 .canvas {
   position: absolute;
