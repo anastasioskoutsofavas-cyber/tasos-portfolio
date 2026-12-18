@@ -565,6 +565,10 @@ describe("the matcher's rules", () => {
     expect(id("how quickly does the page load?")).toBe("skill-accessibility");
   });
 
+  it("reads a request for code as a request for work, not as a question off the subject", () => {
+    for (const q of ["could you write code for me?", "write code for me"]) expect(id(q), q).toBe("services");
+  });
+
   it("answers echo with what was written ahead of time, never with the visitor's words", () => {
     for (const q of ["echo hello there", "echo $PATH", "echo"]) {
       const r = ask(q);

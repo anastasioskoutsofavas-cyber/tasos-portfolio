@@ -340,8 +340,9 @@ export const knowledge: Entry[] = [
     topic: "skills",
     match: ["python", "code in python", "write python", "python scripts"],
     answer:
-      "Where a tool needs it: the Word-ASCII skill that draws my portrait with words runs on Python and OpenCV. Day to day I work in TypeScript, HTML and CSS, with PHP where a site needs a server.",
+      "The Word-ASCII skill I made, which draws my portrait with words, runs on Python and OpenCV. Day to day I work in TypeScript, HTML and CSS, with PHP where a site needs a server. For more on Python, send me the question.",
     links: [wordAscii],
+    handover: true,
   },
   {
     id: "tools",
@@ -364,7 +365,7 @@ export const knowledge: Entry[] = [
     topic: "skills",
     match: ["mobile", "mobile app", "mobile apps", "ios", "android", "react native", "native app", "native apps", "app development", "responsive", "responsive design", "mobile first"],
     answer:
-      "For the web: sites that work on any screen. On a phone, this site’s window becomes the screen, and Honda Motorcycles Greece’s mobile site, made to look and feel like an app, is in the work. Native iOS and Android apps aren’t on my CV, so send me the question if that’s what you need.",
+      "Sites that work on any screen are in the work: on a phone, this site’s window becomes the screen, and Honda Motorcycles Greece’s mobile site was made to look and feel like an app. I haven’t written an answer about native iOS or Android apps here, so send me the question.",
     links: [study("honda-mobile", "Honda Mobile Site")],
     handover: true,
   },
@@ -460,7 +461,7 @@ export const knowledge: Entry[] = [
     topic: "this site",
     match: [],
     line: /^(?:top|htop|btop|ps|ps aux|ps ef|uptime|df|df h|du sh)$/,
-    answer: "PID 1: tasos, design engineering, up since 2002. Nothing else runs here but this window, waiting for your question.",
+    answer: "PID 1: tasos, design, up since 2002. Nothing else runs here but this window, waiting for your question.",
   },
   {
     id: "ping",
@@ -929,7 +930,7 @@ export const knowledge: Entry[] = [
     id: "site-type",
     topic: "this site",
     match: ["what font", "which font", "font is this", "this font", "the font", "typeface", "what typeface", "jetbrains", "jetbrains mono", "same size", "font size", "one size", "monospace", "mono font"],
-    answer: `JetBrains Mono, self-hosted, for every word, in one size: ${tokens.type.body.size}/${tokens.type.body.line}px. A page’s title is its double, as a terminal draws big letters, and headings are told apart by their prompt, weight and colour, never by size.`,
+    answer: `JetBrains Mono, self-hosted, for every word on the pages, in one size: ${tokens.type.body.size}/${tokens.type.body.line}px, from the list to the CV. A page’s title is its double, ${tokens.type.display[0].size}/${tokens.type.display[0].line}px, as a terminal draws big letters, and headings are told apart by their prompt, weight and colour, never by size. This window keeps its own size, in SF Mono where Safari has it, as Terminal does.`,
     links: [styleGuide],
   },
   {
@@ -937,7 +938,7 @@ export const knowledge: Entry[] = [
     topic: "this site",
     match: ["colour", "colours", "color", "colors", "palette", "colour palette", "color palette", "colour scheme", "color scheme", "cyan", "why cyan", "brand colours", "brand colors", "what colours", "what colors", "what colour", "what color"],
     answer:
-      "Black and white, and one action colour, cyan. Highlighting is the colour of the letters, never a block, and each kind of work has one of Claude Code’s colours, always written out, so colour is never the only sign. Every text colour passes WCAG AA, in light and in dark.",
+      "Black and white, and one action colour, cyan. Highlighting is the colour of the letters, never a block, and each kind of work has one of Claude Code’s colours, always written out, so colour is never the only sign. Every text colour in the design tokens passes WCAG AA on its ground, in light and in dark.",
     links: [styleGuide],
   },
   {
@@ -953,14 +954,14 @@ export const knowledge: Entry[] = [
     topic: "this site",
     match: ["traffic lights", "the lights", "lights", "red yellow and green", "dots", "red dot", "yellow dot", "green dot", "red button", "green button", "yellow button", "close this", "close the window", "close the terminal", "close window", "minimise", "minimize", "full screen", "fullscreen", "maximise", "maximize", "move the window", "resize"],
     answer:
-      "The Terminal’s lights work as a Mac’s do: red closes the window into a tab at the bottom of the screen, which opens it again; yellow folds it up to its title bar; green fills the screen, and green again, or Esc, puts it back. Drag its title bar to move it, and any edge to resize it. The lights in the site’s own title bar are outlines: they close nothing.",
+      "The Terminal’s lights work as a Mac’s do: red closes the window into a tab at the bottom of the screen, which opens it again; yellow folds it up to its title bar; green fills the screen, and green again, or Esc, puts it back. On a wider screen, drag its title bar to move it, and any edge or corner to resize it. The lights in the site’s own title bar are outlines: they close nothing.",
   },
   {
     id: "portrait",
     topic: "this site",
     match: ["portrait", "your portrait", "your face", "the picture", "picture", "made of words", "made of text", "ascii art", "ascii portrait", "word portrait", "your photo", "photo of you", "portrait made", "portrait drawn"],
     answer:
-      "It’s drawn with words from my profile: my name, my headline, my skills and the companies I’ve worked with. It decodes in, glitches quietly, and under the pointer lights the words around it in the site’s colours. The tool that draws it is a free skill for Claude: type word ascii.",
+      "It’s drawn with words from my profile, my name and my headline among them. It decodes in, glitches quietly, and under the pointer lights the words around it in the site’s colours. The tool that draws it is a free skill for Claude: type word ascii.",
     links: [wordAscii],
   },
   {
@@ -968,7 +969,7 @@ export const knowledge: Entry[] = [
     topic: "this site",
     match: ["cookies", "cookie", "tracking", "track me", "tracking me", "analytics", "logged", "is this logged", "logging", "privacy", "gdpr", "my data", "personal data", "data protection", "do you store", "spying", "spy", "gdpr compliant", "use cookies", "do with my data"],
     answer:
-      "This site sets no cookies of its own and runs no analytics. Your light or dark choice is kept in your own browser, and so is the Terminal’s conversation, for your visit. Questions are kept to improve the answers, never who asked.",
+      "This site sets no cookies of its own and runs no analytics. Your light and dark choices, the site’s and the Terminal’s, are kept in your own browser, and for your visit, so are the Terminal’s conversation and window. Questions are kept to improve the answers, never who asked.",
   },
   {
     id: "site-build",
@@ -999,7 +1000,7 @@ export const knowledge: Entry[] = [
   {
     id: "services",
     topic: "work",
-    match: ["website", "my website", "build my", "my project", "services", "what can you do", "help me", "redesign", "migrate", "migration", "off webflow", "my site", "build me", "my startup", "my business", "my company", "project for you", "have a project"],
+    match: ["website", "my website", "build my", "my project", "services", "what can you do", "help me", "redesign", "migrate", "migration", "off webflow", "my site", "build me", "my startup", "my business", "my company", "code for me", "write code", "project for you", "have a project"],
     answer:
       "Through Outboxed I take on projects: websites and products designed and built AI-first, design systems from tokens to components, moves from Webflow to Astro or Next.js, and accessibility and performance audits. Type message and tell me about it.",
     links: [{ label: "outboxed.net", href: "https://outboxed.net/" }],
@@ -1143,7 +1144,7 @@ export const knowledge: Entry[] = [
   {
     id: "off-topic",
     topic: "this site",
-    match: ["capital of", "president", "prime minister", "recipe", "recipes", "translate", "translation", "to spanish", "to french", "homework", "quantum", "physics", "chemistry", "world cup", "the news", "news today", "bitcoin", "bitcoin price", "stock price", "share price", "lottery", "code for me", "essay", "football score"],
+    match: ["capital of", "president", "prime minister", "recipe", "recipes", "translate", "translation", "to spanish", "to french", "homework", "quantum", "physics", "chemistry", "world cup", "the news", "news today", "bitcoin", "bitcoin price", "stock price", "share price", "lottery", "essay", "football score"],
     line: /^(?:(?:what s|what is|whats|calculate|solve) )?\d+(?: (?:plus|minus|times|x|by|divided by|over|and))? \d+$|^\d+$/,
     answer: "That’s outside what I wrote answers for: this terminal only knows my work. Ask me about my roles, my skills or the projects.",
   },

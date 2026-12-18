@@ -644,7 +644,7 @@ export const TRAIN: [question: string, expected: Expected][] = [
   ["what's the news today", "off-topic"],
   ["can you do my homework", "off-topic"],
   ["explain quantum physics", "off-topic"],
-  ["write code for me", "off-topic"],
+  ["write code for me", "services"],
   ["what operating system do you use", "none"],
   ["asdfgh", "none"],
   [".", "none"],

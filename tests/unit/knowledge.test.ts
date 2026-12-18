@@ -58,6 +58,25 @@ describe("the Terminal's written answers", () => {
     expect(privacy).not.toMatch(/flood|limit|hash|salt|server|nothing (is )?(kept|stored)|we don.t (keep|store)/i);
   });
 
+  it("never call the portrait's words my skills: the portrait keeps words the site doesn't claim", () => {
+    // "a free skill for Claude" is the tool; "my skills" would vouch for every word drawn.
+    expect(entry("portrait").answer).not.toMatch(/my skills/i);
+  });
+
+  it("hand over what the CV doesn't show, without leaning to a yes or a no", () => {
+    // Native apps and Python: the site shows sites for any screen and one tool in Python, nothing more.
+    for (const id of ["mobile", "python"]) {
+      const e = entry(id);
+      expect(e.handover, id).toBe(true);
+      expect(e.answer, id).not.toMatch(/\b(yes|no|never|expert)\b|aren.t on my CV|isn.t on my CV|where a tool needs it/i);
+    }
+  });
+
+  it("describe moving and resizing the window only where it can be done", () => {
+    // Under the wide width the window is the screen: it neither drags sideways nor resizes (HeroWindow.tsx).
+    expect(entry("lights").answer).toMatch(/On a wider screen, drag/);
+  });
+
   it("keep the answer about what the Terminal is, word for word", () => {
     expect(entry("bot").answer).toBe(
       "Not a live AI: I wrote every answer here ahead of time, from my CV and case studies, and the terminal matches your words to the right one. So nothing gets made up, and there’s no prompt to bend. What it can’t answer, it offers to send to me.",
