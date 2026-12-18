@@ -9,7 +9,7 @@
  * answer's name. Never kept: who asked (no address, no time of day, no browser). The web can't read the log
  * (.htaccess), and the deploy never removes it (scripts/deploy.sh).
  *
- * Written for PHP 7.4 and later.
+ * Written for PHP 7.0 and later, as the site's other handlers are (tests/unit/php-compat.test.ts).
  */
 
 const ASKED_ORIGIN = 'https://tasos.outboxed.net';

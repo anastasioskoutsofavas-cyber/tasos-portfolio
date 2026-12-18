@@ -10,7 +10,7 @@
  * Open-Meteo can't be reached, it tries again after five minutes, and the last reading serves for up to six hours;
  * after that, 503, and the terminal says it can't see the sky.
  *
- * Written for PHP 7.0 and later, as the site's other handlers are: no nullable types (tests/unit/weather-php.test.ts).
+ * Written for PHP 7.0 and later, as the site's other handlers are (tests/unit/php-compat.test.ts).
  */
 
 const WEATHER_SOURCE = 'https://api.open-meteo.com/v1/forecast?latitude=51.5072&longitude=-0.1276&current=temperature_2m,weather_code,is_day&timezone=Europe%2FLondon';

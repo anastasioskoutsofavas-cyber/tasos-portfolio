@@ -3,7 +3,8 @@
  * The footer's contact handler, as one function so it can be tested from the command line
  * (tests/unit/contact-php.test.ts). contact.php hands it the request, the settings and PHP's mail().
  *
- * Written for PHP 7.4 and later. The checks match src/lib/contact.ts, which the visitor meets first.
+ * Written for PHP 7.0 and later, as the site's other handlers are (tests/unit/php-compat.test.ts). The checks match
+ * src/lib/contact.ts, which the visitor meets first.
  */
 
 const CONTACT_TOPICS = [

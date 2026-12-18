@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -125,13 +125,5 @@ describe("the weather handler on the server", () => {
   it("is weather.php alone: its library doesn't answer the web", () => {
     const rules = readFileSync("public/api/.htaccess", "utf8");
     expect(rules).toMatch(/<FilesMatch "\^\(contact\|asked\|weather\)-\.\+\\\.php\$">\s*Require all denied\s*<\/FilesMatch>/);
-  });
-});
-
-describe("the site's PHP", () => {
-  // Every server file is written for PHP 7.0 and later, as the contact handler and the question log are.
-  it("keeps to PHP 7.0's syntax: no nullable types", () => {
-    for (const file of readdirSync("public/api").filter((f) => f.endsWith(".php")))
-      expect(readFileSync(join("public/api", file), "utf8"), file).not.toMatch(/[(,:]\s*\?(?:string|array|int|float|bool|callable|iterable|object|self)\b/);
   });
 });
