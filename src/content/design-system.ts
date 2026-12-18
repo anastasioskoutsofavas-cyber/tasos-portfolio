@@ -24,7 +24,7 @@ export const designSystem = {
   note: "The look follows macOS Terminal and Claude Code; not affiliated with Apple or Anthropic.",
   window: {
     title: "The window",
-    text: `On phones the window is the screen. From ${tm.wideFrom}px it sits ${tm.wide.inset}px in from the browser’s edges on a grey desk, with ${tm.wide.radius}px corners and a ${tm.wide.border}px outline. Its title bar is ${tm.bar}px tall: the close, minimise and zoom lights, the page’s path as the title, and the sections.`,
+    text: `On phones the window is the screen. From ${tm.wideFrom}px it sits ${tm.wide.inset}px in from the browser’s edges on a grey desk, with ${tm.wide.radius}px corners and a ${tm.wide.border}px outline. Its title bar is ${tm.bar}px tall: three lights, the page’s path as the title, and the sections. The bar’s lights close nothing, so they’re outlines in the menu’s grey, as the moon is; only the Terminal’s lights, which work, are filled.`,
     tokens: [
       { token: "--term-inset", phone: `${tm.phone.inset}px`, wide: `${tm.wide.inset}px` },
       { token: "--term-radius", phone: `${tm.phone.radius}px`, wide: `${tm.wide.radius}px` },
@@ -33,7 +33,7 @@ export const designSystem = {
       {
         token: "--term-light",
         both: [
-          `${tm.light}px lights, ${tm.lightGap}px apart: `,
+          `${tm.light}px lights, ${tm.lightGap}px apart: outlines in the bar; in the Terminal, where they work, `,
           { code: tokens.window.close },
           " ",
           { code: tokens.window.minimise },

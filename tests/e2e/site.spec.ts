@@ -2022,6 +2022,48 @@ test("a visitor's choices hold from the first paint: dark mode, the terminal's c
   for (const s of seen) expect(s.split(": ")[1], s).toBe("dark matches list");
 });
 
+// The owner: the title bar's lights do nothing, so they're outlines in the menu's grey, as its moon is, and only the
+// Terminal's, which close, minimise and go full screen, are filled in their colours.
+test.describe("the title bar's lights", () => {
+  for (const theme of ["light", "dark"] as const) {
+    test(`are outlines in the menu's grey, not filled like the Terminal's working lights (${theme})`, async ({ page }) => {
+      await page.goto("/");
+      const bar = page.locator("[data-navbar]");
+      if (theme === "dark") {
+        await bar.getByRole("switch", { name: "Dark mode" }).click();
+        await expect(bar.getByRole("switch", { name: "Dark mode" })).toHaveAttribute("aria-checked", "true");
+      }
+      const look = await bar.evaluate((b) => ({
+        menu: getComputedStyle(b.querySelector("nav a:not([aria-current])")!).color,
+        lights: [...b.querySelectorAll(":scope > span[aria-hidden='true'] > i")].map((i) => {
+          const c = getComputedStyle(i);
+          return { fill: c.backgroundColor, line: c.borderTopStyle, width: parseFloat(c.borderTopWidth), colour: c.borderTopColor, size: i.getBoundingClientRect().width };
+        }),
+      }));
+      expect(look.lights).toHaveLength(3);
+      for (const light of look.lights) {
+        expect(light.fill).toBe("rgba(0, 0, 0, 0)");
+        expect(light.line).toBe("solid");
+        expect(light.width).toBeGreaterThanOrEqual(1);
+        expect(light.colour).toBe(look.menu);
+        expect(light.size).toBe(12);
+      }
+      const working = await page
+        .locator("[data-window] [data-light]")
+        .evaluateAll((ls) => ls.map((l) => getComputedStyle(l, "::before").backgroundColor));
+      expect(working).toEqual(["rgb(255, 95, 87)", "rgb(254, 188, 46)", "rgb(40, 200, 64)"]);
+    });
+  }
+
+  test("the style guide draws the bar as it is: its lights are outlines too", async ({ page }) => {
+    await page.goto("/design-system/");
+    const fills = await page
+      .locator("section[aria-labelledby='window'] [aria-hidden='true'] span > i")
+      .evaluateAll((is) => is.map((i) => [getComputedStyle(i).backgroundColor, getComputedStyle(i).borderTopStyle]));
+    expect(fills).toEqual(Array(3).fill(["rgba(0, 0, 0, 0)", "solid"]));
+  });
+});
+
 test.describe("hero window", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
   const W = "[data-window]";

@@ -1,5 +1,5 @@
 /*
- * The terminal window's title bar: the close, minimise and zoom lights, the path as the title, and the sections.
+ * The terminal window's title bar: three lights, the path as the title, and the sections.
  * Fixed at the top of the window; every value comes from the tokens.
  */
 .bar {
@@ -18,24 +18,21 @@
   background: var(--color-paper);
 }
 
+/*
+ * The lights close nothing here, so they're outlines in the menu's grey, as its moon is (the owner: so no one takes
+ * them for the Terminal's, which work and are filled in their colours).
+ */
 .lights {
   display: flex;
   gap: var(--term-light-gap);
+  color: var(--color-muted);
 }
 
 .lights i {
   width: var(--term-light);
   height: var(--term-light);
+  border: 1px solid currentColor;
   border-radius: 50%;
-  background: var(--window-close);
-}
-
-.lights i:nth-child(2) {
-  background: var(--window-minimise);
-}
-
-.lights i:nth-child(3) {
-  background: var(--window-zoom);
 }
 
 .title {
