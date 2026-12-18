@@ -213,13 +213,17 @@
 }
 
 /* The sky's icon and the temperature, after the time: the icon as tall as the title's letters. */
+/* The temperature lines up by its words (baseline), so it sits on the line of the rest of the title. Lined up by
+   its first item, the icon, the box sat on the icon's bottom edge, which lifted the degrees 2px and the clock's line
+   with them. The icon is centred on the line, which in this font is the middle of the digits. */
 .sky {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 3px;
 }
 
 .sky svg {
+  align-self: center;
   width: 14px;
   height: 14px;
 }

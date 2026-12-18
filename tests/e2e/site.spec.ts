@@ -1666,6 +1666,37 @@ test.describe("hero window", () => {
     expect(height).toBe(14);
   });
 
+  test("its title keeps the temperature on the line of every other word, the sky icon centred on its digits", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-17T16:48:00Z"));
+    await page.route("**/api/weather.php", (r) => r.fulfill({ json: { t: 10, code: 3, day: true } }));
+    await page.goto("/cv/");
+    const title = page.locator(W).locator("[data-title]");
+    await expect(title).toHaveText("Tasos — CV — London 16:48 10°C");
+    // Each run of words by its own box: words in one font on one line share their top and bottom.
+    const m = await title.evaluate((t) => {
+      const words = (node: Node) => {
+        const r = document.createRange();
+        r.selectNodeContents(node);
+        const { top, bottom } = r.getBoundingClientRect();
+        return { top, bottom, middle: (top + bottom) / 2 };
+      };
+      const spans = [...t.querySelectorAll("span")];
+      const sky = t.querySelector("[data-sky]")!;
+      const icon = sky.querySelector("svg")!.getBoundingClientRect();
+      return {
+        place: words(spans.find((s) => s.textContent?.startsWith("Tasos"))!),
+        time: words(spans.find((s) => s.textContent === "16:48")!),
+        degrees: words([...sky.childNodes].find((n) => n.nodeType === Node.TEXT_NODE)!),
+        icon: (icon.top + icon.bottom) / 2,
+      };
+    });
+    const said = JSON.stringify(m);
+    expect(Math.abs(m.degrees.bottom - m.time.bottom), said).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(m.degrees.top - m.time.top), said).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(m.time.bottom - m.place.bottom), said).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(m.icon - m.degrees.middle), said).toBeLessThanOrEqual(1);
+  });
+
   test("its title shows no weather where there is none to read, as off the live site", async ({ page }) => {
     await page.route("**/api/weather.php", (r) => r.fulfill({ status: 503, body: "" }));
     await page.clock.setFixedTime(new Date("2026-12-17T16:48:00Z"));
