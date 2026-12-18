@@ -106,10 +106,24 @@ describe("the ask-me line's answers", () => {
       expect(ids.has(e.id), e.id).toBe(false);
       ids.add(e.id);
       expect(TOPICS).toContain(e.topic);
-      expect(e.match.length, e.id).toBeGreaterThan(0);
+      // Words to find in a question, or, for a reply such as "busy", a whole line.
+      expect(e.match.length > 0 || e.line instanceof RegExp, e.id).toBe(true);
       expect(e.answer.length, e.id).toBeGreaterThan(20);
       for (const l of e.links ?? []) expect(l.href, e.id).toMatch(/^(\/|https:\/\/(www\.)?linkedin\.com\/|https:\/\/[\w.-]+\.\w+)/);
     }
+  });
+
+  it("answers a day's reply only as a whole line: inside a question the same words ask something else", () => {
+    for (const q of [
+      "are you good at figma?",
+      "is the work any good?",
+      "good design systems?",
+      "fine art direction",
+      "are you busy?",
+      "i'm just looking for your cv",
+      "great work on the booking system",
+    ])
+      expect(id(q), q).not.toMatch(/^day-/);
   });
 
   it("answers the latest job or project from the CV's newest role, so the answer moves with the CV", async () => {
@@ -219,6 +233,24 @@ describe("the ask-me line's answers", () => {
       ["do you work remotely?", "availability"],
       ["nice site", "compliment"],
       ["i love the terminal", "compliment"],
+      // Replies to the nudge's "How's your day going?", typed or chosen: a whole line, as a person answers.
+      ["good", "day-good"],
+      ["Pretty good, thanks!", "day-good"],
+      ["fine", "day-good"],
+      ["i'm good thanks, you?", "day-good"],
+      ["not bad", "day-good"],
+      ["busy", "day-busy"],
+      ["long day", "day-busy"],
+      ["it's been a long day", "day-busy"],
+      ["just looking", "day-browsing"],
+      ["just browsing", "day-browsing"],
+      ["not great", "day-bad"],
+      ["meh", "day-bad"],
+      // ...which never take a real question's place.
+      ["good morning", "hello"],
+      ["i'm busy, what is your process?", "process"],
+      ["we're just looking for a design engineer", "availability"],
+      ["are you busy at the moment?", "availability"],
     ];
     // "reach" is a word for a message, not a slip for "React".
     expect(id("what's the best way to reach you?")).toBe("cmd:contact");

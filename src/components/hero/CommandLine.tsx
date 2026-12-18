@@ -8,11 +8,12 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent,
+  type MouseEvent,
 } from "react";
 import type { Link as AnswerLink } from "@/content/knowledge";
 import { site } from "@/content/site";
 import { thinkingWord } from "@/content/thinking";
-import { ask, type Command } from "@/lib/ask";
+import { ask, type AskResult, type Command } from "@/lib/ask";
 import { asked, sendAsked } from "@/lib/asked";
 import {
   ASK,
@@ -28,19 +29,13 @@ import {
   type Flow,
   type TopicKey,
 } from "@/lib/contact";
+import { NUDGE, suggestionsInOrder } from "@/content/suggestions";
 import { tokens } from "@/tokens/tokens";
 import { Choice } from "@/components/term/Choice";
 import { Message, Result, StatusLine } from "@/components/term/Term";
 import { PlainContact } from "./PlainContact";
 import s from "./command-line.module.css";
 
-/** What the prompt types by itself, in turn, while nobody is typing. */
-const SUGGESTIONS = [
-  "view the work",
-  "open the cv",
-  "send me a message",
-  "ask a question",
-];
 const TOPICS_LINE = "roles, skills, work, process, availability or this site";
 
 /** One question and its answer. Until the answer comes, the turn shows the thinking line with its `word`. */
@@ -59,10 +54,30 @@ type Turn = {
   sent?: boolean;
   /** What the visitor answered, under "Sent": held in the page only, never in the browser's storage. */
   lines?: [string, string][];
+  /** The nudge's answers to "How's your day going?", until one is picked. The nudge has no question of its own. */
+  days?: boolean;
 };
 
 const SPIN = tokens.claude.spinner;
 const TURNS = "terminal:turns";
+/** Set once the visit needs no nudge: it has had one, or the visitor has asked something or begun a message. */
+const AWAKE = "terminal:awake";
+
+function awake(): boolean {
+  try {
+    return sessionStorage.getItem(AWAKE) !== null;
+  } catch {
+    return true;
+  }
+}
+
+function wake(why: "nudged" | "asked") {
+  try {
+    sessionStorage.setItem(AWAKE, why);
+  } catch {
+    // Without the browser's storage it nudges no one: awake() says so.
+  }
+}
 /** The thinking words this visit has seen: none comes round again until all have. */
 const THOUGHTS = "terminal:thinking";
 
@@ -221,25 +236,28 @@ export function CommandLine() {
   const field = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   const idle = !focused && value === "" && !flow;
+  // The suggestions in this visit's order: shuffled once, in the effect below, so the page as built stays the same.
+  const order = useRef<string[] | null>(null);
 
   useEffect(() => {
     if (!idle) return;
+    const suggestions = (order.current ??= suggestionsInOrder());
     let timer: ReturnType<typeof setTimeout>;
     // Reduced motion: the first suggestion, still. Set on a timer, as an effect may not set state as it runs.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      timer = setTimeout(() => setTyped(SUGGESTIONS[0]), 0);
+      timer = setTimeout(() => setTyped(suggestions[0]), 0);
       return () => clearTimeout(timer);
     }
     const { type, hold } = tokens.terminal.typing;
     let i = 0;
     let n = 0;
     const step = () => {
-      const word = SUGGESTIONS[i];
+      const word = suggestions[i];
       if (n <= word.length) {
         setTyped(word.slice(0, n++));
         timer = setTimeout(step, n > word.length ? hold : type);
       } else {
-        i = (i + 1) % SUGGESTIONS.length;
+        i = (i + 1) % suggestions.length;
         n = 0;
         setTyped("");
         timer = setTimeout(step, type * 4);
@@ -248,6 +266,33 @@ export function CommandLine() {
     timer = setTimeout(step, 0);
     return () => clearTimeout(timer);
   }, [idle]);
+
+  // The nudge (src/content/suggestions.ts): once a visit, after a quiet stretch with nothing asked, it asks how the
+  // visitor's day is going. Typing, clicking or scrolling starts the stretch again; it never takes the focus.
+  const quiet = restored && turns.length === 0 && !flow;
+  useEffect(() => {
+    if (!quiet || awake()) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const again = () => {
+      clearTimeout(timer);
+      timer = setTimeout(nudge, NUDGE.after);
+    };
+    const nudge = () => {
+      if (awake()) return;
+      // Not to a window nobody can read, or over a line being typed: after the next quiet stretch, then.
+      const mode = document.querySelector("[data-window]")?.getAttribute("data-mode");
+      if (document.hidden || mode === "closed" || mode === "folded" || field.current?.value) return again();
+      wake("nudged");
+      setTurns((t) => [...t, { id: stamp(), question: "", answer: NUDGE.text, ready: true, days: true }]);
+    };
+    const moves = ["scroll", "pointerdown", "keydown", "wheel", "touchstart"] as const;
+    for (const m of moves) window.addEventListener(m, again, { passive: true });
+    again();
+    return () => {
+      clearTimeout(timer);
+      for (const m of moves) window.removeEventListener(m, again);
+    };
+  }, [quiet]);
 
   const asking = flow !== null;
   const message = flow?.draft.message;
@@ -295,6 +340,7 @@ export function CommandLine() {
 
   /** The questions, from the start or past whatever they were handed: a question becomes the message. */
   function begin(start: Partial<Draft> = {}, said = "message") {
+    wake("asked");
     const f = startFlow(start);
     const left = QUESTIONS - STEPS.indexOf(f.step);
     setOpening({
@@ -429,6 +475,7 @@ export function CommandLine() {
     if (!question) return;
     const r = ask(question);
     setValue("");
+    wake("asked");
     // The question log: on the live site only, without the asker's details (src/lib/asked.ts). Only what is typed
     // here: never the message form's answers.
     const line = asked(question, r, window.location.hostname);
@@ -457,6 +504,20 @@ export function CommandLine() {
     // A link out opens now, while the key press still counts as the visitor's (later, browsers block the tab);
     // the reply links it too, in case they did.
     if (r.kind === "go") window.open(r.href, "_blank", "noopener,noreferrer");
+    respond(question, r);
+  }
+
+  /** The nudge's answer, picked: its reply comes as a typed one's does, but stays out of the question log. */
+  function day(nudge: number, label: string, words: string, e: MouseEvent<HTMLButtonElement>) {
+    setTurns((ts) => ts.map((x) => (x.id === nudge ? { ...x, days: false } : x)));
+    respond(label, ask(words));
+    // The answers go once one is picked, so the focus goes back to the prompt, for what comes next. Not after a
+    // finger's tap (only a keyboard's press has no click count): on a phone, the prompt's keyboard would cover the reply.
+    if (e.detail === 0 || !window.matchMedia("(pointer: coarse)").matches) focusTo.current = "prompt";
+  }
+
+  /** A line's turn: it thinks for a moment, as Claude Code does, then the answer takes the thinking line's place. */
+  function respond(question: string, r: AskResult) {
     const word = nextThought();
     const turn: Turn =
       r.kind === "go"
@@ -495,7 +556,6 @@ export function CommandLine() {
               handover: true,
             };
     setTurns((t) => [...t, turn]);
-    // It thinks for a moment, as Claude Code does, then the answer takes the thinking line's place.
     const wait = pause();
     setTimeout(
       () =>
@@ -529,7 +589,7 @@ export function CommandLine() {
       <div className={s.log} role="log" aria-live="polite" aria-label="Answers">
         {turns.map((t) => (
           <div key={t.id} className={s.turn}>
-            <p className={s.asked}>{t.question}</p>
+            {t.question && <p className={s.asked}>{t.question}</p>}
             {!t.ready && t.word && <Thinking word={t.word} />}
             {t.ready && (
               <Message tone={t.sent ? "green" : undefined}>
@@ -567,6 +627,17 @@ export function CommandLine() {
                 >
                   Send this question to Tasos
                 </button>
+              </Result>
+            )}
+            {t.ready && t.days && (
+              <Result>
+                <span className={s.days}>
+                  {NUDGE.days.map(([label, words]) => (
+                    <button key={label} type="button" className={s.handover} onClick={(e) => day(t.id, label, words, e)}>
+                      {label}
+                    </button>
+                  ))}
+                </span>
               </Result>
             )}
             {t.ready && t.write && (

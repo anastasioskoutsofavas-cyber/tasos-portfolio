@@ -300,3 +300,10 @@
     display: none;
   }
 }
+
+/* The nudge's answers, side by side as a line of choices. */
+.days {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: 2ch;
+}

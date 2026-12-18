@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { VIEW_KEY, type WorkView } from "../../src/lib/work-view";
+import { SUGGESTIONS } from "../../src/content/suggestions";
 
 /** Opens the home page's work as a visitor who chose this view, whatever the window's width. */
 const choose = (page: import("@playwright/test").Page, view: WorkView) =>
@@ -1805,6 +1806,193 @@ test.describe("hero window", () => {
   });
 });
 
+test.describe("the greeting", () => {
+  test.use({ timezoneId: "Europe/London" });
+  const greeting = (page: import("@playwright/test").Page) => page.locator("[data-greeting]");
+
+  for (const [hour, words] of [
+    [9, "Good morning!"],
+    [15, "Good afternoon!"],
+    [20, "Good evening!"],
+    [2, "Hello!"],
+  ] as const)
+    test(`greets by the visitor's own time of day: ${words} at ${hour}:00`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(Date.UTC(2027, 0, 15, hour)));
+      await page.goto("/");
+      await expect(greeting(page)).toHaveText(new RegExp(`^${words} I’m an AI-first Design Engineer`));
+    });
+
+  test("is right from the first paint: the script beside it greets before the page's code has loaded", async ({ page }) => {
+    await page.route("**/_next/static/chunks/**", (route) => route.abort());
+    await page.clock.setFixedTime(new Date(Date.UTC(2027, 0, 15, 20)));
+    await page.goto("/");
+    await expect(greeting(page)).toHaveText(/^Good evening! I’m an AI-first Design Engineer/);
+  });
+
+  test("keeps to the time of day when you come back to the home page from another", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(Date.UTC(2027, 0, 15, 20)));
+    await page.goto("/cv/");
+    await expect(greeting(page)).toHaveText(/^Good evening! I’m an AI-first Design Engineer/);
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Tasos:" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("h1[data-greeting]")).toHaveText(/^Good evening! I’m an AI-first Design Engineer/);
+  });
+
+  for (const width of [1440, 375])
+    test(`its longest words take no more room than hello at ${width}px: the window fits as it did`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      // The greeting's lines, and how far the window's inside scrolls (a phone's does: its window is smaller than its
+      // words). Inside the window, that is: its frame's resize grips reach a few pixels past its edge by design.
+      const fit = () =>
+        page.locator("[data-window] textarea").evaluate((el) => {
+          let b: Element | null = el;
+          while (b && !b.hasAttribute("data-window") && b.scrollHeight <= b.clientHeight + 1) b = b.parentElement;
+          const words = document.querySelector("[data-greeting]")!;
+          return {
+            lines: Math.round(words.getBoundingClientRect().height / parseFloat(getComputedStyle(words).lineHeight)),
+            over: !b || b.hasAttribute("data-window") ? 0 : b.scrollHeight - b.clientHeight,
+          };
+        });
+      await page.clock.setFixedTime(new Date(Date.UTC(2027, 0, 15, 2)));
+      await page.goto("/");
+      await expect(greeting(page)).toHaveText(/^Hello!/);
+      const hello = await fit();
+      await page.clock.setFixedTime(new Date(Date.UTC(2027, 0, 15, 15)));
+      await page.reload();
+      await expect(greeting(page)).toHaveText(/^Good afternoon!/);
+      expect(await fit()).toEqual(hello);
+      if (width >= 1024) expect(hello.over).toBe(0);
+    });
+
+  test("says hello without JavaScript", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(greeting(page)).toHaveText(/^Hello! I’m an AI-first Design Engineer/);
+    await context.close();
+  });
+});
+
+test.describe("the nudge", () => {
+  const NUDGE = "Still there? This cursor has blinked about forty times waiting for you. How’s your day going?";
+
+  test("after a quiet stretch it asks how the visitor's day is going, with three answers, once a visit, and never takes the focus", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    // Found by its role attribute: an empty log is hidden until it holds something.
+    const log = win.locator('[role="log"]');
+    await page.clock.fastForward(30_000);
+    await expect(log).not.toContainText("Still there?");
+    await page.clock.fastForward(20_000);
+    await expect(log).toContainText(NUDGE);
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    for (const answer of ["Good", "Busy", "Just looking"]) await expect(win.getByRole("button", { name: answer, exact: true })).toBeVisible();
+    await win.getByRole("button", { name: "Busy", exact: true }).click();
+    await page.clock.fastForward(3_000);
+    await expect(log).toContainText("Then I’ll keep it short");
+    // Once a visit: a reload keeps the one it said, and says no other.
+    await page.reload();
+    await page.clock.fastForward(60_000);
+    await expect(log.getByText(NUDGE)).toHaveCount(1);
+  });
+
+  test("an answer picked by keyboard leaves the focus at the prompt; a finger's leaves the phone's keyboard shut", async ({ page, browser }) => {
+    await page.clock.install();
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    await page.clock.fastForward(50_000);
+    await win.getByRole("button", { name: "Good", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(win.getByRole("textbox", { name: /Ask a question/ })).toBeFocused();
+
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const tap = await phone.newPage();
+    await tap.clock.install();
+    await tap.goto("/");
+    const win2 = tap.locator("[data-window]");
+    await tap.clock.fastForward(50_000);
+    await win2.getByRole("button", { name: "Busy", exact: true }).tap();
+    await tap.clock.fastForward(3_000);
+    await expect(win2.locator('[role="log"]')).toContainText("Then I’ll keep it short");
+    expect(await tap.evaluate(() => document.activeElement?.tagName)).not.toBe("TEXTAREA");
+    await phone.close();
+  });
+
+  test("waits while the visitor reads: a scroll starts the quiet stretch again", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/");
+    const log = page.locator('[data-window] [role="log"]');
+    await page.clock.fastForward(30_000);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await page.clock.fastForward(20_000);
+    await expect(log).not.toContainText("Still there?");
+    await page.clock.fastForward(30_000);
+    await expect(log).toContainText("Still there?");
+  });
+
+  test("never nudges after a conversation, through a reload too", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("what is your process?");
+    await field.press("Enter");
+    await page.clock.fastForward(3_000);
+    await expect(win.locator('[role="log"]')).toContainText("Systematically.");
+    await page.reload();
+    await page.clock.fastForward(60_000);
+    await expect(win.locator('[role="log"]')).toContainText("Systematically.");
+    await expect(win.locator('[role="log"]')).not.toContainText("Still there?");
+  });
+
+  test("never nudges a visitor who has typed, or whose window is closed", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("hi");
+    await field.press("Enter");
+    await page.clock.fastForward(60_000);
+    await expect(win.locator('[role="log"]')).not.toContainText("Still there?");
+
+    const other = await page.context().newPage();
+    await other.clock.install();
+    await other.goto("/");
+    const win2 = other.locator("[data-window]");
+    await win2.getByRole("button", { name: "Close", exact: true }).click();
+    await other.clock.fastForward(60_000);
+    await other.getByRole("button", { name: /^Open the terminal/ }).click();
+    await other.clock.fastForward(1_000);
+    await expect(win2).toBeVisible();
+    await expect(win2.locator('[role="log"]')).not.toContainText("Still there?");
+  });
+});
+
+test.describe("the suggestions", () => {
+  test("each one the prompt types fits on its line, on a phone too", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/");
+    const ghost = page.locator('[data-window] form [aria-hidden="true"]').first();
+    await expect(ghost).toBeVisible();
+    // The suggestion is drawn over the field on one line that never wraps: a long one would run past its edge.
+    const long = await ghost.evaluate((el, list) =>
+      list.filter((words) => {
+        // A copy over the real one, in its place and style, holding each suggestion in turn, its cursor after it.
+        // (Between two suggestions the real one holds no text at all: the copy's is made afresh.)
+        const copy = el.cloneNode(true) as HTMLElement;
+        for (const n of [...copy.childNodes]) if (n.nodeType === Node.TEXT_NODE) n.remove();
+        copy.prepend(document.createTextNode(words));
+        el.parentElement!.append(copy);
+        const over = copy.scrollWidth > copy.clientWidth;
+        copy.remove();
+        return over;
+      }),
+    [...SUGGESTIONS]);
+    expect(long).toEqual([]);
+  });
+});
+
 test.describe("the question log", () => {
   const NOTICE = "Questions are kept to improve the answers, never who asked.";
 
@@ -1938,8 +2126,9 @@ test.describe("hero word-portrait", () => {
 
   test("says who Tasos is in the new words, beside the portrait", async ({ page }) => {
     await page.goto("/");
+    // Its first words follow the visitor's time of day ("the greeting", below).
     await expect(page.locator("h1")).toHaveText(
-      "Hello! I’m an AI-first Design Engineer and the founder of Outboxed. I bridge design and development with a systematic approach to Form & Function.",
+      /^(Hello!|Good (morning|afternoon|evening)!) I’m an AI-first Design Engineer and the founder of Outboxed\. I bridge design and development with a systematic approach to Form & Function\.$/,
     );
     await expect(page.getByRole("img", { name: /Portrait of Tasos Koutsofavas drawn in the words/ })).toBeVisible();
   });

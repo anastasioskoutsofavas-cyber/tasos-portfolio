@@ -12,11 +12,25 @@ export const TOPICS = ["roles", "skills", "work", "process", "availability", "th
 export type Topic = (typeof TOPICS)[number];
 
 export type Link = { label: string; href: string };
-export type Entry = { id: string; topic: Topic; match: string[]; answer: string; links?: Link[] };
+/**
+ * An answer, and the words that find it in a question (`match`: the most words matched wins, src/lib/ask.ts). A reply
+ * rather than a question, such as "busy" to "How's your day going?", is found by `line` instead: only as the whole
+ * line, since inside a question the same words ask something else ("are you busy?").
+ */
+export type Entry = { id: string; topic: Topic; match: string[]; line?: RegExp; answer: string; links?: Link[] };
 
 const study = (slug: string, label: string): Link => ({ label, href: `/work/${slug}/` });
 const cv: Link = { label: "The CV", href: "/cv/" };
 const linkedin: Link = { label: "LinkedIn", href: site.linkedin };
+
+/**
+ * A short reply to "How's your day going?" as a whole line, with what people add around it: "I'm good", "it's been a
+ * long day", "pretty good, thanks", "not bad, you?". Matched against the line as src/lib/ask.ts normalises it.
+ */
+const day = (words: string): RegExp =>
+  new RegExp(
+    `^(?:(?:i m|im|i am|it s|its|it s been|its been|been) )?(?:${words})(?: (?:thanks|thank you|thx|cheers))?(?: (?:(?:and|how about|what about) )?(?:you|u|yours))?$`,
+  );
 
 /**
  * "What's your latest job?" is answered from the CV's newest role, so the answer moves when the CV does (the CV is
@@ -608,7 +622,7 @@ export const knowledge: Entry[] = [
   {
     id: "availability",
     topic: "availability",
-    match: ["where do you live", "remotely", "work remote", "work from home", "wfh", "available", "availability", "open to work", "hiring", "hire", "contract", "freelance", "roles", "job", "staff", "full time", "part time", "remote", "hybrid", "start", "based", "location", "relocate", "where are you based"],
+    match: ["where do you live", "remotely", "work remote", "work from home", "wfh", "available", "availability", "open to work", "hiring", "hire", "contract", "freelance", "roles", "job", "staff", "full time", "part time", "remote", "hybrid", "start", "based", "location", "relocate", "where are you based", "are you busy", "how busy are you", "looking for a design engineer", "looking for a designer", "looking for a developer"],
     answer:
       "Yes: open to Staff Design Engineer roles, and to project or contract work through Outboxed. UK based: on-site, hybrid or remote. Type message and I'll reply.",
     links: [linkedin],
@@ -687,6 +701,37 @@ export const knowledge: Entry[] = [
     topic: "this site",
     match: ["how are you", "how r u", "how are u", "how is it going", "how s it going", "hows it going", "how are things", "what s up", "whats up", "sup"],
     answer: "Very well, thanks for asking. What would you like to know about my work?",
+  },
+  // Replies to the nudge's "How's your day going?" (src/content/suggestions.ts), chosen or typed.
+  {
+    id: "day-good",
+    topic: "this site",
+    match: [],
+    line: day("(?:pretty |very |really |quite |all )?(?:good|great|fine|alright|not bad|not too bad)|(?:very|really|pretty|quite) well"),
+    answer: "Glad to hear it. Let’s keep it that way: type work for the projects, or ask me anything about how I work.",
+  },
+  {
+    id: "day-busy",
+    topic: "this site",
+    match: [],
+    line: day(
+      "(?:very |so |pretty |really |quite |super )?(?:busy|hectic|swamped|tired|stressed|manic)|(?:a )?(?:long|crazy|busy|hard|tough|rough|hectic) (?:day|one)",
+    ),
+    answer: "Then I’ll keep it short: work shows the projects, cv the CV, and message writes to me.",
+  },
+  {
+    id: "day-browsing",
+    topic: "this site",
+    match: [],
+    line: day("(?:just )?(?:looking|browsing|curious|visiting|having a look|looking around|passing through)"),
+    answer: "Look around as long as you like: work shows the projects, and I’m here if a question comes up.",
+  },
+  {
+    id: "day-bad",
+    topic: "this site",
+    match: [],
+    line: day("(?:not (?:so |too |very )?(?:good|great)|bad|meh|awful|terrible|rubbish|could be better|been better|not my day)"),
+    answer: "Sorry to hear that. Maybe a joke helps: the only ones I know are about CSS, and they never centre properly.",
   },
   {
     id: "compliment",

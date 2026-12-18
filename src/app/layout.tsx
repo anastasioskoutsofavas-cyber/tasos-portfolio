@@ -5,6 +5,7 @@ import { InputModality } from "@/components/InputModality";
 import { SiteNav } from "@/components/SiteNav";
 import { Terminal } from "@/components/hero/Terminal";
 import { COLOURS_SCRIPT } from "@/lib/colours";
+import { GREETING_SCRIPT } from "@/lib/greeting";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { VIEW_SCRIPT } from "@/lib/work-view";
 import { tokens, tokensToCss } from "@/tokens/tokens";
@@ -47,6 +48,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* The title bar and the Terminal window stay as they are from page to page. */}
         <SiteNav />
         <Terminal />
+        {/* The greeting's first words by the visitor's time of day, set before the first paint (src/lib/greeting.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: GREETING_SCRIPT }} />
         {children}
       </body>
     </html>

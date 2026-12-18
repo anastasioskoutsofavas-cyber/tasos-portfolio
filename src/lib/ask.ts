@@ -122,6 +122,9 @@ export function ask(line: string): AskResult {
     const there = place(text);
     if (there) return there;
   }
+  // A reply ("busy", "pretty good, thanks") is the whole line or nothing (src/content/knowledge.ts).
+  const reply = knowledge.find((e) => e.line?.test(text));
+  if (reply) return { kind: "answer", entry: reply };
   const words = text.split(" ");
   let best: Entry | null = null;
   let top = 0;
