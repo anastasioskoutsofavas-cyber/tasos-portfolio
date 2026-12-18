@@ -640,7 +640,15 @@ export const knowledge: Entry[] = [
   {
     id: "right-to-work",
     topic: "availability",
-    match: ["right to work", "work permit", "visa", "sponsorship", "sponsor", "eligible to work", "settled status", "work authorisation", "work authorization", "citizenship"],
+    match: [
+      "right to work", "work permit", "visa", "sponsorship", "sponsor", "eligible to work", "settled status", "work authorisation", "work authorization", "citizenship",
+      // Asked as availability ("available to work without sponsorship?"), these outweigh its one word, so the
+      // question is handed over rather than answered with availability's "Yes".
+      "without sponsorship", "work without sponsorship", "sponsoring", "need sponsoring",
+      "can you work in the uk", "allowed to work in the uk", "legally work", "work legally",
+      "citizen", "uk citizen", "british citizen", "eu citizen", "passport", "uk passport", "british passport",
+      "ilr", "indefinite leave", "leave to remain", "immigration",
+    ],
     answer: "That’s one I answer myself, not here. Send me the question, and I’ll reply.",
     handover: true,
   },

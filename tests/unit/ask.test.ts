@@ -91,6 +91,18 @@ describe("the ask-me line's answers", () => {
       ["do you have the right to work in the uk?", "right-to-work"],
       ["do you need visa sponsorship?", "right-to-work"],
       ["work permit?", "right-to-work"],
+      // Asked as availability, it must still hand over: the availability answer starts "Yes", which would read as a
+      // yes to working without sponsorship.
+      ["are you available to work without sponsorship?", "right-to-work"],
+      ["do you need sponsoring?", "right-to-work"],
+      ["can you work in the UK?", "right-to-work"],
+      ["are you allowed to work in the uk?", "right-to-work"],
+      ["are you a UK citizen?", "right-to-work"],
+      ["are you a British citizen?", "right-to-work"],
+      ["are you an EU citizen?", "right-to-work"],
+      ["do you have a UK passport?", "right-to-work"],
+      ["do you have ILR?", "right-to-work"],
+      ["indefinite leave to remain", "right-to-work"],
       ["are you inside or outside ir35?", "ir35"],
       ["is the contract outside ir35", "ir35"],
       ["do you work through a limited company?", "ir35"],
@@ -98,6 +110,11 @@ describe("the ask-me line's answers", () => {
       ["do you have referees", "references"],
       ["can I speak to someone you worked with", "references"],
     ];
+    // Where and how they work stays the availability answer.
+    for (const q of ["are you available?", "can you work remotely?", "are you open to work?"]) {
+      const r = ask(q);
+      expect(r.kind === "answer" && r.entry.id, q).toBe("availability");
+    }
     for (const [q, want] of cases) {
       const r = ask(q);
       expect(r.kind === "answer" && r.entry.id, q).toBe(want);
