@@ -7,11 +7,11 @@ type Section = "home" | "work" | "cv" | "system";
 
 /**
  * The fixed top bar: status dot, name, the three sections and the dark mode switch; a message goes through the
- * terminal, which asks for one when you type "message" (CommandLine). `current` marks
- * where you are: the page itself ("page"), or, on a case study, the Work section it belongs to ("true").
+ * terminal, which asks for one when you type "message" (CommandLine). `current` marks where you are: the section's
+ * own page ("page"), or, `inside` it, as a project is inside Work, the section it belongs to ("true").
  */
-export function Nav({ current }: { current?: Section }) {
-  const here = (section: Section, value: "page" | "true" = "page") => (current === section ? value : undefined);
+export function Nav({ current, inside = false }: { current?: Section; inside?: boolean }) {
+  const here = (section: Section) => (current === section ? (inside ? "true" : "page") : undefined);
   const path = current === "work" ? "~/work" : current === "cv" ? "~/cv" : current === "system" ? "~/system" : "~";
   return (
     <header className={s.bar} data-navbar="">
@@ -27,7 +27,7 @@ export function Nav({ current }: { current?: Section }) {
         <SectionLink href="/" className={`${s.link} ${s.home}`} aria-current={here("home")}>
           {site.shortName}:
         </SectionLink>
-        <SectionLink href="/#work" className={s.link} aria-current={here("work", "true")}>
+        <SectionLink href="/work/" className={s.link} aria-current={here("work")}>
           Work
         </SectionLink>
         <SectionLink href="/cv/" className={s.link} aria-current={here("cv")}>

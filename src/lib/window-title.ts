@@ -8,6 +8,7 @@ export const WELCOME: readonly string[] = T.welcome;
 
 /** The site's own pages, by path. A work page goes under Work, named as the work list names it: the link you followed. */
 const PAGES = new Map<string, string[]>([
+  ["/work/", ["Work"]],
   ["/cv/", ["CV"]],
   ["/design-system/", ["Design system"]],
   ["/word-ascii/", ["Word-ASCII"]],

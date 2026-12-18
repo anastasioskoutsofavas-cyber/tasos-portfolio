@@ -27,7 +27,7 @@ export type CaseStudy = {
   links: { label: string; href: string }[];
   /** A project in the work list whose site (live or re-hosted) this links to. */
   project?: string;
-  /** The project in the home page's work list that this study stands for; the list links it here. */
+  /** The project in the work list that this study stands for; the list links it here. */
   listedAs?: string;
   /** For a study with no project in the list: its tags there, in the list's style. */
   tags?: string[];

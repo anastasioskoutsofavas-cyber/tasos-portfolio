@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { workList } from "@/content/work-list";
+import type { WorkPage } from "@/lib/work-view";
 import { WorkViewSwitch } from "./WorkViewSwitch";
 import s from "./WorkList.module.css";
 
@@ -22,12 +23,13 @@ function Name({ name }: { name: string }) {
  * All the work, case studies first, every item alike: its name opens its page here, where its
  * pictures and its links are. As a list, each item is a numbered line: its name, then its types (each in its colour
  * and written out) and what was done. The switch above lays the same items out as cards, a periodic table of
- * projects: each card its number, its two-letter symbol in its first type's colour, its name and its types.
+ * projects: each card its number, its two-letter symbol in its first type's colour, its name and its types. The
+ * page it is on says which it opens as (src/lib/work-view.ts): the work page the cards, the home page the list.
  */
-export function WorkList() {
+export function WorkList({ page }: { page: WorkPage }) {
   return (
     <>
-      <WorkViewSwitch />
+      <WorkViewSwitch page={page} />
       <ul role="list" className={s.list}>
         {workList().map((w, i) => (
           <li key={w.key} className={s.item} data-kind={w.types[0]}>

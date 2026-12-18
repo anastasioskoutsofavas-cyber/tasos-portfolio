@@ -582,7 +582,7 @@ export const knowledge: Entry[] = [
     match: ["case study", "case studies", "walk me through", "examples", "example of your work", "samples", "work samples", "code samples", "live sites", "live site", "see your work"],
     answer:
       "Seven case studies, each on its own page: AI Code Components, the booking engine, samothraki.com, Eucalyptus, the design systems for Trainline and Zebra Technologies, and alexandroupolis.com. Type a name to open one, or work for the whole list.",
-    links: [{ label: "The work", href: "/#work" }],
+    links: [{ label: "The work", href: "/work/" }],
   },
   {
     id: "start",

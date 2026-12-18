@@ -1,0 +1,5 @@
+/* The work page: the work under the title bar, with a blank line of the page's spacing above and below, as the CV's. */
+.main {
+  padding-top: calc(var(--term-inset) + var(--term-bar) + var(--space-16));
+  padding-bottom: var(--space-16);
+}

@@ -143,7 +143,7 @@ function fit(f: HTMLTextAreaElement | null) {
 /** Where a command goes. A message stays here: the terminal asks its questions itself. */
 const GO: Partial<Record<Command, { href: string; name: string }>> = {
   home: { href: "/", name: "the home page" },
-  work: { href: "/#work", name: "the work" },
+  work: { href: "/work/", name: "the work" },
   cv: { href: "/cv/", name: "the CV" },
 };
 
@@ -500,7 +500,7 @@ export function CommandLine() {
           ...t,
           { id: stamp(), question, answer: `Opened ${place.name} behind this window: Esc or the green light shows it.`, ready: true },
         ]);
-      // Already at the address (the work at /#work, the home page on it), Next.js would not move: it goes there itself.
+      // Already at the address (the work on the work page, the home page on it), Next.js would not move: it goes there itself.
       if (!toSectionHere(place.href)) router.push(place.href);
       return;
     }

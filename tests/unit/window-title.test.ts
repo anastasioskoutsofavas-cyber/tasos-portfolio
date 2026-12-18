@@ -16,6 +16,9 @@ describe("the Terminal window's title", () => {
     expect(crumbs("/cv")).toEqual(["CV"]);
     expect(crumbs("/design-system/")).toEqual(["Design system"]);
     expect(crumbs("/word-ascii/")).toEqual(["Word-ASCII"]);
+    // The work's own page, as the nav names it.
+    expect(crumbs("/work/")).toEqual(["Work"]);
+    expect(crumbs("/work")).toEqual(["Work"]);
   });
 
   it("puts a work page under Work, named as the list names it, so the crumb is the link you followed", () => {

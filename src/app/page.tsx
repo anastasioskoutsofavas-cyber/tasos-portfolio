@@ -33,7 +33,7 @@ export default function Home() {
           <h2 id="all-projects" className="visually-hidden">
             All projects
           </h2>
-          <WorkList />
+          <WorkList page="home" />
         </section>
       </main>
       <Footer />

@@ -3,18 +3,21 @@
 import { usePathname } from "next/navigation";
 import { Nav } from "./Nav";
 
-/** The title bar, in the root layout: it marks the section of the page you are on. */
+/**
+ * The title bar, in the root layout: it marks the section of the page you are on, the work page as Work itself and a
+ * project as inside Work. The address is read with its closing slash, however the router gives it.
+ */
 export function SiteNav() {
-  const path = usePathname() ?? "/";
+  const path = (usePathname() ?? "/").replace(/\/?$/, "/");
   const current =
-    path === "/" || path === ""
+    path === "/"
       ? "home"
       : path.startsWith("/work/")
         ? "work"
-        : path.startsWith("/cv")
+        : path.startsWith("/cv/")
           ? "cv"
-          : path.startsWith("/design-system")
+          : path.startsWith("/design-system/")
             ? "system"
             : undefined;
-  return <Nav current={current} />;
+  return <Nav current={current} inside={current === "work" && path !== "/work/"} />;
 }

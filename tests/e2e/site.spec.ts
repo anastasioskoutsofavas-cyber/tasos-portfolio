@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { VIEW_KEY, VIEW_SCRIPT, type WorkView } from "../../src/lib/work-view";
+import { VIEW_KEYS, VIEW_SCRIPT, type WorkView } from "../../src/lib/work-view";
 import { GREETING_SCRIPT } from "../../src/lib/greeting";
 import { MATCH_SCRIPT } from "../../src/lib/terminal-match";
 import { THEME_SCRIPT } from "../../src/lib/theme";
@@ -12,11 +12,11 @@ import { tokens } from "../../src/tokens/tokens";
 const WELCOME: readonly string[] = tokens.terminal.window.title.welcome;
 const welcomes = `(${WELCOME.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`;
 
-/** Opens the home page's work as a visitor who chose this view, whatever the window's width. */
+/** Opens the work, on the home page and on the work page, as a visitor who chose this view on both, whatever the window's width. */
 const choose = (page: import("@playwright/test").Page, view: WorkView) =>
-  page.addInitScript(([key, v]) => sessionStorage.setItem(key, v), [VIEW_KEY, view]);
+  page.addInitScript(([keys, v]) => keys.forEach((k) => sessionStorage.setItem(k, v)), [Object.values(VIEW_KEYS), view] as const);
 
-const pages = ["/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/", "/word-ascii/", "/work/voy-webflow/", "/work/euroglass/", "/work/fundmap/"];
+const pages = ["/", "/work/", "/work/voy/", "/work/booking-engine/", "/work/samothraki/", "/work/eucalyptus/", "/work/trainline/", "/work/zebra/", "/work/alexandroupolis/", "/design-system/", "/cv/", "/word-ascii/", "/work/voy-webflow/", "/work/euroglass/", "/work/fundmap/"];
 
 test.describe("every page", () => {
   for (const path of pages) {
@@ -283,7 +283,8 @@ test.describe("case studies", () => {
 });
 
 test.describe("the work as cards", () => {
-  test("the work sits centred in the window, as list or cards, edge to edge with each other", async ({ page }) => {
+  for (const path of ["/", "/work/"])
+  test(`the work sits centred in the window, as list or cards, edge to edge with each other, on ${path}`, async ({ page }) => {
     // The owner: the cards weren't centred. The page's wide-screen gutter was 120px before the work and 48px after,
     // which a full row of cards shows; now the work, as every page, has the same room either side.
     for (const width of [1440, 1920]) {
@@ -291,7 +292,7 @@ test.describe("the work as cards", () => {
       const edges: number[][] = [];
       for (const view of ["list", "cards"] as const) {
         await choose(page, view);
-        await page.goto("/");
+        await page.goto(path);
         const [before, after, left, right] = await page.evaluate(() => {
           const w = document.getElementById("work")!.getBoundingClientRect();
           const items = [...document.querySelectorAll("#work li")].map((li) => li.getBoundingClientRect());
@@ -299,7 +300,7 @@ test.describe("the work as cards", () => {
           const r = Math.max(...items.map((b) => b.right));
           return [l - w.left, w.right - r, l, r].map(Math.round);
         });
-        expect(Math.abs(before - after), `${view} at ${width}px: ${before}px before, ${after}px after`).toBeLessThanOrEqual(1);
+        expect(Math.abs(before - after), `${view} at ${width}px on ${path}: ${before}px before, ${after}px after`).toBeLessThanOrEqual(1);
         edges.push([left, right]);
       }
       expect(edges[1], `the cards' edges are the list's at ${width}px`).toEqual(edges[0]);
@@ -319,8 +320,8 @@ test.describe("the work as cards", () => {
       };
     });
 
-  test("on a computer the work opens as cards, a periodic table of projects; the switch above turns it into the list and back", async ({ page }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+  test("on a computer the work page opens on the cards, a periodic table of projects; the switch above turns them into the list and back", async ({ page }) => {
+    await page.goto("/work/", { waitUntil: "domcontentloaded" });
     // Cards from the first paint, before any of the page's own scripts have run.
     expect(await page.evaluate(() => document.documentElement.dataset.workView)).toBe("cards");
     const list = view(page).getByRole("button", { name: "List" });
@@ -337,17 +338,31 @@ test.describe("the work as cards", () => {
     await expect.poll(async () => (await boxes(page)).columns).toBe(7);
   });
 
-  test("on a phone the work opens as the list, and the cards are a tap away", async ({ page }) => {
+  test("the home page opens its work on the list, on a computer as on a phone, from the first paint; the cards are a click away", async ({ page }) => {
+    // The owner: the work page has the cards, the home page the list.
+    for (const width of [1440, 375]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/", { waitUntil: "domcontentloaded" });
+      expect(await page.evaluate(() => document.documentElement.dataset.workView), `${width}px`).toBe("list");
+      await expect(view(page).getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
+      await expect(view(page).getByRole("button", { name: "Cards" })).toHaveAttribute("aria-pressed", "false");
+      expect((await boxes(page)).columns, `${width}px`).toBe(1);
+    }
+    await view(page).getByRole("button", { name: "Cards" }).click();
+    await expect.poll(async () => (await boxes(page)).columns).toBe(2);
+  });
+
+  test("on a phone the work page opens on the list too, and the cards are a tap away", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/");
+    await page.goto("/work/");
     await expect(view(page).getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
     expect((await boxes(page)).columns).toBe(1);
     await view(page).getByRole("button", { name: "Cards" }).click();
     await expect.poll(async () => (await boxes(page)).columns).toBe(2);
   });
 
-  test("until the visitor chooses, the work follows the window across the tablet breakpoint", async ({ page }) => {
-    await page.goto("/");
+  test("until the visitor chooses, the work page follows the window across the tablet breakpoint", async ({ page }) => {
+    await page.goto("/work/");
     expect((await boxes(page)).columns).toBe(7);
     await page.setViewportSize({ width: 600, height: 800 });
     await expect.poll(async () => (await boxes(page)).columns).toBe(1);
@@ -357,8 +372,7 @@ test.describe("the work as cards", () => {
   });
 
   test("a card is one project: its number, its symbol, its name and its types, and the whole card opens its page", async ({ page }) => {
-    await page.goto("/");
-    await view(page).getByRole("button", { name: "Cards" }).click();
+    await page.goto("/work/");
     const numbers = await page.locator("#work [data-number]").allTextContents();
     expect(numbers).toEqual(Array.from({ length: 55 }, (_, i) => String(i + 1)));
     const card = page.locator("#work li").filter({ hasText: "Euroglass" });
@@ -389,7 +403,7 @@ test.describe("the work as cards", () => {
       const page = safari ? await safari.newPage({ baseURL: info.project.use.baseURL }) : chrome;
       try {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/");
+      await page.goto("/work/");
       await view(page).getByRole("button", { name: "Cards" }).click();
       await expect.poll(async () => (await boxes(page)).columns).toBe(columns);
       const b = await boxes(page);
@@ -434,22 +448,22 @@ test.describe("the work as cards", () => {
     });
   }
 
-  test("every visit starts afresh: a computer opens on the cards, even after the list was chosen on an earlier visit", async ({ page, context }) => {
+  test("every visit starts afresh: a computer opens the work page on the cards, even after the list was chosen on an earlier visit", async ({ page, context }) => {
     // A choice kept for good by the site before this change is not read.
-    await page.addInitScript((key) => localStorage.setItem(key, "list"), VIEW_KEY);
-    await page.goto("/");
+    await page.addInitScript((keys) => keys.forEach((k) => localStorage.setItem(k, "list")), Object.values(VIEW_KEYS));
+    await page.goto("/work/");
     expect((await boxes(page)).columns).toBe(7);
     await view(page).getByRole("button", { name: "List" }).click();
     await expect.poll(async () => (await boxes(page)).columns).toBe(1);
     // A new visit, in a new tab, opens on the cards again.
     const next = await context.newPage();
-    await next.goto("/");
+    await next.goto("/work/");
     expect(await next.evaluate(() => document.documentElement.dataset.workView)).toBe("cards");
     await expect(view(next).getByRole("button", { name: "Cards" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("the visitor's choice is kept for the visit: through a reload, from the first paint, back from a project's page, on any screen", async ({ page }) => {
-    await page.goto("/");
+  test("the visitor's choice is kept for the visit, page by page: through a reload, from the first paint, back from a project's page, on any screen", async ({ page }) => {
+    await page.goto("/work/");
     await view(page).getByRole("button", { name: "List" }).click();
     await page.reload({ waitUntil: "domcontentloaded" });
     expect(await page.evaluate(() => document.documentElement.dataset.workView)).toBe("list");
@@ -457,7 +471,22 @@ test.describe("the work as cards", () => {
     await page.locator("#work li").filter({ hasText: "Fundmap" }).getByRole("link").click();
     await expect(page).toHaveURL(/\/work\/fundmap\/$/);
     await page.goBack();
+    await expect(page).toHaveURL(/\/work\/$/);
     expect((await boxes(page)).columns).toBe(1);
+    // Each page keeps its own: the cards chosen on the home page stay there, and the work page keeps its list.
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await nav.getByRole("link", { name: "Tasos:" }).click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/");
+    await expect.poll(async () => (await boxes(page)).columns).toBe(1);
+    await view(page).getByRole("button", { name: "Cards" }).click();
+    await expect.poll(async () => (await boxes(page)).columns).toBe(7);
+    await nav.getByRole("link", { name: "Work" }).click();
+    await expect(page).toHaveURL(/\/work\/$/);
+    await expect.poll(async () => (await boxes(page)).columns).toBe(1);
+    await page.goBack();
+    await expect.poll(async () => (await boxes(page)).columns).toBe(7);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/work\/$/);
     // The choice is the visitor's, not the screen's: it holds on a phone too.
     await view(page).getByRole("button", { name: "Cards" }).click();
     await page.setViewportSize({ width: 375, height: 800 });
@@ -466,7 +495,7 @@ test.describe("the work as cards", () => {
   });
 
   test("the switch works from the keyboard, and both views pass an accessibility check", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/work/");
     const list = view(page).getByRole("button", { name: "List" });
     const cards = view(page).getByRole("button", { name: "Cards" });
     for (const b of [list, cards]) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(24);
@@ -1131,31 +1160,89 @@ test.describe("the terminal opens what you name", () => {
   });
 });
 
-test.describe("the work link", () => {
-  // The owner: clicking https://tasos.outboxed.net/#work did nothing. Next.js ignores a link to the address the page
-  // is already on, so once the address ended in #work, asking for the work again after scrolling away did nothing.
-  const workTop = (page: import("@playwright/test").Page) =>
-    page.locator("#work").evaluate((w) => Math.round(w.getBoundingClientRect().top));
+test.describe("the work page", () => {
+  // The owner: the nav's Work and a typed work, both to the home page's #work, sometimes did nothing. In Chrome a
+  // scroll still gliding when the link was followed carried the page back off the work, and with the work already in
+  // view the jump showed nothing at all. So the work has a page of its own, /work/: going to a page is a move nothing
+  // undoes, and Work marks it.
+  const nav = (page: import("@playwright/test").Page) => page.getByRole("navigation", { name: "Main" });
+  const top = (page: import("@playwright/test").Page) => page.evaluate(() => Math.round(scrollY));
+  const cardsShown = async (page: import("@playwright/test").Page) => {
+    expect(await page.evaluate(() => document.documentElement.dataset.workView)).toBe("cards");
+    await expect(page.locator("#work").getByRole("button", { name: "Cards" })).toHaveAttribute("aria-pressed", "true");
+  };
 
-  test("brings the work back into view from the nav when the address already ends in #work", async ({ page }) => {
-    await page.goto("/#work");
-    await expect.poll(() => workTop(page)).toBe(0);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect.poll(() => workTop(page)).toBeGreaterThan(100);
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Work" }).click();
-    await expect.poll(() => workTop(page)).toBe(0);
-    await expect(page).toHaveURL(/\/#work$/);
+  test("Work in the nav opens the work page from any page, part way down too: its own address, at its top, on the cards, marked as where you are", async ({ page }) => {
+    for (const from of ["/", "/cv/", "/work/voy/", "/design-system/"]) {
+      await page.goto(from);
+      await page.evaluate(() => window.scrollTo(0, 700));
+      await nav(page).getByRole("link", { name: "Work", exact: true }).click();
+      await expect(page, from).toHaveURL(/\/work\/$/);
+      await expect.poll(() => top(page), from).toBe(0);
+      await cardsShown(page);
+      await expect(nav(page).getByRole("link", { name: "Work", exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(page.locator("[data-window] [data-title]")).toContainText("Tasos — Work");
+      await expect(page).toHaveTitle(/^Work · /);
+    }
+    // Back is the page you came from, as it was: the home page's work on its list.
+    await page.goto("/");
+    await nav(page).getByRole("link", { name: "Work", exact: true }).click();
+    await expect(page).toHaveURL(/\/work\/$/);
+    await page.goBack();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/");
+    expect(await page.evaluate(() => document.documentElement.dataset.workView)).toBe("list");
   });
 
-  test("brings the work back into view when you type work and the address already ends in #work", async ({ page }) => {
-    await page.goto("/#work");
-    await expect.poll(() => workTop(page)).toBe(0);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect.poll(() => workTop(page)).toBeGreaterThan(100);
+  test("Work still opens the work page when it is clicked as a scroll up with the wheel comes to rest, and the page stays there", async ({ page }) => {
+    // The owner's case, in Chrome: the jump to #work, made while the wheel's scroll still ran, was carried back up.
+    await page.goto("/");
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.mouse.move(720, 450);
+    for (let i = 0; i < 12; i++) {
+      await page.mouse.wheel(0, -900);
+      await page.waitForTimeout(60);
+    }
+    await nav(page).getByRole("link", { name: "Work", exact: true }).click();
+    await expect(page).toHaveURL(/\/work\/$/);
+    await cardsShown(page);
+    await page.waitForTimeout(1000);
+    expect(await top(page)).toBe(0);
+    await expect(page.locator("#work li").first()).toBeInViewport();
+  });
+
+  test("typing work, or view the work, opens the work page; typed on the work page part way down, it takes you to its top", async ({ page }) => {
+    for (const words of ["work", "view the work"]) {
+      await page.goto("/cv/");
+      const field = page.locator("[data-window]").getByRole("textbox", { name: /Ask a question/ });
+      await field.fill(words);
+      await field.press("Enter");
+      await expect(page, words).toHaveURL(/\/work\/$/);
+      await cardsShown(page);
+    }
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await expect.poll(() => top(page)).toBeGreaterThan(600);
     const field = page.locator("[data-window]").getByRole("textbox", { name: /Ask a question/ });
     await field.fill("work");
     await field.press("Enter");
-    await expect.poll(() => workTop(page)).toBe(0);
+    await expect.poll(() => top(page)).toBe(0);
+    await expect(page).toHaveURL(/\/work\/$/);
+  });
+
+  test("the terminal's answer about the work links the work page", async ({ page }) => {
+    await page.goto("/");
+    const win = page.locator("[data-window]");
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("case studies");
+    await field.press("Enter");
+    await win.getByRole("log").getByRole("link", { name: "The work" }).click();
+    await expect(page).toHaveURL(/\/work\/$/);
+    await cardsShown(page);
+  });
+
+  test("an old link to the home page's work, /#work, still opens the home page at its work", async ({ page }) => {
+    await page.goto("/#work");
+    await expect.poll(() => page.locator("#work").evaluate((w) => Math.round(w.getBoundingClientRect().top))).toBe(0);
+    await expect(nav(page).getByRole("link", { name: "Tasos:" })).toHaveAttribute("aria-current", "page");
   });
 });
 
@@ -1169,7 +1256,7 @@ test.describe("a link to the page you're on", () => {
   };
   const top = (page: import("@playwright/test").Page) => page.evaluate(() => Math.round(scrollY));
 
-  for (const [path, name] of [["/", "Tasos:"], ["/cv/", "CV"], ["/design-system/", "System"]] as const) {
+  for (const [path, name] of [["/", "Tasos:"], ["/work/", "Work"], ["/cv/", "CV"], ["/design-system/", "System"]] as const) {
     test(`${name} in the nav, on ${path} part way down, takes you to its top`, async ({ page }) => {
       await page.goto(path);
       await down(page);
@@ -1179,7 +1266,7 @@ test.describe("a link to the page you're on", () => {
     });
   }
 
-  for (const [path, words] of [["/", "home page"], ["/cv/", "cv"], ["/work/voy/", "voy"]] as const) {
+  for (const [path, words] of [["/", "home page"], ["/work/", "work"], ["/cv/", "cv"], ["/work/voy/", "voy"]] as const) {
     test(`typing ${words} on ${path} part way down takes you to its top`, async ({ page }) => {
       await page.goto(path);
       await down(page);
@@ -1783,9 +1870,9 @@ test.describe("hero window", () => {
       }),
     );
     expect(missed).toEqual([]);
-    // A click at the foot of Work takes you to the work.
+    // A click at the foot of Work takes you to the work page.
     await page.mouse.click(link.x + link.width / 2, link.y + link.height - 1);
-    await expect(page).toHaveURL(/\/#work$/);
+    await expect(page).toHaveURL(/\/work\/$/);
   });
 
   test("drags by its title bar, and resizes from a corner to whole cells", async ({ page }) => {
@@ -1943,6 +2030,9 @@ test.describe("hero window", () => {
     await page.locator("[data-navbar]").getByRole("link", { name: "System" }).click();
     await expect(page).toHaveURL(/\/design-system\/$/);
     await expect(title).toHaveText("Tasos — Design system — London 16:05");
+    await page.locator("[data-navbar]").getByRole("link", { name: "Work" }).click();
+    await expect(page).toHaveURL(/\/work\/$/);
+    await expect(title).toHaveText("Tasos — Work — London 16:05");
     await page.goto("/work/eucalyptus/");
     await expect(title).toHaveText("Tasos — Work — Eucalyptus Design System — London 16:05");
     await page.goto("/nope/");
@@ -3050,7 +3140,7 @@ test.describe("ui audit", () => {
     });
   }
 
-  for (const [path, name, value] of [["/", "Tasos:", "page"], ["/work/voy/", "Work", "true"], ["/cv/", "CV", "page"], ["/design-system/", "System", "page"]] as const) {
+  for (const [path, name, value] of [["/", "Tasos:", "page"], ["/work/", "Work", "page"], ["/work/voy/", "Work", "true"], ["/cv/", "CV", "page"], ["/design-system/", "System", "page"]] as const) {
     test(`the top bar marks where you are on ${path}`, async ({ page }) => {
       await page.goto(path);
       const nav = page.getByRole("navigation", { name: "Main" });
