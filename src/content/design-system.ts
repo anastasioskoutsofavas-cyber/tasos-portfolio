@@ -140,10 +140,13 @@ export const designSystem = {
         " A white box is a skill, an agent, a check or a tool; a grey box is a person. Each box says its kind in words too, so meaning never sits in a fill alone.",
       ],
       ["Black marks the focus, the main colour the outcome,", " in its letters and its line, never a fill: two things in a drawing at most."],
-      ["Tags name the tool.", " Small mono capitals with a hairline border say where a step happens: Slack, Linear, Figma, Webflow, Ship Studio, GitHub."],
+      [
+        "Tags name the tool",
+        " where a step happens: Slack, Linear, Figma, Webflow, Ship Studio, GitHub. On the board they sit in the box’s bar after three dots, as a window’s title does; stacked, they are small mono capitals with a hairline border.",
+      ],
       [
         "Lanes say where it happens,",
-        " named down the left. From 960px wide a drawing is a board of lanes; narrower, the same boxes stack into one column, with the full sentence in each.",
+        " named down the left. From 960px wide a drawing is a board of lanes, with a key under it of what it draws. Narrower, the same boxes stack into one column, each with its full sentence, its tools named and its lines written out, so it needs no key.",
       ],
       [
         "Two kinds of line.",

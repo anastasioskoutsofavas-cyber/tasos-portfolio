@@ -239,7 +239,7 @@ export function Diagram({
   const { steps, lines } = spec;
   const rules = spec.lanes ? [0, ...L.lanes.map((l) => l.y + l.h)] : [];
   return (
-    <figure className={s.drawing} data-drawing={spec.name}>
+    <figure className={`${s.drawing} ${d.figure}`} data-drawing={spec.name}>
       <div className={d.window}>
         <div className={d.windowBar}>
           <span className={d.lights} aria-hidden="true">
