@@ -15,6 +15,15 @@ const DICT_SHA256 = "be41ad97963bf8dabedd5871d5d691596175269d540956b0f9965a885c2
 const SAME_DICT = existsSync(DICT) && createHash("sha256").update(readFileSync(DICT)).digest("hex") === DICT_SHA256;
 const FILE = fileURLToPath(new URL("../../src/content/real-words.ts", import.meta.url));
 
+/** ROT13: each letter moved 13 places along the alphabet, so the same step encodes and decodes. */
+const rot13 = (w: string) => w.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 97 + 13) % 26) + 97));
+
+/**
+ * Rude words on the list, here in ROT13: real words all the same, so a slip can't read them as a site word ("cevpx"
+ * isn't "price"). The list stores them in ROT13 too, so they don't show in plain text there or in the page's code.
+ */
+const RUDE = ["juber", "fyhg", "cevpx", "cevpxvat", "ohttre"].map(rot13);
+
 /**
  * Words the 1934 dictionary lacks that visitors type, spelled right: any of them within a slip of a word the terminal
  * knows joins the list ("photoshoot" isn't "photoshop").
@@ -45,10 +54,13 @@ function slipping(): string[] {
   return [...found].sort();
 }
 
-/** The list as src/content/real-words.ts holds it: its words in lines of about a hundred characters. */
+/**
+ * The list as src/content/real-words.ts holds it: its words in lines of about a hundred characters, and its rude ones
+ * apart, in ROT13, turned back into words as the list loads.
+ */
 function render(words: string[]): string {
   const lines: string[] = [];
-  for (const w of words) {
+  for (const w of words.filter((w) => !RUDE.includes(w))) {
     if (lines.length && lines[lines.length - 1].length + w.length < 100) lines[lines.length - 1] += ` ${w}`;
     else lines.push(w);
   }
@@ -59,15 +71,31 @@ function render(words: string[]): string {
  * hand: when the phrases change, run
  * UPDATE_REAL_WORDS=1 npx vitest run tests/unit/real-words.test.ts
  */
-export const REAL_WORDS: readonly string[] = \`
+const SPELLED = \`
 ${lines.join("\n")}
 \`
   .trim()
   .split(/\\s+/);
+
+/** Rude words that are real words all the same, in ROT13, so they don't show in plain text here or in the page's code. */
+const ROT13: readonly string[] = [${words.filter((w) => RUDE.includes(w)).map((w) => `"${rot13(w)}"`).join(", ")}];
+
+/** ROT13: each letter moved 13 places along the alphabet, so the same step encodes and decodes. */
+const rot13 = (w: string) => w.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 97 + 13) % 26) + 97));
+
+export const REAL_WORDS: readonly string[] = [...SPELLED, ...ROT13.map(rot13)];
 `;
 }
 
 describe("the words spelled right", () => {
+  it("keeps its rude words out of plain sight: stored in ROT13, still read as words", () => {
+    const text = readFileSync(FILE, "utf8");
+    for (const w of RUDE) {
+      expect(new RegExp(`\\b${w}\\b`).test(text), `${rot13(w)} shows in plain text`).toBe(false);
+      expect(REAL_WORDS.includes(w), `${rot13(w)} is off the list`).toBe(true);
+    }
+  });
+
   it.skipIf(!SAME_DICT)("holds every dictionary word that would read as a slip, and only those", { timeout: 60_000 }, () => {
     const want = slipping();
     if (process.env.UPDATE_REAL_WORDS) writeFileSync(FILE, render(want));
