@@ -1,5 +1,8 @@
 # The checks every pull request must pass before it merges, and that main runs again after each merge: lint, types,
 # unit tests, the build and the browser tests. The upload runs the last three again before anything goes live.
+#
+# They run on macOS: the site draws a Mac window, with its title in the Mac's own font, and its browser tests measure
+# what a Mac shows. There, Safari's engine is WebKit as Safari runs it.
 name: checks
 
 on:
@@ -17,7 +20,7 @@ concurrency:
 jobs:
   checks:
     name: checks
-    runs-on: ubuntu-24.04
+    runs-on: macos-26
     timeout-minutes: 30
     env:
       NEXT_TELEMETRY_DISABLED: "1"
@@ -55,8 +58,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Browser
-        run: npx playwright install --with-deps chromium
+      - name: Browsers
+        run: npx playwright install chromium webkit
 
       - name: Browser tests
         run: npx playwright test
