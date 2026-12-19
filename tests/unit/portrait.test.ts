@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { CUT, FONT, REVEAL, SEP, buildStream, colourSet, parseGrid } from "@/lib/ascii-portrait";
 import { portraitGrid, portraitWords } from "@/content/portrait";
+import { tokens } from "@/tokens/tokens";
 
 describe("the hero's word-portrait", () => {
   it("fills the portrait with the profile's words in order, each followed by a separator", () => {
@@ -53,11 +54,14 @@ describe("the hero's word-portrait", () => {
     expect(engine).not.toMatch(/strokeText|lineWidth|\b(600|700|800)\b/);
   });
 
-  it("self-hosts JetBrains Mono in 300, 400, 500, 700 and 800 with font-display swap, and the layout preloads only the 500", () => {
+  it("self-hosts JetBrains Mono in the weights it draws, 300, 400 and 700, with font-display swap, and the layout preloads only the 400", () => {
     const css = readFileSync("src/app/globals.css", "utf8");
     const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]);
     const jb = faces.filter((f) => f.includes('font-family: "JetBrains Mono"'));
-    expect(jb.map((f) => f.match(/font-weight:\s*(\d+)/)?.[1])).toEqual(["300", "400", "500", "700", "800"]);
+    expect(jb.map((f) => f.match(/font-weight:\s*(\d+)/)?.[1])).toEqual(Object.values(tokens.weight).map(String));
+    // No file is served that no face uses: a weight no page draws costs a visitor nothing.
+    const urls = jb.map((f) => f.match(/url\("([^"]+\.woff2)"\)/)![1]);
+    expect(readdirSync("public/fonts").filter((f) => f.endsWith(".woff2")).map((f) => `/fonts/${f}`)).toEqual(urls);
     for (const f of jb) {
       expect(f).toContain("font-display: swap");
       const url = f.match(/url\("([^"]+\.woff2)"\)/)![1];
@@ -65,7 +69,8 @@ describe("the hero's word-portrait", () => {
     }
     expect(existsSync("public/fonts/OFL-JetBrainsMono.txt")).toBe(true);
     const layout = readFileSync("src/app/layout.tsx", "utf8");
-    expect(layout.match(/\/fonts\/[\w-]+\.woff2/g)).toEqual(["/fonts/jetbrains-mono-latin-500.woff2"]);
+    // Every word on every page is set in the 400, so it is the one worth fetching before the page asks for it.
+    expect(layout.match(/\/fonts\/[\w-]+\.woff2/g)).toEqual(["/fonts/jetbrains-mono-latin-400.woff2"]);
     expect(readFileSync("src/app/page.tsx", "utf8")).not.toMatch(/\.woff2/);
   });
 

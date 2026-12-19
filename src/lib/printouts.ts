@@ -206,7 +206,6 @@ function styleGuide(): Printout {
     { ul: (Object.keys(tokens.kind) as ProjectType[]).map((type): Bit[] => [{ type }, " ", { muted: tokens.kind[type] }]) },
     { h: ds.type.title },
     { p: line(ds.type.text) },
-    { dl: tokens.type.hero.map((h): [string, string] => [h.minWidth === 0 ? "Any width" : `From ${h.minWidth}px`, `${h.size} / ${h.line}px`]) },
     { h3: ds.type.weightsTitle },
     { ul: ds.type.weights.map(([name, use]): Bit[] => [`${name} ${tokens.weight[name]}: ${use}`]) },
     { h: ds.space.title },

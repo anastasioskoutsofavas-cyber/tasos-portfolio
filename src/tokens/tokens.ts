@@ -45,15 +45,14 @@ export const tokens = {
     "ink-5": "rgb(0 0 0 / 0.05)",
     "blue-5": "rgb(0 0 0 / 0.04)",
   },
-  /** JetBrains Mono's served weights: the portrait in dark mode, body text, the hero, names and headings, page titles. */
+  /** JetBrains Mono's served weights, the three the site draws: the portrait in dark mode, every word, names and headings. */
   weight: {
     /** The portrait's letters in dark mode, and nothing else: light letters on a dark ground look heavier than they are. */
     light: 300,
+    /** Every word, page titles included, and the portrait's letters. */
     regular: 400,
-    /** The hero's lines: they sit on the portrait, so a touch heavier than the body. */
-    medium: 500,
+    /** Names and headings. */
     bold: 700,
-    heavy: 800,
   },
   space: {
     "1": "0.25rem",
@@ -75,7 +74,7 @@ export const tokens = {
    * A terminal's type: one size for every word of the page (the list, the cards, the project pages, the CV, the
    * footer), the middle ground between the window's 12px and the 16px and more the inner pages had. Hierarchy comes
    * from colour, the prompt, grey and blank lines, as in a terminal, not from sizes. The hero window keeps its own
-   * 12/18 (terminal.window); the hero's lines are the terminal zoomed in.
+   * 12/18 (terminal.window).
    */
   type: {
     body: { size: 14, line: 22 },
@@ -84,14 +83,6 @@ export const tokens = {
      * letters. "alexandroupolis.com" at 28px fits a 375px phone's line.
      */
     display: [{ minWidth: 0, size: 28, line: 44 }] satisfies DisplayStep[],
-    /** The hero's lines: the terminal zoomed in, as Terminal's Bigger does. Same font and weight, larger. */
-    hero: [
-      { minWidth: 0, size: 24, line: 34 },
-      { minWidth: 768, size: 32, line: 44 },
-      { minWidth: 1280, size: 40, line: 52 },
-      { minWidth: 1440, size: 44, line: 58 },
-      { minWidth: 1920, size: 52, line: 68 },
-    ] satisfies DisplayStep[],
   },
   /**
    * Page gutters inside the window. From 768px the window sits 16px in from the screen, so the gutter gives those
@@ -319,9 +310,6 @@ export function tokensToCss(t: Tokens): string {
   at(t.terminal.wideFrom).push(
     `--term-inset:${px(t.terminal.wide.inset)};--term-radius:${px(t.terminal.wide.radius)};--term-border:${px(t.terminal.wide.border)};`,
   );
-  for (const s of t.type.hero) {
-    at(s.minWidth).push(`--type-hero-size:${px(s.size)};--type-hero-line:${px(s.line)};`);
-  }
   for (const g of t.gutter) {
     at(g.minWidth).push(`--gutter-start:${px(g.start)};--gutter-end:${px(g.end)};`);
   }

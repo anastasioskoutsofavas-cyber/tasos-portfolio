@@ -14,6 +14,7 @@ import { projects } from "../../src/content/projects";
 import { workList } from "../../src/content/work-list";
 import { site } from "../../src/content/site";
 import { tokens } from "../../src/tokens/tokens";
+import { designSystem } from "../../src/content/design-system";
 
 /** The home page's welcomes, said in turn after the name in the window's title, one a load. */
 const WELCOME: readonly string[] = tokens.terminal.window.title.welcome;
@@ -84,10 +85,10 @@ test.describe("every page", () => {
       expect(missing).toEqual([]);
     });
 
-    test(`${path} preloads only the 500 of JetBrains Mono`, async ({ page }) => {
+    test(`${path} preloads only the 400 of JetBrains Mono, the weight of every word`, async ({ page }) => {
       await page.goto(path);
       const preloads = await page.locator('link[rel="preload"][as="font"]').evaluateAll((ls) => ls.map((l) => l.getAttribute("href")));
-      expect(preloads).toEqual(["/fonts/jetbrains-mono-latin-500.woff2"]);
+      expect(preloads).toEqual(["/fonts/jetbrains-mono-latin-400.woff2"]);
     });
 
     test(`${path} shows no phone number or email address`, async ({ page }) => {
@@ -639,6 +640,32 @@ test.describe("project pages", () => {
     });
   }
 
+  // The style guide lists the weights the site draws, and what each sets. A word in any other weight, from a rule or
+  // a browser's own default, is one the guide doesn't own; a section heading in the body's weight reads as a line.
+  const LISTED = designSystem.type.weights.map(([name]) => String(tokens.weight[name]));
+  for (const path of ["/", ...PAGES]) {
+    test(`${path} sets its words in the style guide's weights: section headings bold, nothing in a weight it doesn't list`, async ({ page }) => {
+      await page.goto(path);
+      const found = await page.evaluate(() => {
+        const shown = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 1 && r.height > 1 && getComputedStyle(el).visibility !== "hidden";
+        };
+        const weights: Record<string, string> = {};
+        for (const el of document.querySelectorAll("body *")) {
+          if (![...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim()) || !shown(el)) continue;
+          weights[getComputedStyle(el).fontWeight] ??= `<${el.tagName.toLowerCase()}> ${el.textContent!.trim().slice(0, 40)}`;
+        }
+        const headings = [...document.querySelectorAll("main h2")]
+          .filter((h) => !h.closest("[data-window], [data-drawing], figure") && shown(h))
+          .map((h) => [h.textContent!.trim(), getComputedStyle(h).fontWeight]);
+        return { weights, headings };
+      });
+      for (const [weight, example] of Object.entries(found.weights)) expect(LISTED, `${weight}, as in ${example}`).toContain(weight);
+      for (const [heading, weight] of found.headings) expect(weight, heading).toBe(String(tokens.weight.bold));
+    });
+  }
+
   test("Euroglass's page says what it is, what kind of work, and where to see it", async ({ page }) => {
     await page.goto("/work/euroglass/");
     const band = page.locator("[data-band]");
@@ -773,6 +800,39 @@ test.describe("the Word-ASCII skill", () => {
     await page.goto("/word-ascii/");
     await expect(page.locator("[data-title]").first()).toContainText("Tasos — Word-ASCII");
   });
+
+  // The four avatars fill their rows: one to a row on a phone, two, then all four, never three and one, and never
+  // short of the covers' edge with an empty column after them.
+  for (const [width, columns] of [[375, 1], [768, 2], [1024, 2], [1280, 4], [1440, 4], [1920, 4]] as const) {
+    test(`at ${width}px its four avatars run ${columns} to a row, every row full and ending where the covers do`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/word-ascii/");
+      const lists = page.locator("section[aria-labelledby='examples'] > ul");
+      const box = (ul: Element) => {
+        const b = ul.getBoundingClientRect();
+        const items = [...ul.children].map((li) => {
+          const r = li.getBoundingClientRect();
+          return { left: r.left, right: r.right, top: r.top, width: r.width };
+        });
+        return { left: b.left, right: b.right, items };
+      };
+      const avatars = await lists.nth(0).evaluate(box);
+      const covers = await lists.nth(1).evaluate(box);
+      expect(avatars.items).toHaveLength(4);
+      const rows: (typeof avatars.items)[] = [];
+      for (const item of avatars.items) {
+        const row = rows.find((r) => Math.abs(r[0].top - item.top) <= 1);
+        if (row) row.push(item);
+        else rows.push([item]);
+      }
+      expect(rows.map((r) => r.length)).toEqual(Array(4 / columns).fill(columns));
+      for (const [i, row] of rows.entries()) {
+        expect(Math.abs(row[0].left - covers.left), `row ${i + 1} starts where the covers do`).toBeLessThanOrEqual(1);
+        expect(Math.abs(row[row.length - 1].right - covers.right), `row ${i + 1} ends where the covers do`).toBeLessThanOrEqual(1);
+      }
+      for (const item of avatars.items) expect(Math.abs(item.width - avatars.items[0].width)).toBeLessThanOrEqual(1);
+    });
+  }
 });
 
 test.describe("design system", () => {
@@ -3618,22 +3678,16 @@ test.describe("hero word-portrait", () => {
     }
   });
 
-  test("draws in self-hosted JetBrains Mono, in all five weights", async ({ page }) => {
+  test("draws in self-hosted JetBrains Mono, in the three weights the style guide lists, each shown in itself", async ({ page }) => {
     const fonts: string[] = [];
     page.on("response", (r) => r.url().includes("/fonts/") && r.ok() && fonts.push(r.url().split("/").pop()!));
     await page.goto("/design-system/");
+    const weights = Object.values(tokens.weight).map(String);
+    expect(weights).toEqual(["300", "400", "700"]);
     await expect
-      .poll(() => page.evaluate(() => ["300", "400", "500", "700", "800"].map((w) => document.fonts.check(`${w} 16px "JetBrains Mono"`))))
-      .toEqual([true, true, true, true, true]);
-    await expect
-      .poll(() => [...new Set(fonts)].sort())
-      .toEqual([
-        "jetbrains-mono-latin-300.woff2",
-        "jetbrains-mono-latin-400.woff2",
-        "jetbrains-mono-latin-500.woff2",
-        "jetbrains-mono-latin-700.woff2",
-        "jetbrains-mono-latin-800.woff2",
-      ]);
+      .poll(() => page.evaluate((ws) => ws.map((w) => document.fonts.check(`${w} 16px "JetBrains Mono"`)), weights))
+      .toEqual([true, true, true]);
+    await expect.poll(() => [...new Set(fonts)].sort()).toEqual(weights.map((w) => `jetbrains-mono-latin-${w}.woff2`));
   });
 
   test("draws every letter at one weight, JetBrains Mono Regular on the light page and Light in dark mode, never bold or outlined", async ({ page }) => {

@@ -175,7 +175,8 @@ describe("the terminal's printouts of the site's pages", () => {
     for (const [name, , light, dark] of ds.colour.roles.rows) for (const v of [`--color-${name}`, light, dark]) expect(all, name).toContain(v);
     for (const pair of textPairs) expect(all, pair.name).toContain(`${contrast(pair.fg, pair.bg).toFixed(2)}:1`);
     for (const v of Object.values(tokens.ansi)) for (const shade of [v.light, v.dark]) expect(all).toContain(shade);
-    for (const h of tokens.type.hero) expect(all).toContain(`${h.size} / ${h.line}px`);
+    // The guide lists every weight the site serves, and only those, each with what it sets.
+    expect(ds.type.weights.map(([name]) => name)).toEqual(Object.keys(tokens.weight));
     for (const [name, use] of ds.type.weights) expect(all, name).toContain(`${name} ${tokens.weight[name]}: ${use}`);
     for (const [name, v] of Object.entries(tokens.space)) for (const said of [`--space-${name}`, v]) expect(all, name).toContain(said);
     expect(all).toContain("The work as cards: 2 columns from any width, 4 from 768px, 6 from 1280px, 7 from 1440px, 8 from 1920px.");

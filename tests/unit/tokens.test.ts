@@ -16,12 +16,13 @@ describe("tokens", () => {
     expect(contrast(tokens.dark.action, tokens.dark.editor)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("has one size for every word, its double for titles, and a zoomed hero, smallest first", () => {
+  it("has one size for every word and its double for titles, and nothing more", () => {
     // The middle ground the owner asked for: between the window's 12px, which the home's list used, and the 16px and
     // more of the inner pages. A page's title is a double-height line, as a terminal draws big letters.
     expect([tokens.type.body.size, tokens.type.body.line]).toEqual([14, 22]);
     expect(tokens.type.display.map((s) => [s.minWidth, s.size, s.line])).toEqual([[0, 2 * 14, 2 * 22]]);
-    expect(Object.keys(tokens.type).sort()).toEqual(["body", "display", "hero"]);
+    // The hero is the window on the desk, at the window's own type: no zoomed steps, which no page drew.
+    expect(Object.keys(tokens.type).sort()).toEqual(["body", "display"]);
     // The window keeps its own, smaller type: the terminal on the desk is not the page.
     expect([tokens.terminal.window.size, tokens.terminal.window.line]).toEqual([12, 18]);
     // A phone zooms into a field set under 16px, so on a touch screen the window's field is set at 16px and drawn at
@@ -29,13 +30,6 @@ describe("tokens", () => {
     expect(tokensToCss(tokens)).toContain("--win-field-scale:0.75;");
     // The page's fields are drawn at its 14px the same way: set at 16px on a touch screen, scaled by 14/16.
     expect(tokensToCss(tokens)).toContain("--field-scale:0.875;");
-    expect(tokens.type.hero.map((s) => [s.minWidth, s.size, s.line])).toEqual([
-      [0, 24, 34],
-      [768, 32, 44],
-      [1280, 40, 52],
-      [1440, 44, 58],
-      [1920, 52, 68],
-    ]);
   });
 
   it("describes the terminal window the site sits in", () => {
@@ -46,10 +40,11 @@ describe("tokens", () => {
     expect(tokens.hero.max).toBe(840);
   });
 
-  it("has one font, JetBrains Mono, in five weights, and the diagram geometry", () => {
+  it("has one font, JetBrains Mono, in the three weights the site draws, and the diagram geometry", () => {
     expect(tokens.font.mono).toBe('"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace');
     // The light is the portrait's in dark mode, and nothing else's.
-    expect(tokens.weight).toEqual({ light: 300, regular: 400, medium: 500, bold: 700, heavy: 800 });
+    // The portrait's letters in dark mode, every word, names and headings: no page sets a word in 500 or 800.
+    expect(tokens.weight).toEqual({ light: 300, regular: 400, bold: 700 });
     expect(tokens.diagram).toEqual({ width: 960, lane: 96, pad: 24, box: 60, tags: 20, line: 1.5, hairline: 1, dash: "5 4", radius: 6, arrow: 8 });
   });
 
@@ -82,19 +77,19 @@ describe("tokensToCss", () => {
     expect(css).toContain("--space-4:1rem;");
     expect(css).toContain("--radius-pill:24px;");
     expect(css).toContain("--weight-regular:400;");
-    expect(css).toContain("--weight-heavy:800;");
-    expect(css).toContain("--weight-medium:500;");
+    expect(css).toContain("--weight-bold:700;");
+    expect(css).not.toMatch(/--weight-(medium|heavy)/);
   });
 
-  it("puts the first hero step and the phone window on :root, the rest in min-width media queries, in order", () => {
+  it("puts the phone window on :root, the wider steps in min-width media queries, in order", () => {
     expect(css).toContain("--type-body-size:14px;--type-body-line:22px;");
     expect(css).toContain("--type-display-size:28px;--type-display-line:44px;");
-    expect(css).toContain("--type-hero-size:24px;--type-hero-line:34px;");
+    expect(css).not.toContain("--type-hero");
     expect(css).toContain("--term-inset:0px;--term-radius:0px;--term-border:0px;");
     const queries = [...css.matchAll(/@media \(min-width:(\d+)px\)\{:root\{([^}]*)\}\}/g)];
     expect(queries.map((q) => Number(q[1]))).toEqual([768, 1280, 1440, 1920]);
     expect(queries[0][2]).toContain("--term-inset:16px;--term-radius:10px;--term-border:1px;");
-    expect(queries[3][2]).toContain("--type-hero-size:52px;--type-hero-line:68px;");
+    expect(queries[3][2]).toContain("--cards-columns:8;");
   });
 
   it("puts the wider page gutters in the matching media queries", () => {

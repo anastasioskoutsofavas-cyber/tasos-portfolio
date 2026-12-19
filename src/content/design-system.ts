@@ -78,15 +78,13 @@ export const designSystem = {
   },
   type: {
     title: "Type",
-    text: `JetBrains Mono, self-hosted, for every word, in one size: ${tokens.type.body.size}/${tokens.type.body.line}px, from the list to the CV. A page’s title, and a card’s symbol, is its double, ${tokens.type.display[0].size}/${tokens.type.display[0].line}px, as a terminal draws big letters. Headings are prompt lines, told apart by their prompt, weight and colour, never by size. The window on the desk keeps its own ${tokens.terminal.window.size}/${tokens.terminal.window.line}px. The hero is the terminal zoomed in, as Terminal’s Bigger does, in medium so its words stay clear of the portrait:`,
+    text: `JetBrains Mono, self-hosted, for every word, in one size: ${tokens.type.body.size}/${tokens.type.body.line}px, from the list to the CV. A page’s title, and a card’s symbol, is its double, ${tokens.type.display[0].size}/${tokens.type.display[0].line}px, as a terminal draws big letters. Headings are prompt lines, told apart by their prompt, weight and colour, never by size. The window on the desk keeps its own ${tokens.terminal.window.size}/${tokens.terminal.window.line}px.`,
     weightsTitle: "Weights",
     /** Each weight the site uses, and what for. */
     weights: [
       ["light", "The portrait’s letters in dark mode"],
-      ["regular", "Every word, and the portrait’s letters"],
-      ["medium", "The hero"],
+      ["regular", "Every word, page titles included, and the portrait’s letters"],
       ["bold", "Names and headings"],
-      ["heavy", "Page titles"],
     ] as [keyof typeof tokens.weight, string][],
   },
   space: {

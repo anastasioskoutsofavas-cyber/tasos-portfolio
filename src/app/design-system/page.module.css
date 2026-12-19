@@ -29,7 +29,11 @@
   min-width: 0;
 }
 
-/* A heading is a prompt line (globals.css); a sub-heading is a comment. */
+/* A heading is a prompt line (globals.css), in bold as the case studies' and the CV's are; a sub-heading is a comment. */
+.section h2 {
+  font-weight: var(--weight-bold);
+}
+
 .section h3::before {
   content: "# " / "";
   color: var(--color-muted);

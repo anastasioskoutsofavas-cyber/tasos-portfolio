@@ -228,24 +228,6 @@ export default function DesignSystemPage() {
           <p className={s.measure}>
             {ds.type.text}
           </p>
-          <table className={s.table}>
-            <thead>
-              <tr>
-                <th scope="col">From</th>
-                <th scope="col">Hero size / line height</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tokens.type.hero.map((h) => (
-                <tr key={h.minWidth}>
-                  <td>{h.minWidth === 0 ? "Any width" : `${h.minWidth}px`}</td>
-                  <td>
-                    {h.size} / {h.line}px
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
           <h3>{ds.type.weightsTitle}</h3>
           <ul role="list" className={s.weights}>
             {ds.type.weights.map(([name, use]) => (

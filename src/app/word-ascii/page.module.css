@@ -26,6 +26,11 @@
   gap: var(--space-6);
 }
 
+/* A heading is a prompt line (globals.css), in bold as the case studies', the CV's and the style guide's are. */
+.section h2 {
+  font-weight: var(--weight-bold);
+}
+
 /* The one button on the page: the download, in the action colour, as a selected line in a terminal menu.
    The file's name never breaks; on a narrow phone its size goes to the next line. */
 .download {
@@ -79,11 +84,23 @@
   overflow-wrap: anywhere;
 }
 
-/* The pictures: the four avatars side by side where they fit, the covers full width under them. */
+/* The pictures: the four avatars one to a row on a phone, two from 768px and all four from 1280px, so every row is
+   full and ends where the covers do (filling by width alone left three and one); the covers full width under them. */
 .avatars {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
   gap: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .avatars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .avatars {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .covers {
