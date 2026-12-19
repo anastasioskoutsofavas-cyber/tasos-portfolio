@@ -22,6 +22,19 @@ export const FRESH = {
 } as const;
 
 /**
+ * Their labels, fixed before the one scoring run: each line's right outcomes, written from the catalogue of written
+ * answers by labellers who hadn't seen the terminal's phrases, nor any earlier round's questions, labels or rulings,
+ * checked by script against the questions above, and passed through round 1's three rulings (which changed none). A
+ * labeller marked a line it found hard to decide ("hard": 80 in a, 57 in b, 71 in c); the mark is reported, never
+ * scored. The run scores the terminal as deployed in deploy 49: its matcher and answers as committed in ac22683.
+ */
+export const LABELLED = {
+  a: { lines: 295, sha256: "0047a0242c2061f27a6da0b5b69c1467d5e95cc366413bb59963b203eaa23496" },
+  b: { lines: 292, sha256: "b2ba45e8763b7b20f2df454ea29be5cd88afbba13d746db4721dff8493b9d4b0" },
+  c: { lines: 295, sha256: "d0997e4a28ac3297a2c03755e7e8f1d623f573d87df62a205623c8da2a8f864c" },
+} as const;
+
+/**
  * The third of round 3's questions held back from round 4's training: those whose question's sha256, read as its
  * first eight hex digits, divides by 3 (305 of 919). The rules are made on the other two thirds; this third is
  * scored once, to see whether they reach questions they weren't made on, before it is trained on too. Its identity:
