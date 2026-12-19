@@ -4088,7 +4088,7 @@ test.describe("ui audit", () => {
 });
 
 test.describe("diagram language", () => {
-  test("every drawing is a terminal window: its lights and title in the bar, each box a small window lit only in focus", async ({ page }) => {
+  test("every drawing is a terminal window: its lights and title in the bar, each box a small window with its lights unlit", async ({ page }) => {
     // The owner liked the style guide's drawing of the terminal window, and asked for the diagrams after it.
     for (const path of ["/work/voy/", "/work/booking-engine/"]) {
       await page.goto(path);
@@ -4108,13 +4108,49 @@ test.describe("diagram language", () => {
       for (const look of looks) {
         expect(look.title, path).not.toBe("");
         expect(look.lights, look.title).toBe(3);
-        for (const b of look.boxes) {
-          if (b.tone === "focus") expect(b.lights, look.title).not.toBe("rgba(0, 0, 0, 0.25)");
-          else expect(b.lights, look.title).toBe("rgba(0, 0, 0, 0.25)");
-        }
+        // The box in focus is marked by its outline, not its lights: no drawing's lights are lit.
+        for (const b of look.boxes) expect(b.lights, `${look.title}: a ${b.tone} box`).toBe("rgba(0, 0, 0, 0.25)");
       }
     }
   });
+
+  // The owner: lights that do nothing are outlines in the menu's grey. A drawing's lights close nothing, so they're
+  // drawn as the title bar's are, in both modes; only the Terminal's, which work, are lit.
+  for (const theme of ["light", "dark"] as const) {
+    test(`a drawing's lights are outlines in the menu's grey, as the title bar's are (${theme})`, async ({ page }) => {
+      for (const [n, path] of ["/work/voy/", "/work/booking-engine/", "/design-system/"].entries()) {
+        await page.goto(path);
+        const dark = page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" });
+        if (theme === "dark" && n === 0) await dark.click();
+        await expect(dark).toHaveAttribute("aria-checked", String(theme === "dark"));
+        const lights = await page.evaluate(() => {
+          const menu = getComputedStyle(document.querySelector("[data-navbar] nav a:not([aria-current])")!).color;
+          return [
+            ...[...document.querySelectorAll("figure[data-drawing] h3")].flatMap((h) => [...h.parentElement!.querySelectorAll(":scope > span[aria-hidden='true'] > i")]),
+            ...document.querySelectorAll("figure[data-drawing] [data-part='lights'] > i"),
+          ].map((i) => {
+            const c = getComputedStyle(i);
+            // A dark surface drawn in the page (the drawn terminal) has its own muted grey, as the menu has the page's.
+            const probe = i.parentElement!.appendChild(document.createElement("b"));
+            probe.style.color = "var(--color-muted)";
+            const muted = getComputedStyle(probe).color;
+            probe.remove();
+            const dark = !!i.closest(".on-dark");
+            return { fill: c.backgroundColor, line: c.borderTopStyle, width: parseFloat(c.borderTopWidth), colour: c.borderTopColor, size: i.getBoundingClientRect().width, dark, want: dark ? muted : menu };
+          });
+        });
+        expect(lights.filter((l) => !l.dark).length, path).toBeGreaterThan(0);
+        expect(lights.length % 3, path).toBe(0);
+        for (const light of lights) {
+          expect(light.fill, path).toBe("rgba(0, 0, 0, 0)");
+          expect(light.line, path).toBe("solid");
+          expect(light.width, path).toBeGreaterThanOrEqual(1);
+          expect(light.colour, `${path}${light.dark ? ", on a dark surface" : ""}`).toBe(light.want);
+          expect(light.size, path).toBe(12);
+        }
+      }
+    });
+  }
 
   test("the two Figma plugins are drawn in the same window as the diagrams: lights and title in the bar, the plugins inside", async ({ page }) => {
     await page.goto("/work/voy/");
@@ -4314,8 +4350,9 @@ test.describe("diagram language", () => {
     await page.setViewportSize({ width: 1470, height: 900 });
     await page.goto("/work/voy/");
     const term = page.locator("[data-drawing='skills'] [data-part='terminal']");
+    // Its lights close nothing, so they're outlines, as every drawing's are (below).
     const lights = await term.locator("[data-part='lights'] i").evaluateAll((is) => is.map((i) => getComputedStyle(i).backgroundColor));
-    expect(lights).toEqual(["rgb(255, 95, 87)", "rgb(254, 188, 46)", "rgb(40, 200, 64)"]);
+    expect(lights).toEqual(Array(3).fill("rgba(0, 0, 0, 0)"));
     const [bar, title] = await Promise.all([term.locator("[data-part='bar']").boundingBox(), term.locator("[data-part='title']").boundingBox()]);
     expect(Math.abs(bar!.x + bar!.width / 2 - (title!.x + title!.width / 2))).toBeLessThanOrEqual(2);
     await expect(term.locator("[data-part='title']")).toContainText("zsh");

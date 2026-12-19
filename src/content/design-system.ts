@@ -33,7 +33,7 @@ export const designSystem = {
       {
         token: "--term-light",
         both: [
-          `${tm.light}px lights, ${tm.lightGap}px apart: outlines in the bar; in the Terminal, where they work, `,
+          `${tm.light}px lights, ${tm.lightGap}px apart: outlines in the bar and the drawings; in the Terminal, where they work, `,
           { code: tokens.window.close },
           " ",
           { code: tokens.window.minimise },

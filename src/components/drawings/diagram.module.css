@@ -617,24 +617,19 @@
   border-bottom: 1px solid var(--color-ink);
 }
 
+/* A drawing's lights close nothing, so they're outlines in the menu's grey, as the title bar's are (the owner: so no
+   one takes them for the Terminal's, which work and are lit). */
 .lights {
   display: flex;
   gap: var(--term-light-gap);
+  color: var(--color-muted);
 }
 
 .lights i {
   width: var(--term-light);
   height: var(--term-light);
+  border: 1px solid currentColor;
   border-radius: 50%;
-  background: var(--window-close);
-}
-
-.lights i:nth-child(2) {
-  background: var(--window-minimise);
-}
-
-.lights i:nth-child(3) {
-  background: var(--window-zoom);
 }
 
 .windowBar > .windowTitle {
@@ -712,16 +707,9 @@
     border-bottom-color: var(--color-ink-60);
   }
 
-  /* The box in focus is the window in use: its lights are lit. */
+  /* The box in focus: a blue line under its bar. Its lights stay unlit, as every drawing's do. */
   [data-tone="focus"] > .top {
     border-bottom-color: var(--color-blue);
-  }
-
-  [data-tone="focus"] > .top::before {
-    background: var(--window-close);
-    box-shadow:
-      9px 0 0 var(--window-minimise),
-      18px 0 0 var(--window-zoom);
   }
 
   .box > .top .tags li {
