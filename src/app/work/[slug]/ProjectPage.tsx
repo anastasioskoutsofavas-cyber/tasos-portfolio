@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import type { Project } from "@/content/projects";
 import { projectLinks } from "@/content/site";
 import { projectDetails } from "@/content/work-pages";
@@ -120,7 +120,7 @@ export function ProjectPage({ project: p }: { project: Project }) {
                     {links.map((l) => (
                       <li key={l.href}>
                         {l.href.startsWith("/") ? (
-                          <Link href={l.href}>{l.label}</Link>
+                          <IntentLink href={l.href}>{l.label}</IntentLink>
                         ) : (
                           <a href={l.href} target="_blank" rel="noopener noreferrer">
                             {l.label}
@@ -135,9 +135,9 @@ export function ProjectPage({ project: p }: { project: Project }) {
             </div>
 
             <nav aria-label="Projects" className={s.next}>
-              <Link href={next.href}>
+              <IntentLink href={next.href}>
                 Next: {next.name}
-              </Link>
+              </IntentLink>
             </nav>
           </div>
         </article>

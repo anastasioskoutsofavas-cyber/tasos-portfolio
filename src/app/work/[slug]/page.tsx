@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { notFound } from "next/navigation";
 import { caseStudies, type CaseStudy } from "@/content/case-studies";
 import { ownProject, studyDetails, studyLinks } from "@/content/work-pages";
@@ -144,7 +144,7 @@ function CaseStudyPage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
                     {links.map((l) => (
                       <li key={l.href}>
                         {l.href.startsWith("/") ? (
-                          <Link href={l.href}>{l.label}</Link>
+                          <IntentLink href={l.href}>{l.label}</IntentLink>
                         ) : (
                           <a href={l.href} target="_blank" rel="noopener noreferrer">
                             {l.label}
@@ -159,9 +159,9 @@ function CaseStudyPage({ study, next }: { study: CaseStudy; next: CaseStudy }) {
             </div>
 
             <nav aria-label="Case studies" className={s.next}>
-              <Link href={`/work/${next.slug}/`}>
+              <IntentLink href={`/work/${next.slug}/`}>
                 Next: {next.title}
-              </Link>
+              </IntentLink>
             </nav>
           </div>
         </article>

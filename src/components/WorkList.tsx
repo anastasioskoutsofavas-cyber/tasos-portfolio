@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { Fragment } from "react";
 import { workList } from "@/content/work-list";
 import type { WorkPage } from "@/lib/work-view";
@@ -39,9 +39,9 @@ export function WorkList({ page }: { page: WorkPage }) {
             <span className={s.symbol} data-symbol="" aria-hidden="true">
               {w.symbol}
             </span>
-            <Link className={s.name} href={w.href}>
+            <IntentLink className={s.name} href={w.href}>
               <Name name={w.name} />
-            </Link>
+            </IntentLink>
             <p className={s.tags}>
               {/* A real space after each type, so a phone's line can break between them. */}
               {w.types.map((t) => (

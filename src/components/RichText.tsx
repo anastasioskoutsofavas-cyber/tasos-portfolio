@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { Fragment } from "react";
 import type { RichText as Words } from "@/content/rich";
 
@@ -13,9 +13,9 @@ export function RichText({ text }: { text: Words }) {
     ) : "code" in r ? (
       <code key={i}>{r.code}</code>
     ) : (
-      <Link key={i} href={r.href}>
+      <IntentLink key={i} href={r.href}>
         {r.link}
-      </Link>
+      </IntentLink>
     ),
   );
 }

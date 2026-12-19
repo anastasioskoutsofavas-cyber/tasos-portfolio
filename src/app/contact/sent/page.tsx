@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { Footer } from "@/components/Footer";
 
 /** Where the footer's questions land without JavaScript, once the handler has sent them. Not for search engines. */
@@ -12,9 +12,9 @@ export default function Sent() {
         <h1 className="display">Sent</h1>
         <p>Thanks, it’s in my inbox. I’ll reply soon.</p>
         <p>
-          <Link href="/" style={{ color: "var(--color-action)", fontWeight: "var(--weight-bold)" }}>
+          <IntentLink href="/" style={{ color: "var(--color-action)", fontWeight: "var(--weight-bold)" }}>
             Back to the home page
-          </Link>
+          </IntentLink>
         </p>
       </main>
       <Footer />

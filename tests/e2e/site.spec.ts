@@ -4386,3 +4386,88 @@ test.describe("diagram language", () => {
     await expect(page.locator("[data-drawing='money']").getByRole("list", { name: "Key" }).getByText("Both ways", { exact: true })).toBeVisible();
   });
 });
+
+test.describe("a page loads when a visitor shows they may open it, not when its link comes into view", () => {
+  // Next.js loads the page behind every link in view; here a page loads only when a pointer is over its link, the
+  // keyboard is on it or a finger touches it. So a visit asks for no more than it shows: no other page's data, and no
+  // image another page draws (the CV's avatar was fetched by the home page, and the browser warned it went unused).
+  const pageData = (r: import("@playwright/test").Request) => {
+    const p = new URL(r.url()).pathname;
+    return r.resourceType() === "fetch" && !p.startsWith("/api/") && (p.endsWith("/") || p.includes("/__next."));
+  };
+  const pageOf = (r: import("@playwright/test").Request) => new URL(r.url()).pathname.replace(/__next\..*$/, "");
+  const nav = (page: import("@playwright/test").Page, name: string) =>
+    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true });
+
+  for (const path of ["/", "/work/", "/cv/", "/work/voy/", "/design-system/", "/word-ascii/"]) {
+    test(`${path}, read to its end, loads no other page, and fetches or preloads only images it draws`, async ({ page }) => {
+      const loaded: string[] = [];
+      const images: string[] = [];
+      page.on("request", (r) => {
+        if (pageData(r)) loaded.push(pageOf(r));
+        if (r.resourceType() === "image") images.push(new URL(r.url()).pathname);
+      });
+      await page.goto(path, { waitUntil: "load" });
+      await page.waitForTimeout(1500);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(1500);
+      expect(loaded, "other pages' data loaded without a visitor's sign").toEqual([]);
+      const drawn = await page.evaluate(() => {
+        const urls = new Set<string>();
+        for (const img of document.images) if (img.currentSrc) urls.add(new URL(img.currentSrc).pathname);
+        for (const el of document.querySelectorAll("*"))
+          for (const m of getComputedStyle(el).backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)) urls.add(new URL(m[1], location.href).pathname);
+        return [...urls];
+      });
+      // A preload names its image (href) or the image's sizes (imagesrcset), of which the browser draws one.
+      const preloads = await page.locator('link[rel="preload"][as="image"]').evaluateAll((ls) =>
+        ls.map((l) =>
+          [l.getAttribute("href"), ...(l.getAttribute("imagesrcset") ?? "").split(",").map((c) => c.trim().split(/\s+/)[0])]
+            .filter((u): u is string => !!u)
+            .map((u) => new URL(u, location.href).pathname),
+        ),
+      );
+      expect(images.filter((i) => !drawn.includes(i)), "images fetched that the page doesn't draw").toEqual([]);
+      expect(preloads.filter((us) => !us.some((u) => drawn.includes(u))), "images preloaded that the page doesn't draw").toEqual([]);
+    });
+  }
+
+  test("a pointer over a link loads its page, and the visit opens it without loading it again", async ({ page }) => {
+    const loaded: string[] = [];
+    page.on("request", (r) => pageData(r) && loaded.push(pageOf(r)));
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(1000);
+    await nav(page, "CV").hover();
+    await expect.poll(() => loaded.includes("/cv/"), { timeout: 5000 }).toBe(true);
+    expect([...new Set(loaded)]).toEqual(["/cv/"]);
+    await page.waitForTimeout(500);
+    const before = loaded.length;
+    await nav(page, "CV").click();
+    await expect(page).toHaveURL(/\/cv\/$/);
+    await expect(page.locator("main h1")).toHaveText(cv.name);
+    expect(loaded.length, "the CV loaded again on the visit").toBe(before);
+  });
+
+  test("the keyboard on a link loads its page", async ({ page }) => {
+    const loaded: string[] = [];
+    page.on("request", (r) => pageData(r) && loaded.push(pageOf(r)));
+    await page.goto("/", { waitUntil: "load" });
+    await page.waitForTimeout(1000);
+    await nav(page, "Work").focus();
+    await expect.poll(() => loaded.includes("/work/"), { timeout: 5000 }).toBe(true);
+    expect([...new Set(loaded)]).toEqual(["/work/"]);
+  });
+
+  test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true });
+    test("a finger on a link loads its page", async ({ page }) => {
+      const loaded: string[] = [];
+      page.on("request", (r) => pageData(r) && loaded.push(pageOf(r)));
+      await page.goto("/", { waitUntil: "load" });
+      await page.waitForTimeout(1000);
+      await nav(page, "System").dispatchEvent("touchstart");
+      await expect.poll(() => loaded.includes("/design-system/"), { timeout: 5000 }).toBe(true);
+      expect([...new Set(loaded)]).toEqual(["/design-system/"]);
+    });
+  });
+});

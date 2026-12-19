@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Fragment, type ReactNode } from "react";
-import Link from "next/link";
+import { IntentLink } from "@/components/IntentLink";
 import { tokens } from "@/tokens/tokens";
 import { contrast, textPairs } from "@/tokens/contrast";
 import { Footer } from "@/components/Footer";
@@ -378,7 +378,7 @@ export default function DesignSystemPage() {
             {ds.bonus.text}
           </p>
           <p>
-            <Link href="/word-ascii/">{ds.bonus.link}</Link>
+            <IntentLink href="/word-ascii/">{ds.bonus.link}</IntentLink>
           </p>
         </Section>
       </main>
