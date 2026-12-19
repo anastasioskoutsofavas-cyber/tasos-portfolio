@@ -5,6 +5,7 @@ import { InputModality } from "@/components/InputModality";
 import { SiteNav } from "@/components/SiteNav";
 import { Terminal } from "@/components/hero/Terminal";
 import { GREETING_SCRIPT } from "@/lib/greeting";
+import { CARD } from "@/lib/page-meta";
 import { MATCH_SCRIPT } from "@/lib/terminal-match";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { VIEW_SCRIPT } from "@/lib/work-view";
@@ -16,7 +17,8 @@ export const metadata: Metadata = {
   title: { default: `${site.name}: ${site.role}`, template: `%s · ${site.name}` },
   description:
     "Design Engineer who designs and writes the code. Design systems for Trainline, Zebra Technologies and Eucalyptus; AI Code Components at Voy; samothraki.com, end to end.",
-  openGraph: { type: "website", siteName: site.name, locale: "en_GB", images: ["/og.png"] },
+  // Each page adds its own address to the card (src/lib/page-meta.ts).
+  openGraph: CARD,
   twitter: { card: "summary_large_image" },
 };
 

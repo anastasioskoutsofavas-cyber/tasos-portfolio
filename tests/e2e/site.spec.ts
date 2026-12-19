@@ -12,6 +12,7 @@ import { cvWords, fingerprint } from "../../scripts/cv-pdf-lib.mjs";
 import { caseStudies } from "../../src/content/case-studies";
 import { projects } from "../../src/content/projects";
 import { workList } from "../../src/content/work-list";
+import { site } from "../../src/content/site";
 import { tokens } from "../../src/tokens/tokens";
 
 /** The home page's welcomes, said in turn after the name in the window's title, one a load. */
@@ -1173,6 +1174,50 @@ test.describe("page titles", () => {
       }
     });
   }
+});
+
+test.describe("search and sharing", () => {
+  // Every page the site is built with that search engines may list: all but those that ask not to be (the contact
+  // page's answers, the not-found page, a project's kept build).
+  const FOUND = readdirSync("out", { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith("index.html"))
+    .filter((f) => !/<meta name="robots" content="[^"]*noindex/.test(readFileSync(`out/${f}`, "utf8")))
+    .map((f) => `/${f.replace(/index\.html$/, "")}`)
+    .sort();
+  const at = (path: string) => `${site.url}${path}`;
+
+  test("robots.txt lets every search engine in, and names the sitemap", async ({ request }) => {
+    const r = await request.get("/robots.txt");
+    expect(r.ok()).toBe(true);
+    const text = await r.text();
+    expect(text).toMatch(/^User-Agent: \*$/im);
+    expect(text).toMatch(/^Allow: \/$/im);
+    expect(text).not.toMatch(/^Disallow:/im);
+    expect(text).toMatch(new RegExp(`^Sitemap: ${at("/sitemap.xml").replace(/\./g, "\\.")}$`, "im"));
+  });
+
+  test("the sitemap lists every page there is to find, each at its one address, and no other", async ({ request }) => {
+    const r = await request.get("/sitemap.xml");
+    expect(r.ok()).toBe(true);
+    const listed = [...(await r.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
+    expect(FOUND).toEqual(expect.arrayContaining(["/", "/work/", "/cv/", "/design-system/", "/word-ascii/", "/work/voy/"]));
+    expect(FOUND.length).toBe(5 + workList().length);
+    expect(listed).toEqual(FOUND.map(at).sort());
+  });
+
+  test("every page names its one address, for search engines and for a shared link, and keeps the site's card", async ({ request }) => {
+    for (const path of FOUND) {
+      const head = (await (await request.get(path)).text()).split("</head>")[0];
+      const tag = (re: RegExp) => head.match(re)?.[1];
+      expect(tag(/<link rel="canonical" href="([^"]+)"/), path).toBe(at(path));
+      expect(tag(/<meta property="og:url" content="([^"]+)"/), path).toBe(at(path));
+      expect(tag(/<meta property="og:title" content="([^"]+)"/), path).toBe(tag(/<title>([^<]+)<\/title>/));
+      expect(tag(/<meta property="og:description" content="([^"]+)"/), path).toBe(tag(/<meta name="description" content="([^"]+)"/));
+      expect(tag(/<meta property="og:site_name" content="([^"]+)"/), path).toBe(site.name);
+      expect(tag(/<meta property="og:image" content="([^"]+)"/), path).toBe(at("/og.png"));
+      expect(tag(/<meta name="twitter:image" content="([^"]+)"/), path).toBe(at("/og.png"));
+    }
+  });
 });
 
 test.describe("the terminal view: the site's pages printed in the terminal", () => {

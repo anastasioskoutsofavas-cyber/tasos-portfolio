@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import cv from "@/content/cv.json";
 import { roleTypes } from "@/content/cv-work";
 import { cvPdf } from "@/lib/cv-pdf";
+import { pageMeta } from "@/lib/page-meta";
 import { Footer } from "@/components/Footer";
 import s from "./page.module.css";
 
-export const metadata: Metadata = { title: "CV", description: cv.summary };
+export const metadata: Metadata = pageMeta("/cv/", { title: "CV", description: cv.summary });
 
 const dates = (r: { start: string; end: string }) => `${r.start} – ${r.end}`;
 

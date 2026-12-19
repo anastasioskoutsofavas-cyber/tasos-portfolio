@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { Footer } from "@/components/Footer";
 import { RichText } from "@/components/RichText";
 import { wordAscii as w, type Example } from "@/content/word-ascii";
+import { pageMeta } from "@/lib/page-meta";
 import s from "./page.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta("/word-ascii/", {
   title: w.title,
   description: w.lead,
-};
+});
 
 function Figure({ e, first }: { e: Example; first?: boolean }) {
   return (

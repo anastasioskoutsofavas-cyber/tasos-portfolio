@@ -10,12 +10,13 @@ import { InputBox, Message, Result, Status, StatusLine } from "@/components/term
 import { sample } from "@/content/diagrams";
 import { designSystem as ds } from "@/content/design-system";
 import { RichText } from "@/components/RichText";
+import { pageMeta } from "@/lib/page-meta";
 import s from "./page.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta("/design-system/", {
   title: ds.title,
   description: ds.description,
-};
+});
 
 const c = tokens.color;
 const d = tokens.dark;

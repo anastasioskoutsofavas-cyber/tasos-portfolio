@@ -11,6 +11,7 @@ import { PipelineStrip } from "@/components/drawings/PipelineStrip";
 import { PluginPanel } from "@/components/drawings/PluginPanel";
 import { SkillsTerminal } from "@/components/drawings/SkillsTerminal";
 import { imageSize } from "@/lib/image-size";
+import { pageMeta } from "@/lib/page-meta";
 import { ProjectPage } from "./ProjectPage";
 import s from "./page.module.css";
 
@@ -24,10 +25,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const study = caseStudies.find((c) => c.slug === slug);
+  const path = `/work/${slug}/`;
   // Whose work it is, after its title, only when that says something more: never "samothraki.com, samothraki.com".
-  if (study) return { title: study.org === study.title ? study.title : `${study.title}, ${study.org}`, description: study.summary };
+  if (study)
+    return pageMeta(path, { title: study.org === study.title ? study.title : `${study.title}, ${study.org}`, description: study.summary });
   const project = ownProject(slug);
-  return project ? { title: project.name, description: project.summary ?? project.tags.join(", ") } : {};
+  return project ? pageMeta(path, { title: project.name, description: project.summary ?? project.tags.join(", ") }) : {};
 }
 
 export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {

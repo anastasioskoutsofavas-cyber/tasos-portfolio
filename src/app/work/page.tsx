@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/Footer";
 import { WorkList } from "@/components/WorkList";
+import { pageMeta } from "@/lib/page-meta";
 import s from "./page.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta("/work/", {
   title: "Work",
   description: "All my work, the case studies first: each project opens its own page, with its pictures and its links.",
-};
+});
 
 /**
  * The work page: all the work, opening on the cards (the owner's call), the list a click away. The nav's Work and a

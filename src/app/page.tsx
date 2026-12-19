@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { Footer } from "@/components/Footer";
 import { WorkList } from "@/components/WorkList";
 import { AsciiPortrait } from "@/components/hero/AsciiPortrait";
+import { pageMeta } from "@/lib/page-meta";
 import s from "./page.module.css";
+
+export const metadata: Metadata = pageMeta("/");
 
 const jsonLd = {
   "@context": "https://schema.org",
