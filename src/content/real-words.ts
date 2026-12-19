@@ -245,13 +245,13 @@ underhand underland undersound underspend understaff understage understain under
 understay understood undersward undiverse unemploy unexploded unexplored unheedful unimplored
 universal universality universitary unlame unname unstability untame ununiversity unverity unversed
 variably verrel vervel victual vireo visiter visitoress vita vital waikness waiting walling wanness
-wardress warth weakliness weariness weekender weeness weeps welling wellness were westness wether
-wetness whare whatness whee wheer whick while whine whish whit whiting whits whitten whity whore
-whute widow wilding wildling wincing winding windrow wined winking winnow winrow wird wire wirer
-wirling wite withen witling woald wold wong wonning woold woolpress worded wordiness wording
-wordless wordy worker workfellow workfolk works wormed worming wort wote wound wrang wreakless
-wreather wride wried wring writ writh writhe writhen writhing writter wrive wroke wroth wrung yallow
-yeara yeard yearn yoursel zabra zoned
+wardress warth weakliness weariness weekender weeness weeps welling wellness westness wether wetness
+whare whatness whee wheer whick while whine whish whit whiting whits whitten whity whore whute widow
+wilding wildling wincing winding windrow wined winking winnow winrow wird wire wirer wirling wite
+withen witling woald wold wong wonning woold woolpress worded wordiness wording wordless wordy
+worker workfellow workfolk works wormed worming wort wote wound wrang wreakless wreather wride wried
+wring writ writh writhe writhen writhing writter wrive wroke wroth wrung yallow yeara yeard yearn
+yoursel zabra zoned
 `
   .trim()
   .split(/\s+/);

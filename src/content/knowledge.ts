@@ -833,7 +833,7 @@ export const knowledge: Entry[] = [
     id: "name",
     topic: "roles",
     match: ["anastasios or tasos", "tasos or anastasios", "full name", "your full name", "short for", "real name", "anastasios"],
-    answer: "Anastasios is my full name, and Tasos, its short form, is the one I go by.",
+    answer: "My full name is Anastasios Koutsofavas; I go by Tasos, its short form.",
   },
   // A line in another language that no answer's phrases are clear about (src/lib/ask.ts): said plainly, with the way
   // to ask Tasos himself, who reads English and Greek (the languages answer).
@@ -841,7 +841,7 @@ export const knowledge: Entry[] = [
     id: "other-language",
     topic: "this site",
     match: ["ask in another language", "ask in other languages", "write in another language", "type in another language", "questions in another language", "ask in french", "ask in spanish", "ask in german", "ask in italian", "ask in portuguese", "ask in greek", "ask in dutch"],
-    answer: "I only read English here, apart from a Greek hello or thanks. Ask me in English, or type message and write to me in English or Greek, and I’ll reply.",
+    answer: "I read English here, and only a few words of other languages, like a hello or thanks. Ask me in English, or type message and write to me in English or Greek, and I’ll reply.",
   },
   // A line that follows on from the last one: the terminal keeps no thread between questions, so it says so.
   {
@@ -1233,3 +1233,36 @@ export const knowledge: Entry[] = [
       "Hello! Ask me anything about my work: my roles, my skills, the projects, how I work, or whether I’m available. Type a project’s name to open it, or message to write to me.",
   },
 ];
+
+/**
+ * The roles in the CV's order, latest first, by the names their answers know. "What did you do before Voy?" asks
+ * about the role before Voy, Eucalyptus: each role's intents ask what came before the next role (BEFORE), so it
+ * outranks the earlier roles' "did you do before", which is right only before Outboxed. A tool used before a role
+ * ("did you use claude before voy?") is still a question about the tool.
+ */
+const TIMELINE: [id: string, names: string[]][] = [
+  ["role-voy", ["voy"]],
+  ["role-eucalyptus", ["eucalyptus"]],
+  ["work-samothraki", ["samothraki", "samothraki com"]],
+  ["role-deriv", ["deriv"]],
+  ["role-xbto", ["xbto"]],
+  ["role-oneworld", ["one world", "one world gtm", "gtm"]],
+  ["role-zebra", ["zebra", "zebra technologies"]],
+  ["role-trainline", ["trainline"]],
+  ["role-heliosx", ["heliosx", "medexpress", "dermatica"]],
+  ["role-builder", ["builder", "builder ai"]],
+  ["role-playfields", ["playfields", "play fields"]],
+  ["role-outboxed", ["outboxed"]],
+  ["role-earlier", []],
+];
+/** The words that ask what came before a role: "what did you do before", "your job before", "and before". */
+const BEFORE = ["do", "did", "doing", "done", "job", "role", "position", "work", "worked", "working", "came", "were you", "you were", "was", "and", "right", "just"];
+TIMELINE.forEach(([id], i) => {
+  const entry = knowledge.find((e) => e.id === id);
+  if (!entry) throw new Error(`no written answer ${id}`);
+  const later = i ? TIMELINE[i - 1][1] : [];
+  entry.intents = [
+    ...(entry.intents ?? []),
+    ...later.flatMap((n) => [...BEFORE.map((w) => `${w} before ${n}`), `before ${n} what`, `before ${n} where`]),
+  ];
+});

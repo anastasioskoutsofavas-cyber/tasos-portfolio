@@ -926,7 +926,18 @@ describe("round 2: what a question asks, in any words", () => {
   it("says it keeps no thread for a line that follows on from another", () => {
     for (const q of ["why?", "more", "tell me more about that", "and before that?", "what about the second one"]) expect(id(q), q).toBe("follow-up");
     // The follow-up answer's own example is answered.
-    expect(id("what did you do before Voy?")).toBe("role-earlier");
+    expect(id("what did you do before Voy?")).toBe("role-eucalyptus");
+    // The role before each one, in the CV's order: the earlier roles only before Outboxed.
+    for (const [q, want] of [
+      ["what did he do before trainline?", "role-heliosx"],
+      ["and before deriv", "role-xbto"],
+      ["what were you doing before one world gtm", "role-zebra"],
+      ["what did you do before outboxed", "role-earlier"],
+      ["what did you do before 2014?", "role-earlier"],
+    ])
+      expect(id(q), q).toBe(want);
+    // A tool used before a role is still a question about the tool.
+    expect(id("did you use claude before voy?")).not.toBe("role-eucalyptus");
     expect(id("why do you want to work here?")).not.toBe("follow-up");
   });
 
