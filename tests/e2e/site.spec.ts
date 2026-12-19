@@ -2576,11 +2576,16 @@ test.describe("hero window", () => {
     const title = page.locator(W).locator("[data-title]");
     await expect(title).toHaveText(new RegExp(`^Tasos — ${welcomes} — London`));
     const said = async () => WELCOME.indexOf(/^Tasos — (.+?) — London/.exec((await title.textContent()) ?? "")?.[1] ?? "");
-    const first = await said();
-    expect(first).toBeGreaterThanOrEqual(0);
+    // The page arrives with the first welcome as a hidden placeholder and shows the visit's own once its script has
+    // picked it and kept its turn. On a slow machine the placeholder is still there after the load, so the title is
+    // read only once it shows the turn the visit keeps.
+    const turn = () => page.evaluate(() => Number(sessionStorage.getItem("terminal:welcome") ?? -1));
+    await expect.poll(async () => (await turn()) >= 0 && (await said()) === (await turn())).toBe(true);
+    const first = await turn();
     for (let n = 1; n <= 3; n++) {
       await page.reload();
-      await expect.poll(said).toBe((first + n) % WELCOME.length);
+      const next = (first + n) % WELCOME.length;
+      await expect.poll(async () => [await turn(), await said()]).toEqual([next, next]);
     }
     // Moving from page to page within the visit keeps the welcome it had: the next comes with the next load.
     await page.locator("[data-navbar]").getByRole("link", { name: "CV" }).click();
