@@ -1,5 +1,5 @@
 // Draws the portrait's still pictures (public/hero/portrait-{600,800,1200}.webp) from the site's own canvas: the
-// portrait at rest on the light page, as the engine draws it under reduced motion, its 40% strength included, so the
+// portrait at rest on the light page, as the engine draws it under reduced motion, its 60% strength included, so the
 // page shows the still at full opacity. The still is what paints first, and all there is without JavaScript.
 // Run after changing the portrait's look, on a fresh build: npm run build && node scripts/render-portrait-stills.mjs
 import { spawn } from "node:child_process";

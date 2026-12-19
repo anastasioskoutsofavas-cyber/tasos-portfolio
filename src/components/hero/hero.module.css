@@ -1,6 +1,6 @@
 /*
  * The hero's word-portrait, behind the words and toward the right. Light at rest (the engine
- * draws it at 40%; the still picture is that frame), full strength and in the site's colours under the pointer. Its
+ * draws it at 60%; the still picture is that frame), full strength and in the site's colours under the pointer. Its
  * weight and colours come from the site's tokens.
  */
 
@@ -60,7 +60,7 @@
 }
 
 /*
- * The still picture is the canvas's own frame at rest on the light page, its 40% included
+ * The still picture is the canvas's own frame at rest on the light page, its 60% included
  * (scripts/render-portrait-stills.mjs), so it shows at full opacity. Multiplied into the light page its white
  * disappears; in dark mode it is turned negative (hues kept) and screened into the dark page, so it shows as the
  * canvas will draw it.

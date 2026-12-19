@@ -3580,7 +3580,8 @@ test.describe("hero word-portrait", () => {
       } else expect(Math.abs(c.x + c.width / 2 - width / 2)).toBeLessThan(2);
       const h = (await hero.boundingBox())!;
       expect(c.height).toBeGreaterThanOrEqual(h.height - 1);
-      // Light at rest: no letter darker than about half ink.
+      // At rest at the strength the owner set (60%, 19 Dec 2026, up from 40%): the darkest letters are 60% ink, and
+      // none is darker.
       await page.waitForTimeout(1800);
       await page.mouse.move(0, 0);
       const darkest = await hero.locator("canvas").evaluate((cv: HTMLCanvasElement) => {
@@ -3589,7 +3590,8 @@ test.describe("hero word-portrait", () => {
         for (let i = 0; i < d.length; i += 4) min = Math.min(min, (d[i] + d[i + 1] + d[i + 2]) / 3);
         return min;
       });
-      expect(darkest).toBeGreaterThan(110);
+      expect(darkest).toBeGreaterThanOrEqual(95);
+      expect(darkest).toBeLessThanOrEqual(110);
     });
   }
 
