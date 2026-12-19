@@ -1,4 +1,4 @@
-# tasos.outboxed.net: a static Next.js export on Apache (Top.Host / Plesk).
+# tasos.outboxed.net: a static Next.js export on Apache, on shared hosting with a Plesk panel.
 # HTTP → HTTPS is Plesk's own redirect setting for the subdomain.
 Options -MultiViews -Indexes
 DirectoryIndex index.html

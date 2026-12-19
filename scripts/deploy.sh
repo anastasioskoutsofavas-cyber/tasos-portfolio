@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Upload the built site (out/) to tasos.outboxed.net on Top.Host / Plesk over FTPS.
+# Upload the built site (out/) to tasos.outboxed.net, on shared hosting with a Plesk panel, over FTPS.
 #
 #   scripts/deploy.sh          dry run: builds, tests, and lists what would be uploaded or removed
 #   scripts/deploy.sh --live   the same, then uploads (the owner runs this)

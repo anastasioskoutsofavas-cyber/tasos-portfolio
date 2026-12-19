@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // A static export: `next build` writes plain HTML, CSS and JS to out/, which is
-// uploaded to Top.Host. Cache Components and Partial Prefetching need a server,
+// uploaded to the site's shared host. Cache Components and Partial Prefetching need a server,
 // so they stay off.
 const nextConfig: NextConfig = {
   output: "export",

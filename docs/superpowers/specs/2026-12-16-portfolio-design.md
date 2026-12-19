@@ -24,7 +24,7 @@ React and TypeScript. It replaces the Webflow site at tasos-kapa.webflow.io.
   sites, live or from the owner's exports.
 - **No motion for now.** Motion may be added to the whole site later, so components
   and tokens leave room for it.
-- **Hosting:** Top.Host (Plesk), as static files at **tasos.outboxed.net**.
+- **Hosting:** shared hosting with a Plesk panel, as static files at **tasos.outboxed.net**.
   - The deploy is a dry run by default.
   - Only the owner runs the live upload.
 - **Old client sites:** re-hosted publicly on outboxed.net later, from the owner's
@@ -74,7 +74,7 @@ React and TypeScript. It replaces the Webflow site at tasos-kapa.webflow.io.
   colour turns from transparent to visible on `:visited`.
 
 ## Approaches considered (hosting)
-- **A. Static files on Top.Host (chosen).**
+- **A. Static files on the existing shared host (chosen).**
   - Pros: one host for the portfolio and the re-hosted client sites, no new accounts,
     and the same deploy pattern as samothraki.com.
   - Cost: no preview link for each change.
