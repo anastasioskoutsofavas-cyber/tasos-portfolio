@@ -3698,8 +3698,10 @@ test.describe("hero word-portrait", () => {
   });
 
   test("draws every letter at one weight, JetBrains Mono Regular on the light page and Light in dark mode, never bold or outlined", async ({ page }) => {
-    // Every font a canvas is given, and every outline one draws, from the page's first script on. The portrait is the
-    // site's one canvas.
+    // Every font a canvas is given, with the mode the page was in at that moment, and every outline one draws, from the
+    // page's first script on. The portrait is the site's one canvas. Each font is checked against its own mode: the
+    // canvas may build its letters again in the Regular just before the switch (its size settling, a font loading),
+    // which is right, and a record cleared before the switch would keep that and fail (issue #13).
     await page.addInitScript(() => {
       const w = window as unknown as { canvasFonts: string[]; canvasStrokes: number };
       w.canvasFonts = [];
@@ -3709,7 +3711,7 @@ test.describe("hero word-portrait", () => {
       Object.defineProperty(proto, "font", {
         ...font,
         set(v: string) {
-          w.canvasFonts.push(v);
+          w.canvasFonts.push(`${document.documentElement.dataset.theme === "dark" ? "dark" : "light"} ${v}`);
           font.set!.call(this, v);
         },
       });
@@ -3719,7 +3721,16 @@ test.describe("hero word-portrait", () => {
         return stroke.apply(this, args);
       };
     });
-    const weights = () => page.evaluate(() => [...new Set((window as unknown as { canvasFonts: string[] }).canvasFonts.map((f) => f.split(" ")[0]))]);
+    // The weights the canvas was given while the page was light, or dark.
+    const weights = (mode: "light" | "dark") =>
+      page.evaluate(
+        (mode) => [
+          ...new Set(
+            (window as unknown as { canvasFonts: string[] }).canvasFonts.filter((f) => f.startsWith(`${mode} `)).map((f) => f.split(" ")[1]),
+          ),
+        ],
+        mode,
+      );
     // A face that has loaded, not one merely declared: without it the canvas draws in another weight or font.
     const loaded = (weight: string) =>
       page.evaluate(
@@ -3729,12 +3740,13 @@ test.describe("hero word-portrait", () => {
     await page.goto("/");
     await expect(page.locator("main header figure")).toHaveAttribute("data-drawn", "");
     await expect.poll(() => loaded("400")).toBe(true);
-    await expect.poll(weights).toEqual(["400"]);
+    await expect.poll(() => weights("light")).toEqual(["400"]);
+    expect(await weights("dark")).toEqual([]);
     // The moon, while the page is open: drawn again in the Light, once that has loaded.
-    await page.evaluate(() => ((window as unknown as { canvasFonts: string[] }).canvasFonts.length = 0));
     await page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" }).click();
     await expect.poll(() => loaded("300")).toBe(true);
-    await expect.poll(weights).toEqual(["300"]);
+    await expect.poll(() => weights("dark")).toEqual(["300"]);
+    expect(await weights("light")).toEqual(["400"]);
     expect(await page.evaluate(() => (window as unknown as { canvasStrokes: number }).canvasStrokes)).toBe(0);
   });
 
