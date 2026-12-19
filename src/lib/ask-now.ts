@@ -18,7 +18,8 @@ export type AskResult =
 
 /** A whole line that is a command. Checked first, so "did you work at Trainline?" is a question, not `work`. */
 const COMMANDS: [Command, RegExp][] = [
-  ["help", /^(help|commands|man|h)$/],
+  // "what pages are on this site?" asks for the list help prints, the pages among it.
+  ["help", /^(help|commands|man|h|(?:what|which) (?:pages|commands)(?: (?:are|r) (?:there|here|on (?:this|the) (?:site|website)))?)$/],
   ["clear", /^(clear|clean|cls|reset)$/],
   ["home", /^(home|home ?page|go home|go to the home ?page|cd|cd ~|~)$/],
   // Opened, the work and the CV go to their pages, a short word before them typed as it comes ("open teh work",
@@ -34,13 +35,14 @@ const COMMANDS: [Command, RegExp][] = [
 
 /**
  * A whole line that prints the work's list or the CV in the terminal, the owner's "terminal view": the name alone,
- * a shell's way to list ("ls"), or shown, a short word before it typed as it comes ("show me thw work", "view ur cv").
+ * a shell's way to list ("ls"), or shown, a short word before it typed as it comes ("show me thw work", "view ur cv"),
+ * or asked where to see it all ("where can i see all his projects", "print his cv please").
  * The owner: "make about print the CV instead". "who are you?" is still a question, with its written answer.
  */
 const PRINTS: [href: string, label: string, line: RegExp][] = [
-  ["/work/", "The work", /^(work|ls( [a-z]+)?|sl|ll|dir|projects?|(list|view|show|see|cat|print|read)( me)?( [a-z]{1,4})? (work|projects?|portfolio))$/],
+  ["/work/", "The work", /^(work|ls( [a-z]+)?|sl|ll|dir|projects?|((where (can|could|do) i|where i can|how (can|do) i) )?(list|view|show|see|cat|print|read|find|browse)( me)?( all( of)?)?( [a-z]{1,4})? (work|works|projects?|portfolio)( please| pls| plz)?)$/],
   // Its PDF is the printout's first line: download cv, cv pdf and pdf print it too.
-  ["/cv/", "The CV", /^(cv|resume|about( me| tasos)?|(cv|resume) pdf|pdf|(view|show|see|cat|print|read|download|get)( me)?( [a-z]{1,4})? (cv|resume|about( me| tasos)?)( pdf| as a pdf)?)$/],
+  ["/cv/", "The CV", /^(cv|resume|about( me| tasos)?|(cv|resume) pdf|pdf|(view|show|see|cat|print|read|download|get)( me)?( [a-z]{1,4})? (cv|resume|about( me| tasos)?)( pdf| as a pdf)?( please| pls| plz)?)$/],
 ];
 
 /** Lower case, punctuation to spaces, one space between words: "Next.js?" becomes "next js". */
@@ -94,10 +96,14 @@ export const FILE = /\.(?:txt|md|markdown|pdf|docx?|rtf|log)\b/gi;
 
 /**
  * "contact" anywhere is a message, before the typo-tolerant answers can read it as "contract"; so is a line that asks
- * how to reach him ("talk to him", "get hold of him"), as one asking how to reach you is.
+ * how to reach him ("talk to him", "speak with the real Tasos"), as one asking how to reach you is. Only in a short
+ * line (SHORT): a long one holds more than the way to reach him ("we're hiring for a fintech... how do I reach him?"),
+ * so the written answers read it first, and the message is what's left when none of them fits (src/lib/ask.ts).
  */
-const CONTACT =
-  /^message\b|\b(send (me |you |tasos |him )?a (request|message|msg|note)|(pass|leave|drop|give) (you |tasos |him )?a (note|message|msg|line)|a (note|message|msg) (to|for) (you|tasos|him)|get in touch|get hold of (you|him|tasos)|contact|(message|msg|dm|(e ?)?mail|write to|talk to|reach) (you|me|tasos|him)|reach out)\b/;
+export const CONTACT =
+  /^message\b|\b(send (me |you |tasos |him )?a (request|message|msg|note)|(pass|leave|drop|give) (you |tasos |him )?a (note|message|msg|line)|a (note|message|msg) (to|for) (you|tasos|him)|get in touch|get hold of (you|him|tasos)|contact|(message|msg|dm|(e ?)?mail|write to|talk to|talk with|speak to|speak with|reach) (the real )?(you|me|tasos|him)|reach out)\b/;
+/** The most words a line can hold and still be only a way to reach him. */
+const SHORT = 12;
 
 /** Praise of the site or the work as a line opens, and a complaint about it: the compliment and missed answers. */
 const GOOD = "(?:beautiful|beatiful|gorgeous|amazing|great|awesome|cool|stunning|nice|lovely|incredible|fantastic|brilliant|clean|slick|sick|fire|dope|impressive|neat)";
@@ -114,8 +120,20 @@ export const VERDICT = new RegExp(String.raw`^(?:${PRAISED}|${FAULTED}) (?:(?:bu
  * for a fintech"): ask() answers what follows. A greeting alone, or with a name, is still the hello.
  */
 const GREETED = new RegExp(
-  String.raw`^(?:hi|hello|hey|heya|hiya|howdy|yo|greetings|good (?:morning|afternoon|evening|day)|morning|afternoon|evening|dear (?:tasos|sir|madam|all|team))(?: (?:there|tasos|mate|all|team|again|friend|everyone|folks|sir))?(?: (?:quick question|a quick question|one question|question))? ((?:${ASKING}|i|im|i m|we|we re|my|our|just|recruiting|looking|wondering|any|please|pls|got|need) .+)$`,
+  String.raw`^(?:hi|hello|hey|heya|hiya|howdy|yo|greetings|good (?:morning|afternoon|evening|day)|morning|afternoon|evening|dear (?:tasos|sir|madam|all|team))(?: (?:there|tasos|mate|all|team|again|friend|everyone|folks|sir|hello|hi|hey))?(?: from [a-z]+(?: [a-z]+)?)?(?: (?:quick question|a quick question|one question|question|quick one|a quick one))? ((?:${ASKING}|i|im|i m|we|we re|my|our|just|recruiting|looking|wondering|any|please|pls|got|need) .+)$`,
 );
+/**
+ * A pleasantry before the question ("hope you're having a good day, so what does he do?") and thanks after it ("...in
+ * which city is he living? thank you very much"): ask() answers the question, as if it were asked alone.
+ */
+const KIND = new RegExp(
+  String.raw`^(?:(?:hi|hello|hey|hiya)(?: there)? )?hope (?:you re|you are|youre|ur|this finds you|all is)(?: [a-z]+){1,4}? (?:(?:so|and|anyway|btw) )?((?:${ASKING}|i|im|i m|we|we re|my|our|just|any) .+)$`,
+);
+const THANKED = new RegExp(
+  String.raw`^((?:${ASKING}|i would like to know|i d like to know|i want to know|i was wondering|i m wondering) .+) (?:thanks|thank you|thx|cheers|many thanks|ty)(?: (?:very much|so much|a lot|in advance|again))?$`,
+);
+/** Letters of a script other than Latin: Greek, Cyrillic, Hebrew, Arabic, Japanese, Chinese, Korean. */
+const SCRIPTED = /[\u0370-\u03ff\u1f00-\u1fff\u0400-\u04ff\u0590-\u05ff\u0600-\u06ff\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/;
 
 /**
  * How a stage judges what the written answers would: whether two words are one, the command a word typed with a slip
@@ -136,7 +154,8 @@ export type Stage = {
  */
 const OPEN =
   /^(?:please )?(?:open|go back to|get back to|back to|return to|get to|go to|goto|go back|go|visit|take me back to|take me back|take me to|bring me back to|bring me back|bring me to|navigate to|load|launch|jump to|cd)\s+(.+)$/;
-const SHOW = /^(?:please )?(?:show me|show|view|see|cat|print|read|list|where is|where s|wheres|where are|find)\s+(.+)$/;
+const SHOW =
+  /^(?:please )?(?:show me|show|view|see|cat|print|read|list|where is|where s|wheres|where are|find|where (?:can|could|do) i (?:see|find|view)|where i can (?:see|find))\s+(.+)$/;
 const THE = /^(?:the|your)\s+(.+)$/;
 const PAGE = /^(.+?)\s+(?:page|project|case study|site|website|profile|please|here|in here|in the terminal|in this window|for me)$/;
 /** A request before those words ("how do i", "can you"), which leaves the line a request to go or to see. */
@@ -207,14 +226,17 @@ export function early(line: string, text: string, stage: Stage): AskResult | str
   for (const [href, label, re] of PRINTS) if (re.test(text)) return { kind: "show", href, label };
   const slip = text.includes(" ") ? undefined : stage.meant(text);
   if (slip) return slip;
-  if (CONTACT.test(text)) return { kind: "command", command: "contact" };
+  if (CONTACT.test(text) && text.split(" ").length <= SHORT) return { kind: "command", command: "contact" };
   const script = stage.typed(line);
   if (script) return script;
   if (!text) return stage.empty(line);
   // Praise, a complaint or a greeting, then a question: the question is answered ("this site is gorgeous, are you
   // available?", "hi, is he free in March?").
-  const then = (VERDICT.exec(text) ?? GREETED.exec(text))?.[1];
+  const then = (VERDICT.exec(text) ?? GREETED.exec(text) ?? KIND.exec(text) ?? THANKED.exec(text))?.[1];
   if (then) return line.trim().endsWith("?") ? `${then}?` : then;
+  // A name in a line in another script is part of a question in that language ("Τι είναι το samothraki.com;"), not a
+  // name typed alone: the written answers read it.
+  if (SCRIPTED.test(line)) return null;
   return place(text, line.trim().endsWith("?"), stage);
 }
 

@@ -318,7 +318,7 @@ export const caseStudies: CaseStudy[] = [
       "Small things keep it alive: a new welcome on every visit, and the page you’re on and the weather in the window’s title.",
     ],
     proof: [
-      "Over 650 tests run before every upload: if one fails, nothing goes live.",
+      "Over 900 tests run before every upload: if one fails, nothing goes live.",
       "Every text colour in the design tokens passes WCAG AA contrast on its ground, in light and in dark.",
       "Motion follows the visitor’s system setting: with reduced motion on, no animation plays.",
       "The code is public.",

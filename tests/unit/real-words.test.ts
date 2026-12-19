@@ -18,20 +18,24 @@ const MODERN =
 /**
  * Every word spelled right that the terminal would otherwise read as a slip for one it knows: the dictionary's words
  * in lower case (not its names: "helios" is HeliosX) and the modern words above. A word that is a known word with an
- * ending stays out: it reads as that word ("closed" is "close").
+ * ending stays out: it reads as that word ("closed" is "close"). The dictionary has no plurals: a word's plural joins
+ * when it would read as a slip for a plural ("changes" isn't "charges"), never for a word that isn't one ("helios",
+ * though "helio" is a word, is HeliosX).
  */
 function slipping(): string[] {
   const terms = new Map<string, string[]>();
   for (const t of SLIP_TERMS) if (t.length >= 5) terms.set(`${t[0]}${t.length}`, [...(terms.get(`${t[0]}${t.length}`) ?? []), t]);
   const listed = readFileSync(DICT, "utf8").split("\n").map((w) => w.trim()).filter((w) => /^[a-z]{4,}$/.test(w));
   const words = new Set([...listed, ...MODERN].filter((w) => w.length >= 4));
-  const found: string[] = [];
+  const near = (w: string) => [-2, -1, 0, 1, 2].flatMap((d) => terms.get(`${w[0]}${w.length + d}`) ?? []);
+  const found = new Set<string>();
   for (const w of words) {
-    if (KNOWN.has(w)) continue;
-    const near = [-2, -1, 0, 1, 2].flatMap((d) => terms.get(`${w[0]}${w.length + d}`) ?? []);
-    if (near.some((t) => !alike(w, t) && !w.startsWith(t) && slipped(w, t))) found.push(w);
+    if (!KNOWN.has(w) && near(w).some((t) => !alike(w, t) && !w.startsWith(t) && slipped(w, t))) found.add(w);
+    const plural = `${w}s`;
+    if (words.has(plural) || KNOWN.has(plural)) continue;
+    if (near(plural).some((t) => t.endsWith("s") && !alike(plural, t) && !plural.startsWith(t) && slipped(plural, t))) found.add(plural);
   }
-  return found.sort();
+  return [...found].sort();
 }
 
 /** The list as src/content/real-words.ts holds it: its words in lines of about a hundred characters. */

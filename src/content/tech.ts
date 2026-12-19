@@ -37,7 +37,7 @@ export const UNLISTED: Tech[] = [
   { name: "Zeplin", words: ["zeplin"] },
   { name: "Miro", words: ["miro"] },
   // Research.
-  { name: "user research", words: ["user research", "usability testing", "user testing", "user interviews", "usability"] },
+  { name: "user research", words: ["user research", "ux research", "usability testing", "user testing", "user interviews", "usability"] },
   // Other site builders and CMSs.
   { name: "WordPress", words: ["wordpress", "word press"] },
   { name: "Shopify", words: ["shopify"] },

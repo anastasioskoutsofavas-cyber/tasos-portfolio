@@ -704,7 +704,7 @@ test.describe("project pages", () => {
       ["Project", "tasos.outboxed.net"],
       ["Dates", "Dec 2026"],
     ]);
-    await expect(page.getByRole("region", { name: "The proof" })).toContainText("Over 650 tests run before every upload: if one fails, nothing goes live.");
+    await expect(page.getByRole("region", { name: "The proof" })).toContainText("Over 900 tests run before every upload: if one fails, nothing goes live.");
     await expect(main.locator("img")).toHaveCount(4);
     for (const img of await main.locator("img").all()) expect(await img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
     const code = page.getByRole("link", { name: /See the code on GitHub/ });

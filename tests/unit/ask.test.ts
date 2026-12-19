@@ -975,3 +975,57 @@ describe("round 2: what a question asks, in any words", () => {
     expect(id("have you done websites for architects?")).toBe("show:/work/asymmethree/");
   });
 });
+
+describe("round 3: what a question asks, and what it doesn't", () => {
+  it("asks about the role after one as about the role before it, in the CV's order", () => {
+    expect(id("what did you do after zebra")).toBe("role-oneworld");
+    expect(id("and after trainline?")).toBe("role-zebra");
+    expect(id("what came after deriv")).toBe("work-samothraki");
+    expect(id("what did you do before voy?")).toBe("role-eucalyptus");
+  });
+
+  it("takes a line that points back to the last answer as a follow-up, unless it names what it asks about", () => {
+    for (const q of ["cool. how many people were on that team?", "the second one you listed. tell me more", "how long did it take him"])
+      expect(id(q), q).toBe("follow-up");
+    expect(id("you said trainline earlier, what came right after?")).toBe("git-log");
+    expect(id("how long did it take you to build this site")).toBe("site-ai");
+  });
+
+  it("prints a page or a case study a question asks to see", () => {
+    expect(id("how are your tokens named")).toBe("show:/design-system/");
+    expect(id("Can I see the design system for this website?")).toBe("show:/design-system/");
+    expect(id("trainline case study please")).toBe("show:/work/trainline/");
+    expect(id("Pitsos — the appliance brand?")).toBe("show:/work/pitsos/");
+    expect(id("where can i see all his works")).toBe("show:/work/");
+  });
+
+  it("gives no answer for a topic no answer covers, though an answer's words are in it", () => {
+    for (const q of ["Who should own a design system, design or engineering?", "the text is too small can i zoom", "is there a blog"])
+      expect(id(q), q).toBe("none");
+    expect(id("can i zoom with you")).toBe("call");
+  });
+
+  it("answers a question after a pleasantry, or before thanks, and the thanks alone", () => {
+    expect(id("hi there! hope you're having a good day. so what kind of work does tasos do?")).toBe("about");
+    expect(id("Good afternoon. I would like to know in which city Tasos is living. Thank you very much.")).toBe("from");
+    for (const q of ["hi love your site", "hey hope you're well"]) expect(id(q), q).toBe("hello");
+    expect(id("that was helpful thanks")).toBe("thanks");
+  });
+
+  it("reads a long line that asks how to reach him as a message, unless more of it asks something else", () => {
+    expect(id("Hello, I hope you are well. I'm reaching out about a design systems opportunity. What's the best way to get in touch with Tasos?")).toBe("cmd:contact");
+    expect(id("Hi! I'm hiring for a fintech in London and we need someone to own our design system end to end, Figma and React. Is Tasos open to that and how do I reach him?")).toBe("recruiter");
+    expect(id("Can I speak with the real Tasos instead of this program?")).toBe("cmd:contact");
+  });
+
+  it("reads a plural spelled right as itself, not a slip, and a name typed in two words as the name", () => {
+    expect(id("what changes did you make")).not.toBe("rates");
+    expect(id("what did you do at helios x")).toBe("role-heliosx");
+    expect(id("what is the word acsii skill")).toBe("show:/word-ascii/");
+  });
+
+  it("reads a long line in another language as one, and its words read from that language", () => {
+    expect(id("Bonjour ! Je recrute pour une scale-up parisienne. Est-ce que Tasos serait partant pour une mission freelance de refonte de design system ? Merci d'avance")).toBe("other-language");
+    expect(id("¿Cuánto le pagaban en Zebra Technologies?")).toBe("rates");
+  });
+});

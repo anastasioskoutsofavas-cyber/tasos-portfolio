@@ -1,7 +1,7 @@
-import { knowledge, TOPICS, type Entry } from "@/content/knowledge";
-import { PLACES, WORK } from "@/content/places";
+import { knowledge, TIMELINE, TOPICS, type Entry } from "@/content/knowledge";
+import { ASKED_PAGES, PLACES, WORK } from "@/content/places";
 import { REAL_WORDS } from "@/content/real-words";
-import { alike, distance, early, MEANT, normalise, slipped, textOf, type AskResult, type Stage } from "@/lib/ask-now";
+import { alike, CONTACT, distance, early, MEANT, normalise, slipped, textOf, type AskResult, type Stage } from "@/lib/ask-now";
 
 export { normalise, type AskResult, type Command } from "@/lib/ask-now";
 
@@ -44,6 +44,12 @@ const SLANG: Record<string, string> = {
   urself: "yourself",
   doin: "doing",
   hes: "he s",
+  fav: "favourite",
+  // Short words typed with a slip, too short for slipped() to forgive: "teh cv", "hw big", "drak mode", "does it wrok".
+  teh: "the",
+  hw: "how",
+  drak: "dark",
+  wrok: "work",
 };
 
 /**
@@ -64,12 +70,16 @@ const OTHER: Record<string, string> = {
   tarif: "rate", tarifs: "rates", tarifa: "rate", tarifas: "rates", tariffa: "rate",
   salaire: "salary", salario: "salary", stipendio: "salary", gehalt: "salary", salaris: "salary", pensja: "salary",
   vous: "you", usted: "you", voce: "you", vc: "you", eres: "are you", sei: "are you", bist: "are you", eisai: "are you",
-  est: "is", ist: "is", einai: "is", es: "is", e: "is", c: "it",
+  // Italian's and Portuguese's "e" is "and" as often as "is" ("e con builder.ai quanto è durato?"): read as neither.
+  est: "is", ist: "is", einai: "is", es: "is", c: "it",
   che: "what", questo: "this", questa: "this", sito: "site", sitio: "site", usa: "uses",
   // Greek's and Portuguese's "the" before a name ("poios einai o tasos"), read as nothing.
   o: "",
   une: "an", una: "an", uma: "an", eine: "an", ein: "an",
   ia: "ai", ki: "ai",
+  // What he was paid or earned ("¿cuánto le pagaban en zebra?"): the rates answer's word.
+  pagaban: "paid", pagaba: "paid", pagado: "paid", pagavano: "paid", pagava: "paid", pagato: "paid", pagaram: "paid", pagavam: "paid",
+  ganaba: "paid", ganhava: "paid", guadagnava: "paid", guadagna: "paid", betaald: "paid", bezahlt: "paid", verdiende: "paid", sueldo: "salary",
 };
 /** Words of other languages that are no English word, the ones read as English above among them. */
 const OTHERWORDS = new Set([
@@ -79,9 +89,14 @@ const OTHERWORDS = new Set([
   "os", "um", "da", "na", "nao", "sim", "tem", "pode", "faz", "trabalha", "voces",
   "di", "lo", "gli", "sono", "non", "anche", "lavora", "fa", "per", "il", "un",
   "der", "die", "das", "und", "nicht", "ich", "mit", "fur", "auch", "sie", "du", "ja", "nein", "kann", "arbeitet", "gerade",
-  "het", "een", "ik", "jij", "je", "niet", "ook", "werkt",
+  "het", "een", "ik", "jij", "je", "niet", "ook", "werkt", "hij", "wij", "zij", "hebben", "heeft", "met", "nodig", "ervaring", "en", "van", "voor", "zijn", "wat", "hoe", "waar", "kunnen", "mijn", "onze", "ons", "graag", "factuur", "betalingen",
   "jest", "czy", "nie", "tak", "jak", "pan", "pracuje",
   "kai", "tou", "sto", "apo", "pou", "mou", "sou", "ton", "tin", "kaneis", "kanei", "doulevei", "douleveis", "ego", "esy", "nai", "oxi",
+  "h", "oi", "apanthseis", "apantiseis", "apanthsh", "grammenes", "grammena", "prin", "mporei", "mporeis", "thelo",
+  "e", "je", "de", "serait", "partant", "refonte", "avance", "recrute", "recrutons", "cherche", "cherchons",
+  "donde", "en", "descargo", "descargar", "cuando", "puedo", "quiero", "ele", "ela", "se", "contrato", "antes", "prazo",
+  "alguma", "algum", "multa", "toparia", "trabalhar", "numa", "num", "siti", "fisso", "verrebbe", "durato", "durata",
+  "hangi", "sirketlerde", "sirket", "calisti", "calisiyor", "merhaba", "uzaktan", "mu", "mi", "tesekkurler", "nerede", "nasil", "ne", "kim", "var",
 ]);
 /** Greek's letters: Tasos reads Greek, so a line in Greek the answers can't read goes to him as it is. */
 const GREEK = /[\u0370-\u03ff\u1f00-\u1fff]/;
@@ -129,11 +144,15 @@ const read = (text: string, other = false) =>
  * "skills", one word). So "ai pipeline" outweighs "ai", and a list of near-synonyms doesn't outweigh a name.
  */
 function cover(words: string[], phrases: string[][]): number {
+  return covering(words, phrases).size;
+}
+/** The places in the words an answer's phrases cover. */
+function covering(words: string[], phrases: string[][]): Set<number> {
   const covered = new Set<number>();
   for (const phrase of phrases)
     for (let i = 0; i + phrase.length <= words.length; i++)
       if (phrase.every((p, k) => same(words[i + k], p))) for (let k = 0; k < phrase.length; k++) covered.add(i + k);
-  return covered.size;
+  return covered;
 }
 
 /**
@@ -148,18 +167,57 @@ const PROJECTS = WORK.map(([key, name, ...also]) => ({
   href: `/work/${key}/`,
   label: name,
   names: [...new Set([name, key, ...also].map(normalise))],
+  opened: [] as string[],
   about: [] as string[],
 }))
   .filter((p) => !p.names.some((n) => ANSWERED.has(n)))
   // The site's own pages that print, named in a question, print as a project does ("is the word ascii skill free?").
   .concat(
-    PLACES.filter((p) => p.prints && !p.href.startsWith("/work/")).map(({ href, label, names, about = [] }) => ({ href, label, names, about })),
+    PLACES.filter((p) => p.prints && !p.href.startsWith("/work/")).map(({ href, label, names, opened = [], about = [] }) => ({
+      href,
+      label,
+      names,
+      opened,
+      about,
+    })),
   )
   .map((p) => ({
     ...p,
     names: p.names.map((n) => n.split(" ")).filter((n) => n.some((w) => !EVERYDAY.has(w))),
+    // A page's name of everyday words names it only with words saying it's this site's: "the design system of this
+    // website" is the style guide; "the design system" alone asks about the skill.
+    everyday: [...p.names, ...p.opened].map((n) => n.split(" ")).filter((n) => n.every((w) => EVERYDAY.has(w))),
     about: p.about.map((a) => read(a)),
   }));
+
+/**
+ * Whether the words name it: a name of one word exactly; a longer one with a word typed with a slip forgiven ("the word
+ * acsii skill"), never a word it knows or one spelled right, nor the name's plural ("the skills" isn't "the skill").
+ */
+const nameIn = (words: string[], name: string[]) => {
+  const slip = (w: string, n: string) => w === n || (!KNOWN.has(w) && !REAL.has(w) && slipped(w, n) && distance(w, n) <= near(w));
+  if (name.length === 1) return exactly(words, name);
+  return words.some((_, i) => i + name.length <= words.length && name.every((n, k) => slip(words[i + k], n)) && name.some((n, k) => words[i + k] === n));
+};
+
+/**
+ * The work by its names, answered or not, for a question that asks to see one ("trainline case study please", "can I see
+ * the design system you did for zebra?"): its case study prints. Never a name of everyday words only.
+ */
+const SEEN = WORK.map(([key, name, ...also]) => ({
+  href: `/work/${key}/`,
+  label: name,
+  names: [...new Set([name, key, ...also].map(normalise))].map((n) => n.split(" ")).filter((n) => n.some((w) => !EVERYDAY.has(w))),
+}));
+/**
+ * The names a line can give the work and the roles by, which a question that follows on from the last one doesn't
+ * give: "you said trainline, what came after?" asks a question of its own.
+ */
+const NAMED = [
+  ...new Set([...WORK.flatMap(([key, name, ...also]) => [name, key, ...also]), ...TIMELINE.flatMap(([, n]) => n)].map(normalise)),
+]
+  .map((n) => n.split(" "))
+  .filter((n) => n.some((w) => !EVERYDAY.has(w)));
 
 /** Whether the words hold the phrase exactly, in order. */
 const exactly = (words: string[], phrase: string[]) =>
@@ -185,8 +243,15 @@ for (const [key, name, ...also] of WORK) {
     if (n.includes(" ") && !ANSWERED.has(n) && n.split(" ").some((w) => !EVERYDAY.has(w))) owners[0][1].push(read(n));
 }
 
-/** Every word the answers' phrases and intents hold. */
-export const KNOWN: ReadonlySet<string> = new Set([...PHRASES, ...INTENTS].flatMap(([, phrases]) => phrases.flat()));
+/** Each page's intents (src/content/places.ts ASKED_PAGES), read once. */
+const PAGES = ASKED_PAGES.map((p) => ({ ...p, asks: p.asks.map((a) => read(a)) }));
+/** The words that ask to see something. */
+const SEEING = ["case study", "case studies", "show me", "see", "look at", "view", "screens", "screenshots"].map((s) => s.split(" "));
+
+/** Every word the answers' phrases and intents hold, and the pages' intents. */
+export const KNOWN: ReadonlySet<string> = new Set(
+  [...[...PHRASES, ...INTENTS].map(([, phrases]) => phrases), ...PAGES.map((p) => p.asks), SEEING].flatMap((phrases) => phrases.flat()),
+);
 /** Words spelled right that a slip would read as another (src/content/real-words.ts). */
 const REAL = new Set(REAL_WORDS);
 
@@ -221,6 +286,7 @@ function near(word: string): number {
 export const SLIP_TERMS: readonly string[] = [
   ...new Set([
     ...[...PHRASES, ...INTENTS].flatMap(([, phrases]) => phrases.flat()),
+    ...PAGES.flatMap((p) => p.asks.flat()),
     ...PLACES.flatMap((p) => [...p.names, ...(p.opened ?? []), ...(p.about ?? [])]).flatMap((n) => n.split(" ")),
     ...MEANT,
   ]),
@@ -234,17 +300,29 @@ const PHRASES_OF = new Map(PHRASES);
 
 /**
  * What a line asks, whatever it's about: the answer whose intents cover most of its words, its form as typed
- * (Entry.said) one more; on a tie the one its phrases cover more, then the one listed first.
+ * (Entry.said) one more; on a tie the one its phrases cover more, then the one listed first. A line that points back
+ * to the last answer ("that team", "you listed") asks the follow-up's question, unless it names the work or a role, or
+ * an answer's phrases cover as much of it: then it asks a question of its own ("the font, which one is it?").
  */
-function asked(line: string, words: string[]): Entry | null {
-  let best: Entry | null = null;
-  let top = 0;
+function asked(line: string, words: string[]): { entry: Entry; score: number; intents: string[][] } | null {
+  let best: { entry: Entry; score: number; intents: string[][] } | null = null;
   let more = 0;
   for (const [entry, intents] of INTENTS) {
     const score = cover(words, intents) + (entry.said?.test(line) ? 1 : 0);
     if (!score) continue;
+    if (entry === FOLLOW_UP && (NAMED.some((n) => exactly(words, n)) || PHRASES.some(([, p]) => cover(words, p) >= score))) continue;
     const matched = cover(words, PHRASES_OF.get(entry) ?? []);
-    if (score > top || (score === top && matched > more)) [best, top, more] = [entry, score, matched];
+    if (!best || score > best.score || (score === best.score && matched > more)) [best, more] = [{ entry, score, intents }, matched];
+  }
+  return best;
+}
+
+/** The page a line asks for by its intents, as an answer's are counted: "how are your tokens named?" is the style guide. */
+function wanted(words: string[]): { page: (typeof PAGES)[number]; score: number } | null {
+  let best: { page: (typeof PAGES)[number]; score: number } | null = null;
+  for (const page of PAGES) {
+    const score = cover(words, page.asks);
+    if (score && (!best || score > best.score)) best = { page, score };
   }
   return best;
 }
@@ -266,6 +344,15 @@ const UNWRITTEN: string[][] = [
   "who decides", "decides what goes", "versioning", "semver", "changelog", "version and release", "styles to variables",
   "learn to code", "learned to code", "learn coding", "self taught", "time saved", "save the team", "time did",
   "openai", "open ai", "gpt", "touch screen", "touch screens", "touchscreen", "touch devices", "slot based",
+  // How the work was organised and measured that no answer gives: a team's or a system's size, time a pipeline saves.
+  "how many components", "pipeline save", "time does the", "rag", "tokens studio", "style dictionary", "figma file",
+  "figma files", "who should own", "should own", "insists", "data safe", "client data", "client code",
+  // Advice and choices a visitor would ask him for: what to learn, how to start, what to use.
+  "how do i become", "should i learn", "learn figma", "webflow or custom", "or custom code", "mono free", "breaking changes",
+  // This site's details no answer holds: its versions, a blog, why it greets you as it does, how the work list moves,
+  // the size of its text (one size, as the browser zooms it).
+  "next js version", "which version", "what version", "built with tailwind", "made with tailwind", "blog", "how my day",
+  "evening for me", "it s evening", "slides over", "slide over", "scrolls over", "text is too small", "zoom in", "zoom out",
 ].map((p) => read(p));
 
 /** A line that asks something: a question word or a verb first. */
@@ -285,9 +372,26 @@ const answerOf = (id: string) => {
   if (!e) throw new Error(`no written answer ${id}`);
   return e;
 };
-/** The answers the steps above give by name: a line in another language, and a question about the world. */
+/** The answers the steps above give by name: a line in another language, a question about the world, a follow-up. */
 const ELSEWHERE = answerOf("other-language");
 const OFF_TOPIC = answerOf("off-topic");
+const FOLLOW_UP = answerOf("follow-up");
+
+/** The way a question can describe its asker ("explain it like I'm a recruiter, not an engineer"), which isn't asked. */
+const FRAMED = /\blike (?:i m|i am|im) (?:a |an )?[a-z0-9]+(?: not (?:a |an )?[a-z]+)?\b/g;
+
+/**
+ * Whether an answer's intents found in a line in another language can be trusted: two words or more, or a word read
+ * from that language ("pagaban" is "paid"). A word of English in it alone may be a loan word ("equity", "freelance").
+ */
+function trusted(text: string, words: string[], found: { score: number; intents: string[][] }): boolean {
+  // A long line's few words of an answer may be loan words in it, as below: not what it asks.
+  if (words.length >= 8 && found.score * 4 < words.length) return false;
+  if (found.score >= 2) return true;
+  const typed = new Set(text.split(" "));
+  const translated = new Set(text.split(" ").flatMap((w) => OTHER[w]?.split(" ") ?? []).filter((w) => w && !typed.has(w)));
+  return found.intents.some((p) => p.some((w) => translated.has(w)) && cover(words, [p]) === p.length);
+}
 
 /** The written answers' judgement, for the steps they share with the first stage. */
 const FULL: Stage = {
@@ -319,14 +423,27 @@ export function ask(line: string): AskResult {
   const reply = knowledge.find((e) => e.line?.test(text));
   if (reply) return { kind: "answer", entry: reply };
   const other = foreign(line, text);
-  const words = read(text, other);
-  // What is asked outranks what it's about.
+  const words = read(text.replace(FRAMED, " ").trim(), other);
+  // What is asked outranks what it's about: an answer's intents, or a page's, the page on a tie.
   const intent = asked(line, words);
-  if (intent) return { kind: "answer", entry: intent };
+  const asking = intent?.score ?? 0;
+  const page = wanted(words);
+  if (page && page.score >= asking && (!other || page.score >= 2)) return { kind: "show", href: page.page.href, label: page.page.label };
+  // A question that asks to see a project by name prints its case study, written answer or not ("trainline case study
+  // please", "can I see the design system you did for zebra?"), unless more of it asks something else.
+  const seeing = Math.max(0, ...SEEING.filter((s) => exactly(words, s)).map((s) => s.length));
+  const seen = seeing ? SEEN.map((p) => ({ p, n: Math.max(0, ...p.names.filter((n) => exactly(words, n)).map((n) => n.length)) })).find((s) => s.n) : undefined;
+  if (seen && seeing + seen.n >= asking) return { kind: "show", href: seen.p.href, label: seen.p.label };
+  // A topic no written answer covers, though an answer's words are in it: no answer, so the question can go to Tasos.
+  // As much of it as an answer's intents find is that topic, not the answer's ("who should own a design system?").
+  const unwritten = Math.max(0, ...UNWRITTEN.filter((p) => exactly(words, p)).map((p) => p.length));
+  if (unwritten && unwritten >= asking) return { kind: "none", topics: TOPICS };
+  // A long line that asks how to reach him ("...what's the best way to get in touch with Tasos?") wants a message,
+  // unless more of it asks something else ("we're hiring for a fintech... how do I reach him?").
+  if (CONTACT.test(text) && asking < 2) return { kind: "command", command: "contact" };
+  if (intent && (!other || trusted(text, words, intent))) return { kind: "answer", entry: intent.entry };
   // A word for a message typed with a slip ("contcat info"): the questions for a message.
   if (words.some(sending)) return { kind: "command", command: "contact" };
-  // A topic no written answer covers, though an answer's words are in it: no answer, so the question can go to Tasos.
-  if (UNWRITTEN.some((p) => exactly(words, p))) return { kind: "none", topics: TOPICS };
   let best: Entry | null = null;
   let top = 0;
   for (const [entry, phrases] of PHRASES) {
@@ -335,15 +452,21 @@ export function ask(line: string): AskResult {
   }
   // In another language, an answer one word found may not be what was asked: the answer that says it reads English,
   // or, in Greek, none, so the question can go to Tasos as it is.
-  if (other && top < 2) return GREEK.test(line) ? { kind: "none", topics: TOPICS } : { kind: "answer", entry: ELSEWHERE };
-  // A project the question names outweighs as many words of an answer; on a tie the answer wins ("trainline?").
+  // A long line's few words of an answer may be loan words in it ("refonte de design system"): not what it asks.
+  if (other && (top < 2 || (words.length >= 8 && top * 4 < words.length)))
+    return GREEK.test(line) ? { kind: "none", topics: TOPICS } : { kind: "answer", entry: ELSEWHERE };
+  // A project the question names outweighs as many words of an answer: a name is what it asks about ("pitsos, the
+  // appliance brand?"). A name of the work with a written answer is that answer's (PROJECTS leaves it out).
   let project: (typeof PROJECTS)[number] | null = null;
+  let named = 0;
   for (const p of PROJECTS) {
-    const named = Math.max(0, ...p.names.filter((n) => exactly(words, n)).map((n) => n.length));
-    const score = named && named + cover(words, p.about);
-    if (score > top) [project, top] = [p, score];
+    const name = Math.max(0, ...p.names.filter((n) => nameIn(words, n)).map((n) => n.length));
+    const about = cover(words, p.about);
+    const plain = about ? Math.max(0, ...p.everyday.filter((n) => exactly(words, n)).map((n) => n.length)) : 0;
+    const score = name ? name + about : plain && plain + about;
+    if (score > named) [project, named] = [p, score];
   }
-  if (project) return { kind: "show", href: project.href, label: project.label };
+  if (project && named >= top) return { kind: "show", href: project.href, label: project.label };
   if (best) return { kind: "answer", entry: best };
   // No phrase scored, but the line still fits an answer: "did you work at google?" is about the roles.
   const otherwise = knowledge.find((e) => e.otherwise?.test(words.join(" ")));

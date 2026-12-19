@@ -64,7 +64,7 @@ export const WORK: [key: string, name: string, ...also: string[]][] = [
   ["aegean-ionian-properties", "Aegean Ionian Properties", "aegean ionian", "real estate"],
   ["christakis-constructions", "Christakis Constructions", "christakis"],
   ["canda", "Canda.io"],
-  ["upscalespaces", "Upscalespaces Interiors"],
+  ["upscalespaces", "Upscalespaces Interiors", "interiors", "interior design", "interiors studio", "interiors studios"],
   ["asymmethree", "Asymmethree Architects", "architects", "for architects"],
   ["proentasi", "Proentasi"],
   ["global-m2m-communications", "Global M2M Communications", "global m2m", "m2m"],
@@ -83,6 +83,31 @@ export const WORK: [key: string, name: string, ...also: string[]][] = [
   ["figure-eat-out", "Figure Eat Out"],
   ["pitsos", "Pitsos"],
   ["messinia", "Messinia"],
+];
+
+/**
+ * Questions that ask for a page itself, whatever else they hold, counted as an answer's intents are (src/lib/ask.ts):
+ * the page that holds the answer prints. "How are your tokens named?" is the style guide's, which names every token;
+ * "can I make my own word portrait?" the Word-ASCII skill's; "is there a write-up on this site?" its case study's.
+ */
+const ASKS: [href: string, asks: string[]][] = [
+  [
+    "/design-system/",
+    ["tokens named", "token names", "naming convention", "naming conventions", "name your tokens", "name the tokens", "your tokens", "the tokens",
+      "hex", "hex code", "hex codes", "hex value", "hex values", "rgb", "colour values", "color values", "colour codes", "color codes",
+      "design system for this site", "design system for this website", "design system of this site", "design system of this website",
+      "design system on this site", "this site s design system", "this website s design system", "the site s design system"],
+  ],
+  [
+    "/word-ascii/",
+    ["claude plan", "paid claude", "my word portrait", "my own word portrait", "word portrait of me", "my own portrait", "portrait of my",
+      "my photo", "my own photo", "my pet"],
+  ],
+  [
+    "/work/tasos-portfolio/",
+    ["a write up", "write up on", "write up about", "case study about this site", "case study of this site", "case study on this site",
+      "case study for this site", "this site s case study"],
+  ],
 ];
 
 /** Lower case, punctuation to spaces, one space between words, as src/lib/ask.ts reads a line. */
@@ -129,3 +154,10 @@ export const PLACES: Place[] = [
     : []),
   { href: site.outboxed, label: "outboxed.net", names: ["outboxed net", "www outboxed net"], external: true },
 ];
+
+/** The pages a question can ask for by its intents (ASKS), with the labels they print under. */
+export const ASKED_PAGES = ASKS.map(([href, asks]) => {
+  const label = PLACES.find((p) => p.href === href)?.label;
+  if (!label) throw new Error(`no page ${href}`);
+  return { href, label, asks };
+});
