@@ -251,7 +251,7 @@ export const knowledge: Entry[] = [
     id: "role-outboxed",
     topic: "roles",
     match: ["outboxed", "studio", "agency", "your company", "founder", "lead consultant"],
-    intents: ["invoice us", "invoice as a company", "invoice through a company", "invoice through your company", "invoice via a company", "invoice from a company"],
+    intents: [],
     answer:
       "I founded Outboxed, a London design and development studio, in 2014. Clients have included Trainline, Zebra Technologies, Deriv, XBTO, Eucalyptus and HeliosX. It is AI-first now: agentic design and development with Claude, from Figma to React, Next.js, Astro or Webflow, plus design-system and accessibility audits.",
     links: [{ label: "outboxed.net", href: "https://outboxed.net/" }],
@@ -1252,7 +1252,9 @@ export const knowledge: Entry[] = [
   {
     id: "bye",
     topic: "this site",
-    match: ["bye", "goodbye", "good bye", "see you", "see ya", "later", "ciao", "exit", "quit", "logout", "log out", "good night", "goodnight", "night night", "cya", "ttyl", "farewell", "gnight",
+    // "See you" alone or with when, never in a sentence ("I see you worked at Trainline").
+    line: /^(?:(?:ok|okay|alright|right|cool|great|thanks|thank you) )?see (?:you|ya)(?: (?:later|soon|around|tomorrow|then|next time|all))?(?: tasos)?$/,
+    match: ["bye", "goodbye", "good bye", "see you later", "see you soon", "see you around", "see you tomorrow", "later", "ciao", "exit", "quit", "logout", "log out", "good night", "goodnight", "night night", "cya", "ttyl", "farewell", "gnight",
       // Courtesies that close one, as a goodbye does.
       "bye for now", "nice chatting", "nice talking", "good chatting", "talk soon", "talk later", "speak soon", "have a good day", "have a nice day", "have a great day", "have a lovely day", "have a good one", "have a good evening", "have a nice evening", "have a great evening", "have a lovely evening", "have a good weekend", "have a nice weekend", "have a great weekend", "have a lovely weekend", "enjoy your day", "enjoy your evening", "enjoy your weekend"],
     answer: "Bye for now. The window stays here: close it with the red light, or type message to keep in touch.",

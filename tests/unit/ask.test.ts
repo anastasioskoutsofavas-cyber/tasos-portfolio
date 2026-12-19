@@ -1045,3 +1045,42 @@ describe("round 3: what a question asks, and what it doesn't", () => {
     expect(id("¿Cuánto le pagaban en Zebra Technologies?")).toBe("rates");
   });
 });
+
+describe("round 4: by the kind of mistake", () => {
+  it("answers the question among courtesies, and courtesies alone as themselves", () => {
+    expect(id("Hi! Greetings from Athens. Can I book a room through the Samothraki site? Thanks")).toBe("work-samothraki");
+    expect(id("ok cool, thank you so much, have a lovely evening")).toBe("bye");
+  });
+
+  it("reads a line that points back or carries on as the follow-up, and a line's own \"that\" as its own", () => {
+    for (const q of ["tell me more about that project", "and the hardest part?", "ok but why did you leave", "can you repeat please"])
+      expect(id(q), q).toBe("follow-up");
+    expect(id("Tell me about a project that went wrong")).not.toBe("follow-up");
+  });
+
+  it("says goodbye to \"see you\" alone, never in a sentence", () => {
+    for (const q of ["see you!", "see ya tasos", "ok see you later"]) expect(id(q), q).toBe("bye");
+    expect(id("Hello, I see you worked in Trainlne, what exactly you did there?")).toBe("role-trainline");
+  });
+
+  it("reads a greeting stretched out as the greeting, and asking for a person as a message", () => {
+    for (const q of ["hiii", "heyyy"]) expect(id(q), q).toBe("hello");
+    expect(id("can I speak with a real human please")).toBe("cmd:contact");
+    expect(id("What happens if I type a question mark?")).toBe("cmd:contact");
+  });
+
+  it("answers what a question asks of several roles: the topic, or the roles when it names three", () => {
+    expect(id("what did he learn building the design systems at trainline and zebra?")).toBe("skill-design-systems");
+    expect(id("tell me about trainline, zebra and eucalyptus")).toBe("roles");
+    expect(id("heliosx and playfields, what are those")).toBe("role-heliosx");
+  });
+
+  it("doesn't read loan words alone as what a line in another language asks", () => {
+    expect(id("Quali tecnologie usi di più, React o Astro?")).toBe("other-language");
+  });
+
+  it("runs the last of commands chained as a shell would, and clears on ^C", () => {
+    expect(id("cd ~/projects && ls")).toBe("show:/work/");
+    expect(id("^C")).toBe("cmd:clear");
+  });
+});

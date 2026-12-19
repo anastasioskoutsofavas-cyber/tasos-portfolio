@@ -101,7 +101,7 @@ export const FILE = /\.(?:txt|md|markdown|pdf|docx?|rtf|log)\b/gi;
  * so the written answers read it first, and the message is what's left when none of them fits (src/lib/ask.ts).
  */
 export const CONTACT =
-  /^message\b|\b(send (me |you |tasos |him )?a (request|message|msg|note)|(pass|leave|drop|give) (you |tasos |him )?a (note|message|msg|line)|a (note|message|msg) (to|for) (you|tasos|him)|get in touch|get hold of (you|him|tasos)|contact|question mark|(message|msg|dm|(e ?)?mail|write to|talk to|talk with|speak to|speak with|reach) (the real )?(you|me|tasos|him)|reach out)\b/;
+  /^message\b|\b(send (me |you |tasos |him )?a (request|message|msg|note)|(pass|leave|drop|give) (you |tasos |him )?a (note|message|msg|line)|a (note|message|msg) (to|for) (you|tasos|him)|get in touch|get hold of (you|him|tasos)|contact|question mark|(talk|speak|chat) (to|with) (a )?(real )?(human|person)|(message|msg|dm|(e ?)?mail|write to|talk to|talk with|speak to|speak with|reach) (the real )?(you|me|tasos|him)|reach out)\b/;
 /** The most words a line can hold and still be only a way to reach him. */
 const SHORT = 12;
 

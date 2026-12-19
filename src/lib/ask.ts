@@ -51,6 +51,8 @@ const SLANG: Record<string, string> = {
   drak: "dark",
   wrok: "work",
   tpye: "type",
+  // A greeting stretched out: "hiii", "heyyy", "hellooo".
+  hii: "hi", hiii: "hi", hiiii: "hi", heyy: "hey", heyyy: "hey", heyyyy: "hey", helloo: "hello", hellooo: "hello", helloooo: "hello",
   // Words spelled as other languages spell them, and abbreviations: "my foto", "a DS from scratch".
   foto: "photo",
   fotos: "photos",
@@ -437,9 +439,15 @@ const answerOf = (id: string) => {
 const GENERAL = new Set(["about", "roles", "skills", "services", "latest"]);
 const ROLES = TIMELINE.filter(([, names]) => names.length).map(([id, names]) => ({ entry: answerOf(id), names: names.map((n) => read(n)) }));
 
-/** The words that point back: that, those, the second one, the team, the outcome, saying it again. */
+/**
+ * The words that point back to the last answer: "that one", "about those", "was that", the second one, saying it again;
+ * and in a short line a bare "that", "them" or "the team" too ("how big was the team?"). In a longer line "that" is
+ * most often the line's own ("tell me about a project that went wrong").
+ */
 const BACK =
-  /\b(?:that|those|them|the (?:first|second|third|fourth|last|next|previous|other|1st|2nd|3rd|4th)(?: (?:one|ones|thing|things|project|role|job))?|the (?:team|project|company|client|role|job|outcome|result|results)|repeat|say again)\b/;
+  /\b(?:(?:that|this|those|these) (?:one|ones|thing|things|project|projects|role|roles|job|jobs|team|company|client|place)|(?:about|of|with|from|on|at|before|after) (?:that|those|them)|(?:did|was|were) (?:that|those)|(?:do|did|done) that|(?:can|could|would) you repeat|repeat please|please repeat|the (?:first|second|third|fourth|last|next|previous|other|1st|2nd|3rd|4th) (?:one|ones|thing|things|project|role|job)|repeat that|say (?:that )?again)\b/;
+const BACK_SHORT =
+  /\b(?:that|those|them|repeat|the (?:first|second|third|fourth|last|next|previous|other|1st|2nd|3rd|4th)|the (?:team|project|company|client|role|job|outcome|result|results))\b/;
 const ELSEWHERE = answerOf("other-language");
 const OFF_TOPIC = answerOf("off-topic");
 const FOLLOW_UP = answerOf("follow-up");
@@ -623,7 +631,8 @@ export function ask(line: string): AskResult {
   // A line that points back to the last answer and asks nothing of its own ("how long did that take", "tell me more
   // about the 2nd one", "how many people were in the team?"), or carries on from it ("and in euros?"): the follow-up's
   // answer, which says each question stands alone.
-  if (BACK.test(text) || (/^(?:and|but|so|also|plus|or) /.test(text) && words.length <= 5)) return { kind: "answer", entry: FOLLOW_UP };
+  if (BACK.test(text) || (words.length <= 7 && BACK_SHORT.test(text)) || (/^(?:and|but|so|also|plus|or) /.test(text) && words.length <= 5))
+    return { kind: "answer", entry: FOLLOW_UP };
   // A question about the world, nothing in it about Tasos, his work or this site ("why is the sky blue?"). Not one
   // that follows on ("what about zorblax then?") or is a name and little else ("what is zorblax?"): that may be a tool
   // he'd answer about, so it can go to him.
