@@ -4392,6 +4392,53 @@ test.describe("diagram language", () => {
     await page.goto("/work/booking-engine/");
     await expect(page.locator("[data-drawing='money']").getByRole("list", { name: "Key" }).getByText("Both ways", { exact: true })).toBeVisible();
   });
+
+  // The owner: the key named marks the drawing never showed. Narrower than the board, a drawing is a list that writes
+  // out what each box is, its tools and where its lines go, and draws no tool dots, arrows or dashed lines, so the key
+  // goes with the board. Wherever a key shows, every mark it names is drawn beside it.
+  test("a key shows only beside the board, and every mark it names is drawn there", async ({ page }) => {
+    for (const path of ["/work/voy/", "/work/booking-engine/", "/design-system/"]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+      const figures = page.locator("figure[data-drawing]:has(ul[aria-label='Key'])");
+      const n = await figures.count();
+      expect(n, path).toBeGreaterThan(0);
+      for (let i = 0; i < n; i++) {
+        await expect(figures.nth(i).getByRole("list", { name: "Key" })).toBeVisible();
+        const { named, drawn } = await figures.nth(i).evaluate((f) => {
+          const shown = (el: Element) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
+          };
+          const key = f.querySelector("ul[aria-label='Key']")!;
+          const named = [...key.querySelectorAll(":scope > li")].map((li) => {
+            const tone = li.querySelector("[data-tone]")?.getAttribute("data-tone");
+            if (tone) return `box ${tone}`;
+            if (li.querySelector("[class$='_tag']")) return "tools";
+            const g = li.querySelector("svg g")!;
+            return g.matches("[class$='_logged']") ? "logged" : g.querySelectorAll("path").length > 2 ? "both" : "flow";
+          });
+          const drawn = new Set<string>();
+          for (const b of f.querySelectorAll("[data-part='box'][data-tone]")) if (shown(b)) drawn.add(`box ${b.getAttribute("data-tone")}`);
+          // On the board a box's tools sit in its bar behind three dots, as the key draws them.
+          for (const top of f.querySelectorAll("[data-part='box'] > [data-tags]")) {
+            const dots = getComputedStyle(top, "::before");
+            if (shown(top) && top.querySelector("[class$='_tags'] li") && dots.content !== "none" && parseFloat(dots.width) > 0) drawn.add("tools");
+          }
+          for (const g of f.querySelectorAll("svg g[data-from]")) {
+            if (shown(g)) drawn.add(g.matches("[class$='_logged']") ? "logged" : g.hasAttribute("data-both") ? "both" : "flow");
+          }
+          return { named, drawn: [...drawn] };
+        });
+        expect(named.length, `${path} key ${i}`).toBeGreaterThan(0);
+        for (const mark of named) expect(drawn, `${path} key ${i} names ${mark}`).toContain(mark);
+      }
+      for (const width of [900, 375]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (let i = 0; i < n; i++) await expect(figures.nth(i).getByRole("list", { name: "Key" }), `${path} at ${width}px`).toBeHidden();
+      }
+    }
+  });
 });
 
 test.describe("a page loads when a visitor shows they may open it, not when its link comes into view", () => {

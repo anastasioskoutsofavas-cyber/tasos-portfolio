@@ -425,6 +425,16 @@
 
 /* ---------- The key ---------- */
 
+/*
+ * The key names the board's marks: its boxes, the dots its tools sit behind, its arrows and its dashed line. Narrower
+ * than the board, the drawing is a list that writes out what each box is, its tools and where its lines go, and draws
+ * none of those marks, so the key goes with the board. The window fills the figure, so the figure is as wide as the
+ * window, and the board shows from 960px.
+ */
+.figure {
+  container: drawing / inline-size;
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -454,6 +464,13 @@
   width: 28px;
   height: 8px;
   overflow: visible;
+}
+
+/* After the key's own display, which it overrides. */
+@container drawing (width < 960px) {
+  .legend {
+    display: none;
+  }
 }
 
 /* ---------- Small boxes: a plugin's flow, the terminal's skills ---------- */
