@@ -40,9 +40,9 @@ const COMMANDS: [Command, RegExp][] = [
  * The owner: "make about print the CV instead". "who are you?" is still a question, with its written answer.
  */
 const PRINTS: [href: string, label: string, line: RegExp][] = [
-  ["/work/", "The work", /^(work|ls( [a-z]+)?|sl|ll|dir|projects?|((where (can|could|do) i|where i can|how (can|do) i) )?(list|view|show|see|cat|print|read|find|browse)( me)?( all( of)?)?( [a-z]{1,4})? (work|works|projects?|portfolio)( please| pls| plz)?)$/],
+  ["/work/", "The work", /^(work|ls( [a-z]+)?|sl|ll|dir|projects?|((where (can|could|do) i|where i can|how (can|do) i|i want( to)?|i d like to|i would like to|can i|could i|let me) )?(list|view|show|see|cat|print|read|find|browse)( me)?( (all|every|each)( of)?)?( [a-z]{1,4})? (work|works|projects?|portfolio)( (you|he) (have|has|ve|s|did))?( (done|made|built|worked on))?( please| pls| plz)?)$/],
   // Its PDF is the printout's first line: download cv, cv pdf and pdf print it too.
-  ["/cv/", "The CV", /^(cv|resume|about( me| tasos)?|(cv|resume) pdf|pdf|(view|show|see|cat|print|read|download|get)( me)?( [a-z]{1,4})? (cv|resume|about( me| tasos)?)( pdf| as a pdf)?( please| pls| plz)?)$/],
+  ["/cv/", "The CV", /^(cv|resume|about( me| tasos)?|(cv|resume) pdf|pdf|(please )?(view|show|see|cat|print|read|download|get|give)( me)?( [a-z]{1,4})? (cv|resume|about( me| tasos)?)( pdf| as a pdf| for download| to download)?( please| pls| plz)?)$/],
 ];
 
 /** Lower case, punctuation to spaces, one space between words: "Next.js?" becomes "next js". */
@@ -101,13 +101,13 @@ export const FILE = /\.(?:txt|md|markdown|pdf|docx?|rtf|log)\b/gi;
  * so the written answers read it first, and the message is what's left when none of them fits (src/lib/ask.ts).
  */
 export const CONTACT =
-  /^message\b|\b(send (me |you |tasos |him )?a (request|message|msg|note)|(pass|leave|drop|give) (you |tasos |him )?a (note|message|msg|line)|a (note|message|msg) (to|for) (you|tasos|him)|get in touch|get hold of (you|him|tasos)|contact|(message|msg|dm|(e ?)?mail|write to|talk to|talk with|speak to|speak with|reach) (the real )?(you|me|tasos|him)|reach out)\b/;
+  /^message\b|\b(send (me |you |tasos |him )?a (request|message|msg|note)|(pass|leave|drop|give) (you |tasos |him )?a (note|message|msg|line)|a (note|message|msg) (to|for) (you|tasos|him)|get in touch|get hold of (you|him|tasos)|contact|question mark|(message|msg|dm|(e ?)?mail|write to|talk to|talk with|speak to|speak with|reach) (the real )?(you|me|tasos|him)|reach out)\b/;
 /** The most words a line can hold and still be only a way to reach him. */
 const SHORT = 12;
 
 /** Praise of the site or the work as a line opens, and a complaint about it: the compliment and missed answers. */
 const GOOD = "(?:beautiful|beatiful|gorgeous|amazing|great|awesome|cool|stunning|nice|lovely|incredible|fantastic|brilliant|clean|slick|sick|fire|dope|impressive|neat)";
-const BAD = "(?:bad|terrible|awful|ugly|rubbish|trash|garbage|shit|crap|boring|lame)";
+const BAD = "(?:bad|terrible|awful|ugly|rubbish|trash|garbage|shit|crap|boring|lame|mid|meh|mediocre|cringe|cringy|overrated|dated|outdated|bland|generic)";
 const THING = "(?:site|website|portfolio|terminal|page|design|work)";
 export const PRAISED = String.raw`(?:wow |omg |oh )?(?:(?:this|your|ur|the) ${THING}(?: is| looks)(?: so| really| very| super| absolutely| truly)? ${GOOD}|(?:very |really |super |so )?${GOOD} ${THING})`;
 export const FAULTED = String.raw`(?:(?:this|your|ur|the) (?:site|website|portfolio|terminal|page|design)(?: (?:is|looks)(?: so| really| very| super| absolutely)? ${BAD}| sucks)|${BAD} (?:site|website|portfolio|design))`;
@@ -153,11 +153,11 @@ export type Stage = {
  * ("show me", "cat"), and those after it ("page"), which name no place themselves.
  */
 const OPEN =
-  /^(?:please )?(?:open|go back to|get back to|back to|return to|get to|go to|goto|go back|go|visit|take me back to|take me back|take me to|bring me back to|bring me back|bring me to|navigate to|load|launch|jump to|cd)\s+(.+)$/;
+  /^(?:please )?(?:open|go back to|get back to|back to|return to|get to|go to|goto|go back|go|visit|take me back to|take me back|take me to|take me|bring me back to|bring me back|bring me to|navigate to|load|launch|jump to|cd)\s+(.+)$/;
 const SHOW =
   /^(?:please )?(?:show me|show|view|see|cat|print|read|list|where is|where s|wheres|where are|find|where (?:can|could|do) i (?:see|find|view)|where i can (?:see|find))\s+(.+)$/;
 const THE = /^(?:the|your)\s+(.+)$/;
-const PAGE = /^(.+?)\s+(?:page|project|case study|site|website|profile|please|here|in here|in the terminal|in this window|for me)$/;
+const PAGE = /^(.+?)(?:\s+(?:page|project|case study|site|website|profile|please|pls|plz|here|in here|in the terminal|in this window|for me|link|links|url))+$/;
 /** A request before those words ("how do i", "can you"), which leaves the line a request to go or to see. */
 const REQUEST =
   /^(?:how (?:do|can|would) i|can i|could i|may i|(?:can|could|would|will) (?:you|u)|i want to|i d like to|i would like to|let me|i need to)\s+(.+)$/;
@@ -222,6 +222,11 @@ function place(line: string, asked: boolean, stage: Stage): AskResult | null {
 export function early(line: string, text: string, stage: Stage): AskResult | string | null {
   // The owner: "?" opens the questions for a message straight away (the status line says so); help is "help".
   if (line.trim() === "?") return { kind: "command", command: "contact" };
+  // A terminal's interrupt, Ctrl+C typed as it shows ("^C"), clears it.
+  if (/^\s*(?:\^c|ctrl\s*[+-]?\s*c|control\s*[+-]?\s*c)\s*$/i.test(line)) return { kind: "command", command: "clear" };
+  // Commands chained as a shell runs them ("cd ~/projects && cat samothraki.txt"): the last is what shows.
+  const chained = line.split(/&&|\|\|/).map((c) => c.trim()).filter(Boolean);
+  if (chained.length > 1) return chained.at(-1)!;
   for (const [command, re] of COMMANDS) if (re.test(text)) return { kind: "command", command };
   for (const [href, label, re] of PRINTS) if (re.test(text)) return { kind: "show", href, label };
   const slip = text.includes(" ") ? undefined : stage.meant(text);

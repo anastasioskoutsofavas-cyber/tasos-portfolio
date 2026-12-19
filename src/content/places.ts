@@ -68,7 +68,7 @@ export const WORK: [key: string, name: string, ...also: string[]][] = [
   ["asymmethree", "Asymmethree Architects", "architects", "for architects"],
   ["proentasi", "Proentasi"],
   ["global-m2m-communications", "Global M2M Communications", "global m2m", "m2m"],
-  ["sapon-soaps", "Sapon Soaps", "sapon"],
+  ["sapon-soaps", "Sapon Soaps", "sapon", "soaps", "soap shop", "soap brand", "handmade soap", "handmade soaps"],
   ["elite-resort", "Elite Resort"],
   ["honda-mobile", "Honda Mobile Site", "honda"],
   ["w-bac", "W-BAC", "wbac"],
@@ -101,7 +101,8 @@ const ASKS: [href: string, asks: string[]][] = [
   [
     "/word-ascii/",
     ["claude plan", "paid claude", "my word portrait", "my own word portrait", "word portrait of me", "my own portrait", "portrait of my",
-      "my photo", "my own photo", "my pet"],
+      "my photo", "my own photo", "my pet", "claude skill", "a claude skill", "wordascii", "wordascii skill", "use the skill", "use this skill", "install the skill", "skill work with",
+      "the skill work"],
   ],
   [
     "/work/tasos-portfolio/",

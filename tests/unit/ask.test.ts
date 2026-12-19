@@ -484,7 +484,10 @@ describe("the matcher's rules", () => {
 
   it("says hello back to a Greek hello, read from the line as typed, and answers any other Greek with none, never an error", () => {
     for (const q of ["γεια σου", "Γεια σας!", "γειά", "καλημέρα", "Καλησπέρα σας", "yia sou", "geia sas", "kalimera"]) expect(id(q), q).toBe("hello-greek");
-    for (const q of ["τι κάνεις;", "Ελλάδα", "θέλω να σε προσλάβω"]) expect(id(q), q).toBe("none");
+    for (const q of ["Ελλάδα", "θέλω να σε προσλάβω", "πού μένεις;"]) expect(id(q), q).toBe("none");
+    // "How are you" in Greek, alone, gets the answer to it; after a hello, the Greek hello's.
+    for (const q of ["τι κάνεις;", "Τι κάνετε", "πώς είσαι;"]) expect(id(q), q).toBe("how-are-you");
+    expect(id("γεια σου, τι κάνεις;")).toBe("hello-greek");
     // Emoji, accents and punctuation alone: an answer that fits, or none, never an error.
     for (const q of ["😀", "🔥🔥🔥", "…", "¿?¡!"]) expect(id(q), q).toBe("none");
     expect(id("résumé")).toBe("show:/cv/");
@@ -913,7 +916,7 @@ describe("round 2: what a question asks, in any words", () => {
 
   it("says a line in another language can't be read, unless enough of it can, and hands Greek to Tasos as it is", () => {
     for (const q of ["привет, кто такой Тасос?", "你好", "Tasos est-il disponible ?"]) expect(id(q), q).toBe("other-language");
-    for (const q of ["τι κάνεις;", "ωραίο site!", "δουλεύει freelance;"]) expect(id(q), q).toBe("none");
+    for (const q of ["πόσο χρεώνεις;", "ωραίο site!", "δουλεύει freelance;"]) expect(id(q), q).toBe("none");
     expect(id("hola, ¿quién es Tasos?")).toBe("about");
     expect(id("che font usa questo sito?")).toBe("site-type");
     expect(id("c'est quoi ce terminal ? c'est une IA ?")).toBe("bot");

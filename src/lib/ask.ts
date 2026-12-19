@@ -50,6 +50,11 @@ const SLANG: Record<string, string> = {
   hw: "how",
   drak: "dark",
   wrok: "work",
+  tpye: "type",
+  // Words spelled as other languages spell them, and abbreviations: "my foto", "a DS from scratch".
+  foto: "photo",
+  fotos: "photos",
+  ds: "design system",
 };
 
 /**
@@ -79,7 +84,16 @@ const OTHER: Record<string, string> = {
   ia: "ai", ki: "ai",
   // What he was paid or earned ("¿cuánto le pagaban en zebra?"): the rates answer's word.
   pagaban: "paid", pagaba: "paid", pagado: "paid", pagavano: "paid", pagava: "paid", pagato: "paid", pagaram: "paid", pagavam: "paid",
+  // Praise: "che bello questo sito" is "what beautiful this site".
+  bello: "beautiful", bella: "beautiful", bellissimo: "beautiful", bellissima: "beautiful", bonito: "beautiful", bonita: "beautiful",
+  lindo: "beautiful", linda: "beautiful", hermoso: "beautiful", hermosa: "beautiful", mooi: "beautiful", schoen: "beautiful",
+  schone: "beautiful", piekny: "beautiful", piekna: "beautiful", magnifique: "beautiful", superbe: "beautiful",
   ganaba: "paid", ganhava: "paid", guadagnava: "paid", guadagna: "paid", betaald: "paid", bezahlt: "paid", verdiende: "paid", sueldo: "salary",
+  // What a thing costs, the experience asked about, and starting: the rates', the skills' and the start's words.
+  cuesta: "costs", cuestan: "cost", coute: "costs", coutent: "cost", kostet: "costs", kosten: "cost", costa: "costs", costano: "cost",
+  custa: "costs", custam: "cost", kost: "costs", kostar: "costs", kosztuje: "costs", koszt: "cost",
+  experiencia: "experience", esperienza: "experience", erfahrung: "experience", ervaring: "experience", doswiadczenie: "experience", erfarenhet: "experience",
+  empezar: "start", comenzar: "start", comecar: "start", iniziare: "start", cominciare: "start", commencer: "start", anfangen: "start", beginnen: "start", zaczac: "start",
 };
 /** Words of other languages that are no English word, the ones read as English above among them. */
 const OTHERWORDS = new Set([
@@ -97,6 +111,40 @@ const OTHERWORDS = new Set([
   "donde", "en", "descargo", "descargar", "cuando", "puedo", "quiero", "ele", "ela", "se", "contrato", "antes", "prazo",
   "alguma", "algum", "multa", "toparia", "trabalhar", "numa", "num", "siti", "fisso", "verrebbe", "durato", "durata",
   "hangi", "sirketlerde", "sirket", "calisti", "calisiyor", "merhaba", "uzaktan", "mu", "mi", "tesekkurler", "nerede", "nasil", "ne", "kim", "var",
+  // Each language's commonest words, none of them an English word, an abbreviation or a word typed in English here
+  // ("sans", "todo", "uber", "tag", "jest" and "dir" are, so they aren't among them).
+  "avez", "aussi", "autre", "autres", "bien", "cela", "celle", "celui", "ces", "chez", "dans", "depuis", "donc", "elles", "entre", "etes", "etre",
+  "faire", "fait", "faut", "ici", "ils", "jai", "leur", "leurs", "lui", "moi", "notre", "peut", "peux", "pourquoi", "quand", "quel", "quelle",
+  "quelles", "quels", "ses", "sera", "seulement", "sommes", "sous", "suis", "sur", "tes", "toi", "tous", "toute", "tres", "trop", "vos", "votre",
+  "voulez", "voudrais", "travaillez", "travaille", "avoir", "cest", "quest", "quelque", "estce", "entreprise",
+  "aqui", "alguna", "alguno", "ahora", "cual", "cuales", "desde", "ella", "ellos", "entonces", "esta", "estas", "este", "esto", "estoy", "hacer",
+  "haces", "mas", "mucho", "mucha", "nosotros", "nuestra", "nuestro", "nuestros", "otra", "otro", "poco", "porque", "puedes", "sobre", "somos",
+  "tambien", "tengo", "tienes", "todos", "ustedes", "y", "buenos", "dias", "tardes", "trabajas", "trabajado", "empresa", "podria", "podrias",
+  "isso", "isto", "esse", "essa", "temos", "tenho", "pelo", "pela", "muito", "muita", "onde", "qual", "quais", "seu", "sua", "seus", "suas", "meu",
+  "minha", "nosso", "nossa", "eles", "elas", "estou", "estamos", "sou", "foi", "ser", "ter", "fazer", "tambem", "boa", "bom", "trabalhou",
+  "della", "delle", "dello", "degli", "dei", "loro", "mio", "molto", "nel", "nella", "noi", "perche", "piu", "puoi", "puo", "quale", "quali", "suo",
+  "tuo", "tua", "vorrei", "buongiorno", "lavori", "lavorato", "hai", "abbiamo", "siete", "fatto", "azienda",
+  "aber", "auf", "aus", "bei", "bitte", "dass", "dein", "deine", "deinen", "deiner", "dem", "dich", "einen", "einem", "euch", "gibt", "haben",
+  "hast", "hatte", "ihr", "ihre", "ihnen", "kannst", "konnen", "mein", "meine", "mich", "mir", "nach", "noch", "oder", "schon", "sehr", "sein",
+  "sich", "sind", "uns", "unser", "unsere", "viel", "viele", "von", "vor", "warum", "weil", "wenn", "wie", "wir", "wo", "wurde", "zu", "zum",
+  "zur", "guten", "arbeitest", "gearbeitet", "firma",
+  "dat", "deze", "dit", "geen", "heb", "hebt", "jouw", "jullie", "kun", "kunt", "maar", "meer", "nog", "nu", "om", "toch", "uw", "veel", "waarom",
+  "wanneer", "welke", "wel", "wie", "zal", "ze", "zo", "gewerkt", "bedrijf",
+  "albo", "bardzo", "bez", "byc", "dla", "gdzie", "jaka", "jakie", "jaki", "jestem", "jestes", "juz", "kiedy", "ktory", "ktora", "masz", "mnie",
+  "moge", "mozesz", "moze", "prosze", "przez", "przy", "sie", "tez", "twoj", "twoje", "dzien", "dzieki", "pracujesz", "pracowales",
+  "att", "det", "din", "ditt", "dina", "eller", "ett", "fran", "har", "hej", "hur", "inte", "jag", "mig", "mitt", "nar", "och", "som", "vad", "vill",
+  "jobba", "jobbar", "foretag",
+  "bir", "bu", "icin", "neden", "yok", "evet", "hayir", "misin", "musun",
+  // Words of the work in each language that no English sentence uses: a site, a page, looking for someone, how long.
+  "pagina", "paginas", "diseno", "busco", "buscamos", "necesito", "necesitamos", "proyecto", "cuanto", "tiempo",
+  "projeto", "precisamos", "preciso", "procuro", "procuramos", "quanto", "tempo",
+  "cerco", "cerchiamo", "bisogno", "pagine",
+  "suchen", "suche", "brauchen", "dauert", "unterstutzung", "aufbau", "kapazitat", "monate", "grusse", "agentur",
+  "zoeken", "nodig", "duurt", "maanden",
+  "przeniesienie", "strony", "strona", "stron", "trwa", "szukam", "szukamy", "kogos", "beda", "komponentow", "komponentach", "potrzebuje",
+  "potrzebujemy", "zdalnie", "umowa", "stawka", "dzienna",
+  "behover", "soker", "manader",
+  "sunt", "pentru", "cine", "unde", "cand", "buna", "multumesc", "lucrezi",
 ]);
 /** Greek's letters: Tasos reads Greek, so a line in Greek the answers can't read goes to him as it is. */
 const GREEK = /[\u0370-\u03ff\u1f00-\u1fff]/;
@@ -357,6 +405,10 @@ const UNWRITTEN: string[][] = [
   "figma files", "who should own", "should own", "insists", "data safe", "client data", "client code",
   // Advice and choices a visitor would ask him for: what to learn, how to start, what to use.
   "how do i become", "should i learn", "learn figma", "webflow or custom", "or custom code", "mono free", "breaking changes",
+  // Advice to a team, and how he works that no answer measures: whether they need a system, how fast, keeping up.
+  "even need", "need a design system", "hardest part of running", "running a design system", "how much faster",
+  "stay up to date", "keep up with", "keep up to date", "measure adoption", "with founders",
+  "c suite", "inside itself", "easter egg", "easter eggs", "how would you lead", "lead a design system team",
   // This site's details no answer holds: its versions, a blog, why it greets you as it does, how the work list moves,
   // the size of its text (one size, as the browser zooms it).
   "next js version", "which version", "what version", "built with tailwind", "made with tailwind", "blog", "how my day",
@@ -381,6 +433,13 @@ const answerOf = (id: string) => {
   return e;
 };
 /** The answers the steps above give by name: a line in another language, a question about the world, a follow-up. */
+/** The answers about him in general, and the roles by their names (TIMELINE), each with its written answer. */
+const GENERAL = new Set(["about", "roles", "skills", "services", "latest"]);
+const ROLES = TIMELINE.filter(([, names]) => names.length).map(([id, names]) => ({ entry: answerOf(id), names: names.map((n) => read(n)) }));
+
+/** The words that point back: that, those, the second one, the team, the outcome, saying it again. */
+const BACK =
+  /\b(?:that|those|them|the (?:first|second|third|fourth|last|next|previous|other|1st|2nd|3rd|4th)(?: (?:one|ones|thing|things|project|role|job))?|the (?:team|project|company|client|role|job|outcome|result|results)|repeat|say again)\b/;
 const ELSEWHERE = answerOf("other-language");
 const OFF_TOPIC = answerOf("off-topic");
 const FOLLOW_UP = answerOf("follow-up");
@@ -401,6 +460,31 @@ function ownQuestion(line: string, words: string[], other: boolean): AskResult |
   return rest.kind === "none" || (rest.kind === "answer" && rest.entry === FOLLOW_UP) ? null : rest;
 }
 
+/** The answers that are only pleasantries: a greeting, praise, thanks, a goodbye, a nod or a reply about the day. */
+const PLEASANT = new Set(["hello", "hello-greek", "how-are-you", "doing", "day-good", "day-busy", "day-browsing", "day-bad", "nod", "laugh", "welcome", "compliment", "thanks", "bye"]);
+const pleasant = (r: AskResult) => r.kind === "answer" && PLEASANT.has(r.entry.id);
+
+/**
+ * A line of several sentences, some of them only pleasantries ("Hello Tasos, really nice website!! how did you make
+ * the portrait out of words?", "Hi! Greetings from Athens. Can I book a room through the Samothraki site? Thanks"):
+ * what the rest asks, as if asked alone, when the answers know it. A question outweighs the courtesies around it.
+ */
+function beyondPleasantries(line: string): AskResult | null {
+  const parts = [...line.slice(0, 500).matchAll(/[^.!?;,:()]+/g)].filter((m) => textOf(m[0]));
+  if (parts.length < 2) return null;
+  const kinds = parts.map((m) => pleasant(ask(m[0])));
+  // Those before it and after it: what's left is always shorter than the line.
+  if (!kinds.includes(false) || (kinds[0] === false && kinds.at(-1) === false)) return null;
+  const first = parts[kinds.indexOf(false)];
+  const last = parts[kinds.lastIndexOf(false)];
+  const end = last.index! + last[0].length;
+  const asking = line.slice(first.index!, end) + (line[end] === "?" ? "?" : "");
+  // Only a question or a request: "ok cool, thank you so much, have a lovely evening" is still thanks.
+  if (!asking.endsWith("?") && !ASKS.test(textOf(asking))) return null;
+  const rest = ask(asking);
+  return rest.kind === "none" || pleasant(rest) ? null : rest;
+}
+
 /** The way a question can describe its asker ("explain it like I'm a recruiter, not an engineer"), which isn't asked. */
 const FRAMED = /\blike (?:i m|i am|im) (?:a |an )?[a-z0-9]+(?: not (?:a |an )?[a-z]+)?\b/g;
 
@@ -408,12 +492,20 @@ const FRAMED = /\blike (?:i m|i am|im) (?:a |an )?[a-z0-9]+(?: not (?:a |an )?[a
  * Whether an answer's intents found in a line in another language can be trusted: two words or more, or a word read
  * from that language ("pagaban" is "paid"). A word of English in it alone may be a loan word ("equity", "freelance").
  */
+/** The English words a line in another language was read as, and didn't type itself ("pagaban" is "paid"). */
+function readFrom(text: string): Set<string> {
+  const typed = new Set(text.split(" "));
+  return new Set(text.split(" ").flatMap((w) => OTHER[w]?.split(" ") ?? []).filter((w) => w && !typed.has(w)));
+}
+
 function trusted(text: string, words: string[], found: { score: number; intents: string[][] }): boolean {
   // A long line's few words of an answer may be loan words in it, as below: not what it asks.
   if (words.length >= 8 && found.score * 4 < words.length) return false;
-  if (found.score >= 2) return true;
-  const typed = new Set(text.split(" "));
-  const translated = new Set(text.split(" ").flatMap((w) => OTHER[w]?.split(" ") ?? []).filter((w) => w && !typed.has(w)));
+  const translated = readFrom(text);
+  // Two words found are enough when one of them was read from the language, or three when none was: two loan words
+  // alone ("webflow do next js") ask nothing.
+  if (found.score >= 3) return true;
+  if (found.score >= 2 && [...covering(words, found.intents)].some((i) => translated.has(words[i]))) return true;
   return found.intents.some((p) => p.some((w) => translated.has(w)) && cover(words, [p]) === p.length);
 }
 
@@ -446,6 +538,8 @@ export function ask(line: string): AskResult {
   // A reply ("busy", "pretty good, thanks") is the whole line or nothing (src/content/knowledge.ts).
   const reply = knowledge.find((e) => e.line?.test(text));
   if (reply) return { kind: "answer", entry: reply };
+  const beyond = beyondPleasantries(line);
+  if (beyond) return beyond;
   const other = foreign(line, text);
   const words = read(text.replace(FRAMED, " ").trim(), other);
   // What is asked outranks what it's about: an answer's intents, or a page's, the page on a tie.
@@ -485,7 +579,10 @@ export function ask(line: string): AskResult {
   // In another language, an answer one word found may not be what was asked: the answer that says it reads English,
   // or, in Greek, none, so the question can go to Tasos as it is.
   // A long line's few words of an answer may be loan words in it ("refonte de design system"): not what it asks.
-  if (other && (top < 2 || (words.length >= 8 && top * 4 < words.length)))
+  // An answer found only by words every language borrows ("React o Astro?", "z Webflow do Next.js?") isn't what's asked:
+  // that's in the words around them. It needs a word read from the language ("disponible" is "available").
+  const loaned = best !== null && other && ![...covering(words, PHRASES_OF.get(best) ?? [])].some((i) => readFrom(text).has(words[i]));
+  if (other && (top < 2 || (words.length >= 8 && top * 4 < words.length) || loaned))
     return GREEK.test(line) ? { kind: "none", topics: TOPICS } : { kind: "answer", entry: ELSEWHERE };
   // A project the question names outweighs as many words of an answer: a name is what it asks about ("pitsos, the
   // appliance brand?"). A name of the work with a written answer is that answer's (PROJECTS leaves it out).
@@ -499,12 +596,34 @@ export function ask(line: string): AskResult {
     if (score > named) [project, named] = [p, score];
   }
   if (project && named >= top) return { kind: "show", href: project.href, label: project.label };
+  // Two roles or more named ("the ones at trainline and zebra"): no one role's answer is what's asked, but what the
+  // question asks of them is ("what did he learn building the design systems"); with three or more, the roles; with
+  // two, the one the phrases found ("heliosx and playfields, what are those").
+  const several = ROLES.filter((r) => r.names.some((n) => exactly(words, n)));
+  if (best && several.length >= 2 && several.some((r) => r.entry === best)) {
+    let asks: Entry | null = null;
+    let most = 0;
+    for (const [entry, phrases] of PHRASES) {
+      if (ROLES.some((r) => r.entry === entry)) continue;
+      const score = cover(words, phrases);
+      if (score > most) [asks, most] = [entry, score];
+    }
+    if (asks && most >= 2) return { kind: "answer", entry: asks };
+    if (several.length >= 3) return { kind: "answer", entry: answerOf("roles") };
+  }
+  // A role the question names outweighs an answer about him in general: "what's voy and what do you do there" asks
+  // about Voy, though "what do you do" alone is who he is.
+  if (best && GENERAL.has(best.id) && several.length === 1) return { kind: "answer", entry: several[0].entry };
   if (best) return { kind: "answer", entry: best };
   // No phrase scored, but the line still fits an answer: "did you work at google?" is about the roles.
   const otherwise = knowledge.find((e) => e.otherwise?.test(words.join(" ")));
   if (otherwise) return { kind: "answer", entry: otherwise };
   // No written answer, but a word for a message (a typo aside, as in "can i sedn you a message?"): the questions.
   if (/\b(message|msg|contact|(e ?)?mail|in touch)\b/.test(text)) return { kind: "command", command: "contact" };
+  // A line that points back to the last answer and asks nothing of its own ("how long did that take", "tell me more
+  // about the 2nd one", "how many people were in the team?"), or carries on from it ("and in euros?"): the follow-up's
+  // answer, which says each question stands alone.
+  if (BACK.test(text) || (/^(?:and|but|so|also|plus|or) /.test(text) && words.length <= 5)) return { kind: "answer", entry: FOLLOW_UP };
   // A question about the world, nothing in it about Tasos, his work or this site ("why is the sky blue?"). Not one
   // that follows on ("what about zorblax then?") or is a name and little else ("what is zorblax?"): that may be a tool
   // he'd answer about, so it can go to him.
