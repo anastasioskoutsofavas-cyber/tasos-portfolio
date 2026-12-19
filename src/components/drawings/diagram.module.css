@@ -634,7 +634,8 @@
   white-space: nowrap;
 }
 
-.window > .diagram {
+.window > .diagram,
+.window > .windowBody {
   padding: var(--space-6) var(--space-4);
 }
 

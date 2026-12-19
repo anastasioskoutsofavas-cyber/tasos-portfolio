@@ -1,5 +1,6 @@
 import { Flow } from "./Diagram";
 import { IssueCard } from "./IssueCard";
+import d from "./diagram.module.css";
 import s from "./drawings.module.css";
 
 const tokens = [
@@ -48,19 +49,31 @@ function TokenPlugin() {
   );
 }
 
-/** The two Figma plugins: ways in from Figma beside the Figma link. */
+/**
+ * The two Figma plugins: ways in from Figma beside the Figma link. Drawn in the same terminal window as the diagrams,
+ * the title in its bar, and said in words under it, as a diagram's are.
+ */
 export function PluginPanel() {
   return (
     <figure className={s.drawing} data-drawing="plugins">
-      <h3 className={s.title}>The two Figma plugins</h3>
-      <p className={s.lead}>
-        Beside the Figma link, the design team uses two plugins that bring changes in from Figma.{" "}
-        <span>Both work through Linear and GitHub, so the process knows who changed what, when, and what happens next.</span>
-      </p>
-      <div className={s.plugins}>
-        <TokenPlugin />
-        <IssueCard />
+      <div className={d.window}>
+        <div className={d.windowBar}>
+          <span className={d.lights} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <h3 className={`${s.title} ${d.windowTitle}`}>The two Figma plugins</h3>
+        </div>
+        <div className={`${s.plugins} ${d.windowBody}`}>
+          <TokenPlugin />
+          <IssueCard />
+        </div>
       </div>
+      <p className={s.caption}>
+        Beside the Figma link, the design team uses two plugins that bring changes in from Figma. Both work through
+        Linear and GitHub, so the process knows who changed what, when, and what happens next.
+      </p>
     </figure>
   );
 }

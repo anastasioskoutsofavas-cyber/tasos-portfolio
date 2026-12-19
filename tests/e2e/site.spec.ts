@@ -4055,6 +4055,29 @@ test.describe("diagram language", () => {
     }
   });
 
+  test("the two Figma plugins are drawn in the same window as the diagrams: lights and title in the bar, the plugins inside", async ({ page }) => {
+    await page.goto("/work/voy/");
+    // The window a drawing's title sits in: its frame, the lights beside the title, and what the window holds.
+    const window = (name: string) =>
+      page.locator(`[data-drawing='${name}'] h3`).evaluate((h) => {
+        const bar = h.parentElement!;
+        const w = bar.parentElement!;
+        const look = getComputedStyle(w);
+        return {
+          frame: `${look.borderTopLeftRadius}|${look.boxShadow}|${look.backgroundColor}`,
+          lights: bar.querySelectorAll(":scope > span[aria-hidden='true'] > i").length,
+          holds: [...w.querySelectorAll("h4")].map((t) => t.textContent),
+        };
+      });
+    const plugins = await window("plugins");
+    expect(plugins.lights).toBe(3);
+    expect(plugins.frame).toBe((await window("figma")).frame);
+    expect(plugins.holds).toEqual(["The token plugin", "The page watcher"]);
+    // What the plugins are for is said under the window, as a diagram's words are.
+    const words = page.locator("[data-drawing='plugins'] > p");
+    await expect(words).toContainText("Both work through Linear and GitHub");
+  });
+
   for (const theme of ["light", "dark"]) {
     test(`what it makes is marked in the main colour, its letters and its line, never a fill, in ${theme} mode`, async ({ page }) => {
       // The owner: the mint fill was too much, and outside the style guide and the brand's colours. The guide's rule:
