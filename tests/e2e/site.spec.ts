@@ -3984,6 +3984,16 @@ test.describe("ui audit", () => {
     expect(await page.locator("header a[aria-current]").count()).toBe(0);
   });
 
+  // The title is the page's path, as a shell's is: a section's, a project's inside Work, and the Word-ASCII skill's
+  // own, a page of its own that no section of the nav marks.
+  for (const [path, title] of [["/", "~"], ["/work/", "~/work"], ["/work/voy/", "~/work"], ["/cv/", "~/cv"], ["/design-system/", "~/system"], ["/word-ascii/", "~/word-ascii"]] as const) {
+    test(`the title bar names ${path} ${title}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator("[data-navbar]")).toContainText(`${title} — zsh`);
+      if (path === "/word-ascii/") expect(await page.locator("[data-navbar] a[aria-current]").count()).toBe(0);
+    });
+  }
+
   for (const path of ["/work/voy/"]) {
     // The owner: type runs the window's full width, as a terminal's does; a drawing's words wrap where the page's do.
     test(`text in the drawings on ${path} runs the window's full width, as the page's does`, async ({ page }) => {

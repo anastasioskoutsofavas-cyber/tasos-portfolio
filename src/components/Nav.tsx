@@ -8,11 +8,12 @@ type Section = "home" | "work" | "cv" | "system";
 /**
  * The fixed top bar: status dot, name, the three sections and the dark mode switch; a message goes through the
  * terminal, which asks for one when you type "message" (CommandLine). `current` marks where you are: the section's
- * own page ("page"), or, `inside` it, as a project is inside Work, the section it belongs to ("true").
+ * own page ("page"), or, `inside` it, as a project is inside Work, the section it belongs to ("true"). The title is
+ * the section's path, or `title`, the path of a page of its own that no section holds (the Word-ASCII skill's).
  */
-export function Nav({ current, inside = false }: { current?: Section; inside?: boolean }) {
+export function Nav({ current, inside = false, title }: { current?: Section; inside?: boolean; title?: string }) {
   const here = (section: Section) => (current === section ? (inside ? "true" : "page") : undefined);
-  const path = current === "work" ? "~/work" : current === "cv" ? "~/cv" : current === "system" ? "~/system" : "~";
+  const path = title ?? (current === "work" ? "~/work" : current === "cv" ? "~/cv" : current === "system" ? "~/system" : "~");
   return (
     <header className={s.bar} data-navbar="">
       <span className={s.lights} aria-hidden="true">
