@@ -58,6 +58,9 @@ test.describe("every page", () => {
       await expect(page).toHaveTitle(/Koutsofavas/);
       const family = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
       expect(family).toMatch(/^"JetBrains Mono"/);
+      // Code too: left alone, a browser sets it in its own monospace, a second face beside the one.
+      const codes = await page.locator("main code").evaluateAll((els) => [...new Set(els.map((e) => getComputedStyle(e).fontFamily))]);
+      for (const face of codes) expect(face, "a code's face").toBe(family);
       await expect.poll(() => page.evaluate(() => document.fonts.check('400 16px "JetBrains Mono"'))).toBe(true);
       expect(media, "no other web font (Inter was served from /_next/static/media)").toEqual([]);
     });
@@ -1415,6 +1418,19 @@ test.describe("the terminal view: the site's pages printed in the terminal", () 
     const title = await printed.getByRole("link", { name: voy.title, exact: true }).boundingBox();
     expect(title!.y).toBeGreaterThanOrEqual(body!.y - 1);
     expect(title!.y + title!.height).toBeLessThanOrEqual(body!.y + body!.height + 1);
+  });
+
+  test("a printout's code is in the window's own face, as its every word is", async ({ page }) => {
+    await page.goto("/");
+    await say(page, "style guide");
+    const printed = page.locator("[data-window] [data-printout='/design-system/']");
+    await expect(printed).toBeVisible();
+    const [face, codes] = await printed.evaluate((p) => [
+      getComputedStyle(p).fontFamily,
+      [...new Set([...p.querySelectorAll("code")].map((c) => getComputedStyle(c).fontFamily))],
+    ] as const);
+    expect(codes.length).toBeGreaterThan(0);
+    expect(codes).toEqual([face]);
   });
 
   test("screen readers hear a printout's title as it comes; its body waits in the log, to be read", async ({ page }) => {

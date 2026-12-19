@@ -199,6 +199,11 @@ h4 {
   line-height: inherit;
 }
 
+/* And one face: left alone, a browser sets code in its own monospace, a second face beside the one. */
+code {
+  font-family: inherit;
+}
+
 h1,
 h2,
 h3,
