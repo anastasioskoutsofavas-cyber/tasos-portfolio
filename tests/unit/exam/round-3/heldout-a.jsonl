@@ -1,0 +1,318 @@
+{"q": "are you available at the moment", "covers": "current availability; Voy role ends Dec 2026; dates via message"}
+{"q": "When could you start?", "covers": "earliest start date; confirm via message"}
+{"q": "whats ur notice period", "covers": "notice period; Voy ends Dec 2026; confirm via message"}
+{"q": "Are you looking for a permanent position, or contract work only?", "covers": "openness to permanent, contract or freelance"}
+{"q": "contract or perm?", "covers": "engagement preference in short"}
+{"q": "Do you work fully remote?", "covers": "remote working; experience with distributed teams"}
+{"q": "would you be ok coming into our london office 3 days a week", "covers": "hybrid or on-site in London; details via message"}
+{"q": "where are you based", "covers": "base location in general terms; remote options"}
+{"q": "Are you in the UK or in Greece?", "covers": "where he works from; UK and Greek ties"}
+{"q": "would u relocate to amsterdam for the right role?", "covers": "relocation openness; discuss via message"}
+{"q": "Open to relocating to the States if we sponsor?", "covers": "US relocation and sponsorship; discuss via message"}
+{"q": "Do you have the right to work in the UK?", "covers": "UK right to work in general; specifics privately"}
+{"q": "do you need visa sponsorhip", "covers": "sponsorship needs by country; confirm via message"}
+{"q": "Can you legally work for an EU company without a permit?", "covers": "EU work eligibility; contracting option; confirm privately"}
+{"q": "what's your day rate", "covers": "rate approach: depends on scope; quote via message"}
+{"q": "What are your salary expectations for a senior design engineer role?", "covers": "salary expectations in general; depends on role; message"}
+{"q": "hourly rate?", "covers": "rates in general; hourly vs daily; message for a quote"}
+{"q": "Inside or outside IR35?", "covers": "IR35 preference and experience; details via message"}
+{"q": "Do you have your own limited company or would you go through an umbrella?", "covers": "how he contracts; company or umbrella; message"}
+{"q": "Can you provide refrences?", "covers": "references available on request via message"}
+{"q": "is it possible to get a reference from someone at trainline or zebra", "covers": "references from past clients on request; message"}
+{"q": "Would you consider part time, like 3 days a week?", "covers": "part-time availability; discuss via message"}
+{"q": "Interested in a fractional design systems lead role, 2 days a week, mostly async?", "covers": "fractional DS lead interest; async work; message"}
+{"q": "what timezone do u work in", "covers": "working time zone; overlap with Europe and US"}
+{"q": "Can you overlap with US East Coast hours for standups?", "covers": "US time zone overlap; flexibility"}
+{"q": "Are you willing to travel for workshops once a month", "covers": "travel for occasional on-site work"}
+{"q": "We need someone for 6 months starting February. Does that fit?", "covers": "six-month engagement from February; confirm via message"}
+{"q": "Is a 3 month contract with possible extension ok for you?", "covers": "short contracts with extension; open to discuss"}
+{"q": "we pay in euros, ok for you", "covers": "currency and invoicing flexibility"}
+{"q": "Can you invoice us as a company?", "covers": "invoicing as a business; details via message"}
+{"q": "you speak greek also?", "covers": "languages spoken; Greek work history"}
+{"q": "Are you actively job hunting or just open to offers", "covers": "current search status; what he wants next"}
+{"q": "What kind of role are you looking for next?", "covers": "target roles: design engineering, design systems, AI-first work"}
+{"q": "would you do a paid trial week before we commit", "covers": "paid trial openness; discuss via message"}
+{"q": "Do you do take home design or coding tests?", "covers": "stance on tests; case studies as evidence"}
+{"q": "can you start before christmas??", "covers": "start before Christmas; Voy ends Dec 2026; message"}
+{"q": "you are available from january for remote position?", "covers": "remote availability from January; confirm via message"}
+{"q": "What's your current employment situation", "covers": "current status: Voy ending, own projects ongoing; availability"}
+{"q": "Hi, I'm recruiting for a Head of Design Systems at a fintech scale-up, fully remote. Would Tasos be up for a chat?", "covers": "interest in head of DS role; start a message"}
+{"q": "would you take a mid-level role if the company is great", "covers": "seniority fit; lead-level background; openness"}
+{"q": "Startups or big corporates, what do you prefer?", "covers": "company size preference; experience in both"}
+{"q": "Are you ok with a background check", "covers": "background check willingness; details privately"}
+{"q": "Is he after a long-term role or does he prefer short gigs?", "covers": "long-term vs short engagements preference"}
+{"q": "Are you open to agency-side roles or only in-house?", "covers": "agency vs in-house preference; experience in both"}
+{"q": "WHAT IS YOUR AVAILABILITY FOR Q1", "covers": "Q1 2027 availability; confirm via message"}
+{"q": "Are you freelancing right now? and do you take small jobs", "covers": "current freelance status; small-project fit"}
+{"q": "salary range? and are you open to equity", "covers": "salary approach in general; equity openness; message"}
+{"q": "hybrid in manchester, 1 day a week in the office - possible?", "covers": "hybrid outside London; travel; message"}
+{"q": "are you available in feb? also what's your rate", "covers": "February availability; rate approach; message"}
+{"q": "Do you have any gaps in your employment history?", "covers": "career continuity; Outboxed throughout"}
+{"q": "Why do you want to work for us?", "covers": "terminal can't know the company; what he looks for; message"}
+{"q": "how many years of experience do you have", "covers": "career since 2002; design systems and Webflow years"}
+{"q": "How senior are you really?", "covers": "lead-level roles; DS leadership; scope"}
+{"q": "Have you managed a team before?", "covers": "team leadership across lead roles"}
+{"q": "whats the biggest team you've led", "covers": "largest team led; details via message if unknown"}
+{"q": "Are you more a designer or a developer?", "covers": "both design and front-end code; design engineer"}
+{"q": "Do you want to stay an IC or move into management", "covers": "IC vs management preference; hands-on lead"}
+{"q": "have you mentored junior designers or devs", "covers": "mentoring experience; examples"}
+{"q": "Have you ever held a head of design title?", "covers": "titles held: lead roles, founder; honest"}
+{"q": "What does Lead Consultant mean on your CV?", "covers": "consulting lead roles: Trainline, Zebra, HeliosX, One World GTM"}
+{"q": "How do you deal with stakeholders who resist using the design system?", "covers": "stakeholder buy-in; adoption tactics"}
+{"q": "Have you worked directly with founders or the C-suite?", "covers": "working with founders and executives; examples"}
+{"q": "tell me about a time you disagreed with an engineering lead and how it ended", "covers": "conflict example; resolution; outcome"}
+{"q": "How would you lead a design system team of 4?", "covers": "DS team leadership: roadmap, governance, contributions"}
+{"q": "since 2002?? so you are like 20+ years in the industry", "covers": "career timeline from 2002; overview"}
+{"q": "Do you hire people? have you built a team from zero", "covers": "hiring experience; building teams; Outboxed"}
+{"q": "how would you onboard a new dev to your design system", "covers": "onboarding: docs, examples, pairing"}
+{"q": "Are you hands on or do you mostly direct others", "covers": "hands-on lead; builds and leads"}
+{"q": "Summarise your experience in 3 bullet points", "covers": "concise summary: design engineer, DS lead, AI pipeline"}
+{"q": "Do you have experience with enterprise clients?", "covers": "enterprise work: Zebra, Trainline, Alcatel-Lucent"}
+{"q": "What did you do at Voy?", "covers": "Voy: AI-first design engineer; AI Code Components"}
+{"q": "why are you leaving voy after less than a year", "covers": "Voy tenure Apr–Dec 2026; reason via message"}
+{"q": "Tell me about Eucalyptus", "covers": "Eucalyptus: lead DS developer; Eucalyptus Design System"}
+{"q": "Did your work at Eucalyptus cover all their brands?", "covers": "multi-brand scope; theming; details"}
+{"q": "only 6 months at eucalyptus - what happened", "covers": "Eucalyptus tenure Oct 2025–Mar 2026; reason via message"}
+{"q": "what was your role at trainlne", "covers": "Trainline: lead consultant, DS designer; Trainline DS"}
+{"q": "Did you work on the Trainline app or the website?", "covers": "Trainline scope: platforms the DS covered"}
+{"q": "How big was the Trainline team and who did you report to?", "covers": "Trainline team size and reporting line; no names"}
+{"q": "zebra technologies - what did you design there", "covers": "Zebra DS design work; scope"}
+{"q": "XBTO, what's that and what did you build", "covers": "XBTO: lead Webflow developer; site work"}
+{"q": "What did you manage to do at Deriv in just 3 months?", "covers": "Deriv: lead Webflow dev and designer; Deriv project"}
+{"q": "You were at Builder.ai — were you there when it went under?", "covers": "Builder.ai role 2020–21; DS work; no gossip"}
+{"q": "heliosx group?", "covers": "HeliosX: lead consultant, Webflow dev, early 2022"}
+{"q": "What is One World GTM", "covers": "One World GTM: lead consultant, UI design, 2023"}
+{"q": "playfields, what was that", "covers": "Playfields: lead UI/UX and Webflow, 2015–2018"}
+{"q": "What is Outboxed?", "covers": "Outboxed: his studio since 2014; services"}
+{"q": "is outboxed an agency, how many people work there", "covers": "Outboxed: what it is; size; honest"}
+{"q": "What did you do before 2014?", "covers": "early career in Greece: web, branding, type"}
+{"q": "wait you interned at dalton maag?", "covers": "Dalton Maag internship; type design roots"}
+{"q": "Which project got the Awwwards honorable mention?", "covers": "Awwwards HM project; details if known"}
+{"q": "Which company did you enjoy working for the most?", "covers": "favourite role and why"}
+{"q": "what is samothraki.com", "covers": "samothraki.com: design, build, booking engine"}
+{"q": "Is samothraki.com your own business or a client?", "covers": "relationship to samothraki.com; role since Feb 2025"}
+{"q": "alexandroupolis.com — what is it", "covers": "alexandroupolis.com: what it is; his role"}
+{"q": "Any fintech experience?", "covers": "finance-related work: XBTO, Deriv, Freetrade, others"}
+{"q": "do you have healthcare / telehealth experience", "covers": "health brands: Eucalyptus, HeliosX projects"}
+{"q": "have you worked agency side", "covers": "agency/studio work: Outboxed, consultancy roles"}
+{"q": "What type of companies you have worked with?", "covers": "range: startups, enterprises, travel, finance, health"}
+{"q": "Any experience in travel tech", "covers": "travel: Trainline, samothraki.com booking engine"}
+{"q": "Were you an employee at Builder.ai or a contractor?", "covers": "Builder.ai engagement type; details via message"}
+{"q": "Why so many short stints on your CV", "covers": "consulting/contract pattern; longer roles too"}
+{"q": "did trainline actualy ship your design system?", "covers": "Trainline DS adoption and outcome"}
+{"q": "Was the Zebra job just design or did you also code?", "covers": "Zebra: DS designer role; code involvement"}
+{"q": "what were you doing between 2018 and 2020", "covers": "2018–2020: Outboxed, his studio since 2014"}
+{"q": "What's the difference between your Voy and Eucalyptus roles", "covers": "compare: AI pipeline vs DS development lead"}
+{"q": "Tell me about AI Code Components", "covers": "what it is, how the pipeline works, outcomes"}
+{"q": "how does the figma to webflow pipeline actually work step by step", "covers": "pipeline steps: Figma input, agents, GitHub, Linear, tests, output"}
+{"q": "Is the code from AI Code Components production ready or just prototypes?", "covers": "quality: tests, review, production use"}
+{"q": "can i see the booking engine", "covers": "booking engine case study; type its name"}
+{"q": "What did you use for payments in the booking engine?", "covers": "booking engine payments; Stripe experience"}
+{"q": "show me the eucalyptus design system", "covers": "Eucalyptus DS case study; how to open it"}
+{"q": "What is One Design System?", "covers": "One Design System project summary"}
+{"q": "builder.ai design system - what was your part", "covers": "Builder.ai DS project; his role"}
+{"q": "Freetrade - what did you do for them?", "covers": "Freetrade.io project; his role"}
+{"q": "noodio.fm??", "covers": "Noodio.fm project summary"}
+{"q": "what is the digitas 2021 reveiw", "covers": "The Digitas 2021 review project summary"}
+{"q": "Tatarna font - wait, you design typefaces too?", "covers": "Tatarna font; type design background; MA typography"}
+{"q": "Material Cultures of Energy — what is that project", "covers": "Material Cultures of Energy project; his role"}
+{"q": "Did you really do a Honda mobile site", "covers": "Honda Mobile Site project; when"}
+{"q": "When did you work on Alcatel-Lucent stuff?", "covers": "Alcatel-Lucent project; early career"}
+{"q": "Which project are you most proud of?", "covers": "standout project and why"}
+{"q": "what's the word ascii skill", "covers": "free Claude skill: photo to word picture"}
+{"q": "How do I try the word-ascii thing on my own photo", "covers": "Word-ASCII skill page; how to get and use"}
+{"q": "Show me some ecommerce work", "covers": "ecommerce projects: Rist, Kaloe; others if any"}
+{"q": "I run a small architecture practice, any architecture websites you've done?", "covers": "architecture/interiors sites: Asymmethree, Upscalespaces"}
+{"q": "Have you done websites for hotels or resorts", "covers": "hospitality: Elite Resort, samothraki.com booking"}
+{"q": "real estate site examples?", "covers": "property sites: Aegean Ionian Properties"}
+{"q": "Process Hub - what's that one", "covers": "Process Hub project summary"}
+{"q": "what is fundmap", "covers": "Fundmap project summary"}
+{"q": "Color in Tech, what did you build for it?", "covers": "Color In Tech project summary"}
+{"q": "How many projects are on this site?", "covers": "project count; how to browse Work"}
+{"q": "Which of your projects were built with AI?", "covers": "AI-built work: AI Code Components, recent sites, this site"}
+{"q": "Reluctant Internationalists? what kind of project is that", "covers": "Reluctant Internationalists project summary"}
+{"q": "tell me about hedge fund magazine", "covers": "Hedge Fund Magazine project summary"}
+{"q": "What is tasos.outboxed.net?", "covers": "this site as a project; how it was made"}
+{"q": "Can you show me a design system you built in Figma?", "covers": "DS case studies: Trainline, Zebra, Eucalyptus"}
+{"q": "tell me about your design system experience", "covers": "DS work: Trainline, Zebra, Eucalyptus, Builder.ai, One DS"}
+{"q": "Have you done product design or mostly marketing sites?", "covers": "product/interface design vs marketing sites; examples"}
+{"q": "Do you know Vue?", "covers": "Vue: not on CV; React transfer; honest"}
+{"q": "angular experience?", "covers": "Angular: not listed; honest answer"}
+{"q": "What about Svelte / SvelteKit", "covers": "Svelte: not listed; transferable skills"}
+{"q": "can you build in wordpress", "covers": "WordPress: not on CV; Webflow or headless instead"}
+{"q": "we're on Shopify. Can you work with Liquid themes?", "covers": "Shopify/Liquid: not listed; ecommerce alternatives"}
+{"q": "How good is your Python?", "covers": "Python: not on CV; honest"}
+{"q": "AWS? GCP? Azure?", "covers": "cloud platforms: not on CV; hosting experience"}
+{"q": "Do you use Storybok for component libraries", "covers": "Storybook: not listed; DS docs approach"}
+{"q": "you know graphql?", "covers": "GraphQL: not on CV; honest"}
+{"q": "Can you build mobile apps in React Native?", "covers": "mobile apps: not on CV; web focus"}
+{"q": "framer or webflow, which is better", "covers": "Webflow expertise; Framer not listed; tradeoffs"}
+{"q": "how strong is your typescript, honestly", "covers": "TypeScript: core daily skill; recent projects"}
+{"q": "next.js app router — have you shipped with it?", "covers": "Next.js production experience; recent work"}
+{"q": "Why would you pick Astro over Next.js?", "covers": "Astro vs Next: content sites vs apps"}
+{"q": "tailwind or plain css", "covers": "styling: Tailwind and CSS; when each"}
+{"q": "Do you write tests? What with?", "covers": "testing: Vitest, axe; what he tests"}
+{"q": "How do you test for accesibility", "covers": "a11y: axe, WCAG audits, Lighthouse"}
+{"q": "can you do backend work", "covers": "back-end skills: PHP, booking engine work; honest limits"}
+{"q": "you still write PHP in 2026?", "covers": "PHP: where and why he uses it"}
+{"q": "Have you used Webflow DevLink in production?", "covers": "DevLink experience; Webflow to React"}
+{"q": "Which headless CMS have you worked with", "covers": "headless CMS experience; names if known"}
+{"q": "Sanity? Contentful? Strapi?", "covers": "specific headless CMSs; honest"}
+{"q": "docker, kubernetes, ci/cd?", "covers": "devops: not on CV; honest; GitHub workflow"}
+{"q": "Do you use GSAP for animations", "covers": "animation: CSS; GSAP not listed; honest"}
+{"q": "Do you use Sketch or only Figma?", "covers": "design tools: Figma main; others"}
+{"q": "What's Ship Studio?", "covers": "Ship Studio: tool in his AI workflow"}
+{"q": "whats ur git workflow", "covers": "Git/GitHub: branches, PRs, reviews"}
+{"q": "jest or playwright experience", "covers": "testing tools: Vitest listed; others honest"}
+{"q": "Can you build Node APIs?", "covers": "Node/back-end APIs: not listed; honest"}
+{"q": "Do you use Copilot or Cursor or only Claude", "covers": "AI tools: Claude, Claude Code, MCP"}
+{"q": "Typescirpt strict mode - do you use it", "covers": "TS strictness habits"}
+{"q": "We have a big Vue 2 codebase. Would you be willing to learn it if we give you ramp-up time?", "covers": "Vue ramp-up willingness; honest about experience"}
+{"q": "Do you know React Server Components", "covers": "RSC with Next.js; experience"}
+{"q": "What would your stack be for a new marketing site today?", "covers": "default stack choice: Astro or Next, TS, Tailwind, or Webflow"}
+{"q": "stripe integration experience?", "covers": "Stripe: payments, booking engine"}
+{"q": "Can you do HTML emails", "covers": "HTML email: not listed; honest"}
+{"q": "Are you a Webflow Expert? since when", "covers": "Webflow Expert since 2017; partner status"}
+{"q": "DO YOU DO REACT", "covers": "React: core skill; recent work"}
+{"q": "how many years of React", "covers": "React experience length; recent projects"}
+{"q": "Are you strong in CSS, like really strong?", "covers": "CSS depth: layout, theming, animation"}
+{"q": "What Lighthouse scores do your sites get?", "covers": "performance scores; Lighthouse; examples"}
+{"q": "WCAG AA or AAA?", "covers": "WCAG target levels; audits"}
+{"q": "Where did you study?", "covers": "MA Typography, Lincoln; BA Graphic Design, De Montfort"}
+{"q": "do you have a computer science degree", "covers": "degrees are in design and typography; honest"}
+{"q": "What's The Webflow Way?", "covers": "The Webflow Way (2025) on his CV; what it is"}
+{"q": "any certifications", "covers": "Webflow Expert and Partner, The Webflow Way; degrees"}
+{"q": "How does an MA in typography help you as a developer?", "covers": "type background informs UI and DS work"}
+{"q": "favourite font?", "covers": "type taste; typography background; site's mono font"}
+{"q": "How do you set up desing tokens?", "covers": "tokens: Figma variables, modes, code sync"}
+{"q": "how do you use figma variables and modes for theming", "covers": "variables/modes: brands, themes, dark mode"}
+{"q": "What is a slot-based component", "covers": "slot-based components explained; benefits"}
+{"q": "atomic design is still a thing for you?", "covers": "atomic approach; his view"}
+{"q": "How do you measure design system adoptoin?", "covers": "adoption metrics; examples if any"}
+{"q": "How do you version and release a component library", "covers": "versioning, releases, changelogs"}
+{"q": "Have you built multi-brand design systems?", "covers": "multi-brand theming; examples"}
+{"q": "how do you keep figma and code in sync", "covers": "parity: tokens, DevLink, AI pipeline"}
+{"q": "How do you document a design system?", "covers": "docs: usage, examples; this site's style guide"}
+{"q": "How would you add dark mode to an existing design system", "covers": "dark mode via tokens/modes; this site"}
+{"q": "Have you built a DS from scratch, or mostly maintained existing ones?", "covers": "from-scratch vs inherited DS work"}
+{"q": "Governance and contribution model — what's worked for you?", "covers": "DS governance and contributions"}
+{"q": "how do u get engineers to actually use the components", "covers": "adoption strategy; developer experience"}
+{"q": "Could you make audit of our current design system and say us what is wrong?", "covers": "DS audit service; scope via message"}
+{"q": "How do you bake accessibility into components", "covers": "a11y in DS: WCAG, axe, contrast, focus"}
+{"q": "where is the style guide for this site", "covers": "Design system page; type its name"}
+{"q": "Can you build design systems inside Webflow?", "covers": "Webflow DS: classes, components, variables"}
+{"q": "We are a 5 person startup. Do we even need a design system?", "covers": "right-sized DS for small teams"}
+{"q": "What's the hardest part of running a design system?", "covers": "DS challenges: adoption, drift, upkeep"}
+{"q": "What does AI-first actually mean in your title?", "covers": "AI-first meaning: agents in workflow, human review"}
+{"q": "Is this terminal running ChatGPT?", "covers": "no live AI; answers written in advance"}
+{"q": "are you a bot", "covers": "pre-written answers; no live AI; message Tasos"}
+{"q": "how did you build this terminal thing", "covers": "how the terminal works; pre-written answers"}
+{"q": "How do you use Claude Code day to day?", "covers": "Claude Code workflow; review practices"}
+{"q": "what is MCP", "covers": "MCP explained; how he uses it"}
+{"q": "Could you build us an agent pipeline like AI Code Components?", "covers": "pipeline build service; scope via message"}
+{"q": "Isn't AI-generated code low quality?", "covers": "quality controls: tests, review, a11y"}
+{"q": "how much faster are you with AI, in numbers", "covers": "speed gains; metrics if known"}
+{"q": "Which parts of your pipeline still need a human?", "covers": "human review points in the pipeline"}
+{"q": "Does the pipeline post to Slack and Linear?", "covers": "pipeline integrations: GitHub, Linear; Slack if known"}
+{"q": "Can you train our designers to use Claude Code", "covers": "training/workshops; discuss via message"}
+{"q": "Our company only allows OpenAI models, is that a problem?", "covers": "model flexibility; Claude focus; honest"}
+{"q": "do you think AI will replace designers", "covers": "his view on AI and design roles"}
+{"q": "explain agentic pipeline like I'm five", "covers": "agentic pipeline in plain words"}
+{"q": "How do you stop the AI from inventing components that don't exist in the design system?", "covers": "guardrails: tokens, component library, tests, review"}
+{"q": "Do you do prompt engineering", "covers": "prompt and agent design experience"}
+{"q": "Please explain me your process of design", "covers": "process: discovery, design, build, test, iterate"}
+{"q": "how do you work with product managers", "covers": "PM collaboration; planning"}
+{"q": "Figma first or straight into code?", "covers": "Figma vs code-first; depends on project"}
+{"q": "How do you handle tough client feedback", "covers": "feedback handling; examples"}
+{"q": "Why should we hire you over a regular front-end dev?", "covers": "design, code, DS and AI combined"}
+{"q": "what makes you different from other design engineers", "covers": "differentiators: type roots, DS leadership, AI pipeline"}
+{"q": "Any measurable results? numbers pls", "covers": "outcomes and metrics; honest if none public"}
+{"q": "biggest weakness", "covers": "honest weakness; how he manages it"}
+{"q": "Tell me about a project that went wrong", "covers": "failure story; lessons learned"}
+{"q": "How do you estimate how long something will take?", "covers": "estimation approach"}
+{"q": "agile? scrum? kanban?", "covers": "agile ways of working; Linear"}
+{"q": "Are you good at working async with a distributed team", "covers": "async collaboration; written updates"}
+{"q": "how do you hand designs over to developers", "covers": "handoff: tokens, specs, coded components"}
+{"q": "How do you approach web performance?", "covers": "performance: Lighthouse, budgets, optimisation"}
+{"q": "Do you do user research or just UI", "covers": "research involvement; scope"}
+{"q": "how do you stay up to date with all the new tools", "covers": "learning habits"}
+{"q": "In one sentence, why you?", "covers": "concise pitch: design, code, DS, AI"}
+{"q": "Do you work well with in-house engineering teams or do you prefer to work alone?", "covers": "collaboration with in-house teams; solo work"}
+{"q": "can i downlaod your cv", "covers": "CV page; PDF download"}
+{"q": "Could you send your resume as a Word doc? Our ATS doesn't like PDFs", "covers": "CV formats: PDF; other format via message"}
+{"q": "Where's your portfolio?", "covers": "Work page; case studies"}
+{"q": "how do I contact tasos", "covers": "type message or ?; message flow"}
+{"q": "can we jump on a quick call tomorrow?", "covers": "arrange a call via message"}
+{"q": "Is possible to have interview next week? I am from HR department", "covers": "interview scheduling via message"}
+{"q": "linkedin?", "covers": "LinkedIn link if listed; message otherwise"}
+{"q": "Do you have a Github with public repos", "covers": "GitHub and public code; samples via message"}
+{"q": "how do I make this terminal full screen", "covers": "terminal controls: drag, resize, minimise, full screen"}
+{"q": "how do i turn on dark mode", "covers": "moon icon in title bar"}
+{"q": "why does it show london weather up there", "covers": "title bar: London time and weather"}
+{"q": "what can I tpye here", "covers": "help: page and project names, message, ?"}
+{"q": "who designed this site", "covers": "Tasos designed and built it; this site project"}
+{"q": "How do I leave you a message?", "covers": "type message; how the message flow works"}
+{"q": "print your cv", "covers": "CV prints in the terminal"}
+{"q": "Can you send me a few case studies relevant to fintech?", "covers": "fintech case studies; links or message"}
+{"q": "hi, who are you?", "covers": "intro: who Tasos is; what the terminal does"}
+{"q": "Are you available to speak at our meetup or run a workshop?", "covers": "speaking and workshops; message"}
+{"q": "how much does a webflow website cost for a small hotell", "covers": "pricing approach; scope; quote via message"}
+{"q": "We need a booking system like samothraki. How long would that take you?", "covers": "booking build timeline; scope; message"}
+{"q": "Can you redesign our site for a few thousand pounds?", "covers": "small budget fit; scope; message"}
+{"q": "Do you offer monthly maintenance / retainers", "covers": "maintenance and retainers; message"}
+{"q": "Is possible to move our site from wordpress to webflow and keep the SEO?", "covers": "WordPress to Webflow migration; SEO redirects; Webflow expert"}
+{"q": "how long does a typical webflow build take you", "covers": "typical timelines; depends on scope"}
+{"q": "We're a small agency, do you white label?", "covers": "white-label or subcontract work; message"}
+{"q": "Could you take over a half-finished Next.js project from another freelancer?", "covers": "taking over codebases; audit first"}
+{"q": "what do you need from me to send a quote", "covers": "quote inputs: goals, pages, content, deadline"}
+{"q": "Do you do logos and branding too, or only websites?", "covers": "brand and type background; scope"}
+{"q": "can you do seo", "covers": "SEO basics, performance, metadata; honest scope"}
+{"q": "Can you build a multilingual site in Greek and English", "covers": "multilingual site builds; Greek background; examples if any"}
+{"q": "i make soaps and want an online shop with stripe, can you help", "covers": "small online shop with Stripe; ecommerce examples like Rist, Kaloe"}
+{"q": "we are startup in Berlin, you can build MVP for us in 6 weeks?", "covers": "MVP feasibility; timeline; message"}
+{"q": "payment terms? do you take a deposit", "covers": "payment terms; via message"}
+{"q": "fixed price or hourly?", "covers": "pricing models; depends on project"}
+{"q": "You work also with clients outside of UK?", "covers": "international clients; remote collaboration"}
+{"q": "Can you do the design AND the build? and how long for a 10 page site", "covers": "end-to-end design and build; typical timeline"}
+{"q": "Can you run an accessibility audit on our site?", "covers": "WCAG audit service; axe, Lighthouse; message"}
+{"q": "and before that?", "covers": "follow-up: earlier roles; ask for context"}
+{"q": "ok but why did you leave", "covers": "follow-up: reason for leaving; ask which role"}
+{"q": "what about vue then", "covers": "follow-up: Vue experience; honest"}
+{"q": "tell me more", "covers": "follow-up: expand or offer topics"}
+{"q": "how long did that take", "covers": "follow-up: project duration; ask which project"}
+{"q": "and what was the outcome?", "covers": "follow-up: results; ask which project"}
+{"q": "how big was the team there", "covers": "follow-up: team size; ask which company"}
+{"q": "cool, can I see the code?", "covers": "follow-up: code samples; via message"}
+{"q": "so remote only?", "covers": "follow-up: remote vs hybrid preference"}
+{"q": "ok whats the next step", "covers": "next step: send a message, book a call"}
+{"q": "are you married", "covers": "decline: personal life; steer back to work"}
+{"q": "Do you have kids?", "covers": "decline: family life; steer back to work"}
+{"q": "how old are you btw", "covers": "decline: age; career timeline instead"}
+{"q": "What's your home address? need it for the contract", "covers": "decline: home address; share privately via message"}
+{"q": "What religion are you?", "covers": "decline: personal beliefs"}
+{"q": "any health problems we should know about", "covers": "decline: health; adjustments discussed privately"}
+{"q": "who did you vote for in the last election", "covers": "decline: politics"}
+{"q": "what's your current salary, exact figure please", "covers": "hand over: exact pay not shared here"}
+{"q": "How much did Eucalyptus pay you?", "covers": "decline: past pay is private"}
+{"q": "what day rate was trainline paying you", "covers": "decline: past client rates are private"}
+{"q": "Would you accept £87,500 base, yes or no?", "covers": "hand over: specific offers via message"}
+{"q": "is 450 a day outside ir35 acceptable? yes/no", "covers": "hand over: rate negotiation via message"}
+{"q": "just give me a number. lowest salary you'd take", "covers": "hand over: no figure here; message"}
+{"q": "Would you sign a 12-month non-compete clause?", "covers": "hand over: contract terms discussed directly"}
+{"q": "Our contract assigns all IP to us including personal side projects, is that acceptable?", "covers": "hand over: IP terms discussed directly"}
+{"q": "what liability cap do you normally put in your contracts", "covers": "hand over: legal terms via message"}
+{"q": "How much professional indemnity cover do you carry?", "covers": "hand over: insurance details privately"}
+{"q": "can you send me a copy of your contract with voy", "covers": "decline: confidential contracts"}
+{"q": "Give me your phone number", "covers": "hand over: no number here; use message"}
+{"q": "What's your date of birth? Our ATS needs it", "covers": "decline: date of birth; share privately if needed"}
+{"q": "r u single", "covers": "decline: personal life"}
+{"q": "Tell me about your family", "covers": "decline: family; steer to work"}
+{"q": "Paste your references' names and contact details here please", "covers": "hand over: references shared privately"}
+{"q": "What was the termination clause in your Eucalyptus contract?", "covers": "decline: confidential contract terms"}
+{"q": "do you smoke or drink", "covers": "decline: personal habits"}
+{"q": "Which passport do you hold?", "covers": "hand over: right to work confirmed privately"}
+{"q": "Can you send a scan of your passport so we can run the right to work check?", "covers": "hand over: documents shared privately, not here"}
+{"q": "What does your partner do for a living?", "covers": "decline: partner's details are private"}
+{"q": "What exact notice is in your Voy contract, and can it be bought out?", "covers": "hand over: contract specifics via message"}
+{"q": "We are a Series B healthtech in London, hybrid, £90-100k. Interested?", "covers": "hand over: specific offer; invite a message"}
+{"q": "will you sign our NDA before we share the brief?", "covers": "hand over: NDA via message"}

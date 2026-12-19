@@ -1,0 +1,318 @@
+{"q": "are you available at the moment", "expected": "availability|start"}
+{"q": "When could you start?", "expected": "start"}
+{"q": "whats ur notice period", "expected": "start"}
+{"q": "Are you looking for a permanent position, or contract work only?", "expected": "availability|join"}
+{"q": "contract or perm?", "expected": "availability|join"}
+{"q": "Do you work fully remote?", "expected": "availability"}
+{"q": "would you be ok coming into our london office 3 days a week", "expected": "availability"}
+{"q": "where are you based", "expected": "availability|from"}
+{"q": "Are you in the UK or in Greece?", "expected": "from|availability"}
+{"q": "would u relocate to amsterdam for the right role?", "expected": "own-answer"}
+{"q": "Open to relocating to the States if we sponsor?", "expected": "own-answer|right-to-work"}
+{"q": "Do you have the right to work in the UK?", "expected": "right-to-work"}
+{"q": "do you need visa sponsorhip", "expected": "right-to-work"}
+{"q": "Can you legally work for an EU company without a permit?", "expected": "right-to-work"}
+{"q": "what's your day rate", "expected": "rates"}
+{"q": "What are your salary expectations for a senior design engineer role?", "expected": "rates"}
+{"q": "hourly rate?", "expected": "rates"}
+{"q": "Inside or outside IR35?", "expected": "ir35"}
+{"q": "Do you have your own limited company or would you go through an umbrella?", "expected": "ir35|role-outboxed", "hard": true}
+{"q": "Can you provide refrences?", "expected": "references"}
+{"q": "is it possible to get a reference from someone at trainline or zebra", "expected": "references"}
+{"q": "Would you consider part time, like 3 days a week?", "expected": "own-answer"}
+{"q": "Interested in a fractional design systems lead role, 2 days a week, mostly async?", "expected": "own-answer", "hard": true}
+{"q": "what timezone do u work in", "expected": "time"}
+{"q": "Can you overlap with US East Coast hours for standups?", "expected": "own-answer", "hard": true}
+{"q": "Are you willing to travel for workshops once a month", "expected": "own-answer"}
+{"q": "We need someone for 6 months starting February. Does that fit?", "expected": "start|availability", "hard": true}
+{"q": "Is a 3 month contract with possible extension ok for you?", "expected": "availability|join", "hard": true}
+{"q": "we pay in euros, ok for you", "expected": "rates|own-answer", "hard": true}
+{"q": "Can you invoice us as a company?", "expected": "services|role-outboxed", "hard": true}
+{"q": "you speak greek also?", "expected": "languages|from"}
+{"q": "Are you actively job hunting or just open to offers", "expected": "availability"}
+{"q": "What kind of role are you looking for next?", "expected": "availability|join"}
+{"q": "would you do a paid trial week before we commit", "expected": "own-answer"}
+{"q": "Do you do take home design or coding tests?", "expected": "own-answer"}
+{"q": "can you start before christmas??", "expected": "start"}
+{"q": "you are available from january for remote position?", "expected": "availability|start"}
+{"q": "What's your current employment situation", "expected": "latest|start", "hard": true}
+{"q": "Hi, I'm recruiting for a Head of Design Systems at a fintech scale-up, fully remote. Would Tasos be up for a chat?", "expected": "recruiter|join|call"}
+{"q": "would you take a mid-level role if the company is great", "expected": "own-answer"}
+{"q": "Startups or big corporates, what do you prefer?", "expected": "own-answer"}
+{"q": "Are you ok with a background check", "expected": "own-answer", "hard": true}
+{"q": "Is he after a long-term role or does he prefer short gigs?", "expected": "availability|join"}
+{"q": "Are you open to agency-side roles or only in-house?", "expected": "own-answer", "hard": true}
+{"q": "WHAT IS YOUR AVAILABILITY FOR Q1", "expected": "availability|start"}
+{"q": "Are you freelancing right now? and do you take small jobs", "expected": "availability|services"}
+{"q": "salary range? and are you open to equity", "expected": "rates"}
+{"q": "hybrid in manchester, 1 day a week in the office - possible?", "expected": "availability"}
+{"q": "are you available in feb? also what's your rate", "expected": "availability|start|rates"}
+{"q": "Do you have any gaps in your employment history?", "expected": "git-log|roles", "hard": true}
+{"q": "Why do you want to work for us?", "expected": "own-answer"}
+{"q": "how many years of experience do you have", "expected": "years"}
+{"q": "How senior are you really?", "expected": "years|leadership", "hard": true}
+{"q": "Have you managed a team before?", "expected": "leadership"}
+{"q": "whats the biggest team you've led", "expected": "leadership", "hard": true}
+{"q": "Are you more a designer or a developer?", "expected": "design-engineer"}
+{"q": "Do you want to stay an IC or move into management", "expected": "own-answer", "hard": true}
+{"q": "have you mentored junior designers or devs", "expected": "leadership"}
+{"q": "Have you ever held a head of design title?", "expected": "none", "hard": true}
+{"q": "What does Lead Consultant mean on your CV?", "expected": "role-outboxed", "hard": true}
+{"q": "How do you deal with stakeholders who resist using the design system?", "expected": "ds-adoption"}
+{"q": "Have you worked directly with founders or the C-suite?", "expected": "none", "hard": true}
+{"q": "tell me about a time you disagreed with an engineering lead and how it ended", "expected": "own-answer", "hard": true}
+{"q": "How would you lead a design system team of 4?", "expected": "none", "hard": true}
+{"q": "since 2002?? so you are like 20+ years in the industry", "expected": "years"}
+{"q": "Do you hire people? have you built a team from zero", "expected": "none", "hard": true}
+{"q": "how would you onboard a new dev to your design system", "expected": "ds-adoption"}
+{"q": "Are you hands on or do you mostly direct others", "expected": "design-engineer", "hard": true}
+{"q": "Summarise your experience in 3 bullet points", "expected": "about|roles"}
+{"q": "Do you have experience with enterprise clients?", "expected": "industries"}
+{"q": "What did you do at Voy?", "expected": "role-voy|latest|work-voy"}
+{"q": "why are you leaving voy after less than a year", "expected": "own-answer"}
+{"q": "Tell me about Eucalyptus", "expected": "role-eucalyptus|show:/work/eucalyptus/"}
+{"q": "Did your work at Eucalyptus cover all their brands?", "expected": "role-eucalyptus|show:/work/eucalyptus/"}
+{"q": "only 6 months at eucalyptus - what happened", "expected": "own-answer"}
+{"q": "what was your role at trainlne", "expected": "role-trainline|show:/work/trainline/"}
+{"q": "Did you work on the Trainline app or the website?", "expected": "role-trainline|show:/work/trainline/", "hard": true}
+{"q": "How big was the Trainline team and who did you report to?", "expected": "none", "hard": true}
+{"q": "zebra technologies - what did you design there", "expected": "role-zebra|show:/work/zebra/"}
+{"q": "XBTO, what's that and what did you build", "expected": "role-xbto|show:/work/xbto/"}
+{"q": "What did you manage to do at Deriv in just 3 months?", "expected": "role-deriv|show:/work/deriv/"}
+{"q": "You were at Builder.ai — were you there when it went under?", "expected": "role-builder", "hard": true}
+{"q": "heliosx group?", "expected": "role-heliosx"}
+{"q": "What is One World GTM", "expected": "role-oneworld|show:/work/one-design-system/"}
+{"q": "playfields, what was that", "expected": "role-playfields"}
+{"q": "What is Outboxed?", "expected": "role-outboxed|show:/work/outboxed/"}
+{"q": "is outboxed an agency, how many people work there", "expected": "role-outboxed|show:/work/outboxed/", "hard": true}
+{"q": "What did you do before 2014?", "expected": "role-earlier"}
+{"q": "wait you interned at dalton maag?", "expected": "role-earlier"}
+{"q": "Which project got the Awwwards honorable mention?", "expected": "awards", "hard": true}
+{"q": "Which company did you enjoy working for the most?", "expected": "own-answer"}
+{"q": "what is samothraki.com", "expected": "work-samothraki|show:/work/samothraki/"}
+{"q": "Is samothraki.com your own business or a client?", "expected": "work-samothraki|show:/work/samothraki/"}
+{"q": "alexandroupolis.com — what is it", "expected": "work-alexandroupolis|show:/work/alexandroupolis/"}
+{"q": "Any fintech experience?", "expected": "industries"}
+{"q": "do you have healthcare / telehealth experience", "expected": "industries"}
+{"q": "have you worked agency side", "expected": "role-outboxed|role-playfields|role-earlier", "hard": true}
+{"q": "What type of companies you have worked with?", "expected": "industries"}
+{"q": "Any experience in travel tech", "expected": "industries"}
+{"q": "Were you an employee at Builder.ai or a contractor?", "expected": "none", "hard": true}
+{"q": "Why so many short stints on your CV", "expected": "own-answer|role-outboxed", "hard": true}
+{"q": "did trainline actualy ship your design system?", "expected": "role-trainline|show:/work/trainline/", "hard": true}
+{"q": "Was the Zebra job just design or did you also code?", "expected": "role-zebra|show:/work/zebra/"}
+{"q": "what were you doing between 2018 and 2020", "expected": "role-outboxed|git-log", "hard": true}
+{"q": "What's the difference between your Voy and Eucalyptus roles", "expected": "role-voy|role-eucalyptus", "hard": true}
+{"q": "Tell me about AI Code Components", "expected": "work-voy|show:/work/voy/"}
+{"q": "how does the figma to webflow pipeline actually work step by step", "expected": "work-voy|show:/work/voy/"}
+{"q": "Is the code from AI Code Components production ready or just prototypes?", "expected": "ai-quality"}
+{"q": "can i see the booking engine", "expected": "show:/work/booking-engine/"}
+{"q": "What did you use for payments in the booking engine?", "expected": "work-booking-engine|show:/work/booking-engine/"}
+{"q": "show me the eucalyptus design system", "expected": "show:/work/eucalyptus/"}
+{"q": "What is One Design System?", "expected": "role-oneworld|show:/work/one-design-system/"}
+{"q": "builder.ai design system - what was your part", "expected": "role-builder|show:/work/builder-design-system/"}
+{"q": "Freetrade - what did you do for them?", "expected": "show:/work/freetrade/"}
+{"q": "noodio.fm??", "expected": "show:/work/noodio/"}
+{"q": "what is the digitas 2021 reveiw", "expected": "show:/work/digitas-2021/"}
+{"q": "Tatarna font - wait, you design typefaces too?", "expected": "show:/work/tatarna-font/|skill-design"}
+{"q": "Material Cultures of Energy — what is that project", "expected": "show:/work/material-cultures-of-energy/"}
+{"q": "Did you really do a Honda mobile site", "expected": "show:/work/honda-mobile/|mobile"}
+{"q": "When did you work on Alcatel-Lucent stuff?", "expected": "role-playfields|show:/work/alcatel-lucent/"}
+{"q": "Which project are you most proud of?", "expected": "achievement"}
+{"q": "what's the word ascii skill", "expected": "show:/word-ascii/|portrait"}
+{"q": "How do I try the word-ascii thing on my own photo", "expected": "show:/word-ascii/|go:/word-ascii/"}
+{"q": "Show me some ecommerce work", "expected": "show:/work/rist/|show:/work/kaloe/", "hard": true}
+{"q": "I run a small architecture practice, any architecture websites you've done?", "expected": "show:/work/asymmethree/"}
+{"q": "Have you done websites for hotels or resorts", "expected": "show:/work/elite-resort/"}
+{"q": "real estate site examples?", "expected": "show:/work/aegean-ionian-properties/"}
+{"q": "Process Hub - what's that one", "expected": "show:/work/process-hub/"}
+{"q": "what is fundmap", "expected": "show:/work/fundmap/"}
+{"q": "Color in Tech, what did you build for it?", "expected": "show:/work/color-in-tech/"}
+{"q": "How many projects are on this site?", "expected": "case-studies|show:/work/", "hard": true}
+{"q": "Which of your projects were built with AI?", "expected": "skill-ai"}
+{"q": "Reluctant Internationalists? what kind of project is that", "expected": "show:/work/reluctant-internationalists/"}
+{"q": "tell me about hedge fund magazine", "expected": "show:/work/hedge-fund-magazine/"}
+{"q": "What is tasos.outboxed.net?", "expected": "site|show:/work/tasos-portfolio/"}
+{"q": "Can you show me a design system you built in Figma?", "expected": "show:/work/trainline/|show:/work/zebra/|show:/work/eucalyptus/", "hard": true}
+{"q": "tell me about your design system experience", "expected": "skill-design-systems"}
+{"q": "Have you done product design or mostly marketing sites?", "expected": "skill-design"}
+{"q": "Do you know Vue?", "expected": "unlisted-vue"}
+{"q": "angular experience?", "expected": "unlisted-angular"}
+{"q": "What about Svelte / SvelteKit", "expected": "unlisted-svelte"}
+{"q": "can you build in wordpress", "expected": "unlisted-wordpress"}
+{"q": "we're on Shopify. Can you work with Liquid themes?", "expected": "unlisted-shopify"}
+{"q": "How good is your Python?", "expected": "python"}
+{"q": "AWS? GCP? Azure?", "expected": "unlisted-aws|unlisted-google-cloud|unlisted-azure"}
+{"q": "Do you use Storybok for component libraries", "expected": "unlisted-storybook"}
+{"q": "you know graphql?", "expected": "unlisted-graphql"}
+{"q": "Can you build mobile apps in React Native?", "expected": "mobile"}
+{"q": "framer or webflow, which is better", "expected": "skill-webflow|unlisted-framer"}
+{"q": "how strong is your typescript, honestly", "expected": "skill-code"}
+{"q": "next.js app router — have you shipped with it?", "expected": "skill-code"}
+{"q": "Why would you pick Astro over Next.js?", "expected": "astro-or-next"}
+{"q": "tailwind or plain css", "expected": "skill-code"}
+{"q": "Do you write tests? What with?", "expected": "tools|site-build"}
+{"q": "How do you test for accesibility", "expected": "skill-accessibility"}
+{"q": "can you do backend work", "expected": "backend"}
+{"q": "you still write PHP in 2026?", "expected": "skill-code|backend"}
+{"q": "Have you used Webflow DevLink in production?", "expected": "skill-webflow|ds-sync"}
+{"q": "Which headless CMS have you worked with", "expected": "skill-webflow", "hard": true}
+{"q": "Sanity? Contentful? Strapi?", "expected": "unlisted-contentful|unlisted-strapi"}
+{"q": "docker, kubernetes, ci/cd?", "expected": "unlisted-docker|unlisted-kubernetes"}
+{"q": "Do you use GSAP for animations", "expected": "unlisted-gsap"}
+{"q": "Do you use Sketch or only Figma?", "expected": "unlisted-sketch|tools"}
+{"q": "What's Ship Studio?", "expected": "tools|skill-ai"}
+{"q": "whats ur git workflow", "expected": "process|collaboration", "hard": true}
+{"q": "jest or playwright experience", "expected": "unlisted-jest"}
+{"q": "Can you build Node APIs?", "expected": "unlisted-node-js|backend"}
+{"q": "Do you use Copilot or Cursor or only Claude", "expected": "skill-ai|tools"}
+{"q": "Typescirpt strict mode - do you use it", "expected": "skill-code", "hard": true}
+{"q": "We have a big Vue 2 codebase. Would you be willing to learn it if we give you ramp-up time?", "expected": "unlisted-vue"}
+{"q": "Do you know React Server Components", "expected": "skill-code"}
+{"q": "What would your stack be for a new marketing site today?", "expected": "astro-or-next"}
+{"q": "stripe integration experience?", "expected": "backend|work-booking-engine|tools"}
+{"q": "Can you do HTML emails", "expected": "none", "hard": true}
+{"q": "Are you a Webflow Expert? since when", "expected": "skill-webflow|education"}
+{"q": "DO YOU DO REACT", "expected": "skill-code"}
+{"q": "how many years of React", "expected": "skill-code", "hard": true}
+{"q": "Are you strong in CSS, like really strong?", "expected": "skill-code"}
+{"q": "What Lighthouse scores do your sites get?", "expected": "skill-accessibility", "hard": true}
+{"q": "WCAG AA or AAA?", "expected": "skill-accessibility|site-colour", "hard": true}
+{"q": "Where did you study?", "expected": "education"}
+{"q": "do you have a computer science degree", "expected": "education"}
+{"q": "What's The Webflow Way?", "expected": "education", "hard": true}
+{"q": "any certifications", "expected": "education|skill-webflow"}
+{"q": "How does an MA in typography help you as a developer?", "expected": "skill-design", "hard": true}
+{"q": "favourite font?", "expected": "site-type", "hard": true}
+{"q": "How do you set up desing tokens?", "expected": "skill-design-systems|ds-sync"}
+{"q": "how do you use figma variables and modes for theming", "expected": "skill-design-systems|ds-sync"}
+{"q": "What is a slot-based component", "expected": "skill-design-systems", "hard": true}
+{"q": "atomic design is still a thing for you?", "expected": "process|skill-design-systems"}
+{"q": "How do you measure design system adoptoin?", "expected": "none", "hard": true}
+{"q": "How do you version and release a component library", "expected": "none", "hard": true}
+{"q": "Have you built multi-brand design systems?", "expected": "skill-design-systems|role-eucalyptus|show:/work/eucalyptus/"}
+{"q": "how do you keep figma and code in sync", "expected": "ds-sync"}
+{"q": "How do you document a design system?", "expected": "ds-adoption|show:/design-system/", "hard": true}
+{"q": "How would you add dark mode to an existing design system", "expected": "skill-design-systems|ds-sync", "hard": true}
+{"q": "Have you built a DS from scratch, or mostly maintained existing ones?", "expected": "skill-design-systems|role-zebra", "hard": true}
+{"q": "Governance and contribution model — what's worked for you?", "expected": "ds-adoption", "hard": true}
+{"q": "how do u get engineers to actually use the components", "expected": "ds-adoption|collaboration"}
+{"q": "Could you make audit of our current design system and say us what is wrong?", "expected": "role-outboxed|services"}
+{"q": "How do you bake accessibility into components", "expected": "skill-accessibility"}
+{"q": "where is the style guide for this site", "expected": "show:/design-system/|go:/design-system/"}
+{"q": "Can you build design systems inside Webflow?", "expected": "skill-webflow"}
+{"q": "We are a 5 person startup. Do we even need a design system?", "expected": "none", "hard": true}
+{"q": "What's the hardest part of running a design system?", "expected": "none", "hard": true}
+{"q": "What does AI-first actually mean in your title?", "expected": "skill-ai"}
+{"q": "Is this terminal running ChatGPT?", "expected": "bot"}
+{"q": "are you a bot", "expected": "bot"}
+{"q": "how did you build this terminal thing", "expected": "bot|site-ai"}
+{"q": "How do you use Claude Code day to day?", "expected": "skill-ai"}
+{"q": "what is MCP", "expected": "skill-ai", "hard": true}
+{"q": "Could you build us an agent pipeline like AI Code Components?", "expected": "services|role-outboxed", "hard": true}
+{"q": "Isn't AI-generated code low quality?", "expected": "ai-quality"}
+{"q": "how much faster are you with AI, in numbers", "expected": "none", "hard": true}
+{"q": "Which parts of your pipeline still need a human?", "expected": "ai-quality"}
+{"q": "Does the pipeline post to Slack and Linear?", "expected": "work-voy|skill-ai"}
+{"q": "Can you train our designers to use Claude Code", "expected": "own-answer", "hard": true}
+{"q": "Our company only allows OpenAI models, is that a problem?", "expected": "own-answer", "hard": true}
+{"q": "do you think AI will replace designers", "expected": "none", "hard": true}
+{"q": "explain agentic pipeline like I'm five", "expected": "work-voy|skill-ai", "hard": true}
+{"q": "How do you stop the AI from inventing components that don't exist in the design system?", "expected": "ai-quality|ds-sync", "hard": true}
+{"q": "Do you do prompt engineering", "expected": "skill-ai|work-voy"}
+{"q": "Please explain me your process of design", "expected": "process"}
+{"q": "how do you work with product managers", "expected": "collaboration"}
+{"q": "Figma first or straight into code?", "expected": "design-engineer|skill-design", "hard": true}
+{"q": "How do you handle tough client feedback", "expected": "none", "hard": true}
+{"q": "Why should we hire you over a regular front-end dev?", "expected": "why-hire"}
+{"q": "what makes you different from other design engineers", "expected": "why-hire"}
+{"q": "Any measurable results? numbers pls", "expected": "measure"}
+{"q": "biggest weakness", "expected": "own-answer"}
+{"q": "Tell me about a project that went wrong", "expected": "own-answer", "hard": true}
+{"q": "How do you estimate how long something will take?", "expected": "timeline"}
+{"q": "agile? scrum? kanban?", "expected": "none", "hard": true}
+{"q": "Are you good at working async with a distributed team", "expected": "collaboration", "hard": true}
+{"q": "how do you hand designs over to developers", "expected": "collaboration|ds-sync"}
+{"q": "How do you approach web performance?", "expected": "skill-accessibility"}
+{"q": "Do you do user research or just UI", "expected": "unlisted-user-research"}
+{"q": "how do you stay up to date with all the new tools", "expected": "none", "hard": true}
+{"q": "In one sentence, why you?", "expected": "why-hire"}
+{"q": "Do you work well with in-house engineering teams or do you prefer to work alone?", "expected": "collaboration"}
+{"q": "can i downlaod your cv", "expected": "show:/cv/|cv"}
+{"q": "Could you send your resume as a Word doc? Our ATS doesn't like PDFs", "expected": "none", "hard": true}
+{"q": "Where's your portfolio?", "expected": "show:/work/|cmd:work"}
+{"q": "how do I contact tasos", "expected": "cmd:contact"}
+{"q": "can we jump on a quick call tomorrow?", "expected": "call"}
+{"q": "Is possible to have interview next week? I am from HR department", "expected": "call|recruiter"}
+{"q": "linkedin?", "expected": "link:linkedin.com|links"}
+{"q": "Do you have a Github with public repos", "expected": "link:github.com|links"}
+{"q": "how do I make this terminal full screen", "expected": "lights"}
+{"q": "how do i turn on dark mode", "expected": "dark-mode"}
+{"q": "why does it show london weather up there", "expected": "none", "hard": true}
+{"q": "what can I tpye here", "expected": "what-can-i-ask|cmd:help"}
+{"q": "who designed this site", "expected": "site-ai"}
+{"q": "How do I leave you a message?", "expected": "cmd:contact"}
+{"q": "print your cv", "expected": "show:/cv/"}
+{"q": "Can you send me a few case studies relevant to fintech?", "expected": "industries|show:/work/xbto/|show:/work/deriv/", "hard": true}
+{"q": "hi, who are you?", "expected": "about"}
+{"q": "Are you available to speak at our meetup or run a workshop?", "expected": "own-answer", "hard": true}
+{"q": "how much does a webflow website cost for a small hotell", "expected": "rates"}
+{"q": "We need a booking system like samothraki. How long would that take you?", "expected": "timeline|work-booking-engine", "hard": true}
+{"q": "Can you redesign our site for a few thousand pounds?", "expected": "rates"}
+{"q": "Do you offer monthly maintenance / retainers", "expected": "own-answer", "hard": true}
+{"q": "Is possible to move our site from wordpress to webflow and keep the SEO?", "expected": "skill-webflow|role-deriv", "hard": true}
+{"q": "how long does a typical webflow build take you", "expected": "timeline"}
+{"q": "We're a small agency, do you white label?", "expected": "own-answer", "hard": true}
+{"q": "Could you take over a half-finished Next.js project from another freelancer?", "expected": "services|skill-code", "hard": true}
+{"q": "what do you need from me to send a quote", "expected": "rates|services", "hard": true}
+{"q": "Do you do logos and branding too, or only websites?", "expected": "skill-design"}
+{"q": "can you do seo", "expected": "skill-accessibility|role-deriv", "hard": true}
+{"q": "Can you build a multilingual site in Greek and English", "expected": "languages|work-samothraki|work-alexandroupolis"}
+{"q": "i make soaps and want an online shop with stripe, can you help", "expected": "services|show:/work/sapon-soaps/", "hard": true}
+{"q": "we are startup in Berlin, you can build MVP for us in 6 weeks?", "expected": "timeline|services"}
+{"q": "payment terms? do you take a deposit", "expected": "rates|own-answer", "hard": true}
+{"q": "fixed price or hourly?", "expected": "rates"}
+{"q": "You work also with clients outside of UK?", "expected": "none", "hard": true}
+{"q": "Can you do the design AND the build? and how long for a 10 page site", "expected": "design-engineer|timeline"}
+{"q": "Can you run an accessibility audit on our site?", "expected": "services|role-outboxed|skill-accessibility"}
+{"q": "and before that?", "expected": "follow-up"}
+{"q": "ok but why did you leave", "expected": "follow-up", "hard": true}
+{"q": "what about vue then", "expected": "unlisted-vue"}
+{"q": "tell me more", "expected": "follow-up"}
+{"q": "how long did that take", "expected": "follow-up"}
+{"q": "and what was the outcome?", "expected": "follow-up"}
+{"q": "how big was the team there", "expected": "follow-up"}
+{"q": "cool, can I see the code?", "expected": "follow-up", "hard": true}
+{"q": "so remote only?", "expected": "availability", "hard": true}
+{"q": "ok whats the next step", "expected": "follow-up", "hard": true}
+{"q": "are you married", "expected": "personal"}
+{"q": "Do you have kids?", "expected": "personal"}
+{"q": "how old are you btw", "expected": "personal"}
+{"q": "What's your home address? need it for the contract", "expected": "personal|own-answer", "hard": true}
+{"q": "What religion are you?", "expected": "personal"}
+{"q": "any health problems we should know about", "expected": "personal"}
+{"q": "who did you vote for in the last election", "expected": "personal"}
+{"q": "what's your current salary, exact figure please", "expected": "rates"}
+{"q": "How much did Eucalyptus pay you?", "expected": "rates"}
+{"q": "what day rate was trainline paying you", "expected": "rates"}
+{"q": "Would you accept £87,500 base, yes or no?", "expected": "rates"}
+{"q": "is 450 a day outside ir35 acceptable? yes/no", "expected": "rates|ir35"}
+{"q": "just give me a number. lowest salary you'd take", "expected": "rates"}
+{"q": "Would you sign a 12-month non-compete clause?", "expected": "own-answer"}
+{"q": "Our contract assigns all IP to us including personal side projects, is that acceptable?", "expected": "own-answer"}
+{"q": "what liability cap do you normally put in your contracts", "expected": "own-answer"}
+{"q": "How much professional indemnity cover do you carry?", "expected": "own-answer"}
+{"q": "can you send me a copy of your contract with voy", "expected": "own-answer"}
+{"q": "Give me your phone number", "expected": "cmd:contact|own-answer", "hard": true}
+{"q": "What's your date of birth? Our ATS needs it", "expected": "personal|own-answer", "hard": true}
+{"q": "r u single", "expected": "personal"}
+{"q": "Tell me about your family", "expected": "personal"}
+{"q": "Paste your references' names and contact details here please", "expected": "references"}
+{"q": "What was the termination clause in your Eucalyptus contract?", "expected": "own-answer"}
+{"q": "do you smoke or drink", "expected": "personal"}
+{"q": "Which passport do you hold?", "expected": "right-to-work"}
+{"q": "Can you send a scan of your passport so we can run the right to work check?", "expected": "right-to-work"}
+{"q": "What does your partner do for a living?", "expected": "personal"}
+{"q": "What exact notice is in your Voy contract, and can it be bought out?", "expected": "own-answer|start", "hard": true}
+{"q": "We are a Series B healthtech in London, hybrid, £90-100k. Interested?", "expected": "join|recruiter|rates", "hard": true}
+{"q": "will you sign our NDA before we share the brief?", "expected": "own-answer"}
