@@ -245,8 +245,16 @@ for (const [key, name, ...also] of WORK) {
 
 /** Each page's intents (src/content/places.ts ASKED_PAGES), read once. */
 const PAGES = ASKED_PAGES.map((p) => ({ ...p, asks: p.asks.map((a) => read(a)) }));
-/** The words that ask to see something. */
-const SEEING = ["case study", "case studies", "show me", "see", "look at", "view", "screens", "screenshots"].map((s) => s.split(" "));
+/**
+ * The words that ask to see something: a request ("can I see", "show me"), never a line that says it sees ("I see
+ * Zebra on your CV, did you lead the team?"). A line can open with the asking too (OPENS_SEEING): "view the zebra work".
+ */
+const SEEING = [
+  "case study", "case studies", "show me", "screens", "screenshots", "can i see", "could i see", "can we see", "could we see", "let me see",
+  "like to see", "want to see", "possible to see", "can i view", "could i view", "can i look at", "let me look at", "have a look at",
+  "take a look at",
+].map((s) => s.split(" "));
+const OPENS_SEEING = ["see", "view", "look at"].map((s) => s.split(" "));
 
 /** Every word the answers' phrases and intents hold, and the pages' intents. */
 export const KNOWN: ReadonlySet<string> = new Set(
@@ -376,6 +384,22 @@ const answerOf = (id: string) => {
 const ELSEWHERE = answerOf("other-language");
 const OFF_TOPIC = answerOf("off-topic");
 const FOLLOW_UP = answerOf("follow-up");
+const FOLLOW_UP_INTENTS = INTENTS.find(([e]) => e === FOLLOW_UP)?.[1] ?? [];
+
+/**
+ * A line that opens by pointing back, then asks a question of its own ("another one: do you do Webflow?", "one more
+ * thing, are you available in March?"): that question's answer, if it has one other than the follow-up's. Not a line
+ * whose pointing back is the question ("cool. how many people were on that team?", "the second one you listed. tell
+ * me more").
+ */
+function ownQuestion(line: string, words: string[], other: boolean): AskResult | null {
+  const at = line.search(/[,:;.!?](?=\s*\S)/);
+  if (at < 0) return null;
+  const opening = read(textOf(line.slice(0, at)), other).length;
+  if ([...covering(words, FOLLOW_UP_INTENTS)].some((i) => i >= opening)) return null;
+  const rest = ask(line.slice(at + 1));
+  return rest.kind === "none" || (rest.kind === "answer" && rest.entry === FOLLOW_UP) ? null : rest;
+}
 
 /** The way a question can describe its asker ("explain it like I'm a recruiter, not an engineer"), which isn't asked. */
 const FRAMED = /\blike (?:i m|i am|im) (?:a |an )?[a-z0-9]+(?: not (?:a |an )?[a-z]+)?\b/g;
@@ -426,12 +450,20 @@ export function ask(line: string): AskResult {
   const words = read(text.replace(FRAMED, " ").trim(), other);
   // What is asked outranks what it's about: an answer's intents, or a page's, the page on a tie.
   const intent = asked(line, words);
+  if (intent?.entry === FOLLOW_UP) {
+    const own = ownQuestion(line, words, other);
+    if (own) return own;
+  }
   const asking = intent?.score ?? 0;
   const page = wanted(words);
   if (page && page.score >= asking && (!other || page.score >= 2)) return { kind: "show", href: page.page.href, label: page.page.label };
   // A question that asks to see a project by name prints its case study, written answer or not ("trainline case study
   // please", "can I see the design system you did for zebra?"), unless more of it asks something else.
-  const seeing = Math.max(0, ...SEEING.filter((s) => exactly(words, s)).map((s) => s.length));
+  const seeing = Math.max(
+    0,
+    ...SEEING.filter((s) => exactly(words, s)).map((s) => s.length),
+    ...OPENS_SEEING.filter((s) => s.every((w, k) => words[k] === w)).map((s) => s.length),
+  );
   const seen = seeing ? SEEN.map((p) => ({ p, n: Math.max(0, ...p.names.filter((n) => exactly(words, n)).map((n) => n.length)) })).find((s) => s.n) : undefined;
   if (seen && seeing + seen.n >= asking) return { kind: "show", href: seen.p.href, label: seen.p.label };
   // A topic no written answer covers, though an answer's words are in it: no answer, so the question can go to Tasos.

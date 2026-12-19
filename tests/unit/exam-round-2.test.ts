@@ -53,11 +53,16 @@ describe("round 2's fresh exam", () => {
   it("rules each line once, and only lines in the sets, each ruling keeping its label's answers", () => {
     const keys = RULINGS.map(([set, q]) => `${set} ${q}`);
     expect(new Set(keys).size).toBe(keys.length);
-    for (const [set, q, expected, why] of RULINGS) {
+    for (const [set, q, expected, , why] of RULINGS) {
       const label = rows(file(`heldout-${set}.labels.jsonl`)).find((r) => r.q === q);
       expect(label, q).toBeDefined();
       expect(expected.split("|"), q).toEqual(expect.arrayContaining(label!.expected!.split("|")));
       expect(why.length, q).toBeGreaterThan(10);
     }
+  });
+
+  it("says what each ruling rests on: 4 the same trained question, 22 a near one, 1 the CV, 3 judgment", () => {
+    const count = (basis: string) => RULINGS.filter((r) => r[3] === basis).length;
+    expect([count("same"), count("near"), count("cv"), count("judgment")]).toEqual([4, 22, 1, 3]);
   });
 });

@@ -991,6 +991,19 @@ describe("round 3: what a question asks, and what it doesn't", () => {
     expect(id("how long did it take you to build this site")).toBe("site-ai");
   });
 
+  it("prints a case study when asked to see it, not when a line says it sees one ('I see Zebra on your CV')", () => {
+    for (const q of ["I see Zebra on your CV, did you lead the team?", "what's your view on the Trainline system?", "did you see the deriv results"])
+      expect(id(q), q).not.toMatch(/^show:/);
+    expect(id("can I see the trainline work")).toBe("show:/work/trainline/");
+    expect(id("let me see the voy project")).toBe("show:/work/voy/");
+  });
+
+  it("asks the question after an opening that points back ('another one: do you do Webflow?')", () => {
+    expect(id("another one: do you do Webflow?")).toBe("skill-webflow");
+    expect(id("one more thing, are you available in March?")).toBe("availability");
+    for (const q of ["the second one you listed. tell me more", "so which of those used react", "another one!"]) expect(id(q), q).toBe("follow-up");
+  });
+
   it("prints a page or a case study a question asks to see", () => {
     expect(id("how are your tokens named")).toBe("show:/design-system/");
     expect(id("Can I see the design system for this website?")).toBe("show:/design-system/");
