@@ -2661,6 +2661,74 @@ test.describe("hero window", () => {
     await expect(win).toBeHidden();
   });
 
+  test("a browser that keeps nothing for the site still gets the whole terminal, and nothing breaks", async ({ page }) => {
+    // A visitor can block every site's data (Safari, Firefox and Chrome all let them), and then the browser's storage
+    // throws as soon as it is touched. The window, its conversation and the choices still work, page by page.
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      for (const name of ["sessionStorage", "localStorage"])
+        Object.defineProperty(window, name, {
+          configurable: true,
+          get() {
+            throw new DOMException("The operation is insecure.", "SecurityError");
+          },
+        });
+    });
+    await page.goto("/");
+    const win = page.locator(W);
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("voy");
+    await field.press("Enter");
+    await expect(win.locator("[data-printout='/work/voy/']")).toBeVisible();
+    await win.getByRole("button", { name: "Minimise", exact: true }).click();
+    await expect(win).toHaveAttribute("data-mode", "folded");
+    await page.locator("[data-navbar]").getByRole("switch", { name: "Dark mode" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.locator("[data-navbar]").getByRole("link", { name: "CV" }).click();
+    await expect(page).toHaveURL(/\/cv\/$/);
+    await expect(win).toHaveAttribute("data-mode", "folded");
+    expect(errors).toEqual([]);
+  });
+
+  test("a kept window it can't read, damaged or from another version of the site, opens as on a fresh visit, and nothing breaks", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    // Its state without its size.
+    await page.addInitScript(() => sessionStorage.setItem("terminal:window", JSON.stringify({ mode: "zoomed", box: null })));
+    await page.goto("/");
+    const win = page.locator(W);
+    const field = win.getByRole("textbox", { name: /Ask a question/ });
+    await field.fill("voy");
+    await field.press("Enter");
+    await expect(win.locator("[data-printout='/work/voy/']")).toBeVisible();
+    await expect(win).toHaveAttribute("data-mode", "open");
+    expect(errors).toEqual([]);
+  });
+
+  test("a kept conversation it can only partly read keeps the turns it can, and nothing breaks", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.addInitScript(() =>
+      sessionStorage.setItem(
+        "terminal:turns",
+        JSON.stringify([
+          { id: 1, question: "kept", answer: "A turn it can read.", ready: true },
+          { id: 2, question: { text: "not words" }, answer: "A turn it can’t.", ready: true },
+          { id: 3, question: "links", answer: "Its links went wrong; its words didn’t.", links: "not a list", ready: true },
+          null,
+          7,
+        ]),
+      ),
+    );
+    await page.goto("/");
+    const log = page.locator(W).getByRole("log");
+    await expect(log).toContainText("A turn it can read.");
+    await expect(log).toContainText("Its links went wrong; its words didn’t.");
+    await expect(log).not.toContainText("A turn it can’t.");
+    expect(errors).toEqual([]);
+  });
+
   test("yellow folds the window up to its title bar, where it stands; yellow again unfolds it", async ({ page }) => {
     await page.goto("/");
     const win = page.locator(W);

@@ -16,6 +16,7 @@ import { site } from "@/content/site";
 import { thinkingWord } from "@/content/thinking";
 import { toSectionHere } from "@/lib/section";
 import { crumbs, timeAnswer } from "@/lib/window-title";
+import { readTurns, type SavedTurn } from "@/lib/visit-state";
 import { askNow, type AskResult, type Command } from "@/lib/ask-now";
 import { asked, sendAsked } from "@/lib/asked";
 import { londonWeather, WEATHER_CREDIT, weatherAnswer } from "@/lib/weather";
@@ -269,22 +270,23 @@ export function CommandLine() {
   // reading it while rendering would differ from the server's page.
   const [restored, setRestored] = useState(false);
   useEffect(() => {
-    let saved: Turn[] = [];
+    let saved: SavedTurn[] = [];
     try {
-      saved = JSON.parse(sessionStorage.getItem(TURNS) ?? "[]");
+      // Only the turns that can be read whole (src/lib/visit-state.ts).
+      saved = readTurns(sessionStorage.getItem(TURNS));
     } catch {
+      // Storage blocked: the conversation starts afresh.
       saved = [];
     }
-    const kept = Array.isArray(saved)
-      ? saved.map((t) => ({ ...t, ready: true, page: typeof t?.page === "string" ? t.page : undefined }))
-      : [];
+    const kept: Turn[] = saved.map((t) => ({ ...t, ready: true }));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring the visit's conversation after hydration
     setTurns(kept);
     setRestored(true);
     if (kept.some((t) => t.page)) void print();
   }, []);
   useEffect(() => {
-    if (restored)
+    if (!restored) return;
+    try {
       sessionStorage.setItem(
         TURNS,
         // What a visitor answered for a message stays in the page: never in the browser's storage.
@@ -292,6 +294,9 @@ export function CommandLine() {
           turns.filter((t) => t.ready).map((t) => ({ ...t, lines: undefined })),
         ),
       );
+    } catch {
+      // Storage full or blocked: the conversation lasts from page to page, but not through a reload.
+    }
   }, [restored, turns]);
 
   // The questions for a message, while they're asked: where they are, what started them, and the sending.

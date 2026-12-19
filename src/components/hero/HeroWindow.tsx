@@ -10,6 +10,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { readWindow, type Box, type Mode, type SavedWindow } from "@/lib/visit-state";
 import { crumbs, londonTime, nextWelcome, WELCOME } from "@/lib/window-title";
 import { degrees, londonWeather, type Reading, skyIcon, WEATHER_EVERY } from "@/lib/weather";
 import { Sky } from "./Sky";
@@ -21,14 +22,11 @@ const W = tokens.terminal.window;
 const T = W.title;
 const EDGES = ["n", "s", "e", "w", "ne", "nw", "se", "sw"] as const;
 type Edge = (typeof EDGES)[number];
-type Box = { left: number; top: number };
-/** open; folded up to its title bar (yellow); filling the screen (green); closed into the Dock tab (red). */
-type Mode = "open" | "folded" | "zoomed" | "closed";
 
-type Size = { cols: number; rows: number };
-type Saved = { mode: Mode; box: Box | null; size: Size };
-
-/** The window's place, size and state carry from page to page, and through a reload, for the visit. */
+/**
+ * The window's place, size and state carry from page to page, and through a reload, for the visit: read back only as
+ * far as they can be (src/lib/visit-state.ts).
+ */
 const KEY = "terminal:window";
 
 /**
@@ -193,10 +191,11 @@ export function HeroWindow({
 
   // The visit's saved state, read once it's mounted (reading it while rendering would differ from the server's page).
   useEffect(() => {
-    let saved: Saved | null = null;
+    let saved: SavedWindow | null = null;
     try {
-      saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
+      saved = readWindow(sessionStorage.getItem(KEY));
     } catch {
+      // Storage blocked: the window opens as on a fresh visit.
       saved = null;
     }
     let next: Mode = modeRef.current;
@@ -216,8 +215,12 @@ export function HeroWindow({
 
   useEffect(() => {
     if (!restored) return;
-    const saved: Saved = { mode, box, size };
-    sessionStorage.setItem(KEY, JSON.stringify(saved));
+    const saved: SavedWindow = { mode, box, size };
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(saved));
+    } catch {
+      // Storage full or blocked: the window keeps its state from page to page, but not through a reload.
+    }
   }, [restored, mode, box, size]);
 
   // A saved place from a bigger screen is brought back onto this one.
