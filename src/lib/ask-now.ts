@@ -54,7 +54,7 @@ export function normalise(text: string): string {
 }
 
 /** Edit distance where swapping two neighbouring letters counts once ("desing" is one step from "design"). */
-function distance(a: string, b: string): number {
+export function distance(a: string, b: string): number {
   if (Math.abs(a.length - b.length) > 2) return 3;
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -97,14 +97,24 @@ export const FILE = /\.(?:txt|md|markdown|pdf|docx?|rtf|log)\b/gi;
  * how to reach him ("talk to him", "get hold of him"), as one asking how to reach you is.
  */
 const CONTACT =
-  /^message\b|\b(send (me |you |tasos |him )?a (request|message)|get in touch|get hold of (you|him|tasos)|contact|(message|(e ?)?mail|write to|talk to|reach) (you|me|tasos|him)|reach out)\b/;
+  /^message\b|\b(send (me |you |tasos |him )?a (request|message|msg|note)|(pass|leave|drop|give) (you |tasos |him )?a (note|message|msg|line)|a (note|message|msg) (to|for) (you|tasos|him)|get in touch|get hold of (you|him|tasos)|contact|(message|msg|dm|(e ?)?mail|write to|talk to|reach) (you|me|tasos|him)|reach out)\b/;
 
 /** Praise of the site or the work as a line opens, and a complaint about it: the compliment and missed answers. */
-export const PRAISED = String.raw`(?:wow |omg |oh )?(?:this|your|the) (?:site|website|portfolio|terminal|page|design|work)(?: is| looks)(?: so| really| very| super| absolutely| truly)? (?:beautiful|beatiful|gorgeous|amazing|great|awesome|cool|stunning|nice|lovely|incredible|fantastic|brilliant|clean|slick|sick|fire|dope|impressive)`;
-export const FAULTED = String.raw`(?:this|your|the) (?:site|website|portfolio|terminal|page|design)(?: (?:is|looks)(?: so| really| very| super| absolutely)? (?:bad|terrible|awful|ugly|rubbish|trash|garbage|shit|crap|boring)| sucks)`;
+const GOOD = "(?:beautiful|beatiful|gorgeous|amazing|great|awesome|cool|stunning|nice|lovely|incredible|fantastic|brilliant|clean|slick|sick|fire|dope|impressive|neat)";
+const BAD = "(?:bad|terrible|awful|ugly|rubbish|trash|garbage|shit|crap|boring|lame)";
+const THING = "(?:site|website|portfolio|terminal|page|design|work)";
+export const PRAISED = String.raw`(?:wow |omg |oh )?(?:(?:this|your|ur|the) ${THING}(?: is| looks)(?: so| really| very| super| absolutely| truly)? ${GOOD}|(?:very |really |super |so )?${GOOD} ${THING})`;
+export const FAULTED = String.raw`(?:(?:this|your|ur|the) (?:site|website|portfolio|terminal|page|design)(?: (?:is|looks)(?: so| really| very| super| absolutely)? ${BAD}| sucks)|${BAD} (?:site|website|portfolio|design))`;
+/** The words a question or a request opens with, after praise or a greeting. */
+const ASKING = "(?:are|is|am|do|does|did|can|could|would|will|should|may|how|what|whats|why|where|when|who|which|have|has|show|tell|give|send|open|print)";
 /** Praise or a complaint, then a question or a request: ask() answers what follows, as if it were asked alone. */
-export const VERDICT = new RegExp(
-  String.raw`^(?:${PRAISED}|${FAULTED}) (?:(?:but|and|so|btw|by the way) )?((?:are|is|am|do|does|did|can|could|would|will|should|may|how|what|whats|why|where|when|who|which|have|has|show|tell|give|send|open|print) .+)$`,
+export const VERDICT = new RegExp(String.raw`^(?:${PRAISED}|${FAULTED}) (?:(?:but|and|so|btw|by the way) )?(${ASKING} .+)$`);
+/**
+ * A greeting, then a question or a request ("good afternoon, would it be possible to see the CV?", "hi, recruiting
+ * for a fintech"): ask() answers what follows. A greeting alone, or with a name, is still the hello.
+ */
+const GREETED = new RegExp(
+  String.raw`^(?:hi|hello|hey|heya|hiya|howdy|yo|greetings|good (?:morning|afternoon|evening|day)|morning|afternoon|evening|dear (?:tasos|sir|madam|all|team))(?: (?:there|tasos|mate|all|team|again|friend|everyone|folks|sir))?(?: (?:quick question|a quick question|one question|question))? ((?:${ASKING}|i|im|i m|we|we re|my|our|just|recruiting|looking|wondering|any|please|pls|got|need) .+)$`,
 );
 
 /**
@@ -116,7 +126,8 @@ export type Stage = {
   same(word: string, term: string): boolean;
   meant(word: string): string | undefined;
   typed(line: string): AskResult | undefined;
-  empty(): AskResult;
+  /** A line normalise() leaves empty: nothing typed, or no letter it keeps (a line in another script). */
+  empty(line: string): AskResult;
 };
 
 /**
@@ -199,9 +210,10 @@ export function early(line: string, text: string, stage: Stage): AskResult | str
   if (CONTACT.test(text)) return { kind: "command", command: "contact" };
   const script = stage.typed(line);
   if (script) return script;
-  if (!text) return stage.empty();
-  // Praise or a complaint, then a question: the question is answered ("this site is gorgeous, are you available?").
-  const then = VERDICT.exec(text)?.[1];
+  if (!text) return stage.empty(line);
+  // Praise, a complaint or a greeting, then a question: the question is answered ("this site is gorgeous, are you
+  // available?", "hi, is he free in March?").
+  const then = (VERDICT.exec(text) ?? GREETED.exec(text))?.[1];
   if (then) return line.trim().endsWith("?") ? `${then}?` : then;
   return place(text, line.trim().endsWith("?"), stage);
 }

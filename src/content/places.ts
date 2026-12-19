@@ -15,6 +15,11 @@ export type Place = {
   external?: boolean;
   /** Printed in the terminal when named alone or shown, its page opened only after "open", "go to" or "cd". */
   prints?: boolean;
+  /**
+   * Words a question about the page holds besides its name, counted with the name when a question names it (src/lib/
+   * ask.ts): "does the skill need claude code?" is about the skill, which is for Claude, so Claude's words are its own.
+   */
+  about?: string[];
 };
 
 /**
@@ -56,11 +61,11 @@ export const WORK: [key: string, name: string, ...also: string[]][] = [
   ["magical-recipes-online", "Magical Recipes Online", "magical recipes"],
   ["euroglass", "Euroglass"],
   ["nevris-furs", "Nevris furs", "nevris"],
-  ["aegean-ionian-properties", "Aegean Ionian Properties", "aegean ionian"],
+  ["aegean-ionian-properties", "Aegean Ionian Properties", "aegean ionian", "real estate"],
   ["christakis-constructions", "Christakis Constructions", "christakis"],
   ["canda", "Canda.io"],
   ["upscalespaces", "Upscalespaces Interiors"],
-  ["asymmethree", "Asymmethree Architects"],
+  ["asymmethree", "Asymmethree Architects", "architects", "for architects"],
   ["proentasi", "Proentasi"],
   ["global-m2m-communications", "Global M2M Communications", "global m2m", "m2m"],
   ["sapon-soaps", "Sapon Soaps", "sapon"],
@@ -98,15 +103,17 @@ export const PLACES: Place[] = [
   {
     href: "/design-system/",
     label: "This site’s design system",
-    names: ["system", "style guide", "styleguide", "design system page", "this site s design system", "the site s design system"],
+    names: ["system", "style guide", "styleguide", "a style guide", "design system page", "this site s design system", "the site s design system"],
     opened: ["design system", "the design system", "design tokens", "tokens"],
+    about: ["this site", "the site", "this website"],
     prints: true,
   },
   {
     href: "/word-ascii/",
     label: "The Word-ASCII skill",
     // "the skill": the one skill the site offers, as the footer's link names it.
-    names: ["word ascii", "word ascii skill", "wordascii", "ascii", "ascii skill", "the skill"],
+    names: ["word ascii", "word ascii skill", "wordascii", "ascii", "ascii skill", "the skill", "pet photos", "pet photo"],
+    about: ["claude", "claude code", "claude app", "desktop app", "install", "download", "free", "photo", "photos"],
     prints: true,
   },
   { href: site.linkedin, label: "LinkedIn", names: ["linkedin", "linked in", "linkedin profile"], external: true },

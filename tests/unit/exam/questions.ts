@@ -383,10 +383,10 @@ export const TRAIN: [question: string, expected: Expected][] = [
   ["contract or permanent?", "availability"],
   ["are you open to perm roles", "availability"],
   ["full time?", "availability"],
-  ["part-time", "availability"],
+  ["part-time", "own-answer"], // ruled: the availability answer's "Yes" would claim part-time work; Tasos answers it himself
   ["do you work remotely", "availability"],
   ["hybrid?", "availability"],
-  ["would you relocate", "availability"],
+  ["would you relocate", "own-answer"], // ruled: the site says UK based, not whether he'd move; Tasos answers it himself
   ["can you come into the office", "availability"],
   ["what are you looking for in your next role", "availability"],
   ["can i hire you", "availability"],
@@ -575,7 +575,7 @@ export const TRAIN: [question: string, expected: Expected][] = [
   ["yia sou", "hello-greek"],
   ["geia sas", "hello-greek"],
   ["kalimera", "hello-greek"],
-  ["τι κάνεις;", "none"],
+  ["τι κάνεις;", "how-are-you|other-language|none"], // ruled: another language: what it asks, other-language, or none
   ["how are you", "how-are-you"],
   ["how's it going?", "how-are-you"],
   ["what's up", "how-are-you"],

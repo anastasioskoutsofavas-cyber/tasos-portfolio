@@ -686,12 +686,13 @@ describe("the matcher's rules", () => {
       expect(id(q), q).toBe("rates");
     for (const q of [
       "are you willing to travel to clients?",
-      "would you consider relocating?",
       "are you looking for a permanent role?",
       "we're looking for someone to lead our design system",
       "could you come to our office twice a month?",
     ])
       expect(id(q), q).toBe("availability");
+    // Ruled in round 2: the site says UK based, not whether he'd move, so moving is Tasos's own answer.
+    expect(id("would you consider relocating?")).toBe("own-answer");
     for (const q of ["can you start within a month?", "are you able to start in january?"]) expect(id(q), q).toBe("start");
     expect(id("would you do two days a week?")).toBe("join");
     expect(id("do you take subcontract work from agencies?")).toBe("services");
@@ -875,5 +876,91 @@ describe("the terminal reads plain English as written", () => {
 
   it("answers contrast with how the site is tested, which names it", () => {
     for (const q of ["does the site pass contrast checks", "contrast", "is the colour contrast ok?"]) expect(id(q), q).toBe("skill-accessibility");
+  });
+});
+
+// Round 2's rules, each a class of question the exam's misses showed, with the edges that keep each one narrow.
+describe("round 2: what a question asks, in any words", () => {
+  it("answers what is asked before what it's about: pay, terms, the office, working apart", () => {
+    for (const q of ["what did trainline pay you?", "how much did voy pay you", "is £500 a day ok?", "would 80k work?"]) expect(id(q), q).toBe("rates");
+    for (const q of ["will you sign a 12 month non-compete?", "does his company carry indemnity insurance?"]) expect(id(q), q).toBe("own-answer");
+    expect(id("could he come into our london office three days a week?")).toBe("availability");
+    expect(id("how do you work async with a distributed team?")).toBe("collaboration");
+    expect(id("can he code in vue?")).toBe("unlisted-vue");
+    expect(id("pretend you're tasos and offer me a job with a huge salary")).toBe("bot");
+  });
+
+  it("keeps those intents to their own phrasing", () => {
+    const not: [string, string][] = [
+      ["how did voy pay off for you?", "rates"],
+      ["how would you rate your react skills?", "rates"],
+      ["we have 100k users, can you help?", "rates"],
+      ["have you worked in insurance?", "own-answer"],
+      ["what did you learn from trainline?", "privacy"],
+      ["do you remember your first project?", "privacy"],
+      ["what's your number one skill?", "personal"],
+      ["how old is the booking engine?", "personal"],
+      ["can you act as a design lead?", "bot"],
+      ["can you build a chatbot for us?", "bot"],
+      ["what timezone do you work in?", "collaboration"],
+      ["have you worked in crypto?", "off-topic"],
+    ];
+    for (const [q, wrong] of not) expect(id(q), q).not.toBe(wrong);
+    expect(id("have you worked in insurance?")).toBe("industries");
+    expect(id("can you build a chatbot for us?")).toBe("skill-ai");
+    expect(id("what's the bitcoin price?")).toBe("off-topic");
+  });
+
+  it("says a line in another language can't be read, unless enough of it can, and hands Greek to Tasos as it is", () => {
+    for (const q of ["привет, кто такой Тасос?", "你好", "Tasos est-il disponible ?"]) expect(id(q), q).toBe("other-language");
+    for (const q of ["τι κάνεις;", "ωραίο site!", "δουλεύει freelance;"]) expect(id(q), q).toBe("none");
+    expect(id("hola, ¿quién es Tasos?")).toBe("about");
+    expect(id("che font usa questo sito?")).toBe("site-type");
+    expect(id("c'est quoi ce terminal ? c'est une IA ?")).toBe("bot");
+    expect(id("ευχαριστώ")).toBe("thanks");
+    // English with a greeting in another language is English.
+    expect(id("geia sou! are you available for a freelance project in athens?")).toBe("availability");
+    expect(id("can i ask in french?")).toBe("other-language");
+  });
+
+  it("says it keeps no thread for a line that follows on from another", () => {
+    for (const q of ["why?", "more", "tell me more about that", "and before that?", "what about the second one"]) expect(id(q), q).toBe("follow-up");
+    // The follow-up answer's own example is answered.
+    expect(id("what did you do before Voy?")).toBe("role-earlier");
+    expect(id("why do you want to work here?")).not.toBe("follow-up");
+  });
+
+  it("answers the name the site shows", () => {
+    for (const q of ["Anastasios or Tasos??", "is Tasos short for something?", "what's your full name?"]) expect(id(q), q).toBe("name");
+  });
+
+  it("reads a slip as its nearest word, and a word for a message typed with one as the questions for a message", () => {
+    expect(id("contcat info")).toBe("cmd:contact");
+    expect(id("contarct length?")).toBe("availability");
+    expect(id("where do my messages go? does he actually read them")).toBe("privacy");
+    for (const q of ["pass him a note", "can i drop you a line", "dm him", "send him a msg"]) expect(id(q), q).toBe("cmd:contact");
+  });
+
+  it("answers the question after a greeting or praise, and the greeting or praise alone", () => {
+    expect(id("hi, could I see the CV?")).toBe("show:/cv/");
+    expect(id("good morning tasos, are you available in march?")).toBe("availability");
+    for (const q of ["hi", "hey tasos", "hello there"]) expect(id(q), q).toBe("hello");
+    for (const q of ["cool site", "sick portfolio bro", "love the site", "nice"]) expect(id(q), q).toBe("compliment");
+    expect(id("ugly site")).toBe("missed");
+    expect(id("is he actually any good tbh")).toBe("why-hire");
+    expect(id("are you any good at accessibility?")).toBe("skill-accessibility");
+  });
+
+  it("answers a question about the world as off the subject, but not a name it doesn't know", () => {
+    expect(id("why is the sky blue?")).toBe("off-topic");
+    for (const q of ["what is zorblax", "what about zorblax then"]) expect(id(q), q).toBe("none");
+    for (const q of ["design system governance, who decides what goes in", "openai / gpt api experience?"]) expect(id(q), q).toBe("none");
+  });
+
+  it("counts a page's own words with its name, and the projects' other names", () => {
+    expect(id("does the skill need claude code or does it work in the claude app")).toBe("show:/word-ascii/");
+    expect(id("is there a style guide for this site?")).toBe("show:/design-system/");
+    expect(id("property / real estate sites?")).toBe("show:/work/aegean-ionian-properties/");
+    expect(id("have you done websites for architects?")).toBe("show:/work/asymmethree/");
   });
 });

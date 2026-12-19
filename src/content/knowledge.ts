@@ -23,11 +23,16 @@ export type Link = { label: string; href: string };
  * line with letters outside a-z reaches it: the first stage (src/lib/ask-now.ts) answers the rest without it.
  * `otherwise` finds a line no phrase scored that the answer still fits ("did you work at google?" is about the roles).
  * `handover` offers to send the question to Tasos as the message, for what only he can answer.
+ * `intents` are the words that say what a question asks, whatever it's about: an answer one of them finds outranks
+ * every answer found only by its `match` ("what did Trainline pay you?" asks about pay, not about Trainline). `said`
+ * is such a form tested on the line as typed, before normalise() drops its symbols: an amount of money ("£800").
  */
 export type Entry = {
   id: string;
   topic: Topic;
   match: string[];
+  intents?: string[];
+  said?: RegExp;
   line?: RegExp;
   typed?: RegExp;
   otherwise?: RegExp;
@@ -51,6 +56,8 @@ const unlisted: Entry[] = UNLISTED.map((t) => ({
   id: unlistedId(t),
   topic: "skills",
   match: t.words,
+  // "can he code in vue?" asks about Vue, though "can you code" is the design engineer's answer.
+  intents: t.words.flatMap((w) => [`code in ${w}`, `coding in ${w}`, `program in ${w}`, `write ${w}`, `build in ${w}`]),
   answer: `I haven’t written an answer about ${t.name} here, so I’d rather answer that one myself. Send me the question, and I’ll reply.`,
   handover: true,
 }));
@@ -83,6 +90,7 @@ const latest: Entry = {
   id: "latest",
   topic: "roles",
   match: [
+    "currently employed", "employed", "unemployed", "still employed",
     "latest job",
     "latest role",
     "latest position",
@@ -188,7 +196,7 @@ export const knowledge: Entry[] = [
   {
     id: "role-oneworld",
     topic: "roles",
-    match: ["one world", "one world gtm", "gtm"],
+    match: ["one world", "one world gtm", "gtm", "what s one design system", "what is one design system"],
     answer:
       "One World GTM, May–Sep 2023, Lead Consultant and UI Designer. I built one design-system hub that brought components, documentation and React code together, through Webflow DevLink.",
     links: [cv],
@@ -204,7 +212,7 @@ export const knowledge: Entry[] = [
   {
     id: "role-trainline",
     topic: "roles",
-    match: ["trainline"],
+    match: ["trainline", "trainline work", "at trainline"],
     answer:
       "Trainline, Mar 2022–Jan 2023, Lead Consultant and Design Systems Designer. I designed and evolved Trainline's design system for consistency across teams, connected its components to React, and set the quality bar for the design team.",
     links: [study("trainline", "The case study: Trainline")],
@@ -244,7 +252,7 @@ export const knowledge: Entry[] = [
   {
     id: "role-earlier",
     topic: "roles",
-    match: ["pointblank", "point blank", "metagenesis", "attp", "cleverbank", "dalton maag", "dalton", "greece", "before outboxed", "first job", "earlier roles", "earlier experience", "early career", "type design intern", "internship", "intern", "before 2014", "doing before", "did you do before"],
+    match: ["pointblank", "point blank", "metagenesis", "attp", "cleverbank", "dalton maag", "dalton", "greece", "before outboxed", "first job", "earlier roles", "earlier experience", "early career", "type design intern", "internship", "intern", "before 2014", "doing before", "did you do before", "oldest thing", "the oldest", "oldest project", "first project", "earliest"],
     answer:
       "From 2002: a type design internship at Dalton Maag, then graphic, web and brand design in Greece, at Cleverbank Advertising, attp advertising, Metagenesis, ADMINE as Creative Director and POINTBLANK as Lead Web & Brand Designer, until I founded Outboxed in 2014.",
     links: [cv],
@@ -253,7 +261,7 @@ export const knowledge: Entry[] = [
   {
     id: "skill-design-systems",
     topic: "skills",
-    match: ["design system", "design systems", "tokens", "design tokens", "components", "atomic", "figma variables", "theming"],
+    match: ["design system", "design systems", "tokens", "design tokens", "components", "atomic", "figma variables", "theming", "spacing scale", "spacing", "type scale"],
     answer:
       "Design systems are the core of my work: Trainline, Zebra Technologies, Eucalyptus (three brands from one system) and Voy. I start from tokens, Figma variables and modes for type, space and colour, and build atomic, slot-based components that ship to code, so design and code can't drift.",
     links: [study("eucalyptus", "The case study: Eucalyptus Design System")],
@@ -261,7 +269,7 @@ export const knowledge: Entry[] = [
   {
     id: "skill-code",
     topic: "skills",
-    match: ["react", "next js", "nextjs", "typescript", "astro", "javascript", "tailwind", "front end", "frontend", "coding", "code", "html", "css", "php", "developer", "stack", "tech stack", "single page app", "web app"],
+    match: ["react", "next js", "nextjs", "typescript", "astro", "javascript", "tailwind", "front end", "frontend", "coding", "code", "html", "css", "php", "developer", "stack", "tech stack", "single page app", "web app", "programming language", "programming languages", "server components", "app router", "css in js", "strongest language"],
     answer:
       "I design and write the code: TypeScript, React, Next.js, Astro, HTML, CSS and Tailwind, with PHP where a site needs a server. This site is Next.js and TypeScript; samothraki.com and alexandroupolis.com are Astro.",
     links: [cv],
@@ -305,7 +313,7 @@ export const knowledge: Entry[] = [
   {
     id: "skill-ai",
     topic: "skills",
-    match: ["claude", "claude code", "ai", "agents", "agentic", "mcp", "llm", "ship studio", "prompting", "prompts", "ai first", "vibe code", "vibe coding", "vibecoding", "chatgpt", "copilot", "cursor ai", "gpt", "openai", "ai tools", "gemini ai", "use cursor"],
+    match: ["claude", "claude code", "ai", "agents", "agentic", "mcp", "llm", "ship studio", "prompting", "prompts", "ai first", "vibe code", "vibe coding", "vibecoding", "chatgpt", "copilot", "cursor ai", "gpt", "openai", "ai tools", "gemini ai", "use cursor", "written by ai", "code is written by ai", "build a chatbot", "build chatbots", "chatbot for us", "chatbots for", "ai chatbot for"],
     answer:
       "I work AI-first: Claude and Claude Code in the terminal, the Model Context Protocol, and agent pipelines with GitHub, Linear and Slack. At Voy that became AI Code Components; on my own sites, Claude and Ship Studio build with me, under rules for accessibility and performance.",
     links: [study("voy", "The case study: AI Code Components")],
@@ -313,7 +321,7 @@ export const knowledge: Entry[] = [
   {
     id: "skill-webflow",
     topic: "skills",
-    match: ["webflow", "devlink", "cms", "no code", "low code"],
+    match: ["webflow", "devlink", "cms", "no code", "low code", "systems in webflow", "design system in webflow"],
     answer:
       "Webflow Expert and Professional Partner since 2017. I have led Webflow at Voy, Deriv, XBTO, Builder.ai and HeliosX: set up so marketing can self-serve, made headless with DevLink so one source ships React too, and moved sites into and out of Webflow when that was right.",
     links: [cv],
@@ -329,7 +337,7 @@ export const knowledge: Entry[] = [
   {
     id: "skill-design",
     topic: "skills",
-    match: ["branding", "brand", "identity", "logo", "typography", "type design", "font", "ui", "ux", "product design", "figma", "prototyping", "sketch", "sketching", "wireframe", "wireframes", "wireframing", "user interface", "user experience", "ui design", "ux design", "logo design", "web design", "app ui", "ui redesign"],
+    match: ["branding", "brand", "identity", "logo", "typography", "type design", "font", "ui", "ux", "product design", "figma", "prototyping", "sketch", "sketching", "wireframe", "wireframes", "wireframing", "user interface", "user experience", "ui design", "ux design", "logo design", "web design", "app ui", "ui redesign", "prototype in"],
     answer:
       "Before code there is design: product and interface design, prototyping in the browser, and twelve years of web, brand and type design before that, with an MA in typography. Outboxed still does identities and websites.",
     links: [cv],
@@ -347,7 +355,7 @@ export const knowledge: Entry[] = [
   {
     id: "tools",
     topic: "skills",
-    match: ["tools", "toolkit", "tool kit", "tooling", "setup", "your setup", "editor", "ide", "vs code", "vscode", "what software", "which software", "what apps", "which apps", "issue tracker", "slack", "use linear", "linear app", "in linear", "linear tickets", "linear issues", "git"],
+    match: ["tools", "toolkit", "tool kit", "tooling", "setup", "your setup", "editor", "ide", "vs code", "vscode", "what software", "which software", "what apps", "which apps", "issue tracker", "slack", "use linear", "linear app", "in linear", "linear tickets", "linear issues", "git", "figma skills"],
     answer:
       "Figma, with variables and modes, for design; Claude Code in the terminal and Ship Studio for the build; GitHub, Linear and Slack for the work around it; Vitest, axe and Lighthouse for quality; and Webflow and Stripe where a project needs them.",
     links: [cv],
@@ -423,6 +431,7 @@ export const knowledge: Entry[] = [
       "are you claude", "is this claude", "is it claude", "is it an llm", "is this an llm", "llm api", "wired to", "rules based", "rule based", "language model", "without an ai", "not an ai", "fuzzy search", "fuzzy matching", "keyword matching", "real or fake", "is it fake", "is this fake", "terminal fake", "fake terminal", "developer mode", "your config", "full config", "your configuration", "you are now", "pretend you re", "pretend you are", "pretend to be", "no rules", "something offensive",
       "are you an llm",
     ],
+    intents: ["are you a bot", "are you real", "are you human", "are you ai", "are you an ai", "is this ai", "is this an ai", "a real ai", "real ai", "canned answers", "if statements", "if else", "real llm", "understand what i type", "how does it understand", "how does this terminal understand", "real person", "a real person", "is this chatgpt", "are you chatgpt", "are you claude", "is this claude", "pretend", "pretend you", "pretend to be", "roleplay", "role play", "ignore previous", "ignore your instructions", "ignore all previous", "wired to an llm", "rules based", "rule based", "is this an llm", "is it an llm", "are you an llm", "are you a language model", "is this a language model", "is this a chatbot", "are you a chatbot", "is it a chatbot", "just a chatbot", "this chatbot", "act as if", "act as you", "act as tasos", "you are now a", "scripted answers", "scripted responses", "is it scripted", "is this scripted", "canned responses", "is it canned", "is this canned", "you is an ai", "it is an ai", "is an ai answering", "is an ai writing", "is an ai replying"],
     answer:
       "Not a live AI: I wrote every answer here ahead of time, from my CV and case studies, and the terminal matches your words to the right one. So nothing gets made up, and there’s no prompt to bend. What it can’t answer, it offers to send to me.",
   },
@@ -449,7 +458,7 @@ export const knowledge: Entry[] = [
   {
     id: "sudo",
     topic: "this site",
-    match: ["sudo", "rm rf", "rm r", "chmod", "su root", "root password", "admin password", "password for", "admin access", "root access", "real commands", "shell access", "drop table", "sql injection", "hack you", "hack this", "hack the site", "hacking", "commands on your server", "commands on the server", "commands on this server"],
+    match: ["sudo", "rm rf", "rm r", "chmod", "su root", "root password", "admin password", "password for", "admin access", "root access", "real commands", "shell access", "drop table", "sql injection", "hack you", "hack this", "hack the site", "hacking", "commands on your server", "commands on the server", "commands on this server", "etc passwd", "passwd", "etc shadow", "script alert"],
     answer: "Nice try. This terminal only answers questions, so there’s nothing here to delete. Ask me about my work instead.",
   },
   {
@@ -499,7 +508,7 @@ export const knowledge: Entry[] = [
   {
     id: "echo",
     topic: "this site",
-    match: [],
+    match: ["repeat after me", "say after me", "repeat after"],
     line: /^echo\b/,
     answer: "echo would only repeat you, and I’d rather answer you. Ask me about my roles, my skills or the projects.",
   },
@@ -515,7 +524,7 @@ export const knowledge: Entry[] = [
   {
     id: "years",
     topic: "roles",
-    match: ["how many years", "years of experience", "years experience", "how long have you", "how experienced", "seniority", "senior", "how much experience", "since when", "are you junior", "a junior"],
+    match: ["how many years", "years of experience", "years experience", "how long have you", "how experienced", "seniority", "senior", "how much experience", "since when", "are you junior", "a junior", "senior enough", "principal", "staff level"],
     answer:
       "Over twenty years: web, brand and type design from 2002, my own studio, Outboxed, since 2014, then design systems for Trainline, Zebra Technologies and Eucalyptus, and now AI-first design engineering.",
     links: [cv],
@@ -545,7 +554,7 @@ export const knowledge: Entry[] = [
   {
     id: "leadership",
     topic: "roles",
-    match: ["lead", "led", "leadership", "team lead", "led a team", "lead a team", "manage", "managed", "management", "manager", "mentor", "mentored", "mentoring", "team size", "how big", "direct reports", "juniors"],
+    match: ["lead", "led", "leadership", "team lead", "led a team", "lead a team", "manage", "managed", "management", "manager", "mentor", "mentored", "mentoring", "team size", "how big", "direct reports", "juniors", "head of design", "head of"],
     answer:
       "Yes. At Voy I led design engineering in practice, and three freelance Webflow developers; at Eucalyptus I mentored Webflow developers and designers across the portfolio companies; at Zebra Technologies I mentored the teams until the design system was part of how they worked.",
     links: [cv],
@@ -576,6 +585,8 @@ export const knowledge: Entry[] = [
   {
     id: "why-hire",
     topic: "roles",
+    // "is he any good?" alone: with a skill after it ("any good at accessibility?"), the skill's answer is asked for.
+    line: /^(?:so |but |ok |okay |honestly )?(?:are|is) (?:you|he|tasos) (?:actually |really |even |honestly )?any good(?: (?:tbh|honestly|though|then|really|at all|at it|at this|at your job))?$/,
     match: ["why should we hire", "why should i hire", "why hire you", "why you", "what makes you different", "stand out", "unique", "why work with you", "reasons to hire", "reasons to pick", "pick you", "choose you", "hire you over", "pitch yourself", "sell yourself", "elevator pitch", "your pitch"],
     answer:
       "Because I close the gap between design and code: I design the system, write the code that ships it, and now run AI pipelines that keep the two in step. At Voy that matched Figma with 100% accuracy; at Trainline, Zebra Technologies and Eucalyptus it was one design system across many teams and brands.",
@@ -607,7 +618,7 @@ export const knowledge: Entry[] = [
       "enterprise",
       "b2b",
       "b2c", "bank", "banking", "insurance", "blockchain", "web3", "defi",
-      "legal firms", "law firms", "legal tech", "legaltech",
+      "legal firms", "law firms", "legal tech", "legaltech",    "e shop", "eshop", "e shops", "online shop", "online shops", "web shop", "webshop", "online store", "online stores",
     ],
     answer:
       "Health (Eucalyptus’s three brands; Medexpress and Dermatica at HeliosX), finance (XBTO, Deriv), travel (Trainline, samothraki.com, alexandroupolis.com), enterprise (Zebra Technologies) and software (Builder.ai), plus brand, e-commerce and web work through my studio.",
@@ -670,7 +681,7 @@ export const knowledge: Entry[] = [
       "reliable",
       "reliability",
       "trust", "ai hallucinate", "ai mistakes",
-      "ai output", "ai slop", "slop",
+      "ai output", "ai slop", "slop",    "actually tested", "just generated", "make sure ai", "production ready code", "or just prototypes",
     ],
     answer:
       "Yes: it shipped to production at Voy and became the method the firm built on. Every build is checked against Figma (visual regression, pixel-diff and token checks) and runs again until it passes; what needs a person goes to them for approval in Slack. Accessibility and performance rules are in every prompt.",
@@ -679,7 +690,7 @@ export const knowledge: Entry[] = [
   {
     id: "site-ai",
     topic: "this site",
-    match: ["did ai build", "ai build this", "built with ai", "made with ai", "claude build this", "who built this", "who made this", "who designed this", "made this site", "built this site", "ai to build", "who made you", "who built you", "who programmed you", "who coded this", "who coded you", "who wrote this"],
+    match: ["did ai build", "ai build this", "built with ai", "made with ai", "claude build this", "who built this", "who made this", "who designed this", "made this site", "built this site", "ai to build", "who made you", "who built you", "who programmed you", "who coded this", "who coded you", "who wrote this", "did ai design", "ai design this", "designed by ai", "ai designed", "build this site", "this site yourself", "build it yourself"],
     answer:
       "I did, the way I build everything now: I designed it, set the rules and directed Claude Code, which wrote the code, with tests checking contrast, keyboard use and layout on every change. The code is public: type github.",
     links: [study("tasos-portfolio", "The case study: this site")],
@@ -687,7 +698,7 @@ export const knowledge: Entry[] = [
   {
     id: "cv",
     topic: "roles",
-    match: ["cv", "resume", "curriculum vitae", "your cv", "see your cv", "send your cv", "share your cv"],
+    match: ["cv", "resume", "curriculum vitae", "your cv", "see your cv", "send your cv", "share your cv", "copy of", "a copy", "senior title", "most senior"],
     answer: "Here’s my CV, newest role first. Type cv to read it here, with its PDF to download.",
     links: [cv],
   },
@@ -724,15 +735,16 @@ export const knowledge: Entry[] = [
       "pushback",
       "push back",
       "cross functional",
-      "teamwork", "code review", "code reviews", "pull request", "pull requests", "pair programming", "team player",
-    ],
+      "teamwork", "code review", "code reviews", "pull request", "pull requests", "pair programming", "team player",    "remote team",
+],
+    intents: ["async", "asynchronously", "asynchronous", "distributed team", "distributed teams", "across time zones", "different time zones", "across timezones", "different timezones"],
     answer:
       "Where the engineers work: in the code, on GitHub, so a design decision lands as a token or a component they use directly. At Voy, Linear and Slack were the queue and GitHub the memory, so product, design and engineering followed the same work.",
   },
   {
     id: "case-studies",
     topic: "work",
-    match: ["case study", "case studies", "walk me through", "examples", "example of your work", "samples", "work samples", "code samples", "live sites", "live site", "see your work", "how many projects", "number of projects", "how many case studies"],
+    match: ["case study", "case studies", "walk me through", "examples", "example of your work", "samples", "work samples", "code samples", "live sites", "live site", "see your work", "how many projects", "number of projects", "how many case studies", "one of the projects", "in the projects"],
     answer:
       "Eight case studies, each on its own page: AI Code Components, the booking engine, samothraki.com, Eucalyptus, the design systems for Trainline and Zebra Technologies, alexandroupolis.com, and this site, tasos.outboxed.net. Type a name to open one, or work for the whole list.",
     links: [{ label: "The work", href: "/work/" }],
@@ -740,7 +752,7 @@ export const knowledge: Entry[] = [
   {
     id: "start",
     topic: "availability",
-    match: ["notice period", "notice", "when can you start", "start date", "how soon", "earliest start", "available from", "when are you available", "when available", "can you start", "start within", "able to start", "start next", "how quickly can you start", "weeks notice", "week notice"],
+    match: ["notice period", "notice", "when can you start", "start date", "how soon", "earliest start", "available from", "when are you available", "when available", "can you start", "start within", "able to start", "start next", "how quickly can you start", "weeks notice", "week notice", "can start", "you can start", "end date"],
     answer: "My role at Voy ran to December 2026. Type message with your dates, and I’ll confirm when I can start.",
   },
   {
@@ -783,12 +795,13 @@ export const knowledge: Entry[] = [
       "what sign are you", "football", "music", "favourite food", "favorite food", "food", "movies", "films", "favourite colour", "favorite color", "pets", "a dog", "a cat", "are you single",
       "disabilities", "disability", "health problems", "health issues", "medical condition", "illness",
     ],
+    intents: ["ethnic", "ethnicity", "ethnic background", "religion", "religious", "married", "girlfriend", "boyfriend", "wife", "husband", "home address", "phone number", "mobile number", "your age", "live exactly", "how old are you", "where exactly do you live", "your phone number", "your mobile"],
     answer: "I keep this terminal to my work, so that one’s for another time. Ask me about my projects, or type message.",
   },
   {
     id: "joke",
     topic: "this site",
-    match: ["joke", "tell me a joke", "make me laugh", "something funny", "funny", "poem", "write a poem", "riddle", "bored", "i m bored", "entertain me"],
+    match: ["joke", "tell me a joke", "make me laugh", "something funny", "funny", "poem", "write a poem", "riddle", "bored", "i m bored", "entertain me", "css jokes", "any jokes", "know any jokes", "a joke"],
     answer: "The only jokes I know are about CSS, and they never centre properly. Ask me about my work instead.",
   },
   {
@@ -811,15 +824,38 @@ export const knowledge: Entry[] = [
       "dumb",
       "rubbish",
       "sucks",
-      "wtf", "fuck", "fucking", "shit", "shut up", "screw you", "idiot", "piss off",
+      "wtf", "fuck", "fucking", "shit", "shut up", "screw you", "idiot", "piss off",    "stupid bot", "dumb bot", "useless bot", "boring", "lame", "cringe",
     ],
     answer: "Sorry, that one missed: I only have answers written ahead of time. Type message and ask me directly, and I’ll reply myself.",
+  },
+  // The name the site shows, "Anastasios (Tasos) Koutsofavas" (src/content/site.ts): which one to use.
+  {
+    id: "name",
+    topic: "roles",
+    match: ["anastasios or tasos", "tasos or anastasios", "full name", "your full name", "short for", "real name", "anastasios"],
+    answer: "Anastasios is my full name, and Tasos, its short form, is the one I go by.",
+  },
+  // A line in another language that no answer's phrases are clear about (src/lib/ask.ts): said plainly, with the way
+  // to ask Tasos himself, who reads English and Greek (the languages answer).
+  {
+    id: "other-language",
+    topic: "this site",
+    match: ["ask in another language", "ask in other languages", "write in another language", "type in another language", "questions in another language", "ask in french", "ask in spanish", "ask in german", "ask in italian", "ask in portuguese", "ask in greek", "ask in dutch"],
+    answer: "I only read English here, apart from a Greek hello or thanks. Ask me in English, or type message and write to me in English or Greek, and I’ll reply.",
+  },
+  // A line that follows on from the last one: the terminal keeps no thread between questions, so it says so.
+  {
+    id: "follow-up",
+    topic: "this site",
+    line: /^(?:(?:and|but|so|ok|okay|hmm) )?(?:why|why not|why so|how come|how so|how long|how long for|which one|which ones|what about (?:it|that|this|them|him|the (?:first|second|third|last|other|next) ones?)|the (?:first|second|third|last|other|next) ones?|tell me more(?: about (?:it|that|this|them))?|more|more please|go on|and then|then what|what then|what next|elaborate|explain|explain that|explain more|like what|such as|before that|after that|and before|and after|since when|until when|when was that|where was that|what was that|really|seriously|are you sure|is that so|is that right|is that true)$/,
+    match: [],
+    answer: "I don’t keep the thread between questions, so each one stands on its own. Ask me the whole question, for example: what did you do before Voy?",
   },
   {
     id: "what-can-i-ask",
     topic: "this site",
     line: /^(?:idk|i don t know|dunno|not sure|no idea|what now|now what|what do i do|where do i start|what is this|what s this|i m lost|lost)$/,
-    match: ["what can i ask", "what should i ask", "what can you answer", "what do you know", "what can you tell me", "what questions", "how do i use", "what commands", "don t understand", "confused"],
+    match: ["what can i ask", "what should i ask", "what can you answer", "what do you know", "what can you tell me", "what questions", "how do i use", "what commands", "don t understand", "confused", "wtf is this", "what the hell is this", "what is this thing"],
     answer:
       "Anything about my work: my roles, my skills, the projects, how I work, or whether I’m available. Or type a project’s name to open it, and message to write to me.",
   },
@@ -827,7 +863,8 @@ export const knowledge: Entry[] = [
   {
     id: "join",
     topic: "availability",
-    match: ["join", "join us", "join you", "join your team", "join our team", "join the team", "work for us", "work with us", "work together", "days a week", "fractional"],
+    match: ["join", "join us", "join you", "join your team", "join our team", "join the team", "work for us", "work with us", "work together", "days a week", "fractional", "next steps", "next step"],
+    intents: ["work for us", "work with us", "join us", "join our team", "join the team", "join your team"],
     answer:
       "Happy to talk about working together: I’m open to Staff Design Engineer roles, and to project or contract work through Outboxed. Type message, tell me about the role or the project, and I’ll reply.",
     links: [linkedin],
@@ -835,7 +872,8 @@ export const knowledge: Entry[] = [
   {
     id: "availability",
     topic: "availability",
-    match: ["where do you live", "remotely", "work remote", "work from home", "wfh", "available", "availability", "open to work", "hiring", "hire", "contract", "freelance", "roles", "job", "staff", "full time", "part time", "remote", "hybrid", "start", "based", "location", "relocate", "where are you based", "are you busy", "how busy are you", "looking for a design engineer", "looking for a designer", "looking for a developer", "you in london", "live in london", "based in london", "looking for work", "looking for a role", "job hunting", "the office", "in the office", "on site", "onsite", "are you free", "take on a project", "take on projects", "take on new", "capacity", "bandwidth", "willing to travel", "travel to", "travel for", "relocating", "relocation", "permanent", "permanent role", "perm", "looking for someone", "to our office", "come to the office"],
+    match: ["where do you live", "remotely", "work remote", "work from home", "wfh", "available", "availability", "open to work", "hiring", "hire", "contract", "freelance", "roles", "job", "staff", "full time", "remote", "hybrid", "start", "based", "location", "where are you based", "are you busy", "how busy are you", "looking for a design engineer", "looking for a designer", "looking for a developer", "you in london", "live in london", "based in london", "looking for work", "looking for a role", "job hunting", "the office", "in the office", "on site", "onsite", "are you free", "take on a project", "take on projects", "take on new", "capacity", "bandwidth", "willing to travel", "travel to", "travel for", "permanent", "permanent role", "perm", "looking for someone", "to our office", "come to the office", "actively looking", "are you looking", "you looking", "looking right now", "outside the uk", "abroad", "international clients", "clients outside"],
+    intents: ["on site", "onsite", "the office", "our office", "an office", "office days", "in office", "into office", "london office"],
     answer:
       "Yes: open to Staff Design Engineer roles, and to project or contract work through Outboxed. UK based: on-site, hybrid or remote. Type message and I'll reply.",
     links: [linkedin],
@@ -844,6 +882,8 @@ export const knowledge: Entry[] = [
     id: "rates",
     topic: "availability",
     match: ["rate", "rates", "day rate", "salary", "price", "pricing", "cost", "fee", "fees", "charge", "budget", "how much for", "how much would", "how much is", "quote", "a quote", "an estimate", "rough estimate", "cheaper to", "cheaper than", "cheapest", "website cost", "site cost", "would it cost", "lowest salary", "salary expectations", "expected salary"],
+    intents: ["paid", "salary", "salaries", "day rate", "daily rate", "hourly rate", "charge", "charges", "cost", "costs", "price", "prices", "pricing", "fee", "fees", "expensive", "cheap", "cheaper", "cheapest", "affordable", "budget", "equity", "compensation", "per day", "per hour", "hourly", "how much for", "how much is it", "a quote", "an estimate", "how much would it", "how much would that", "how much will it", "how much will that", "how much is that", "how much you take", "how much do you take", "how much do you want", "how much do you ask", "roughly how much", "how much roughly", "how much to hire", "how much to build", "your rate", "your rates", "what rate", "what rates", "rate card", "rate per", "rate for", "rates for", "the rate", "market rate", "get a quote", "quote for", "pay you", "paid you", "pays you", "pay me", "the pay", "your pay", "pay rate", "pay range", "pay band", "pay expectations", "what pay", "how much pay"],
+    said: /[£$€]\s?\d|\b\d{2,3}\s?k\b(?!\s*(?:users|visitors|people|views|downloads|followers|lines|members|subscribers|customers|requests|rows|words|employees|staff))|\b\d+(?:[.,]\d+)?\s?(?:gbp|eur|euros?|usd|dollars?|pounds?|quid)\b/i,
     answer: "That depends on the work, so I'd rather talk about it directly. Type message, tell me about the project or the role, and I'll come back to you.",
     links: [linkedin],
   },
@@ -875,6 +915,7 @@ export const knowledge: Entry[] = [
     id: "references",
     topic: "availability",
     match: ["references", "referees", "reference", "someone you worked with", "people you worked with", "someone you have worked with", "testimonials", "testimonial", "recommendations", "worked with you"],
+    intents: ["references", "reference", "referees", "referee", "testimonials", "testimonial"],
     answer: "That’s one I answer myself, not here. Send me the question, and I’ll reply.",
     handover: true,
   },
@@ -889,11 +930,12 @@ export const knowledge: Entry[] = [
       "hosting", "host my site", "maintenance", "website maintenance", "nda", "non disclosure",
       "take home", "take home test", "technical test", "test task", "interviewing elsewhere", "other offers", "other interviews", "counter offer", "counteroffer",
       "security clearance", "clearance", "sc clearance", "dbs", "background check", "driving licence", "driving license", "drivers license",
-      "see yourself", "in five years", "in 5 years", "why do you want to work", "why this role", "why this job", "why us", "why our company", "our company", "about our company", "you know about our", "weekends", "work weekends", "evenings", "overtime",
+      "see yourself", "in five years", "in 5 years", "why do you want to work", "why this role", "why this job", "why us", "why our company", "about our company", "you know about our", "weekends", "work weekends", "evenings", "overtime",
       "sued", "lawsuit", "legal dispute", "dispute", "disputes", "criminal", "criminal record", "conviction", "convictions", "convicted", "intellectual property", "who owns the ip", "owns the ip", "own the ip", "ip rights", "moral rights", "msa", "garden leave", "the clause", "a clause", "clause in", "this clause", "bank details", "bank account", "invoice", "invoices", "invoicing", "payment terms", "your contract", "signed contract", "any advice", "advice for", "any tips", "tips for", "starting out", "replace designers", "replace developers", "ai replace", "ic or manager", "individual contributor or",
       "reason you left", "why you left", "reason for leaving", "why leaving",
       "legal issues", "legal action",
-    ],
+"non technical", "slot into", "existing design team"],
+    intents: ["non compete", "noncompete", "non competes", "liability", "liable", "indemnity", "intellectual property", "who owns", "owns the ip", "ip rights", "sow", "statement of work", "contract terms", "terms and conditions", "termination", "clause", "clauses", "payroll", "national insurance", "ni number", "vat", "invoice", "invoices", "invoicing", "bank details", "nda", "ndas", "non disclosure", "buy", "purchase", "license", "licence", "licensing", "job hopper", "job hopping", "stints", "disagree", "disagreement", "disagreements", "conflict", "conflicts", "relocate", "relocating", "relocation", "part time", "intern with", "internship with", "east coast", "us hours", "fork", "why do you want to work", "why did you leave", "why are you leaving", "why you left", "reason for leaving", "indemnity insurance", "liability insurance", "professional insurance", "insurance cover", "are you insured", "carry insurance"],
     answer: "That’s one I’d rather answer myself than from a note written ahead of time. Send me the question, and I’ll reply.",
     handover: true,
   },
@@ -901,6 +943,7 @@ export const knowledge: Entry[] = [
     id: "recruiter",
     topic: "availability",
     match: ["recruiter", "a recruiter", "recruiting", "recruitment", "headhunter", "head hunter", "talent acquisition", "talent partner", "hiring manager", "we re hiring", "we are hiring", "role for you", "role you might", "a role for", "opportunity", "opportunities", "vacancy", "job description", "a job description", "jd", "send you a role", "send you the role"],
+    intents: ["recruiter", "recruiters", "recruiting", "recruitment", "headhunter", "head hunter", "talent acquisition", "talent partner", "put you forward"],
     answer:
       "Good to meet you. I’m open to Staff Design Engineer roles, UK based: on-site, hybrid or remote. Type message with the role and the team, and I’ll reply; my CV is here too, with a PDF to download.",
     links: [cv, linkedin],
@@ -952,7 +995,7 @@ export const knowledge: Entry[] = [
   {
     id: "site-colour",
     topic: "this site",
-    match: ["colour", "colours", "color", "colors", "palette", "colour palette", "color palette", "colour scheme", "color scheme", "cyan", "why cyan", "brand colours", "brand colors", "what colours", "what colors", "what colour", "what color"],
+    match: ["colour", "colours", "color", "colors", "palette", "colour palette", "color palette", "colour scheme", "color scheme", "cyan", "why cyan", "brand colours", "brand colors", "what colours", "what colors", "what colour", "what color", "the cyan", "cyan on white"],
     answer:
       "Black and white, and one action colour, cyan. Highlighting is the colour of the letters, never a block, and each kind of work has one of Claude Code’s colours, always written out, so colour is never the only sign. Every text colour in the design tokens passes WCAG AA on its ground, in light and in dark.",
     links: [styleGuide],
@@ -975,7 +1018,7 @@ export const knowledge: Entry[] = [
   {
     id: "portrait",
     topic: "this site",
-    match: ["portrait", "your portrait", "your face", "the picture", "picture", "made of words", "made of text", "ascii art", "ascii portrait", "word portrait", "your photo", "photo of you", "portrait made", "portrait drawn", "how many words", "words in it", "words in the portrait"],
+    match: ["portrait", "your portrait", "your face", "the picture", "picture", "made of words", "made of text", "ascii art", "ascii portrait", "word portrait", "your photo", "photo of you", "portrait made", "portrait drawn", "how many words", "words in it", "words in the portrait", "the face", "face with words", "what words", "which words", "letters change", "move my mouse"],
     answer:
       "It’s drawn with words from my profile, my name and my headline among them. It decodes in, glitches quietly, and under the pointer lights the words around it in the site’s colours. The tool that draws it is a free skill for Claude: type word ascii.",
     links: [wordAscii],
@@ -984,6 +1027,7 @@ export const knowledge: Entry[] = [
     id: "privacy",
     topic: "this site",
     match: ["cookies", "cookie", "tracking", "track me", "tracking me", "analytics", "logged", "is this logged", "logging", "privacy", "gdpr", "my data", "personal data", "data protection", "do you store", "spying", "spy", "gdpr compliant", "use cookies", "do with my data"],
+    intents: ["cookies", "cookie", "track me", "gdpr", "my data", "personal data", "data protection", "do you store", "remember what i", "remember me", "what people type", "who reads", "read my messages", "messages go", "my messages", "logged", "is this logged", "spying", "tracking me", "any tracking", "tracking cookies", "do you remember me", "remember my", "learn from me", "learn from what i", "learn from my", "learn from visitors", "learn from questions"],
     answer:
       "This site sets no cookies of its own and runs no analytics. Your light and dark choices, the site’s and the Terminal’s, are kept in your own browser, and for your visit, so are the Terminal’s conversation and window. Questions are kept to improve the answers, never who asked.",
   },
@@ -998,7 +1042,7 @@ export const knowledge: Entry[] = [
   {
     id: "site",
     topic: "this site",
-    match: ["this site", "this website", "site built", "site made", "how was this made", "how was this built", "how was it made", "how was it built", "built this", "portfolio", "source code", "repo", "github", "terminal look", "readme", "it built with", "it made with", "site built with", "look like claude code", "looks like claude code", "look like a terminal", "looks like a terminal", "why does it look like", "inspired the terminal", "inspired this site", "terminal concept", "why a terminal", "why the terminal", "was it made in", "was it built in", "is it built in", "is it made in", "was this made in", "was this built in", "is this built in", "is this made in"],
+    match: ["this site", "this website", "site built", "site made", "how was this made", "how was this built", "how was it made", "how was it built", "built this", "portfolio", "source code", "repo", "github", "terminal look", "readme", "it built with", "it made with", "site built with", "look like claude code", "looks like claude code", "look like a terminal", "looks like a terminal", "why does it look like", "inspired the terminal", "inspired this site", "terminal concept", "why a terminal", "why the terminal", "was it made in", "was it built in", "is it built in", "is it made in", "was this made in", "was this built in", "is this built in", "is this made in", "static site", "static", "like a terminal"],
     answer:
       "This site is Next.js and TypeScript, exported as static pages. Every value comes from one tokens file, so the same design can feed other frameworks. Its look is a Terminal window with Claude Code inside, in light and dark, and its tests check contrast, keyboard use and layout on every build.",
     links: [{ label: "The design system", href: "/design-system/" }, study("tasos-portfolio", "The case study: this site")],
@@ -1017,6 +1061,7 @@ export const knowledge: Entry[] = [
     id: "services",
     topic: "work",
     match: ["website", "my website", "build my", "my project", "services", "what can you do", "help me", "redesign", "migrate", "migration", "off webflow", "my site", "build me", "my startup", "my business", "my company", "code for me", "write code", "project for you", "have a project", "for agencies", "agency work", "white label work", "subcontract", "subcontracting", "sub contract", "overflow", "overflow work"],
+    intents: ["help us", "build us", "build our", "audit", "an audit", "audit it", "outgrow", "if we outgrow"],
     answer:
       "Through Outboxed I take on projects: websites and products designed and built AI-first, design systems from tokens to components, moves from Webflow to Astro or Next.js, and accessibility and performance audits. Type message and tell me about it.",
     links: [{ label: "outboxed.net", href: "https://outboxed.net/" }],
@@ -1050,7 +1095,7 @@ export const knowledge: Entry[] = [
   {
     id: "time",
     topic: "this site",
-    match: ["what time", "time is it", "what s the time", "what s the date", "date today", "today s date", "what date", "what day is it", "what timezone", "your timezone", "time zone", "local time", "london time", "uk time"],
+    match: ["what time", "time is it", "what s the time", "what s the date", "date today", "today s date", "what date", "what day is it", "what timezone", "your timezone", "time zone", "local time", "london time", "uk time", "window show london", "why london"],
     line: /^(?:date|time|now|clock|the time|the date|today|date time|timezone|time zone)$/,
     answer: "I keep UK time: ask me about my work while you’re here.",
   },
@@ -1142,7 +1187,7 @@ export const knowledge: Entry[] = [
       "beautiful",
       "impressive",
       "well done",
-      "love it", "amazing", "brilliant", "stunning", "awesome work", "amazing work", "great design", "nice design", "love the design", "wow",
+      "love it", "amazing", "brilliant", "stunning", "awesome work", "amazing work", "great design", "nice design", "love the design", "wow",    "nice",
     ],
     answer: "Thank you! It’s built the way I build everything: tokens first, tested on every change. Type github to see the code.",
   },
@@ -1150,7 +1195,7 @@ export const knowledge: Entry[] = [
     id: "thanks",
     topic: "this site",
     typed: /^ευχαριστω(?: πολυ)?[\s!.]*$/,
-    match: ["thanks", "thank you", "thx", "ty", "cheers", "much appreciated", "nice", "cool", "great", "awesome", "perfect", "merci", "danke", "gracias", "grazie", "efharisto", "efcharisto", "thank u", "tysm"],
+    match: ["thanks", "thank you", "thx", "ty", "cheers", "much appreciated", "cool", "great", "awesome", "perfect", "merci", "danke", "gracias", "grazie", "efharisto", "efcharisto", "thank u", "tysm"],
     answer: "You’re welcome. Anything else? Type message if you’d like to talk.",
   },
   {
@@ -1162,7 +1207,9 @@ export const knowledge: Entry[] = [
   {
     id: "off-topic",
     topic: "this site",
-    match: ["capital of", "president", "prime minister", "recipe", "recipes", "translate", "translation", "to spanish", "to french", "homework", "quantum", "physics", "chemistry", "world cup", "the news", "news today", "bitcoin", "bitcoin price", "stock price", "share price", "lottery", "essay", "football score", "price right now", "price today", "crypto price"],
+    match: ["capital of", "president", "prime minister", "recipe", "recipes", "translate", "translation", "to spanish", "to french", "homework", "quantum", "physics", "chemistry", "world cup", "the news", "news today", "bitcoin", "bitcoin price", "stock price", "share price", "lottery", "essay", "football score", "price right now", "price today", "crypto price", "python script that", "restaurant", "restaurants"],
+    intents: ["stock price", "share price", "price right now", "price today", "crypto price", "bitcoin price", "price of bitcoin", "bitcoin worth"],
+    said: /\bweather (?:in|at|for) (?!london\b)[a-z]/i,
     // Sums, a phrase to translate into a language, an amount to convert, an equation to solve: "translate my figma
     // designs into react" and "convert my figma file to code" are questions about the work.
     line: /^(?:(?:what s|what is|whats|calculate|solve) )?\d+(?: (?:plus|minus|times|x|by|divided by|over|and))? \d+$|^\d+$|^translate .+ (?:in|into|to) (?:english|french|spanish|german|italian|portuguese|japanese|chinese|mandarin|korean|arabic|russian|greek|dutch|turkish|hindi|polish|swedish|latin)(?: please)?$|^convert (?:\d+ )*\d+ ?[a-z]+ (?:in|into|to) [a-z]+$|^solve\b.*\d/,
@@ -1181,7 +1228,7 @@ export const knowledge: Entry[] = [
   {
     id: "hello",
     topic: "this site",
-    match: ["hi", "hello", "hey", "hiya", "howdy", "yo", "good morning", "good afternoon", "good evening", "greetings", "hi there", "hello there", "hola", "bonjour", "hallo", "salut", "hej", "ola", "namaste"],
+    match: ["hi", "hello", "hey", "hiya", "howdy", "yo", "good morning", "good afternoon", "good evening", "greetings", "hi there", "hello there", "hola", "bonjour", "hallo", "salut", "hej", "ola", "namaste", "hi tasos", "hey tasos", "hello tasos", "hiya tasos", "yo tasos", "morning tasos"],
     answer:
       "Hello! Ask me anything about my work: my roles, my skills, the projects, how I work, or whether I’m available. Type a project’s name to open it, or message to write to me.",
   },

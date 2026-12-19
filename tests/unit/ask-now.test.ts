@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 import { ask } from "@/lib/ask";
 import { askNow } from "@/lib/ask-now";
-import { HELD_OUT_DEV, HELD_OUT_SEALED } from "./exam/held-out";
+import { ROUND_1_DEV, ROUND_1_SEALED } from "./exam/round-1";
 import { TRAIN } from "./exam/questions";
 
 // What the terminal knows before its written answers have loaded (src/lib/ask-now.ts): what the page alone can tell.
@@ -28,7 +28,7 @@ describe("the terminal's first stage, before the written answers load", () => {
   });
 
   it("never answers otherwise than the whole matcher would, over every question in the exam", () => {
-    const lines = [...TRAIN, ...HELD_OUT_DEV, ...HELD_OUT_SEALED].map(([q]) => q);
+    const lines = [...TRAIN, ...ROUND_1_DEV, ...ROUND_1_SEALED].map(([q]) => q);
     const known = lines.filter((q) => askNow(q) !== undefined);
     const differ = known.filter((q) => !isDeepStrictEqual(askNow(q), ask(q)));
     expect(differ).toEqual([]);
