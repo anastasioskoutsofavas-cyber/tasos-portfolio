@@ -49,11 +49,12 @@
   border-collapse: collapse;
 }
 
+/* A table's words wrap only at their spaces: a name, a value and a ratio are each kept whole (.whole), and on a
+   phone the colour tables read down, not across (.stack, .pairs), rather than break a word to fit. */
 .table th,
 .table td {
-  /* Long token names break inside their cell rather than pushing a phone's page sideways. */
-  overflow-wrap: anywhere;
-  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  /* Two letters' room between columns, as a terminal sets them, so a whole name never sits against its value. */
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
   border-bottom: 1px dashed var(--color-ink-25);
   text-align: left;
   vertical-align: top;
@@ -186,6 +187,104 @@
   overflow-wrap: anywhere;
 }
 
-.token {
+/* One word: "--term-inset" split after its hyphen reads as two names, and "#ffff" over "ff" is no colour. */
+.whole {
   white-space: nowrap;
+}
+
+/* A value's mode, said beside it where the header row is out of sight: on a phone, in .stack. */
+.label {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* A row reads down: its name first, then what it holds; a colour's light and dark values each after its mode's
+     word. The roles in the markup keep it a table for a screen reader: some browsers stop saying so once rows are
+     blocks. */
+  .stack,
+  .stack tbody,
+  .stack tr,
+  .stack td {
+    display: block;
+  }
+
+  .stack thead,
+  .pairs thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .stack tr {
+    padding-block: var(--space-2);
+    border-bottom: 1px dashed var(--color-ink-25);
+  }
+
+  .stack td {
+    padding: 0;
+    border: 0;
+  }
+
+  .stack .label {
+    display: inline-block;
+    min-width: 6ch;
+    color: var(--color-muted);
+  }
+
+  /* A glyph and its name on one line, what it means under the name. */
+  .glyphs td:nth-child(-n + 2) {
+    display: inline-block;
+  }
+
+  .glyphs td:first-child {
+    width: 3ch;
+  }
+
+  .glyphs td:last-child {
+    padding-left: 3ch;
+  }
+
+  /* A contrast pair in two lines: what it is and its mode, then the sample and its ratio. */
+  .pairs,
+  .pairs tbody {
+    display: block;
+  }
+
+  .pairs tr {
+    display: grid;
+    grid-template-columns: 6ch minmax(0, 1fr) auto;
+    grid-template-areas:
+      "mode pair pair"
+      ". sample ratio";
+    column-gap: 1ch;
+    row-gap: var(--space-1);
+    align-items: start;
+    padding-block: var(--space-2);
+    border-bottom: 1px dashed var(--color-ink-25);
+  }
+
+  .pairs td {
+    padding: 0;
+    border: 0;
+  }
+
+  .pairs td:nth-child(1) {
+    grid-area: mode;
+    color: var(--color-muted);
+  }
+
+  .pairs td:nth-child(2) {
+    grid-area: pair;
+  }
+
+  .pairs td:nth-child(3) {
+    grid-area: sample;
+  }
+
+  .pairs td:nth-child(4) {
+    grid-area: ratio;
+  }
 }

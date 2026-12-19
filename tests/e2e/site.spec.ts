@@ -783,6 +783,88 @@ test.describe("design system", () => {
   const section = (page: import("@playwright/test").Page, name: string) =>
     page.locator("section", { has: page.getByRole("heading", { name, level: 2, exact: true }) });
 
+  test("reads every name, value and word whole, from a 320px phone up, and never scrolls sideways", async ({ page }) => {
+    // "--term-inset" split after its hyphen reads as two names, "#ffff" over "ff" is no colour, "lig" over "ht" no word:
+    // a table's words wrap only at their spaces. React writes "--color-{name}" as two pieces of text side by side, so
+    // those are read as one; a word's lines are counted by where its boxes sit, not by how many there are.
+    for (const width of [320, 375, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/design-system/");
+      const split = await page.locator("main").evaluate((main) => {
+        const lines = (r: Range | Element) => new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size;
+        const found = [...main.querySelectorAll("code")].filter((c) => c.textContent!.startsWith("--") && lines(c) > 1).map((c) => c.textContent!);
+        for (const cell of main.querySelectorAll("td, th")) {
+          const runs: Text[][] = [];
+          const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode() as Text | null; n; n = walk.nextNode() as Text | null) {
+            const run = runs.at(-1);
+            if (run && n.previousSibling === run.at(-1)) run.push(n);
+            else runs.push([n]);
+          }
+          for (const run of runs) {
+            const text = run.map((n) => n.data).join("");
+            const at = (i: number): [Text, number] => {
+              for (const n of run) {
+                if (i <= n.data.length) return [n, i];
+                i -= n.data.length;
+              }
+              return [run.at(-1)!, run.at(-1)!.data.length];
+            };
+            for (const m of text.matchAll(/\S+/g)) {
+              const r = document.createRange();
+              r.setStart(...at(m.index!));
+              r.setEnd(...at(m.index! + m[0].length));
+              if (lines(r) > 1) found.push(m[0]);
+            }
+          }
+        }
+        return found;
+      });
+      expect(split, `${width}px`).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("on a phone, each colour's values stack under its name, each with its mode's word, and nothing serious for a screen reader", async ({ page }) => {
+    // Three columns of whole names and values are wider than a phone, so a colour reads down: its name, then its light
+    // value, then its dark. The header row is out of sight there, so each value carries its mode's word itself.
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/design-system/");
+    const colour = section(page, "Colour");
+    for (const name of ["--color-paper", "--ansi-purple"]) {
+      const row = colour.getByRole("row").filter({ hasText: name });
+      const box = async (text: string) => (await row.getByText(text, { exact: true }).boundingBox())!;
+      const [named, light, dark] = [await box(name), await box("Light"), await box("Dark")];
+      expect(light.y, name).toBeGreaterThan(named.y);
+      expect(dark.y, name).toBeGreaterThan(light.y);
+    }
+    const { violations } = await new AxeBuilder({ page }).include("main").analyze();
+    expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+    // On a wide screen the header row names each column, so the words aren't said twice.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(colour.getByRole("row").filter({ hasText: "--color-paper" }).getByText("Light", { exact: true })).toBeHidden();
+  });
+
+  test("on a phone, what each glyph and each drawing value means reads across the screen, not down a narrow column", async ({ page }) => {
+    // Beside a name of up to 16 letters, a third column leaves a phone room for a word or two a line, so
+    // "A message: an answer, or what was done" ran down six lines. Under its name it takes one or two.
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/design-system/");
+    for (const heading of ["Claude Code’s parts", "Diagrams"]) {
+      const tall = await section(page, heading).locator("tbody tr").evaluateAll((rows) =>
+        rows
+          .map((row) => {
+            const r = document.createRange();
+            r.selectNodeContents(row.lastElementChild!);
+            return { said: row.lastElementChild!.textContent!, lines: new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size };
+          })
+          .filter((m) => m.lines > 2)
+          .map((m) => `${m.said} (${m.lines} lines)`),
+      );
+      expect(tall, heading).toEqual([]);
+    }
+  });
+
   test("shows the window, both modes' colours with their contrast, Claude Code's colours and the project types", async ({ page }) => {
     await page.goto("/design-system/");
     for (const h of ["The window", "Colour", "Type", "Space", "Focus", "Claude Code’s parts", "Diagrams", "Motion"]) {

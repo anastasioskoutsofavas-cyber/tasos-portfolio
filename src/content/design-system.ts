@@ -68,7 +68,7 @@ export const designSystem = {
         { code: "--ansi-*" },
         "; a dark surface takes the ",
         { code: "on-dark" },
-        " class and gets the editor’s ground and the dark shades.",
+        " class and gets the editor’s ground and the dark shades. Each ratio is a shade’s contrast on its ground: the light on white; the dark on the dark page, then on a drawn terminal.",
       ] satisfies RichText as RichText,
     },
     types: {

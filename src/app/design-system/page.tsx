@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { tokens } from "@/tokens/tokens";
 import { contrast, textPairs } from "@/tokens/contrast";
@@ -25,7 +25,11 @@ const tm = tokens.terminal;
 /** A contrast ratio, written out and kept on the element for checking. */
 function Ratio({ fg, bg }: { fg: string; bg: string }) {
   const r = contrast(fg, bg);
-  return <span data-ratio={r.toFixed(2)}>{r.toFixed(2)}:1</span>;
+  return (
+    <span className={s.whole} data-ratio={r.toFixed(2)}>
+      {r.toFixed(2)}:1
+    </span>
+  );
 }
 
 /** A colour's value beside a small chip of it. */
@@ -33,7 +37,16 @@ function Swatch({ value }: { value: string }) {
   return (
     <span className={s.swatch}>
       <span className={s.chip} style={{ background: value }} aria-hidden="true" />
-      <code>{value}</code>
+      <code className={s.whole}>{value}</code>
+    </span>
+  );
+}
+
+/** A value's mode, said beside it on a phone, where the header row is out of sight (.stack). */
+function Mode({ children }: { children: string }) {
+  return (
+    <span className={s.label} aria-hidden="true">
+      {children}
     </span>
   );
 }
@@ -88,7 +101,7 @@ export default function DesignSystemPage() {
               {ds.window.tokens.map((row) => (
                 <tr key={row.token}>
                   <td>
-                    <code>{row.token}</code>
+                    <code className={s.whole}>{row.token}</code>
                   </td>
                   {"both" in row ? (
                     <td colSpan={2}>
@@ -111,26 +124,28 @@ export default function DesignSystemPage() {
             {ds.colour.text}
           </p>
           <h3>{ds.colour.roles.title}</h3>
-          <table className={s.table}>
-            <thead>
-              <tr>
-                <th scope="col">Token</th>
-                <th scope="col">Light</th>
-                <th scope="col">Dark</th>
+          <table className={`${s.table} ${s.stack}`} role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Token</th>
+                <th scope="col" role="columnheader">Light</th>
+                <th scope="col" role="columnheader">Dark</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {ds.colour.roles.rows.map(([name, use, light, dark]) => (
-                <tr key={name}>
-                  <td>
-                    <code>--color-{name}</code>
+                <tr key={name} role="row">
+                  <td role="cell">
+                    <code className={s.whole}>--color-{name}</code>
                     <br />
                     {use}
                   </td>
-                  <td>
+                  <td role="cell">
+                    <Mode>Light</Mode>
                     <Swatch value={light} />
                   </td>
-                  <td>
+                  <td role="cell">
+                    <Mode>Dark</Mode>
                     <Swatch value={dark} />
                   </td>
                 </tr>
@@ -138,26 +153,26 @@ export default function DesignSystemPage() {
             </tbody>
           </table>
           <h3>{ds.colour.contrast.title}</h3>
-          <table className={s.table}>
-            <thead>
-              <tr>
-                <th scope="col">Mode</th>
-                <th scope="col">Pair</th>
-                <th scope="col">Sample</th>
-                <th scope="col">Ratio</th>
+          <table className={`${s.table} ${s.pairs}`} role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Mode</th>
+                <th scope="col" role="columnheader">Pair</th>
+                <th scope="col" role="columnheader">Sample</th>
+                <th scope="col" role="columnheader">Ratio</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {textPairs.map((p) => (
-                <tr key={p.mode + p.name}>
-                  <td>{p.mode}</td>
-                  <td>{p.name}</td>
-                  <td>
+                <tr key={p.mode + p.name} role="row">
+                  <td role="cell">{p.mode}</td>
+                  <td role="cell">{p.name}</td>
+                  <td role="cell">
                     <span className={s.sample} style={{ color: p.fg, background: p.bg }}>
                       Form &amp; Function
                     </span>
                   </td>
-                  <td>
+                  <td role="cell">
                     <Ratio fg={p.fg} bg={p.bg} />
                   </td>
                 </tr>
@@ -168,24 +183,26 @@ export default function DesignSystemPage() {
           <p className={s.measure}>
             <RichText text={ds.colour.ansi.text} />
           </p>
-          <table className={s.table}>
-            <thead>
-              <tr>
-                <th scope="col">Colour</th>
-                <th scope="col">Light, on white</th>
-                <th scope="col">Dark, on the dark page and a drawn terminal</th>
+          <table className={`${s.table} ${s.stack}`} role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Colour</th>
+                <th scope="col" role="columnheader">Light, on white</th>
+                <th scope="col" role="columnheader">Dark, on the dark page and a drawn terminal</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {Object.entries(tokens.ansi).map(([name, v]) => (
-                <tr key={name}>
-                  <td>
-                    <code>--ansi-{name}</code>
+                <tr key={name} role="row">
+                  <td role="cell">
+                    <code className={s.whole}>--ansi-{name}</code>
                   </td>
-                  <td>
+                  <td role="cell">
+                    <Mode>Light</Mode>
                     <Swatch value={v.light} /> <Ratio fg={v.light} bg={c.paper} />
                   </td>
-                  <td>
+                  <td role="cell">
+                    <Mode>Dark</Mode>
                     <Swatch value={v.dark} /> <Ratio fg={v.dark} bg={d.paper} /> <Ratio fg={v.dark} bg={d.editor} />
                   </td>
                 </tr>
@@ -243,7 +260,7 @@ export default function DesignSystemPage() {
           <ul role="list" className={s.space}>
             {Object.entries(tokens.space).map(([name, v]) => (
               <li key={name}>
-                <code>--space-{name}</code>
+                <code className={s.whole}>--space-{name}</code>
                 <span className={s.bar} style={{ width: v }} />
                 <span>{v}</span>
               </li>
@@ -263,22 +280,24 @@ export default function DesignSystemPage() {
           <p className={s.measure}>
             <RichText text={ds.parts.text} />
           </p>
-          <table className={s.table}>
-            <thead>
-              <tr>
-                <th scope="col">Glyph</th>
-                <th scope="col">Token</th>
-                <th scope="col">Means</th>
+          <table className={`${s.table} ${s.stack} ${s.glyphs}`} role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Glyph</th>
+                <th scope="col" role="columnheader">Token</th>
+                <th scope="col" role="columnheader">Means</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {ds.parts.glyphs.map(([k, means]) => (
-                <tr key={k}>
-                  <td aria-hidden="true">{tokens.claude.glyph[k]}</td>
-                  <td>
-                    <code>--glyph-{k}</code>
+                <tr key={k} role="row">
+                  <td role="cell">
+                    <span aria-hidden="true">{tokens.claude.glyph[k]}</span>
                   </td>
-                  <td>{means}</td>
+                  <td role="cell">
+                    <code className={s.whole}>--glyph-{k}</code>
+                  </td>
+                  <td role="cell">{means}</td>
                 </tr>
               ))}
             </tbody>
@@ -337,22 +356,29 @@ export default function DesignSystemPage() {
           </ol>
           <Diagram spec={sample} />
           <h3>{ds.diagrams.valuesTitle}</h3>
-          <table className={s.table}>
-            <thead>
-              <tr>
-                <th scope="col">Token and value</th>
-                <th scope="col">Used for</th>
+          <table className={`${s.table} ${s.stack}`} role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Token and value</th>
+                <th scope="col" role="columnheader">Used for</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {ds.diagrams.values.map(([name, value, use]) => (
-                <tr key={name}>
-                  <td>
-                    <code className={s.token}>{name}</code>
+                <tr key={name} role="row">
+                  <td role="cell">
+                    <code className={s.whole}>{name}</code>
                     <br />
-                    <code>{value}</code>
+                    <code>
+                      {value.split(", ").map((part, i) => (
+                        <Fragment key={part}>
+                          {i > 0 && ", "}
+                          <span className={s.whole}>{part}</span>
+                        </Fragment>
+                      ))}
+                    </code>
                   </td>
-                  <td>{use}</td>
+                  <td role="cell">{use}</td>
                 </tr>
               ))}
             </tbody>
