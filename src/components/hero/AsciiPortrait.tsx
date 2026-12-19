@@ -6,7 +6,7 @@ import { portraitGrid, portraitWords } from "@/content/portrait";
 import s from "./hero.module.css";
 
 /** How strong the portrait is at rest, behind the words; the still picture is drawn at it (render-portrait-stills). */
-const LIGHT = 0.4;
+const LIGHT = 0.6;
 
 /**
  * The hero's portrait of Tasos, drawn in the words of his name, roles, skills and clients. The still image is
