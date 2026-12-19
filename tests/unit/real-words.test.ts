@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -6,6 +7,12 @@ import { KNOWN, SLIP_TERMS } from "@/lib/ask";
 import { alike, slipped } from "@/lib/ask-now";
 
 const DICT = "/usr/share/dict/words";
+/**
+ * The dictionary the list was made from: macOS's copy of Webster's Second (1934), 235,976 words. Another system's
+ * dictionary would make another list, so the test runs only beside this one (GitHub's Linux machines skip it).
+ */
+const DICT_SHA256 = "be41ad97963bf8dabedd5871d5d691596175269d540956b0f9965a885c2bbab9";
+const SAME_DICT = existsSync(DICT) && createHash("sha256").update(readFileSync(DICT)).digest("hex") === DICT_SHA256;
 const FILE = fileURLToPath(new URL("../../src/content/real-words.ts", import.meta.url));
 
 /**
@@ -61,7 +68,7 @@ ${lines.join("\n")}
 }
 
 describe("the words spelled right", () => {
-  it.skipIf(!existsSync(DICT))("holds every dictionary word that would read as a slip, and only those", { timeout: 60_000 }, () => {
+  it.skipIf(!SAME_DICT)("holds every dictionary word that would read as a slip, and only those", { timeout: 60_000 }, () => {
     const want = slipping();
     if (process.env.UPDATE_REAL_WORDS) writeFileSync(FILE, render(want));
     const have = new Set(REAL_WORDS);

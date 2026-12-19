@@ -1,0 +1,62 @@
+# The checks every pull request must pass before it merges, and that main runs again after each merge: lint, types,
+# unit tests, the build and the browser tests. The upload runs the last three again before anything goes live.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # The site's PHP has tests that skip without it, so it's installed.
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.6"
+          coverage: none
+          tools: none
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npx eslint src tests scripts
+
+      # Next makes PageProps and LayoutProps from the routes; a fresh checkout has none until this runs.
+      - name: Types
+        run: npx next typegen && npx tsc --noEmit -p .
+
+      - name: Unit tests
+        run: npx vitest run
+
+      # The build fails on any contact detail in the built site.
+      - name: Build
+        run: npm run build
+
+      - name: Browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npx playwright test
