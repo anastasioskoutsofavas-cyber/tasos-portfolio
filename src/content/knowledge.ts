@@ -581,7 +581,7 @@ export const knowledge: Entry[] = [
     match: ["lead", "led", "leadership", "team lead", "led a team", "lead a team", "manage", "managed", "management", "manager", "mentor", "mentored", "mentoring", "team size", "how big", "direct reports", "juniors", "head of design", "head of"],
     intents: ["team you led", "mentored", "mentor", "mentoring", "leading teams", "lead teams", "led teams", "leading a team", "managing people", "manage people", "mentored junior", "mentor junior", "mentored juniors", "mentoring junior", "have you mentored"],
     answer:
-      "Yes. At Voy I led design engineering in practice, and three freelance Webflow developers; at Eucalyptus I mentored Webflow developers and designers across the portfolio companies; at Zebra Technologies I mentored the teams until the design system was part of how they worked.",
+      "At Voy I led design engineering in practice, and three freelance Webflow developers; at Eucalyptus I mentored Webflow developers and designers across the portfolio companies; at Zebra Technologies I mentored the teams until the design system was part of how they worked.",
     links: [cv],
   },
   {

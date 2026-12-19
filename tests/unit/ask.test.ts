@@ -1084,3 +1084,15 @@ describe("round 4: by the kind of mistake", () => {
     expect(id("^C")).toBe("cmd:clear");
   });
 });
+
+// The owner: the leadership answer serves "how big was your team?" and "have you managed people?" as well as "have you
+// mentored juniors?", so it opens with what was led, never a bare "Yes." (the CV doesn't say the people were juniors).
+describe("the leadership answer", () => {
+  for (const q of ["how big was your team?", "have you mentored juniors?", "have you managed people?"]) {
+    it(`answers "${q}" with what was led, not a bare yes`, () => {
+      const r = ask(q);
+      expect(r.kind === "answer" && r.entry.id).toBe("leadership");
+      expect(r.kind === "answer" && r.entry.answer).toMatch(/^At Voy I led design engineering/);
+    });
+  }
+});
