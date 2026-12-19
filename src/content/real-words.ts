@@ -5,7 +5,7 @@
  * hand: when the phrases change, run
  * UPDATE_REAL_WORDS=1 npx vitest run tests/unit/real-words.test.ts
  */
-export const REAL_WORDS: readonly string[] = `
+const SPELLED = `
 abave abode aborad abort abortion abound abroach abut acarology accendibility accendible accessibly
 accessive accoladed accoladeds accolated accolateds accolles accordable accroach acone acquisitive
 acquisitor acrology acrons acrose acroses actin actinally actinon active activity acton actual
@@ -38,14 +38,14 @@ borings borning bornings boskiness bossiness bossings bounding bowed bowing bowi
 boxings bracing brad bragging braid braiding bran branching brandering brandied brandify brandise
 brandish brandling brangling brank brant bratling braving brawling bred breeding brevit brilliance
 brilliancy bring brinish brith broking brokings bronzing brooding broodings brushiness brutish
-buckings budge budger budlet bugger bugginess buist bulginess bulkiness bult bumpiness bunton
-burliness burton bushiness bushinesss bushless busieds busine buskineds busyness busynesss butines
-cabda cabots cades caducity cain calamity calander calendal calender calendry calends calinda calor
-calors campanes campaniles camples canada cand candidacys candidatures candy cane canine canna
-cannel canner cannet canted canting capacitor capitan captures carder careen carer carnification
-carper carr carter carty carver cast casting casts catboats catling catting cauda cauld cause causes
-cedes celatures cellist celtuces centrist certificative certificator certifier ceruminal cests
-chabot chabots chack chacks chaffing chai chain chais chaldron challengee challengees challenger
+buckings budge budger budlet bugginess buist bulginess bulkiness bult bumpiness bunton burliness
+burton bushiness bushinesss bushless busieds busine buskineds busyness busynesss butines cabda
+cabots cades caducity cain calamity calander calendal calender calendry calends calinda calor calors
+campanes campaniles camples canada cand candidacys candidatures candy cane canine canna cannel
+canner cannet canted canting capacitor capitan captures carder careen carer carnification carper
+carr carter carty carver cast casting casts catboats catling catting cauda cauld cause causes cedes
+celatures cellist celtuces centrist certificative certificator certifier ceruminal cests chabot
+chabots chack chacks chaffing chai chain chais chaldron challengee challengees challenger
 challengers chance chang changa changes chanting chap chapping char charbons chare chares chargee
 chargees charger chargers charging chariots charming charr charry charting chasing chattering
 chattily cheapen cheapery cheapish cheapness cheat cheater cheating checkoff checkup checky checkys
@@ -254,114 +254,113 @@ predation prediction prefect prefects prefines prehend prelation prelection prel
 premiouss preobjects preobvious prepious prepiouss preps prerent prescient prescindent presential
 presentient presentist presentive preses preset preside presidence presidency presider prest prests
 prevent prevides previews previses previsors prevoids preyer preys prezonal priced priceds pricer
-pricers prich prichs prick pricking pricks pride prides priding prier prim prima primacy primes
-priming primp primy prince princes principate principes principia principle prine prines prink prion
-priorates prioristics priorite priorites prioritys priss pritch privation prizer prizers proaction
-proauction probative probator probe probeers probers probes problemist procerites procerity
-processional procident proclitics prod proddles prodition produce productid productile productive
-productoid productor products proeducation proems prof profanes profection profectional profert
-proferts profess profession profiction profiler profilers profilist profiter profiters profiting
-profitless profits profuses programma programmar programmer progressional projection projector
-projectors proke prolation prolegs prolifical prolifics prolines promercy promises promising
-promotion promptive pronation prone proo propales proper properly propertied propertieds propertys
-prophetry propines propless proplexs propulsation propylation proration prore proreduction
-proreption proruption prose prosect prosection prosects prosecution prosilys prosopic prosopite
-prospection prospects prosperity prosport pross prote protect protecting protective protector
-protects protend protension proterotype proterotypes protest protests protexts protides proto
-protogine protome protone protonic protopin protopine protopod protopope protopopes protore protos
-prototypal prototypals prototypic prototypics protoxide protract protraction protyles protype
-protypes proudish proudness provect provection provects provident provides provines prowess prowlers
-prudent prudist prunt pubic puffback pulish pullback pulpitical pulpitics punition pushball putback
-pyelitics pyritical pyritics quack qualificative qualificator qualify quantification questionee
-questionees questioner questioners questionist questionous questman questmans questor questors quica
-quink quirk quite quot quota quoth raads races raddle radiability radiable radio rage rages raias
-raids railing rains rais raising raiss rakes rales rally rames ramosely rance rane ranes rang rangle
-rangy rapes rares rases ratas rated rateds ratel ratels rater raters rathes raths raunge raves razes
-reach reactant readability readable readd readds readys reagrees reaks realests realist
-realizability realizable reallocate reallocation reals realty reamer reamers reams reamy reapable
-reaper reapers reaps rearer rearers rears reassign reasy reaver reavers rebeat rebursts recable
-recant recedence recedences recency recenter recentre recept recision recitable recite reciter
-reciters recites reclinable recoction recode recognitive recognitor recomember recompensations
-recondition recorder recork recounter recounters recreantly recruit recruital recruitals recruitee
-recruitees recruits recruity recruitys recrusher recrushers rect redact redder redders redds reddy
-redeal redesire redesman redisable redos redox redtail redub reduce reducer reductant redue
-redundance redundancy reeder reeders reeds reedy reefable reelable reest reests reet refeeds refeels
-refeign refence refences referenda referendas referent referents referrer referrers refers refinable
-refires reflees refling refluence refluences reforces reford reforges reformed refreezes refugees
-regain regally regelate regent reget region regulate regulator reheal reheat reignition reinability
-rejail relabel relace relatability relatable relate related relation relaxable relaxation relection
-relegable relegate relegation relent relet relevate relevation reliably reliance reliction
-relievable religate religation religions religiose religioses relishable relocable relocator
-relucent reluctance reluctancy reluctate reluctation relume remail reman remarch remerges remicate
-remication remodel remord remove removedly renable renail render renders rends renerves renet
-renotation renovate renovation rentability rentable renumber reorder repace repaying repeal
-repelling repent repetitory repipe repipes replane replate replay repleat replicate replication
-repones report reposes repositary repositor reposts repot repots repps reps repss requeens requester
-requesters requiter requiters requits rerail rerees rereign rerent resail resalts reseal reseat
-resect resee reseize resembler resent reserene reserenes reservees reserves resew resex reside
-resign resile resnatch resonate resorb resorts respersive respokes responde responder responders
-respondes responds responsal responsals response responser responsers responsible responsion
-responsives restable restaurate restaurates resue resuits resultant retable retain retarded reteach
-retemper retent retests retial reticently retimber retonation retort retorted retorts retrees
-retying revacate reveil revel revent revereds reverence reverencer reverencers reverences reverers
-reveres reveries reverses revests revet revie revies revisable revision revivability revivable
-revocation revote revuists rewet rewirable reword reworked rewriter rewriters rhason rhasons rials
-richt richts riddel righto rightos righty rightys riles rimosely rindle ringe rites roader roaders
-roads robes robles rodes roils rokelay rokes roleo roleos rollable rolls rones rooter ropes roquets
-roquists roses roset roster roter rotes rotter roues rouge roughy rougy rouper rouser rouster route
-routh roves rubles ruddle rudes rulable ruler rulers rulls runes ruses rushland ruspones rustling
-sack sacks safaris sagaies saging saints salables salar salariat salariats salaried salarieds salars
-salarys salat salay sale salite salon salt saltary salting samarias sampler samplers sand sandfish
-sandyish sapan sapin saples sapo sapor sapples sare sarking saron sart sates satient sault saut
-savarins savin sawing saying scaff scala scalares scald scall scalp scalt scaly scanning scape
-scapement scapements scaps scare scarping scarring scart scase schedular schedulate schedulize
-schema schemy schene schule scoke scone scope scops scorebook scores scorn scorse scotching scote
-scove scranning scraped scrapped scraw screaking screaming scree screeching screed screek screel
-screet screwing scrimped scrip scripee scrips scriptor scriptured scrivening scrow scuff scutching
-seak seal sealch sealing seaming searce searing seating seave secks secularity secund securely
-securitan sedulity seed seeking seep seeps seething seigniority sence senility sensor sentience
-sentiment sentinel seps septemvir sere serge serger serialize sericea sericeas series serines
-seriosity servages serves servet servient servile serviles servings servists servo setal settle
-settler sever severity shack shade shadeds shades shafting shake shakers shaking shale shall shame
-shamers shape shapers shaps shard shareholders sharers shark sharn sharp shave shavers shaving
-sheading sheal shealing shearing sheders sheep shela sheld shelf shift shill shills shingle shinning
-ships shire shirt shirting shoaders shoat shock shoders shods shoes shogs shoops shoos shoot shoqs
-shor shore shores shorn shors shot shots shott shous shout shows shrew shucks shuff shunting shure
-sice sices sicks sides sifes sift signee signer signet sikes siles sill sills simes similor simples
-simular sindle sine sines singe singed singly sipes sirening sires sises sitch sithes siths sitient
-situs sixtes sizes skaff skart skating skeed skell skells skeps sketchily sketchist skift skil
-skilly skillys skils skilts skinning skirl skirls skirting skites skraigh skull skulls slaking slank
-slanting slaps slare slares slart slating slatting slaveholders slaving sleck slee sleek sleeking
-sleer sleet slick slitch slite slites slock sloke slops slut smack smallen smalm smalt smalter smart
-smarting smell smeller smitch smites smithing smock smocking smoky smoothing smore smores smote
-snack snaff snaking snaps snare snatching sneak sneaking snell snift snitch snites snock snoke snops
-snore snores snort snorting snucks snuff snying soaking soaks soams soapy soapys soaring soars
-socialize sock socks soke solarizes somewhen somewhence somewhile songle sonny sonority soothing
-sore sores sort sory sounding soups southing space spack spade spaders spading spae spaer spak spale
-spall spaller spane spaning spanking spar sparch sparge sparing spark sparking sparling sparm
-sparring sparse spart spary spate spatialize spatting spave spaying speakies speal spean spear
-spearing specialism specialist speciality specialized specializer speck specking speckling sped
-speeching speeding speel speen speer speering spelding spelk spell spelling spend spending sperling
-spetch spewing spherule spicing spied spiking spill spills spinning spire spites spoke sponsing
-sponson sponsorial spore spores sport sporting spreading sprew spring spunny squame squareface
-squark squary squeaking squire stabbing stabling stadholders stadic staged staging staid staining
-stale staling stalk stalking stall staller stalling stallment stallments stamping stamples standing
-stane stang stank stapling staps starch stare stares staring stark starlight starling starn starring
-startish startling stary stated statelet statelets states statue statues stauk staving stayer stead
-steading steak stealing steam steaming stean steaning steed steel steenths steep steeps stegs stela
-stele stell stems stenching stend stengahs stens stents stept stepts stere steres sterling stert
-sterve stetch stets stews steys stick stiff stile stills stilt stilts stines stinging stings
-stinking stinks stinty stintys stipe stirring stitch stitching stites stoeps stoff stogy stoke
-stokes stole stoles stond stone stones stoning stony stook stoory stope stopes stops storer storers
-storge storges stork storks storm storming storms stormy storys storywork stoury stove stoves strack
-straint strait strand strap strati stratic stratus straucht stre streen strengites strengs
-strengthen strengthens strengthy strengthys strenth strenths strents stres strew striae striated
-stride strife stright strike string stringent strip striped stripped stript stripts stripy strive
-stroll strongish strongness stroy stuck stucks stud studdies studding stude studes studia studias
-studieds studier studiers studios studious stuffing stull stunts sturdied sturdy sturnine sturt
-sturtin stylo subbase subcontrary succuss suchs suff suints suites sulks summar summery sumples
-sunks sunn surbase survives swack swale swaps sware swarming swart swatch swayed sweal sweating
-sweep swell sweps swerve swerver swill swills swingle switching swith swore swores systatic
+pricers prich prichs pricks pride prides priding prier prim prima primacy primes priming primp primy
+prince princes principate principes principia principle prine prines prink prion priorates
+prioristics priorite priorites prioritys priss pritch privation prizer prizers proaction proauction
+probative probator probe probeers probers probes problemist procerites procerity processional
+procident proclitics prod proddles prodition produce productid productile productive productoid
+productor products proeducation proems prof profanes profection profectional profert proferts
+profess profession profiction profiler profilers profilist profiter profiters profiting profitless
+profits profuses programma programmar programmer progressional projection projector projectors proke
+prolation prolegs prolifical prolifics prolines promercy promises promising promotion promptive
+pronation prone proo propales proper properly propertied propertieds propertys prophetry propines
+propless proplexs propulsation propylation proration prore proreduction proreption proruption prose
+prosect prosection prosects prosecution prosilys prosopic prosopite prospection prospects prosperity
+prosport pross prote protect protecting protective protector protects protend protension proterotype
+proterotypes protest protests protexts protides proto protogine protome protone protonic protopin
+protopine protopod protopope protopopes protore protos prototypal prototypals prototypic prototypics
+protoxide protract protraction protyles protype protypes proudish proudness provect provection
+provects provident provides provines prowess prowlers prudent prudist prunt pubic puffback pulish
+pullback pulpitical pulpitics punition pushball putback pyelitics pyritical pyritics quack
+qualificative qualificator qualify quantification questionee questionees questioner questioners
+questionist questionous questman questmans questor questors quica quink quirk quite quot quota quoth
+raads races raddle radiability radiable radio rage rages raias raids railing rains rais raising
+raiss rakes rales rally rames ramosely rance rane ranes rang rangle rangy rapes rares rases ratas
+rated rateds ratel ratels rater raters rathes raths raunge raves razes reach reactant readability
+readable readd readds readys reagrees reaks realests realist realizability realizable reallocate
+reallocation reals realty reamer reamers reams reamy reapable reaper reapers reaps rearer rearers
+rears reassign reasy reaver reavers rebeat rebursts recable recant recedence recedences recency
+recenter recentre recept recision recitable recite reciter reciters recites reclinable recoction
+recode recognitive recognitor recomember recompensations recondition recorder recork recounter
+recounters recreantly recruit recruital recruitals recruitee recruitees recruits recruity recruitys
+recrusher recrushers rect redact redder redders redds reddy redeal redesire redesman redisable redos
+redox redtail redub reduce reducer reductant redue redundance redundancy reeder reeders reeds reedy
+reefable reelable reest reests reet refeeds refeels refeign refence refences referenda referendas
+referent referents referrer referrers refers refinable refires reflees refling refluence refluences
+reforces reford reforges reformed refreezes refugees regain regally regelate regent reget region
+regulate regulator reheal reheat reignition reinability rejail relabel relace relatability relatable
+relate related relation relaxable relaxation relection relegable relegate relegation relent relet
+relevate relevation reliably reliance reliction relievable religate religation religions religiose
+religioses relishable relocable relocator relucent reluctance reluctancy reluctate reluctation
+relume remail reman remarch remerges remicate remication remodel remord remove removedly renable
+renail render renders rends renerves renet renotation renovate renovation rentability rentable
+renumber reorder repace repaying repeal repelling repent repetitory repipe repipes replane replate
+replay repleat replicate replication repones report reposes repositary repositor reposts repot
+repots repps reps repss requeens requester requesters requiter requiters requits rerail rerees
+rereign rerent resail resalts reseal reseat resect resee reseize resembler resent reserene reserenes
+reservees reserves resew resex reside resign resile resnatch resonate resorb resorts respersive
+respokes responde responder responders respondes responds responsal responsals response responser
+responsers responsible responsion responsives restable restaurate restaurates resue resuits
+resultant retable retain retarded reteach retemper retent retests retial reticently retimber
+retonation retort retorted retorts retrees retying revacate reveil revel revent revereds reverence
+reverencer reverencers reverences reverers reveres reveries reverses revests revet revie revies
+revisable revision revivability revivable revocation revote revuists rewet rewirable reword reworked
+rewriter rewriters rhason rhasons rials richt richts riddel righto rightos righty rightys riles
+rimosely rindle ringe rites roader roaders roads robes robles rodes roils rokelay rokes roleo roleos
+rollable rolls rones rooter ropes roquets roquists roses roset roster roter rotes rotter roues rouge
+roughy rougy rouper rouser rouster route routh roves rubles ruddle rudes rulable ruler rulers rulls
+runes ruses rushland ruspones rustling sack sacks safaris sagaies saging saints salables salar
+salariat salariats salaried salarieds salars salarys salat salay sale salite salon salt saltary
+salting samarias sampler samplers sand sandfish sandyish sapan sapin saples sapo sapor sapples sare
+sarking saron sart sates satient sault saut savarins savin sawing saying scaff scala scalares scald
+scall scalp scalt scaly scanning scape scapement scapements scaps scare scarping scarring scart
+scase schedular schedulate schedulize schema schemy schene schule scoke scone scope scops scorebook
+scores scorn scorse scotching scote scove scranning scraped scrapped scraw screaking screaming scree
+screeching screed screek screel screet screwing scrimped scrip scripee scrips scriptor scriptured
+scrivening scrow scuff scutching seak seal sealch sealing seaming searce searing seating seave secks
+secularity secund securely securitan sedulity seed seeking seep seeps seething seigniority sence
+senility sensor sentience sentiment sentinel seps septemvir sere serge serger serialize sericea
+sericeas series serines seriosity servages serves servet servient servile serviles servings servists
+servo setal settle settler sever severity shack shade shadeds shades shafting shake shakers shaking
+shale shall shame shamers shape shapers shaps shard shareholders sharers shark sharn sharp shave
+shavers shaving sheading sheal shealing shearing sheders sheep shela sheld shelf shift shill shills
+shingle shinning ships shire shirt shirting shoaders shoat shock shoders shods shoes shogs shoops
+shoos shoot shoqs shor shore shores shorn shors shot shots shott shous shout shows shrew shucks
+shuff shunting shure sice sices sicks sides sifes sift signee signer signet sikes siles sill sills
+simes similor simples simular sindle sine sines singe singed singly sipes sirening sires sises sitch
+sithes siths sitient situs sixtes sizes skaff skart skating skeed skell skells skeps sketchily
+sketchist skift skil skilly skillys skils skilts skinning skirl skirls skirting skites skraigh skull
+skulls slaking slank slanting slaps slare slares slart slating slatting slaveholders slaving sleck
+slee sleek sleeking sleer sleet slick slitch slite slites slock sloke slops smack smallen smalm
+smalt smalter smart smarting smell smeller smitch smites smithing smock smocking smoky smoothing
+smore smores smote snack snaff snaking snaps snare snatching sneak sneaking snell snift snitch
+snites snock snoke snops snore snores snort snorting snucks snuff snying soaking soaks soams soapy
+soapys soaring soars socialize sock socks soke solarizes somewhen somewhence somewhile songle sonny
+sonority soothing sore sores sort sory sounding soups southing space spack spade spaders spading
+spae spaer spak spale spall spaller spane spaning spanking spar sparch sparge sparing spark sparking
+sparling sparm sparring sparse spart spary spate spatialize spatting spave spaying speakies speal
+spean spear spearing specialism specialist speciality specialized specializer speck specking
+speckling sped speeching speeding speel speen speer speering spelding spelk spell spelling spend
+spending sperling spetch spewing spherule spicing spied spiking spill spills spinning spire spites
+spoke sponsing sponson sponsorial spore spores sport sporting spreading sprew spring spunny squame
+squareface squark squary squeaking squire stabbing stabling stadholders stadic staged staging staid
+staining stale staling stalk stalking stall staller stalling stallment stallments stamping stamples
+standing stane stang stank stapling staps starch stare stares staring stark starlight starling starn
+starring startish startling stary stated statelet statelets states statue statues stauk staving
+stayer stead steading steak stealing steam steaming stean steaning steed steel steenths steep steeps
+stegs stela stele stell stems stenching stend stengahs stens stents stept stepts stere steres
+sterling stert sterve stetch stets stews steys stick stiff stile stills stilt stilts stines stinging
+stings stinking stinks stinty stintys stipe stirring stitch stitching stites stoeps stoff stogy
+stoke stokes stole stoles stond stone stones stoning stony stook stoory stope stopes stops storer
+storers storge storges stork storks storm storming storms stormy storys storywork stoury stove
+stoves strack straint strait strand strap strati stratic stratus straucht stre streen strengites
+strengs strengthen strengthens strengthy strengthys strenth strenths strents stres strew striae
+striated stride strife stright strike string stringent strip striped stripped stript stripts stripy
+strive stroll strongish strongness stroy stuck stucks stud studdies studding stude studes studia
+studias studieds studier studiers studios studious stuffing stull stunts sturdied sturdy sturnine
+sturt sturtin stylo subbase subcontrary succuss suchs suff suints suites sulks summar summery
+sumples sunks sunn surbase survives swack swale swaps sware swarming swart swatch swayed sweal
+sweating sweep swell sweps swerve swerver swill swills swingle switching swith swore swores systatic
 systematism systematist systematize systemic tabla tabule tach tack tacker tackets tacking tackling
 tacsos taggle tailband tailing tailpin tailward tailwise tain taken takens taking tale tank tanks
 tapeline tapelines tarin taros tascos tashs tasks tass tasss tasted tasting tasus teaching teads
@@ -403,14 +402,22 @@ vital vitas vitiables vitiators votals waikness waiting wakess walling wanness w
 waterer weakeners weakens weakliness weaknesss weaks weanels weaners weariness weededs weeds
 weekender weekenders weels weemens weeness weens weeps weets wekeens welks welling wellness westness
 wether wetness whare whareer whatness whatsoever whee wheer whenever wherever whick while whine
-whish whit whitener whites whiting whits whitten whity whoever whomever whore whosever whute whyever
-widow wilding wildling wincing winding windrow wined winking winnow winrow wird wirds wire wirer
-wirling wite wites withen witling woads woald wold wolds wong wonning woods woodshops woold
-woolpress worded wordiness wording wordless wordy wordys wores worker workfellow workfolk works
-workship workships worlds wormed worming worms wormships worns worships wort worts wote wound wrang
-wreakless wreather wride wrides wried wring writ writee writees writer writers writh writhe writhen
-writhes writhing wriths writs writter wrive wrives wroke wrotes wroth wrung yallow yeahs yeans yeara
-yearas yeard yeards yearn yearns yeats yoursel zabra zoned zoneds
+whish whit whitener whites whiting whits whitten whity whoever whomever whosever whute whyever widow
+wilding wildling wincing winding windrow wined winking winnow winrow wird wirds wire wirer wirling
+wite wites withen witling woads woald wold wolds wong wonning woods woodshops woold woolpress worded
+wordiness wording wordless wordy wordys wores worker workfellow workfolk works workship workships
+worlds wormed worming worms wormships worns worships wort worts wote wound wrang wreakless wreather
+wride wrides wried wring writ writee writees writer writers writh writhe writhen writhes writhing
+wriths writs writter wrive wrives wroke wrotes wroth wrung yallow yeahs yeans yeara yearas yeard
+yeards yearn yearns yeats yoursel zabra zoned zoneds
 `
   .trim()
   .split(/\s+/);
+
+/** Rude words that are real words all the same, in ROT13, so they don't show in plain text here or in the page's code. */
+const ROT13: readonly string[] = ["ohttre", "cevpx", "cevpxvat", "fyhg", "juber"];
+
+/** ROT13: each letter moved 13 places along the alphabet, so the same step encodes and decodes. */
+const rot13 = (w: string) => w.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 97 + 13) % 26) + 97));
+
+export const REAL_WORDS: readonly string[] = [...SPELLED, ...ROT13.map(rot13)];
