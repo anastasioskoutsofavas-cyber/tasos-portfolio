@@ -71,8 +71,8 @@ export function PluginPanel() {
         </div>
       </div>
       <p className={s.caption}>
-        Beside the Figma link, the design team uses two plugins that bring changes in from Figma. Both work through
-        Linear and GitHub, so the process knows who changed what, when, and what happens next.
+        Beside the Figma link, the design team uses two plugins that bring changes in from Figma.{" "}
+        <span>Both work through Linear and GitHub, so the process knows who changed what, when, and what happens next.</span>
       </p>
     </figure>
   );
