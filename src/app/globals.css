@@ -281,4 +281,10 @@ a:focus-visible {
   .gutter {
     padding-inline: 0;
   }
+
+  /* A dark surface drawn in a page (the style guide's sample, a terminal in a drawing) is dark on paper too. */
+  .on-dark {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

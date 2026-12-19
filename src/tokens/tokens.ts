@@ -337,6 +337,14 @@ export function tokensToCss(t: Tokens): string {
     ...Object.entries(t.kind).map(([k, name]) => `--kind-${k}:${t.ansi[name].dark};`),
     `--focus-color:${t.dark.ink};`,
   ].join("");
+  // On paper, whatever the screen wears: printed, the dark mode takes the light face again, as paper is white. A dark
+  // surface drawn in a page keeps its own colours (globals.css prints its ground with it).
+  const paper = [
+    ...Object.keys(t.dark).map((k) => `--color-${k}:${t.color[k as keyof typeof t.color]};`),
+    ...Object.entries(t.ansi).map(([k, c]) => `--ansi-${k}:${c.light};`),
+    ...Object.entries(t.kind).map(([k, name]) => `--kind-${k}:${t.ansi[name].light};`),
+    `--focus-color:${t.focus.color};`,
+  ].join("");
   // Headings, and the faint rules and panels drawn in the ink's tints: each face takes its own shade of them.
   const tints = ["blue", "blue-5", "ink-5", "ink-25", "ink-60"] as const;
   // A dark surface drawn in a page (a terminal in a drawing, the style guide's sample) takes this class, in both
@@ -378,5 +386,5 @@ export function tokensToCss(t: Tokens): string {
   // The drawn dark surfaces, whatever the terminal wears: the circle in it turns the terminal alone.
   const surfaces = `:root .on-dark{background-color:var(--color-editor);${onDark}}`;
   // Light until the visitor switches dark mode on (src/lib/theme.ts): the site never follows the system's setting.
-  return `:root{color-scheme:light;${base.join("")}}${media.join("")}:root[data-theme="dark"]{color-scheme:dark;${dark}}${surfaces}${flip}${kinds}`;
+  return `:root{color-scheme:light;${base.join("")}}${media.join("")}:root[data-theme="dark"]{color-scheme:dark;${dark}}@media print{:root[data-theme="dark"]{color-scheme:light;${paper}}}${surfaces}${flip}${kinds}`;
 }

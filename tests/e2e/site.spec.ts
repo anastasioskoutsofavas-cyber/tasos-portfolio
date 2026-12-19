@@ -1604,6 +1604,23 @@ test.describe("the terminal view: the site's pages printed in the terminal", () 
     const top = async (name: string) => (await page.getByRole("heading", { name, exact: true }).boundingBox())!.y;
     expect(await top("Experience")).toBeLessThan(await top("Skills"));
   });
+
+  test("printed in dark mode, a page is dark words on white paper; a dark sample in it prints as it is", async ({ page }) => {
+    // The site can be read dark, but paper is white: printed, the page takes the light face (src/tokens/tokens.ts).
+    await page.goto("/cv/");
+    await page.emulateMedia({ media: "print" });
+    const colours = () =>
+      page.evaluate(() => ["main h1", "main h2", "main h3", "main p", "main a", "main li"].map((s) => getComputedStyle(document.querySelector(s)!).color));
+    const light = await colours();
+    await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe("light");
+    expect(await colours()).toEqual(light);
+    for (const c of light) expect(contrast(c, "rgb(255, 255, 255)"), c).toBeGreaterThanOrEqual(4.5);
+    // The style guide's dark sample is a dark surface wherever it is shown, on paper too: its ground prints with it.
+    await page.goto("/design-system/");
+    await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
+    expect(await page.locator("main .on-dark").first().evaluate((el) => getComputedStyle(el).printColorAdjust)).toBe("exact");
+  });
 });
 
 test.describe("the work page", () => {

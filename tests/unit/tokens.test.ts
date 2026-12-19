@@ -194,6 +194,18 @@ describe("dark mode, and Claude Code's colours and glyphs", () => {
     }
   });
 
+  it("prints the dark mode in the light face: paper is white, whatever the screen wears", () => {
+    const rule = tokensToCss(tokens).match(/@media print\{:root\[data-theme="dark"\]\{([^}]*)\}\}/)?.[1] ?? "";
+    expect(rule).toContain("color-scheme:light;");
+    for (const k of Object.keys(tokens.dark)) {
+      const light = tokens.color[k as keyof typeof tokens.color];
+      expect(light, k).toBeDefined();
+      expect(rule).toContain(`--color-${k}:${light};`);
+    }
+    for (const [name, c] of Object.entries(tokens.ansi)) expect(rule).toContain(`--ansi-${name}:${c.light};`);
+    for (const [type, name] of Object.entries(tokens.kind)) expect(rule).toContain(`--kind-${type}:${tokens.ansi[name].light};`);
+  });
+
   it("writes one .on-dark rule that points every colour role at its dark shade, for any dark surface", () => {
     const rule = tokensToCss(tokens).match(/\.on-dark\{([^}]*)\}/)?.[1] ?? "";
     expect(rule).toContain("--color-ink:var(--color-editor-text);");
